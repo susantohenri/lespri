@@ -34,6 +34,34 @@ h1 { font-size: 1.5rem; margin-bottom: 20px; text-align: center; }
 .target-btn:hover { background: #ddd; }
 header-bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; border-bottom: 1px solid #999; background: #fff; font-size: 0.85rem; font-weight: bold; }
 .fab { position: absolute; bottom: 72px; right: 16px; width: 44px; height: 44px; border-radius: 50%; border: 2px solid #333; background: #fff; font-size: 1.5rem; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.overflow { cursor: pointer; }
+/* Dropdown overflow menu (titik tiga kanan atas) */
+.dropdown-overlay {
+  display: none;
+  position: absolute;
+  top: 46px;
+  right: 8px;
+  min-width: 170px;
+  background: #fff;
+  border: 1px solid #999;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  z-index: 20;
+  padding: 6px 0;
+}
+.dropdown-item {
+  display: block;
+  width: 100%;
+  padding: 8px 14px;
+  background: transparent;
+  border: none;
+  text-align: left;
+  font-size: 0.8rem;
+  color: #333;
+  cursor: pointer;
+}
+.dropdown-item:hover { background: #f4f4f4; }
+.dropdown-divider { height: 1px; background: #ddd; margin: 5px 0; }
 </style>
 </head>
 <body>
@@ -541,22 +569,22 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
   <div class="phone">
     <header-bar><span>Import Excel (AI)</span><div class="overflow">&#8942;</div></header-bar>
     <div class="phone-screen">
-      <div class="section-title">Pindahkan data dari spreadsheet</div>
-      <div class="card" style="font-size:0.72rem;line-height:1.45">
-        <p><b>Apa fungsi fitur ini?</b> Memindahkan data bimbel yang sudah berjalan di Excel/CSV ke aplikasi tanpa mengetik ulang. Anda cukup memilih file; AI membaca isinya dan mencocokkannya ke data aplikasi.</p>
-        <p style="margin-top:6px"><b>File didukung:</b> .xlsx, .xls, .csv.</p>
-        <p style="margin-top:6px"><b>Butuh internet dan bersifat opsional.</b> Isi file dikirim ke layanan AI (kilo.ai; cadangan duck.ai) hanya setelah Anda menyetujui. Jangan kirim data yang tidak perlu.</p>
-        <p style="margin-top:6px"><b>Anda tetap memegang kendali:</b> AI mendeteksi sheet, header, dan pemetaan kolom otomatis; hasilnya ditampilkan untuk ditinjau dan tidak ada data yang disimpan sebelum Anda menekan Impor.</p>
-        <p style="margin-top:6px"><b>Jika AI atau internet gagal:</b> gunakan Import CSV atau input manual.</p>
+      <div class="section-title">Data murid dan tutor Anda, langsung pindah ke lespri</div>
+            <div class="card" style="font-size:0.72rem;line-height:1.45">
+              <p><b>Data les Anda sudah ada di Excel atau CSV?</b> Pindahin sekalian, tanpa ketik ulang. Murid, tutor, mata pelajaran, jadwal — semuanya langsung jadi data di lespri, siap dipakai untuk jadwal, tagihan, dan keuangan.</p>
+              <p style="margin-top:6px"><b>Cukup pilih filenya</b> (.xlsx, .xls, atau .csv). Aplikasi otomatis membaca isinya dan mencocokkan dengan data Anda. Nama kolom di file tidak perlu sama dengan lespri.</p>
+              <p style="margin-top:6px"><b>Anda tetap yang cek dulu.</b> Hasilnya tampil sebagai ringkasan: berapa banyak data yang terbaca dan mana yang perlu diperbaiki. Tidak ada yang tersimpan sebelum Anda menekan Impor.</p>
+              <p style="margin-top:6px"><b>Soal data pribadi:</b> isi file dikirim ke layanan bantu AI hanya setelah Anda lanjut. Karena berisi data murid dan tutor, pastikan file yang benar sebelum melanjutkan.</p>
+              <p style="margin-top:6px"><b>Kalau ada kendala:</b> fitur ini opsional dan butuh internet. Kalau internet mati atau layanan bantu AI error, impor tetap bisa lewat file CSV atau input manual — tidak ada yang macet.</p>
+            </div>
+            <div style="margin-top:14px;">
+              <span class="target-btn" style="background:#fff;border:1px solid #333" onclick="goto('export-import')">Batal</span>
+              <span class="target-btn" style="background:#333;color:#fff" onclick="goto('import-excel')">Pilih File</span>
+            </div>
+          </div>
+          <div class="navbar"><div class="nav-item">Dashboard</div><div class="nav-item">Murid</div><div class="nav-item">Tutor</div><div class="nav-item">Jadwal</div><div class="nav-item">Keuangan</div></div>
+        </div>
       </div>
-      <div style="margin-top:14px;">
-        <span class="target-btn" style="background:#fff;border:1px solid #333" onclick="goto('export-import')">Batal</span>
-        <span class="target-btn" style="background:#333;color:#fff" onclick="goto('import-excel')">Mengerti, Pilih File</span>
-      </div>
-    </div>
-    <div class="navbar"><div class="nav-item">Dashboard</div><div class="nav-item">Murid</div><div class="nav-item">Tutor</div><div class="nav-item">Jadwal</div><div class="nav-item">Keuangan</div></div>
-  </div>
-</div>
 <!-- ===== IMPORT EXCEL ===== -->
 <div class="screen-card">
   <div class="screen-name">Import Excel (AI)</div>
@@ -565,8 +593,9 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
     <div class="phone-screen">
       <div class="label">Pilih File (.xlsx / .xls / .csv)</div>
       <input class="input" type="file">
-      <div class="card" style="font-size:0.72rem;color:#555">Sheet, baris header, dan pemetaan kolom dideteksi otomatis oleh AI. Tidak ada pilihan Sheet / Range dan tidak ada pratinjau pemetaan kolom yang harus dikerjakan.</div>
-      <div class="section-title">Hasil Pratinjau</div>
+      <div class="card" style="font-size:0.72rem;color:#555">Cukup pilih filenya — aplikasi otomatis membaca dan mencocokkan isinya. Anda tidak perlu mengatur apa pun.</div>
+            <div class="section-title">Hasil Pratinjau</div>
+            <p style="font-size:0.72rem;color:#555;margin:-4px 0 8px">Data sudah terbaca dan dicocokkan. Lihat ringkasannya di bawah: berapa banyak data yang terbaca, yang perlu diperbaiki, dan apa yang akan disimpan.</p>
       <div class="card">
         <div class="list-item"><div>Data terdeteksi</div><div>Murid, Tutor, Mapel</div></div>
         <div class="list-item"><div>Baris valid / gagal</div><div>48 / 2</div></div>
@@ -576,7 +605,7 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
         <span class="target-btn" style="background:#fff;border:1px solid #333" onclick="goto('export-import')">Batal</span>
         <span class="target-btn" style="background:#333;color:#fff">Impor</span>
       </div>
-      <p style="font-size:0.7rem;color:#666;margin-top:8px">Tidak ada data yang ditulis ke database sebelum Anda meninjau hasil dan menekan Impor. Jika AI gagal, gunakan Import CSV atau input manual.</p>
+      <p style="font-size:0.7rem;color:#666;margin-top:8px">Ringkasan di atas adalah data yang akan disimpan. Tidak ada yang tersimpan sebelum Anda menekan Impor. Kalau layanan bantu AI error, impor tetap bisa lewat file CSV atau input manual.</p>
     </div>
     <div class="navbar"><div class="nav-item">Dashboard</div><div class="nav-item">Murid</div><div class="nav-item">Tutor</div><div class="nav-item">Jadwal</div><div class="nav-item">Keuangan</div></div>
   </div>
@@ -604,41 +633,27 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
     <header-bar><span>Pesan WhatsApp</span><div class="overflow">&#8942;</div></header-bar>
     <div class="phone-screen">
       <p style="font-size:0.7rem;color:#666;margin-bottom:4px">Item overflow tersendiri, bukan submenu Pengaturan. Setiap template memiliki aksi Pratinjau dan Kembalikan default.</p>
-      <div class="label">Template Pengingat 30 Menit Sebelum Sesi</div>
+      <div class="label" style="font-weight:bold">1. Template Pengingat 30 Menit Sebelum Sesi</div>
       <textarea class="input" rows="3">halo kak {nama_tutor}, jangan lupa hari ini jam {jam:menit} ada jadwal mengajar {nama_murid} di {lokasi}</textarea>
       <div style="font-size:0.7rem;color:#666;margin-top:4px">Placeholder: {nama_tutor}, {nama_murid}, {lokasi}, {jam:menit}</div>
       <div style="margin:2px 0 8px;"><span class="target-btn">Pratinjau</span><span class="target-btn">Kembalikan default</span></div>
-      <div class="label">Template Pengingat Saat Sesi Selesai</div>
+      <div class="label" style="font-weight:bold">2. Template Pengingat Saat Sesi Selesai</div>
       <textarea class="input" rows="2">halo kak {nama_tutor}, setelah selesai sesi, jangan lupa absen sesuai format</textarea>
       <div style="font-size:0.7rem;color:#666;margin-top:4px">Placeholder: {nama_tutor}</div>
       <div style="margin:2px 0 8px;"><span class="target-btn">Pratinjau</span><span class="target-btn">Kembalikan default</span></div>
-      <div class="label">Template Tagihan</div>
+      <div class="label" style="font-weight:bold">3. Template Tagihan</div>
       <textarea class="input" rows="3">halo kak, tagihan les {nama_murid} periode {tanggal_awal} sampai {tanggal_akhir} sebesar {total} sudah terbit. Nomor tagihan: {nomor_invoice}. Terima kasih.</textarea>
       <div style="font-size:0.7rem;color:#666;margin-top:4px">Placeholder: {nama_murid}, {nomor_invoice}, {tanggal_awal}, {tanggal_akhir}, {total}</div>
       <div style="margin:2px 0 8px;"><span class="target-btn">Pratinjau</span><span class="target-btn">Kembalikan default</span></div>
-      <div class="label">Template Konfirmasi Pembayaran Murid</div>
+      <div class="label" style="font-weight:bold">4. Template Konfirmasi Pembayaran Murid</div>
       <textarea class="input" rows="4">halo kak, pembayaran tagihan {nama_murid} nomor {nomor_invoice} sebesar {nominal} sudah kami terima pada {tanggal_bayar}. Sisa tagihan: {sisa_tagihan}. Terima kasih.</textarea>
       <div style="font-size:0.7rem;color:#666;margin-top:4px">Placeholder: {nama_murid}, {nomor_invoice}, {nominal}, {tanggal_bayar}, {sisa_tagihan}</div>
       <div style="margin:2px 0 8px;"><span class="target-btn">Pratinjau</span><span class="target-btn">Kembalikan default</span></div>
-      <div class="label">Template Konfirmasi Honor Tutor</div>
+      <div class="label" style="font-weight:bold">5. Template Konfirmasi Honor Tutor</div>
       <textarea class="input" rows="4">halo kak {nama_tutor}, honor mengajar {jumlah_sesi} sesi periode {tanggal_awal} sampai {tanggal_akhir} sebesar {total} sudah kami bayarkan pada {tanggal_bayar}. Terima kasih.</textarea>
       <div style="font-size:0.7rem;color:#666;margin-top:4px">Placeholder: {nama_tutor}, {jumlah_sesi}, {tanggal_awal}, {tanggal_akhir}, {total}, {tanggal_bayar}</div>
       <div style="margin:2px 0 8px;"><span class="target-btn">Pratinjau</span><span class="target-btn">Kembalikan default</span></div>
       <p style="font-size:0.7rem;color:#666">Template tidak boleh kosong. Perubahan berlaku untuk pesan yang belum dikirim; aplikasi tidak pernah mengirim WhatsApp otomatis.</p>
-    </div>
-    <div class="navbar"><div class="nav-item">Dashboard</div><div class="nav-item">Murid</div><div class="nav-item">Tutor</div><div class="nav-item">Jadwal</div><div class="nav-item">Keuangan</div></div>
-  </div>
-</div>
-<!-- ===== MENU OVERFLOW ===== -->
-<div class="screen-card">
-  <div class="screen-name">Menu Overflow (titik tiga kanan atas)</div>
-  <div class="phone">
-    <header-bar><span>Menu</span><div class="overflow">&#8942;</div></header-bar>
-    <div class="phone-screen">
-      <div class="list-item"><div>Mata Pelajaran</div><span class="target-btn" onclick="goto('mata-pelajaran')">Buka</span></div>
-      <div class="list-item"><div>Pesan WhatsApp</div><span class="target-btn" onclick="goto('pesan-whatsapp')">Buka</span></div>
-      <div class="list-item"><div>Export-Import Data</div><span class="target-btn" onclick="goto('export-import')">Buka</span></div>
-      <div class="list-item"><div>Pengaturan</div><span class="target-btn" onclick="goto('pengaturan')">Buka</span></div>
     </div>
     <div class="navbar"><div class="nav-item">Dashboard</div><div class="nav-item">Murid</div><div class="nav-item">Tutor</div><div class="nav-item">Jadwal</div><div class="nav-item">Keuangan</div></div>
   </div>
@@ -670,6 +685,47 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
   </div>
 </div>
 </div>
-<script>function goto(id){ location.hash = id; }</script>
+<script>
+function goto(id){ location.hash = id; }
+
+function closeDropdowns(){
+  document.querySelectorAll('.dropdown-overlay').forEach(function(el){
+    el.style.display = 'none';
+  });
+}
+
+(function(){
+  var ddHtml =
+    '<div class="dropdown-overlay">' +
+    '  <button class="dropdown-item" onclick="goto(\'mata-pelajaran\'); closeDropdowns()">Mata Pelajaran</button>' +
+    '  <button class="dropdown-item" onclick="goto(\'pesan-whatsapp\'); closeDropdowns()">Pesan WhatsApp</button>' +
+    '  <div class="dropdown-divider"></div>' +
+    '  <button class="dropdown-item" onclick="goto(\'export-import\'); closeDropdowns()">Export-Import Data</button>' +
+    '  <button class="dropdown-item" onclick="goto(\'pengaturan\'); closeDropdowns()">Pengaturan</button>' +
+    '</div>';
+
+  // Suntikkan dropdown ke setiap layar ponsel (tepat di bawah header-bar)
+  document.querySelectorAll('.phone').forEach(function(phone){
+    var header = phone.querySelector('header-bar');
+    if (header && !phone.querySelector('.dropdown-overlay')){
+      header.insertAdjacentHTML('afterend', ddHtml);
+    }
+  });
+
+  // Toggle dropdown saat klik titik tiga
+  document.querySelectorAll('.overflow').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      var phone = this.closest('.phone');
+      var dd = phone ? phone.querySelector('.dropdown-overlay') : null;
+      closeDropdowns();
+      if (dd) dd.style.display = (dd.style.display === 'block') ? 'none' : 'block';
+    });
+  });
+
+  // Tutup dropdown saat klik di luar
+  document.addEventListener('click', closeDropdowns);
+})();
+</script>
 </body>
 </html>
