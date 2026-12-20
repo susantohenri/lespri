@@ -104,7 +104,7 @@ Saat ini `README.md` (bagian 8.4 dan 9) menyatakan transaksi **tidak memiliki ak
 
 > Record periode tertutup dapat dipindahkan ke arsip melalui alur **Tutup & Arsip Periode** setelah lolos syarat closure; bukan aksi hapus manual dan bukan soft delete.
 
-Belum ada dokumen yang diubah untuk usulan ini. Kalau setuju dengan model **bundle periode tertutup + file arsip CSV/checksum**, keputusan tersebut perlu dituliskan ke `README.md` (6.10 Export-Import Data, 6.12 Reset Data, 8.4 Hapus Data, 9 Model Data), `TEST_CASES.md`, `FAQ.md`, `PAIN_POINTS.md` (bila relevan), dan `wireframe.html`.
+Belum ada dokumen yang diubah untuk usulan ini. Kalau setuju dengan model **bundle periode tertutup + file arsip CSV/checksum**, keputusan tersebut perlu dituliskan ke `README.md` (6.10 Export-Import Data, 6.12 Reset Data, 8.4 Hapus Data, 9 Model Data), `TEST_CASES.md`, `FAQ.md`, dan `wireframe.html`.
 
 ---
 
@@ -420,5 +420,4 @@ Bagian ini merangkum fitur yang sudah disebut di [README.md](README.md) tetapi d
 - [README.md](README.md) — acuan utama rencana produk.
 - [FAQ.md](FAQ.md) — Pusat Bantuan pengguna.
 - [TEST_CASES.md](TEST_CASES.md) — test case, risiko, dan wayout.
-- [PAIN_POINTS.md](PAIN_POINTS.md) — daftar pain point pengelola.
 - [wireframe.html](wireframe.html) — wireframe low-fidelity.

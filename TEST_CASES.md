@@ -966,6 +966,5 @@ Jalankan setiap rilis:
 ## 10. Dokumen Terkait
 
 - [README.md](README.md)
-- [PAIN_POINTS.md](PAIN_POINTS.md)
 - [FAQ.md](FAQ.md)
 - [wireframe.html](wireframe.html)

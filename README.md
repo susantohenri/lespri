@@ -140,10 +140,12 @@ Menu **Keuangan** adalah menu kelima pada navigasi bawah dan berisi tiga submenu
 
 1. **Aksi cepat (paling atas):** buat jadwal, tambah murid, catat pembayaran, bayar honor tutor, export backup.
 2. **Jadwal hari ini:** daftar jadwal **Aktif** yang hari polanya sama dengan hari ini (jam, murid, **nama tutor**, mapel, status) dengan aksi langsung untuk mengisi presensi setelah sesi berakhir, menonaktifkan jadwal, atau tombol **Kirim pengingat WA**. Jadwal hari ini dihitung dari pola `hari` + jam, bukan dari kolom tanggal. Nama tutor wajib tampil pada setiap baris (misalnya **Belum ada tutor** bila kosong). Tombol ini membuka WhatsApp tutor dengan pesan pengingat siap kirim bila notifikasi otomatis terlewat atau tertutup.
-3. **Perlu ditindaklanjuti:** tiga angka ringkas yang masing-masing menaut ke daftar kerjanya:
+3. **Perlu ditindaklanjuti:** lima angka ringkas yang masing-masing menaut ke daftar kerjanya:
    - Sesi terlaksana (record `Presensi`) yang belum ditagihkan → buat tagihan.
    - Tagihan belum lunas (total piutang) → catat pembayaran / kirim tagihan.
    - Honor tutor terutang (record `Presensi` yang belum dibayar honor-nya) → bayar honor.
+   - Jadwal Aktif yang belum memiliki tutor → atur tutor.
+   - Murid Aktif yang belum memiliki jadwal → buat jadwal.
 4. **Peringatan dasar:** setiap peringatan memiliki CTA yang dapat diklik:
    - Kemunculan terjadwal (dihitung dari pola `hari` + jam) yang sudah lewat lebih dari 3 hari sejak `created_at` jadwal dan belum memiliki presensi pada tanggal kemunculan itu, sementara jadwal masih **Aktif** (belum diisi presensi atau belum dinonaktifkan) → CTA **Lihat jadwal** membuka daftar jadwal terfilter.
    - Backup terakhir lebih dari 7 hari → CTA **Export backup** membuka layar Export-Import Data.
@@ -1254,7 +1256,6 @@ util/        format tanggal, format rupiah, validasi, id generator
 - [FAQ.md](FAQ.md) — Pusat Bantuan pengguna dan sumber jawaban fitur **Bantuan**.
 - [TEST_CASES.md](TEST_CASES.md) — test case, risiko, dan wayout.
 - [FITUR_DISKUSI.md](FITUR_DISKUSI.md) — fitur dan usulan yang masih perlu didiskusikan (arsip periode, saran Import Excel AI, dan keputusan terbuka).
-- [PAIN_POINTS.md](PAIN_POINTS.md) — daftar pain point pengelola.
 - [wireframe.html](wireframe.html) — wireframe low-fidelity.
 
 ---

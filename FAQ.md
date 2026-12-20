@@ -117,11 +117,13 @@ Buat jadwal, tambah murid, catat pembayaran, bayar honor tutor, dan export backu
 
 Dari **pola `hari` + jam** jadwal berstatus **Aktif**, bukan dari kolom tanggal. Jadwal pola hari ini tampil dengan jam, murid, nama tutor (atau **Belum ada tutor**), mapel, dan status.
 
-### 3.4 Apa arti tiga angka di "Perlu Ditindaklanjuti"?
+### 3.4 Apa arti angka di "Perlu Ditindaklanjuti"?
 
 - **Sesi belum ditagih** → record Presensi (sesi terlaksana) yang belum masuk tagihan.
 - **Tagihan belum lunas** → total piutang murid.
 - **Honor terutang** → record Presensi yang belum dibayar honor-nya.
+- **Jadwal Aktif tanpa tutor** → jadwal yang perlu diisi tutornya.
+- **Murid Aktif tanpa jadwal** → murid yang perlu dibuat jadwalnya.
 
 Masing-masing menaut ke daftar kerjanya.
 
