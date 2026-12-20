@@ -13,8 +13,9 @@ h1 { font-size: 1.5rem; margin-bottom: 20px; text-align: center; }
 .screen-card { background: #fff; border: 1px solid #ccc; border-radius: 8px; padding: 12px 8px 16px; display: flex; flex-direction: column; align-items: center; }
 .screen-name { font-weight: bold; text-align: center; margin-bottom: 8px; font-size: 0.9rem; color: #333; }
 .phone { width: 320px; height: 568px; border: 4px solid #333; border-radius: 24px; background: #e0e0e0; position: relative; overflow: hidden; display: flex; flex-direction: column; }
-.phone-screen { flex: 1; overflow-y: auto; padding: 16px; font-size: 0.85rem; }
-.navbar { position: absolute; bottom: 0; left: 0; right: 0; height: 56px; border-top: 1px solid #999; background: #fff; display: flex; justify-content: space-around; align-items: center; font-size: 0.7rem; }
+.phone-screen { flex: 1; min-height: 0; overflow-y: auto; padding: 16px; font-size: 0.85rem; }
+.navbar { position: static; flex-shrink: 0; height: 56px; border-top: 1px solid #999; background: #fff; display: flex; justify-content: space-around; align-items: center; font-size: 0.7rem; }
+.phone:has(.fab) .phone-screen { padding-bottom: 76px; }
 .nav-item { text-align: center; flex: 1; padding-top: 4px; }
 .nav-dot { width: 6px; height: 6px; border-radius: 50%; background: #666; margin: 4px auto 0; }
 .overflow { position: absolute; top: 8px; right: 8px; font-size: 1.4rem; }
@@ -32,7 +33,7 @@ h1 { font-size: 1.5rem; margin-bottom: 20px; text-align: center; }
 .link { color: #0066cc; text-decoration: none; font-size: 0.8rem; }
 .target-btn { background: #eee; border: 1px solid #999; padding: 6px 10px; border-radius: 4px; font-size: 0.75rem; cursor: pointer; margin: 2px; display: inline-block; }
 .target-btn:hover { background: #ddd; }
-header-bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; border-bottom: 1px solid #999; background: #fff; font-size: 0.85rem; font-weight: bold; }
+header-bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; border-bottom: 1px solid #999; background: #fff; font-size: 0.85rem; font-weight: bold; flex-shrink: 0; }
 .fab { position: absolute; bottom: 72px; right: 16px; width: 44px; height: 44px; border-radius: 50%; border: 2px solid #333; background: #fff; font-size: 1.5rem; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .overflow { cursor: pointer; }
 /* Dropdown overflow menu (titik tiga kanan atas) */
@@ -62,6 +63,25 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
 }
 .dropdown-item:hover { background: #f4f4f4; }
 .dropdown-divider { height: 1px; background: #ddd; margin: 5px 0; }
+/* Tanya jawab bantuan */
+.chat-row { display: flex; margin: 6px 0; }
+.chat-row.user { justify-content: flex-end; }
+.chat-bubble {
+  max-width: 84%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+.chat-user { background: #333; color: #fff; border-bottom-right-radius: 2px; }
+.chat-reply { background: #fff; border: 1px solid #999; border-bottom-left-radius: 2px; }
+.chat-source { display: block; margin-top: 6px; font-size: 0.65rem; color: #555; }
+.chat-actions { display: flex; gap: 6px; margin-top: 10px; }
+.chat-input-row { display: flex; gap: 6px; margin-top: 10px; }
+.chat-input-row .input { margin: 0; flex: 1; }
+.chip { display: inline-block; padding: 5px 8px; border: 1px solid #999; border-radius: 12px; background: #fff; font-size: 0.7rem; margin: 3px 3px 0 0; cursor: pointer; }
+.chip:hover { background: #eee; }
+.screen-card { scroll-margin-top: 12px; }
 </style>
 </head>
 <body>
@@ -69,7 +89,7 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
 <p class="subtitle">Aplikasi Android offline-first untuk pengelola les privat / bimbel rumahan</p>
 <div class="grid">
 <!-- ===== DASHBOARD ===== -->
-<div class="screen-card">
+<div class="screen-card" id="dashboard">
   <div class="screen-name">Dashboard</div>
   <div class="phone">
     <header-bar><span>Dashboard</span><div class="overflow">&#8942;</div></header-bar>
@@ -95,13 +115,13 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
       </div>
       <div class="section-title">Perlu Ditindaklanjuti</div>
       <div class="card">
-        <div class="list-item"><div>Sesi belum ditagih</div><span class="target-btn" onclick="goto('buat-tagihan')">Buat Tagihan</span></div>
+        <div class="list-item"><div>Presensi belum ditagih</div><span class="target-btn" onclick="goto('buat-tagihan')">Buat Tagihan</span></div>
         <div class="list-item"><div>Tagihan belum lunas</div><span class="target-btn" onclick="goto('tagihan-murid')">Tagihan Murid</span></div>
-        <div class="list-item"><div>Honor tutor terutang</div><span class="target-btn" onclick="goto('honor-tutor')">Bayar Honor</span></div>
+        <div class="list-item"><div>Honor tutor terutang (Presensi belum dibayar)</div><span class="target-btn" onclick="goto('honor-tutor')">Bayar Honor</span></div>
       </div>
       <div class="section-title">Peringatan Dasar</div>
       <div class="card">
-        <div class="list-item"><div>Jadwal lewat &gt;3 hari, aktif, belum presensi</div><span class="target-btn" onclick="goto('jadwal')">Lihat Jadwal</span></div>
+        <div class="list-item"><div>Kemunculan jadwal lewat &gt;3 hari (dihitung dari pola), aktif, belum Presensi</div><span class="target-btn" onclick="goto('jadwal')">Lihat Jadwal</span></div>
         <div class="list-item"><div>Backup terakhir &gt;7 hari</div><span class="target-btn" onclick="goto('export-import')">Export Backup</span></div>
       </div>
       <div class="empty">Belum ada data? <br><span class="target-btn" onclick="goto('import-excel-onboarding')">Impor dari Spreadsheet</span></div>
@@ -113,7 +133,7 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
   </div>
 </div>
 <!-- ===== MURID LIST ===== -->
-<div class="screen-card">
+<div class="screen-card" id="murid">
   <div class="screen-name">Murid - Daftar</div>
   <div class="phone">
     <header-bar><span>Murid</span><div class="overflow">&#8942;</div></header-bar>
@@ -149,10 +169,14 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
       <div class="label">Catatan</div>
       <div class="card">Perlu perhatian khusus pada matematika. Sukses dalam bahasa Inggris.</div>
       <div class="section-title">Jadwal &amp; Riwayat Pertemuan</div>
-      <div class="list-item"><div>Senin 15 Juni, 08:00-09:00</div><div class="badge">Terlaksana</div></div>
-      <div class="list-item"><div>Rabu 17 Juni, 10:00-11:00</div><div class="badge">Mendatang</div></div>
+      <div class="list-item"><div>Pola Senin 08:00-09:00 • Pak Budi</div><div class="badge">Jadwal Aktif</div></div>
+      <div class="list-item"><div>Senin 15 Juni, 08:00-09:00 (Presensi)</div><div class="badge">Terlaksana</div></div>
+      <div class="list-item"><div>Rabu 17 Juni, 10:00-11:00 (kemunculan dihitung)</div><div class="badge">Mendatang</div></div>
+      <p style="font-size:0.65rem;color:#777;margin:4px 0">Jadwal berupa pola rutin mingguan (hari + jam) tanpa tanggal tersimpan; riwayat pertemuan berasal dari record Presensi.</p>
       <div class="section-title">Tagihan &amp; Pembayaran</div>
       <div class="list-item"><div>INV-2026-0001</div><div class="badge">Sebagian</div></div>
+      <div class="list-item"><div>18 Juni 2026 &bull; Pembayaran</div><div>Rp 200.000</div></div>
+      <div class="list-item"><div><b>Selisih bayar</b></div><div style="color:#b00">&minus;Rp 250.000 (kurang bayar)</div></div>
       <div style="display:flex; gap:6px; margin-top:12px;">
         <span class="target-btn" onclick="goto('jadwal')">Buat Jadwal</span>
         <span class="target-btn" onclick="goto('buat-tagihan')">Buat Tagihan</span>
@@ -184,7 +208,7 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
   </div>
 </div>
 <!-- ===== TUTOR LIST ===== -->
-<div class="screen-card">
+<div class="screen-card" id="tutor">
   <div class="screen-name">Tutor - Daftar</div>
   <div class="phone">
     <header-bar><span>Tutor</span><div class="overflow">&#8942;</div></header-bar>
@@ -225,19 +249,20 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
       <div class="section-title">Jadwal Cocok diAssign</div>
       <div class="card">
         <div class="list-item">
-          <div><div><b>Senin 15 Juni, 08:00-09:00</b></div><div style="font-size:0.75rem">Andi • Matematika • SD • Jl. Merdeka No. 10</div><div style="font-size:0.7rem;color:#666">Kompeten • Slot tersedia • Tidak bentrok • Domisili cocok (+20)</div></div>
+          <div><div><b>Pola Senin 08:00-09:00</b> <span style="font-size:0.7rem;color:#666">(berikutnya 15 Juni)</span></div><div style="font-size:0.75rem">Andi • Matematika • SD • Jl. Merdeka No. 10</div><div style="font-size:0.7rem;color:#666">Kompeten • Slot tersedia • Tidak bentrok • Domisili cocok (+20)</div></div>
           <span class="target-btn" onclick="goto('jadwal')">Assign</span>
         </div>
         <div class="list-item">
-          <div><div><b>Selasa 16 Juni, 10:00-11:00</b></div><div style="font-size:0.75rem">Siti • Bahasa Inggris • SMP • Jl. Melati No. 3</div><div style="font-size:0.7rem;color:#666">Kompeten • Slot tersedia • Tidak bentrok • Domisili belum terverifikasi (+0)</div></div>
+          <div><div><b>Pola Selasa 10:00-11:00</b> <span style="font-size:0.7rem;color:#666">(berikutnya 16 Juni)</span></div><div style="font-size:0.75rem">Siti • Bahasa Inggris • SMP • Jl. Melati No. 3</div><div style="font-size:0.7rem;color:#666">Kompeten • Slot tersedia • Tidak bentrok • Domisili belum terverifikasi (+0)</div></div>
           <span class="target-btn" onclick="goto('jadwal')">Assign</span>
         </div>
         <div class="empty" style="padding:12px 0">Tidak ada jadwal yang cocok diassign</div>
       </div>
       <div class="section-title">Jadwal Mendatang</div>
-      <div class="list-item"><div>Senin 15 Juni 08:00-09:00 • Andi • Matematika</div></div>
+      <div class="list-item"><div>Pola Senin 08:00-09:00 • Andi • Matematika • berikutnya 15 Juni</div></div>
       <div class="section-title">Riwayat Honor</div>
-      <div class="list-item"><div>10 Juni 2026</div><div>Rp 150.000</div></div>
+      <div class="list-item"><div>10 Juni 2026 &bull; 2 sesi &bull; honor Rp 350.000</div><div>Dibayar Rp 300.000</div></div>
+      <div class="list-item"><div><b>Selisih bayar</b></div><div style="color:#b00">&minus;Rp 50.000 (kurang bayar)</div></div>
       <div style="margin-top:12px;">
         <span class="target-btn" onclick="goto('honor-tutor')">Bayar Honor</span>
       </div>
@@ -246,8 +271,8 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
   </div>
 </div>
 <!-- ===== JADWAL LIST ===== -->
-<div class="screen-card">
-  <div class="screen-name">Jadwal - Agenda/DAftar</div>
+<div class="screen-card" id="jadwal">
+  <div class="screen-name">Jadwal - Agenda/Daftar</div>
   <div class="phone">
     <header-bar><span>Jadwal</span><div class="overflow">&#8942;</div></header-bar>
     <div class="phone-screen">
@@ -258,15 +283,16 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
       </div>
       <div class="label">Filter</div>
       <div style="display:flex; gap:4px;">
-        <span class="target-btn" style="width:70px">Tanggal</span>
+        <span class="target-btn" style="width:70px">Hari</span>
         <span class="target-btn" style="width:70px">Tutor</span>
         <span class="target-btn" style="width:70px">Murid</span>
         <span class="target-btn" style="width:70px">Mapel</span>
         <span class="target-btn" style="width:70px">Status</span>
       </div>
-      <div class="list-item"><div><b>Senin 15 Juni</b><div style="font-size:0.75rem">08:00-09:00 • Andi • Matematika • Pak Budi</div></div><div class="badge">Aktif</div></div>
-      <div class="list-item"><div><b>Selasa 16 Juni</b><div style="font-size:0.75rem">10:00-11:00 • Siti • Bahasa Inggris • Belum ada tutor</div></div><div class="badge">Aktif</div></div>
-      <div class="list-item"><div><b>Rabu 17 Juni</b><div style="font-size:0.75rem">14:00-15:00 • Budi • Fisika • Pak Joko</div></div><div class="badge">Nonaktif</div></div>
+      <p style="font-size:0.65rem;color:#777;margin:4px 0 2px">Agenda harian, tampilan mingguan, dan daftar dihitung dari pola rutin mingguan (<b>hari + jam</b>). Tidak ada filter tanggal tersimpan dan Jadwal tidak memiliki field Tanggal; tanggal kemunculan hanya dicatat di Presensi.</p>
+      <div class="list-item"><div><b>Senin • 08:00-09:00</b><div style="font-size:0.75rem">Pola mingguan • Andi • Matematika • Pak Budi</div></div><div class="badge">Aktif</div></div>
+      <div class="list-item"><div><b>Selasa • 10:00-11:00</b><div style="font-size:0.75rem">Pola mingguan • Siti • Bahasa Inggris • Belum ada tutor</div></div><div class="badge">Aktif</div></div>
+      <div class="list-item"><div><b>Rabu • 14:00-15:00</b><div style="font-size:0.75rem">Pola mingguan • Budi • Fisika • Pak Joko</div></div><div class="badge">Nonaktif</div></div>
       <div class="empty" style="padding:20px 0">Belum ada jadwal</div>
     </div>
     <div class="navbar"><div class="nav-item">Dashboard</div><div class="nav-item">Murid</div><div class="nav-item">Tutor</div><div class="nav-item"><div class="nav-dot"></div>Jadwal</div><div class="nav-item">Keuangan</div></div>
@@ -280,9 +306,10 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
     <header-bar><span>Detail Jadwal</span><div class="overflow">&#8942;</div></header-bar>
     <div class="phone-screen">
       <div class="card">
-        <div style="font-weight:bold">Senin 15 Juni, 08:00-09:00</div>
+        <div style="font-weight:bold">Pola Senin • 08:00-09:00</div>
         <div style="font-size:0.75rem;color:#666">Andi • Matematika • SD • Pak Budi</div>
         <div style="font-size:0.75rem;color:#666">Jl. Merdeka No. 10 • Tarif: Rp 200.000 • Honor: Rp 150.000</div>
+        <div style="font-size:0.7rem;color:#666;margin-top:4px">Kemunculan berikutnya: Senin, 15 Juni 2026 (dihitung dari pola)</div>
       </div>
       <div class="section-title">Aksi</div>
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -293,29 +320,31 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
         <span class="target-btn" onclick="goto('dashboard')">Kirim Pengingat WA</span>
       </div>
       <div class="section-title">Catatan Pertemuan</div>
-      <div class="card">Belum ada catatan. Isi setelah presensi tercatat.</div>
-      <p style="font-size:0.7rem;color:#666;margin-top:8px">Presensi hanya bisa diisi setelah sesi berakhir.</p>
+      <div class="card">Belum ada catatan. Catatan disimpan pada Presensi setelah kemunculan sesi terselenggara.</div>
+      <p style="font-size:0.7rem;color:#666;margin-top:8px">Presensi hanya bisa diisi setelah kemunculan sesi berakhir. Mengubah jadwal = reschedule untuk kemunculan berikutnya; tidak ada pembatalan satu kemunculan atau jadwal ad-hoc/one-off.</p>
     </div>
     <div class="navbar"><div class="nav-item">Dashboard</div><div class="nav-item">Murid</div><div class="nav-item">Tutor</div><div class="nav-item"><div class="nav-dot"></div>Jadwal</div><div class="nav-item">Keuangan</div></div>
   </div>
 </div>
 <!-- ===== TAMBAH JADWAL ===== -->
-<div class="screen-card">
+<div class="screen-card" id="edit-jadwal">
   <div class="screen-name">Jadwal - Tambah/Ubah</div>
   <div class="phone">
     <header-bar><span>Buat Jadwal</span><div class="overflow">&#8942;</div></header-bar>
     <div class="phone-screen">
       <div class="label">Murid *</div><select class="input"><option>Pilih murid</option><option>Andi Saputra</option></select>
       <div class="label">Mata Pelajaran *</div><div style="display:flex; gap:4px;"><select class="input" style="flex:1"><option>Pilih mapel</option></select><span class="target-btn" style="width:70px">+ Mapel</span></div>
-      <div class="label">Tanggal * (pilih hari)</div>
+      <div class="label">Hari *</div>
       <div style="display:flex; gap:4px; flex-wrap:wrap;">
-        <span class="target-btn" style="background:#333;color:#fff;border-color:#333">Sen, 15 Jun</span>
-        <span class="target-btn">Sel, 16 Jun</span>
-        <span class="target-btn">Rab, 17 Jun</span>
-        <span class="target-btn">Kam, 18 Jun</span>
-        <span class="target-btn">Jum, 19 Jun</span>
+        <span class="target-btn" style="background:#333;color:#fff;border-color:#333">Senin</span>
+        <span class="target-btn">Selasa</span>
+        <span class="target-btn">Rabu</span>
+        <span class="target-btn">Kamis</span>
+        <span class="target-btn">Jumat</span>
+        <span class="target-btn">Sabtu</span>
+        <span class="target-btn">Minggu</span>
       </div>
-      <div style="font-size:0.7rem;color:#666;margin-top:4px">Terpilih: <b>Senin, 15 Juni 2026</b>. Pilih hari, bukan input tanggal mentah; tanggal konkret tetap disimpan (ISO 8601) untuk tagihan dan pengingat.</div>
+      <div style="font-size:0.7rem;color:#666;margin-top:4px">Terpilih: <b>Senin</b>. Jadwal adalah pola rutin mingguan (hari + jam). Tidak ada field Tanggal, tanggal mulai/akhir, frekuensi, atau jadwal one-off/ad-hoc; tanggal sesi dicatat otomatis di Presensi.</div>
       <div class="label">Jam Mulai *</div><input class="input" type="time">
       <div class="label">Jam Selesai *</div><input class="input" type="time">
       <div class="label">Tutor</div><select class="input"><option>Pilih tutor (opsional)</option><option>Pak Budi</option><option class="btn-disabled">Pak Budi - Tidak tersedia pada waktu ini</option></select>
@@ -333,20 +362,22 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
   </div>
 </div>
 <!-- ===== PRESENSI ===== -->
-<div class="screen-card">
+<div class="screen-card" id="presensi">
   <div class="screen-name">Presensi &amp; Catatan Pertemuan</div>
   <div class="phone">
     <header-bar><span>Isi Presensi</span><div class="overflow">&#8942;</div></header-bar>
     <div class="phone-screen">
       <div class="card">
         <div style="font-weight:bold">Senin 15 Juni, 08:00-09:00</div>
-        <div style="font-size:0.75rem;color:#666">Andi • Matematika • Pak Budi • Rumah murid</div>
+        <div style="font-size:0.75rem;color:#666">Andi • Matematika • Pak Budi • Jl. Merdeka No. 10</div>
+        <div style="font-size:0.75rem;color:#666">Snapshot: tarif murid Rp 200.000 • honor tutor Rp 150.000</div>
       </div>
+      <div class="label">Tanggal Sesi (otomatis, unik bersama jadwal)</div><input class="input" value="Senin, 15 Juni 2026" readonly>
       <div class="label">Jam Mulai Aktual</div><input class="input" type="time" placeholder="08:00">
       <div class="label">Jam Selesai Aktual</div><input class="input" type="time" placeholder="09:00">
       <div class="label">Catatan</div>
       <textarea class="input" rows="3" placeholder="Contoh: materi/topik, PR/tugas, evaluasi belajar"></textarea>
-      <p style="font-size:0.7rem;color:#666;margin-top:8px">Satu Catatan bebas, hanya diisi setelah sesi berakhir dan hanya untuk sesi yang terselenggara.</p>
+      <p style="font-size:0.7rem;color:#666;margin-top:8px">Satu Catatan bebas, hanya diisi setelah kemunculan sesi berakhir dan hanya untuk sesi yang terselenggara. Snapshot murid, mapel, tutor, tarif, dan honor diambil dari jadwal saat Presensi disimpan; edit jadwal setelahnya hanya berlaku untuk kemunculan berikutnya. Jika salah input, Presensi dapat diubah/dihapus selama belum masuk tagihan dan belum dibayar honor.</p>
       <div style="margin-top:20px;">
         <span class="target-btn" style="background:#fff;border:1px solid #333">Batal</span>
         <span class="target-btn" style="background:#333;color:#fff">Simpan Presensi</span>
@@ -355,16 +386,42 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
     <div class="navbar"><div class="nav-item">Dashboard</div><div class="nav-item">Murid</div><div class="nav-item">Tutor</div><div class="nav-item"><div class="nav-dot"></div>Jadwal</div><div class="nav-item">Keuangan</div></div>
   </div>
 </div>
-<!-- ===== BUAT TAGIHAN ===== -->
+<!-- ===== KOREKSI PRESENSI ===== -->
 <div class="screen-card">
+  <div class="screen-name">Presensi - Koreksi / Hapus</div>
+  <div class="phone">
+    <header-bar><span>Koreksi Presensi</span><div class="overflow">&#8942;</div></header-bar>
+    <div class="phone-screen">
+      <div class="card">
+        <div style="font-weight:bold">Senin 15 Juni, 08:00-09:00</div>
+        <div style="font-size:0.75rem;color:#666">Andi &bull; Matematika &bull; Pak Budi</div>
+        <div style="font-size:0.72rem;color:#8a4b00;margin-top:6px">Tersedia selama Presensi belum masuk tagihan dan belum dibayar honor. Setelah dirujuk tagihan atau honor, Presensi terkunci.</div>
+      </div>
+      <div class="label">Jam Mulai Aktual</div><input class="input" type="time" value="08:00">
+      <div class="label">Jam Selesai Aktual</div><input class="input" type="time" value="09:00">
+      <div class="label">Catatan</div>
+      <textarea class="input" rows="3" placeholder="Contoh: materi/topik, PR/tugas, evaluasi belajar"></textarea>
+      <p style="font-size:0.7rem;color:#666;margin-top:8px">Ubah hanya jam aktual dan Catatan; snapshot murid, mapel, tutor, tarif, dan honor tidak berubah. <b>Hapus Presensi</b> adalah koreksi salah input, bukan pembatalan sesi: record dihapus dan kemunculan dapat diisi ulang dengan data yang benar. Tidak ada status batal/tidak hadir.</p>
+      <div style="margin-top:20px;display:flex;gap:6px;flex-wrap:wrap;">
+        <span class="target-btn" style="background:#fff;border:1px solid #333">Batal</span>
+        <span class="target-btn" style="background:#333;color:#fff">Simpan Perubahan</span>
+        <span class="target-btn" style="background:#fff;border:1px solid #b00;color:#b00">Hapus Presensi</span>
+      </div>
+      <p style="font-size:0.7rem;color:#666;margin-top:8px">Jika Presensi sudah masuk tagihan atau dibayar honor, tombol Ubah/Hapus tidak tersedia. Wayout: <b>pembayaran koreksi</b> untuk sisi tagihan atau penyelesaian manual honor; jangan hapus transaksi.</p>
+    </div>
+    <div class="navbar"><div class="nav-item">Dashboard</div><div class="nav-item">Murid</div><div class="nav-item">Tutor</div><div class="nav-item"><div class="nav-dot"></div>Jadwal</div><div class="nav-item">Keuangan</div></div>
+  </div>
+</div>
+<!-- ===== BUAT TAGIHAN ===== -->
+<div class="screen-card" id="buat-tagihan">
   <div class="screen-name">Keuangan - Buat Tagihan</div>
   <div class="phone">
     <header-bar><span>Buat Tagihan</span><div class="overflow">&#8942;</div></header-bar>
     <div class="phone-screen">
       <div class="label">Murid *</div><select class="input"><option>Pilih murid</option><option>Andi Saputra</option></select>
-      <div class="label">Filter Sejak (opsional)</div><input class="input" type="date">
-      <div class="label">Filter Sampai (opsional)</div><input class="input" type="date">
-      <div class="section-title">Sesi Terlaksana Belum Ditagih</div>
+      <div class="label">Filter Sejak — tanggal sesi (opsional)</div><input class="input" type="date">
+      <div class="label">Filter Sampai — tanggal sesi (opsional)</div><input class="input" type="date">
+      <div class="section-title">Presensi Terlaksana Belum Ditagih</div>
       <div class="list-item"><div><div style="font-weight:bold">Senin 15 Juni</div><div style="font-size:0.75rem">Matematika • Pak Budi • Rp 200.000</div></div><input type="checkbox" class="checkbox"></div>
       <div class="list-item"><div><div style="font-weight:bold">Rabu 17 Juni</div><div style="font-size:0.75rem">Fisika • Pak Joko • Rp 250.000</div></div><input type="checkbox" class="checkbox"></div>
       <div style="font-weight:bold;margin-top:12px">Subtotal: Rp 450.000</div>
@@ -374,13 +431,13 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
         <span class="target-btn" style="background:#fff;border:1px solid #333">Batal</span>
         <span class="target-btn" style="background:#333;color:#fff">Terbitkan Tagihan</span>
       </div>
-      <p style="font-size:0.7rem;color:#666;margin-top:8px">Hanya sesi yang memiliki presensi dapat ditagihkan. Satu jadwal hanya masuk satu tagihan.</p>
+      <p style="font-size:0.7rem;color:#666;margin-top:8px">Hanya record Presensi (sesi terselenggara) yang dapat ditagihkan; filter memakai `Presensi.tanggal`. Satu Presensi hanya masuk satu tagihan; kemunculan berbeda pada jadwal yang sama ditagih terpisah. Subtotal memakai snapshot tarif murid pada Presensi.</p>
     </div>
     <div class="navbar"><div class="nav-item">Dashboard</div><div class="nav-item">Murid</div><div class="nav-item">Tutor</div><div class="nav-item">Jadwal</div><div class="nav-item"><div class="nav-dot"></div>Keuangan</div></div>
   </div>
 </div>
 <!-- ===== TAGIHAN MURID ===== -->
-<div class="screen-card">
+<div class="screen-card" id="tagihan-murid">
   <div class="screen-name">Keuangan - Tagihan Murid</div>
   <div class="phone">
     <header-bar><span>Tagihan Murid</span><div class="overflow">&#8942;</div></header-bar>
@@ -411,6 +468,7 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
       <div class="list-item"><div>Rabu 17 Juni • Fisika • Pak Joko</div><div>Rp 250.000</div></div>
       <div class="section-title">Riwayat Pembayaran</div>
       <div class="list-item"><div>18 Juni 2026</div><div>Rp 200.000</div></div>
+      <div class="list-item"><div><b>Selisih bayar</b></div><div style="color:#b00">&minus;Rp 250.000 (kurang bayar)</div></div>
       <div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap;">
         <span class="target-btn" onclick="goto('pembayaran-tagihan')">Catat Pembayaran</span>
         <span class="target-btn" onclick="goto('pembayaran-koreksi')">Catat Pembayaran Koreksi</span>
@@ -423,7 +481,7 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
   </div>
 </div>
 <!-- ===== PEMBAYARAN TAGIHAN ===== -->
-<div class="screen-card">
+<div class="screen-card" id="pembayaran-tagihan">
   <div class="screen-name">Tagihan - Catat Pembayaran</div>
   <div class="phone">
     <header-bar><span>Catat Pembayaran</span><div class="overflow">&#8942;</div></header-bar>
@@ -432,7 +490,9 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
         <div style="font-weight:bold">INV-2026-0001 • Andi Saputra</div>
         <div style="font-size:0.75rem;color:#666">Sisa tagihan: Rp 250.000</div>
       </div>
-      <div class="label">Nominal *</div><input class="input" placeholder="Rp 250.000">
+      <div class="label">Nominal *</div><input class="input" value="250000">
+      <p style="font-size:0.68rem;color:#666;margin:4px 0">Terisi otomatis sebesar sisa tagihan (jumlah yang seharusnya dibayar). Boleh diubah lebih kecil (kurang bayar) atau lebih besar (lebih bayar).</p>
+      <div class="card" style="font-size:0.72rem;color:#8a4b00;background:#fff8e6;border:1px solid #e0b84c">Jika nominal lebih besar dari sisa tagihan, muncul konfirmasi peringatan: kelebihan tercatat sebagai selisih bayar positif dan tidak dapat dikoreksi atau dikembalikan lewat aplikasi.</div>
       <div class="label">Tanggal Pembayaran</div><input class="input" type="date">
       <div class="label">Catatan</div><input class="input" placeholder="Catatan pembayaran (opsional)">
       <p style="font-size:0.7rem;color:#666;margin-top:8px">Pembayaran cicilan didukung. Pembayaran yang sudah tercatat tidak dapat dihapus agar jejak audit, konfirmasi yang mungkin sudah dikirim, dan status turunan tetap akurat. Salah input? Tutup form ini, lalu pilih <b>Catat Pembayaran Koreksi</b> di detail tagihan; record asli tetap dan sisa dihitung ulang.</p>
@@ -445,7 +505,7 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
   </div>
 </div>
 <!-- ===== PEMBAYARAN KOREKSI ===== -->
-<div class="screen-card">
+<div class="screen-card" id="pembayaran-koreksi">
   <div class="screen-name">Tagihan - Catat Pembayaran Koreksi</div>
   <div class="phone">
     <header-bar><span>Pembayaran Koreksi</span><div class="overflow">&#8942;</div></header-bar>
@@ -468,24 +528,27 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
   </div>
 </div>
 <!-- ===== HONOR TUTOR ===== -->
-<div class="screen-card">
+<div class="screen-card" id="honor-tutor">
   <div class="screen-name">Keuangan - Honor Tutor</div>
   <div class="phone">
     <header-bar><span>Honor Tutor</span><div class="overflow">&#8942;</div></header-bar>
     <div class="phone-screen">
       <div class="label">Tutor *</div><select class="input"><option>Pilih tutor</option><option>Pak Budi</option></select>
-      <div class="label">Filter Tanggal Awal (opsional)</div><input class="input" type="date">
-      <div class="label">Filter Tanggal Akhir (opsional)</div><input class="input" type="date">
-      <div class="section-title">Sesi Terlaksana Belum Dibayar Honor</div>
+      <div class="label">Filter Tanggal Sesi Awal (opsional)</div><input class="input" type="date">
+      <div class="label">Filter Tanggal Sesi Akhir (opsional)</div><input class="input" type="date">
+      <div class="section-title">Presensi Terlaksana Belum Dibayar Honor</div>
       <div class="list-item"><div><div style="font-weight:bold">Senin 15 Juni, 08:00-09:00</div><div style="font-size:0.75rem">Andi • Matematika</div></div><div style="display:flex;align-items:center;"><input type="checkbox" class="checkbox"><div style="font-size:0.75rem;margin-left:6px">Rp 150.000</div></div></div>
       <div class="list-item"><div><div style="font-weight:bold">Rabu 17 Juni, 14:00-15:00</div><div style="font-size:0.75rem">Budi • Fisika</div></div><div style="display:flex;align-items:center;"><input type="checkbox" class="checkbox"><div style="font-size:0.75rem;margin-left:6px">Rp 200.000</div></div></div>
       <div style="font-weight:bold;margin-top:12px">Total Honor: Rp 350.000</div>
+      <div class="label">Nominal *</div><input class="input" value="350000">
+      <p style="font-size:0.68rem;color:#666;margin:4px 0">Terisi otomatis sebesar total honor sesi terpilih (jumlah yang seharusnya dibayar). Boleh diubah lebih kecil (kurang bayar) atau lebih besar (lebih bayar).</p>
+      <div class="card" style="font-size:0.72rem;color:#8a4b00;background:#fff8e6;border:1px solid #e0b84c">Jika nominal lebih besar dari total honor sesi terpilih, muncul konfirmasi peringatan: kelebihan tercatat sebagai selisih bayar positif dan tidak dapat dikoreksi atau dikembalikan lewat aplikasi.</div>
       <div class="label">Tanggal Bayar</div><input class="input" type="date">
       <div style="margin-top:20px;">
         <span class="target-btn" style="background:#fff;border:1px solid #333">Batal</span>
         <span class="target-btn" style="background:#333;color:#fff">Bayar Honor</span>
       </div>
-      <p style="font-size:0.7rem;color:#666;margin-top:8px">Hanya sesi terlaksana (dengan presensi) yang dapat dibayar. Satu jadwal hanya dibayar sekali.</p>
+      <p style="font-size:0.7rem;color:#666;margin-top:8px">Hanya record Presensi (sesi terselenggara) yang dapat dibayar; honor diambil dari snapshot `Presensi.honor_tutor`. Satu Presensi hanya dibayar sekali; kemunculan berbeda pada jadwal yang sama dibayar terpisah.</p>
     </div>
     <div class="navbar"><div class="nav-item">Dashboard</div><div class="nav-item">Murid</div><div class="nav-item">Tutor</div><div class="nav-item">Jadwal</div><div class="nav-item"><div class="nav-dot"></div>Keuangan</div></div>
   </div>
@@ -505,6 +568,7 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
       <div class="section-title">Rincian Sesi</div>
       <div class="list-item"><div>Senin 15 Juni • Matematika • Andi</div><div>Rp 150.000</div></div>
       <div class="list-item"><div>Rabu 17 Juni • Fisika • Budi</div><div>Rp 200.000</div></div>
+      <div class="list-item"><div><b>Selisih bayar</b></div><div>Rp 0 (pas)</div></div>
       <div style="margin-top:12px;">
         <span class="target-btn">Kirim Konfirmasi Honor WA</span>
       </div>
@@ -513,7 +577,7 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
   </div>
 </div>
 <!-- ===== MATA PELAJARAN ===== -->
-<div class="screen-card">
+<div class="screen-card" id="mata-pelajaran">
   <div class="screen-name">Mata Pelajaran</div>
   <div class="phone">
     <header-bar><span>Mata Pelajaran</span><div class="overflow">&#8942;</div></header-bar>
@@ -547,7 +611,7 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
   </div>
 </div>
 <!-- ===== EXPORT-IMPORT ===== -->
-<div class="screen-card">
+<div class="screen-card" id="export-import">
   <div class="screen-name">Export-Import Data</div>
   <div class="phone">
     <header-bar><span>Export-Import Data</span><div class="overflow">&#8942;</div></header-bar>
@@ -556,26 +620,26 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
       <div class="list-item"><div>Export CSV (semua entitas)</div><span class="target-btn">Export</span></div>
       <div class="section-title">Import Backup CSV</div>
       <div class="list-item"><div>Pilih file backup dari perangkat</div><span class="target-btn">Pilih File</span></div>
-      <div class="section-title">Import Excel (AI)</div>
-      <div class="list-item"><div>Onboarding spreadsheet dengan AI (opsional, butuh internet)</div><span class="target-btn" onclick="goto('import-excel-onboarding')">Buka</span></div>
+      <div class="section-title">Import Excel</div>
+      <div class="list-item"><div>Onboarding spreadsheet (opsional, butuh internet)</div><span class="target-btn" onclick="goto('import-excel-onboarding')">Buka</span></div>
       <p style="font-size:0.7rem;color:#666;margin-top:12px">Backup mencakup: murid, tutor, kompetensi, ketersediaan, mapel, jadwal, presensi, tagihan, pembayaran, honor, pengaturan.</p>
     </div>
     <div class="navbar"><div class="nav-item">Dashboard</div><div class="nav-item">Murid</div><div class="nav-item">Tutor</div><div class="nav-item">Jadwal</div><div class="nav-item">Keuangan</div></div>
   </div>
 </div>
 <!-- ===== IMPORT EXCEL ONBOARDING ===== -->
-<div class="screen-card">
-  <div class="screen-name">Import Excel (AI) - Onboarding</div>
+<div class="screen-card" id="import-excel-onboarding">
+  <div class="screen-name">Import Excel - Onboarding</div>
   <div class="phone">
-    <header-bar><span>Import Excel (AI)</span><div class="overflow">&#8942;</div></header-bar>
+    <header-bar><span>Import Excel</span><div class="overflow">&#8942;</div></header-bar>
     <div class="phone-screen">
       <div class="section-title">Data murid dan tutor Anda, langsung pindah ke lespri</div>
             <div class="card" style="font-size:0.72rem;line-height:1.45">
               <p><b>Data les Anda sudah ada di Excel atau CSV?</b> Pindahin sekalian, tanpa ketik ulang. Murid, tutor, mata pelajaran, jadwal — semuanya langsung jadi data di lespri, siap dipakai untuk jadwal, tagihan, dan keuangan.</p>
               <p style="margin-top:6px"><b>Cukup pilih filenya</b> (.xlsx, .xls, atau .csv). Aplikasi otomatis membaca isinya dan mencocokkan dengan data Anda. Nama kolom di file tidak perlu sama dengan lespri.</p>
               <p style="margin-top:6px"><b>Anda tetap yang cek dulu.</b> Hasilnya tampil sebagai ringkasan: berapa banyak data yang terbaca dan mana yang perlu diperbaiki. Tidak ada yang tersimpan sebelum Anda menekan Impor.</p>
-              <p style="margin-top:6px"><b>Soal data pribadi:</b> isi file dikirim ke layanan bantu AI hanya setelah Anda lanjut. Karena berisi data murid dan tutor, pastikan file yang benar sebelum melanjutkan.</p>
-              <p style="margin-top:6px"><b>Kalau ada kendala:</b> fitur ini opsional dan butuh internet. Kalau internet mati atau layanan bantu AI error, impor tetap bisa lewat file CSV atau input manual — tidak ada yang macet.</p>
+              <p style="margin-top:6px"><b>Soal data pribadi:</b> isi file diproses oleh layanan bantuan otomatis hanya setelah Anda lanjut. Karena berisi data murid dan tutor, pastikan file yang benar sebelum melanjutkan.</p>
+              <p style="margin-top:6px"><b>Kalau ada kendala:</b> fitur ini opsional dan butuh internet. Kalau internet mati atau layanan bantuan otomatis error, impor tetap bisa lewat file CSV atau input manual — tidak ada yang macet.</p>
             </div>
             <div style="margin-top:14px;">
               <span class="target-btn" style="background:#fff;border:1px solid #333" onclick="goto('export-import')">Batal</span>
@@ -586,10 +650,10 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
         </div>
       </div>
 <!-- ===== IMPORT EXCEL ===== -->
-<div class="screen-card">
-  <div class="screen-name">Import Excel (AI)</div>
+<div class="screen-card" id="import-excel">
+  <div class="screen-name">Import Excel</div>
   <div class="phone">
-    <header-bar><span>Import Excel (AI)</span><div class="overflow">&#8942;</div></header-bar>
+    <header-bar><span>Import Excel</span><div class="overflow">&#8942;</div></header-bar>
     <div class="phone-screen">
       <div class="label">Pilih File (.xlsx / .xls / .csv)</div>
       <input class="input" type="file">
@@ -605,13 +669,79 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
         <span class="target-btn" style="background:#fff;border:1px solid #333" onclick="goto('export-import')">Batal</span>
         <span class="target-btn" style="background:#333;color:#fff">Impor</span>
       </div>
-      <p style="font-size:0.7rem;color:#666;margin-top:8px">Ringkasan di atas adalah data yang akan disimpan. Tidak ada yang tersimpan sebelum Anda menekan Impor. Kalau layanan bantu AI error, impor tetap bisa lewat file CSV atau input manual.</p>
+      <p style="font-size:0.7rem;color:#666;margin-top:8px">Ringkasan di atas adalah data yang akan disimpan. Tidak ada yang tersimpan sebelum Anda menekan Impor. Kalau layanan bantuan otomatis error, impor tetap bisa lewat file CSV atau input manual.</p>
+    </div>
+    <div class="navbar"><div class="nav-item">Dashboard</div><div class="nav-item">Murid</div><div class="nav-item">Tutor</div><div class="nav-item">Jadwal</div><div class="nav-item">Keuangan</div></div>
+  </div>
+</div>
+<!-- ===== BANTUAN ===== -->
+<div class="screen-card" id="tanya-ai">
+  <div class="screen-name">Bantuan</div>
+  <div class="phone">
+    <header-bar><span>Bantuan</span><div class="overflow">&#8942;</div></header-bar>
+    <div class="phone-screen">
+      <div class="card" style="font-size:0.72rem;color:#555">
+        <b>Bantuan opsional, butuh internet.</b> Pertanyaan Anda dikirim ke layanan bantuan otomatis. Jangan mengetik data pribadi murid/tutor. Jawaban hanya diambil dari Pusat Bantuan lespri.
+      </div>
+      <p style="font-size:0.7rem;color:#555;margin-top:8px">Jawaban bersumber dari Pusat Bantuan lespri.</p>
+      <div class="section-title">Pertanyaan populer</div>
+      <div>
+        <span class="chip">Cara membuat tagihan</span>
+        <span class="chip">Cara mencatat pembayaran</span>
+        <span class="chip">Cara backup data</span>
+        <span class="chip">Cara reset data</span>
+      </div>
+      <div class="section-title">Percakapan</div>
+      <div class="chat-row user"><div class="chat-bubble chat-user">Bagaimana cara membuat tagihan?</div></div>
+      <div class="chat-row"><div class="chat-bubble chat-reply">
+        <b>Membuat tagihan</b><br>
+        1. Buka <b>Keuangan</b> &rarr; <b>Buat Tagihan</b>.<br>
+        2. Pilih murid dan periode tagihan.<br>
+        3. Centang Presensi yang akan ditagih.<br>
+        4. Periksa total, lalu tekan <b>Simpan Tagihan</b>.<br>
+        <span class="chat-source">Sumber: Pusat Bantuan lespri</span>
+      </div></div>
+      <div class="chat-input-row">
+        <input class="input" placeholder="Tulis pertanyaan (maks. 500 karakter)">
+        <span class="target-btn" style="background:#333;color:#fff;margin:0">Kirim</span>
+      </div>
+      <div class="chat-actions">
+        <span class="target-btn">Batalkan</span>
+        <span class="target-btn" onclick="goto('tanya-ai-fallback')">Mode offline</span>
+      </div>
+      <p style="font-size:0.65rem;color:#888;margin-top:8px">Read-only: tidak membaca atau mengubah data, tidak mengirim WhatsApp. Riwayat tidak disimpan setelah layar ditutup. Maks. 10 pertanyaan per 10 menit.</p>
+    </div>
+    <div class="navbar"><div class="nav-item">Dashboard</div><div class="nav-item">Murid</div><div class="nav-item">Tutor</div><div class="nav-item">Jadwal</div><div class="nav-item">Keuangan</div></div>
+  </div>
+</div>
+<!-- ===== BANTUAN - OFFLINE / GAGAL ===== -->
+<div class="screen-card" id="tanya-ai-fallback">
+  <div class="screen-name">Bantuan - Offline / Gagal</div>
+  <div class="phone">
+    <header-bar><span>Bantuan</span><div class="overflow">&#8942;</div></header-bar>
+    <div class="phone-screen">
+      <div class="card" style="border-color:#900;color:#900;font-size:0.72rem">
+        Tidak ada internet atau layanan bantuan sedang tidak tersedia. Anda tetap bisa mencari di FAQ yang tersimpan di perangkat.
+      </div>
+      <div class="label">Cari di FAQ lokal</div>
+      <input class="input" value="cara membuat tagihan">
+      <div class="card">
+        <div class="list-item"><div><b>Membuat tagihan</b><br><span style="font-size:0.68rem;color:#666">Keuangan &rarr; Buat Tagihan</span></div><span class="link">Buka</span></div>
+        <div class="list-item"><div><b>Mencatat pembayaran</b><br><span style="font-size:0.68rem;color:#666">Tagihan Murid &rarr; Catat Pembayaran</span></div><span class="link">Buka</span></div>
+        <div class="list-item"><div><b>Kelebihan / kekurangan bayar</b><br><span style="font-size:0.68rem;color:#666">Pembayaran Koreksi</span></div><span class="link">Buka</span></div>
+      </div>
+      <div class="chat-actions">
+        <span class="target-btn" style="background:#333;color:#fff">Coba lagi</span>
+        <span class="target-btn">Buka FAQ lengkap</span>
+        <span class="target-btn" onclick="goto('tanya-ai')">Kembali</span>
+      </div>
+      <p style="font-size:0.65rem;color:#888;margin-top:8px">Saat offline, FAQ lengkap dibuka dari salinan bawaan aplikasi. Saat online, tautan membuka URL kanonik. Fitur inti tetap berjalan tanpa internet.</p>
     </div>
     <div class="navbar"><div class="nav-item">Dashboard</div><div class="nav-item">Murid</div><div class="nav-item">Tutor</div><div class="nav-item">Jadwal</div><div class="nav-item">Keuangan</div></div>
   </div>
 </div>
 <!-- ===== PENGATURAN ===== -->
-<div class="screen-card">
+<div class="screen-card" id="pengaturan">
   <div class="screen-name">Pengaturan</div>
   <div class="phone">
     <header-bar><span>Pengaturan</span><div class="overflow">&#8942;</div></header-bar>
@@ -627,7 +757,7 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
   </div>
 </div>
 <!-- ===== PESAN WHATSAPP ===== -->
-<div class="screen-card">
+<div class="screen-card" id="pesan-whatsapp">
   <div class="screen-name">Pesan WhatsApp (menu overflow)</div>
   <div class="phone">
     <header-bar><span>Pesan WhatsApp</span><div class="overflow">&#8942;</div></header-bar>
@@ -659,7 +789,7 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
   </div>
 </div>
 <!-- ===== RESET DATA ===== -->
-<div class="screen-card">
+<div class="screen-card" id="reset-data">
   <div class="screen-name">Pengaturan - Reset Data</div>
   <div class="phone">
     <header-bar><span>Reset Data</span><div class="overflow">&#8942;</div></header-bar>
@@ -686,7 +816,15 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
 </div>
 </div>
 <script>
-function goto(id){ location.hash = id; }
+function goto(id){
+  var el = document.getElementById(id);
+  if (el) {
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (history.replaceState) history.replaceState(null, '', '#' + id);
+  } else {
+    location.hash = id;
+  }
+}
 
 function closeDropdowns(){
   document.querySelectorAll('.dropdown-overlay').forEach(function(el){
@@ -701,6 +839,7 @@ function closeDropdowns(){
     '  <button class="dropdown-item" onclick="goto(\'pesan-whatsapp\'); closeDropdowns()">Pesan WhatsApp</button>' +
     '  <div class="dropdown-divider"></div>' +
     '  <button class="dropdown-item" onclick="goto(\'export-import\'); closeDropdowns()">Export-Import Data</button>' +
+    '  <button class="dropdown-item" onclick="goto(\'tanya-ai\'); closeDropdowns()">Bantuan</button>' +
     '  <button class="dropdown-item" onclick="goto(\'pengaturan\'); closeDropdowns()">Pengaturan</button>' +
     '</div>';
 

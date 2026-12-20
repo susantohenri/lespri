@@ -1,10 +1,118 @@
-# Saran Detail Fitur Import Excel/CSV Berbantuan AI — lespri
+# Fitur yang Masih Perlu Didiskusikan — lespri
 
-Dokumen ini berisi saran desain produk, alur UX, arsitektur teknis, privasi, normalisasi data, serta daftar *edge case* untuk memperjelas dan memperkuat fitur **Import Excel (AI)** pada aplikasi **lespri**. Acuan utama tetap [README.md](README.md), [INPUT_FIELDS.md](INPUT_FIELDS.md), [USER_JOURNEY.md](USER_JOURNEY.md), [NAVIGATION.md](NAVIGATION.md), dan [TEST_CASES.md](TEST_CASES.md).
+Dokumen ini mengumpulkan semua usulan fitur yang **belum final** dan masih perlu dibahas sebelum masuk ke [README.md](README.md). Isinya berasal dari dua dokumen usulan lama (arsip data dan saran import AI) yang sudah dihapus, ditambah daftar fitur di `README.md` yang statusnya masih terbuka.
+
+Acuan produk tetap [README.md](README.md). Dokumen ini bukan acuan implementasi; bagian yang sudah diputuskan akan dipindahkan ke `README.md`.
+
+**Daftar isi:**
+
+- [Bagian A — Tutup & Arsip Periode](#bagian-a--tutup--arsip-periode) (usulan arsip data)
+- [Bagian B — Saran Detail Import Excel/CSV Berbantuan AI](#bagian-b--saran-detail-import-excelcsv-berbantuan-ai) (usulan import AI)
+- [Bagian C — Fitur dan Keputusan Terbuka dari README.md](#bagian-c--fitur-dan-keputusan-terbuka-dari-readmemd)
 
 ---
 
-## 1. Tujuan & Prinsip Desain
+## Bagian A — Tutup & Arsip Periode
+
+Bedakan dulu dua hal, karena saat ini keduanya sering disebut "arsip":
+
+| Istilah | Arti sekarang | Efek ke performa |
+|---|---|---|
+| **Soft delete** (`deleted_at`) | Record Murid/Tutor/Kompetensi/Ketersediaan/Jadwal disembunyikan dari UI tetapi tetap di database | Kecil. Hanya membantu daftar aktif kalau query dan indeks benar |
+| **Arsip periode** (usulan baru) | Riwayat periode tertutup dikeluarkan dari database aktif ke file arsip | Besar. Ini yang menghentikan pertumbuhan data aktif |
+
+Yang membuat aplikasi melambat bukan Murid atau Tutor, melainkan **Presensi dan transaksi keuangan** yang terus bertambah tiap minggu.
+
+### Entitas yang bisa diarsipkan
+
+#### 1. Target utama: satu bundle periode tertutup
+
+Entitas ini harus diarsipkan **bersamaan**, tidak boleh terpisah karena saling merujuk:
+
+- `Presensi`
+- `DetailTagihan` + `Tagihan` + `PembayaranTagihan`
+- `DetailPembayaranHonor` + `PembayaranHonor`
+
+Syarat:
+- Periode tanggal sesi sudah lewat dan ditutup.
+- Semua tagihan pada bundle sudah **Lunas/lebih bayar final**, tidak ada Belum Bayar/Sebagian.
+- Semua honor sudah dibayar, tidak ada honor terutang.
+- Tidak ada tagihan atau pembayaran honor yang mencampur sesi periode arsip dengan sesi periode aktif. Yang mencampur **ditahan seluruhnya** di database aktif sampai semua sesinya masuk periode tertutup.
+- Bukan transaksi yang masih sengketa atau menunggu koreksi.
+
+#### 2. Master yang ikut bundle (opsional, paling akhir)
+
+- `Jadwal` **Nonaktif/soft-deleted** yang tidak punya kemunculan mendatang dan seluruh Presensinya ikut diarsipkan.
+- `Murid` / `Tutor` **Nonaktif/soft-deleted** yang tidak punya jadwal aktif, tagihan aktif, honor terutang, atau transaksi aktif lain.
+- `KompetensiTutor` dan `KetersediaanTutor` ikut tutornya.
+- Jumlah baris master ini kecil, jadi boleh tetap di database aktif kalau ragu.
+
+#### 3. Jangan diarsipkan
+
+- `Jadwal` aktif atau yang masih punya kemunculan mendatang.
+- Murid/Tutor aktif, atau yang masih dirujuk jadwal/tagihan/honor aktif.
+- Tagihan Belum Bayar/Sebagian, honor belum dibayar.
+- `MataPelajaran`, `Jenjang`, `Pengaturan`, template WhatsApp: kecil, global, dan masih dirujuk data aktif.
+- Record yang masih perlu diedit/dikoreksi.
+
+### Strategi agar aplikasi tetap normal
+
+#### Tahap 1 — Pastikan lemot bukan sekadar query buruk
+
+Sebelum mengarsipkan, ini wajib ada dan biasanya sudah cukup untuk volume 2.000 jadwal:
+
+- Indeks pada `Presensi(jadwal_id, tanggal)` unik, `Presensi(tanggal)`, semua FK `DetailTagihan`/`DetailPembayaranHonor`, `Tagihan(murid_id, created_at)`, `PembayaranHonor(tutor_id, tanggal)`, `Jadwal(status, hari)`, dan filter `deleted_at`.
+- Daftar memakai **paging** dan filter default (bulan ini/hari ini/aktif), bukan load semua.
+- Dashboard dan status turunan dihitung dengan **SUM/COUNT di SQL**, bukan memuat semua record ke memori.
+- Detail dimuat lazy, export/import dijalankan streaming di background, rekonsiliasi pengingat hanya untuk jadwal aktif ke depan.
+- Setelah perubahan data besar: `ANALYZE`, dan `VACUUM` bila banyak data dihapus.
+
+#### Tahap 2 — Fitur **Tutup & Arsip Periode**
+
+Ini pengganti yang lebih aman daripada **Reset Data** yang menghapus semuanya.
+
+Alur:
+1. Pengelola membuka **Export-Import Data → Arsip Periode** (tidak menambah item di Pengaturan).
+2. Pilih rentang periode (misalnya per semester/tahun). Sistem menampilkan pratinjau: jumlah record per entitas, estimasi ukuran, dan daftar item yang **ditahan** karena belum lunas/terutang/masih aktif.
+3. Sistem menolak atau menahan bundle yang belum memenuhi syarat closure.
+4. Buat file arsip di penyimpanan sementara: CSV per entitas untuk baris yang diarsipkan + `metadata` (periode, versi skema, jumlah baris, checksum, waktu arsip). Sebaiknya formatnya kompatibel dengan backup CSV yang sudah ada.
+5. Verifikasi file selesai ditulis dan checksum cocok.
+6. Dalam satu transaksi database: hapus baris yang sudah terarsip dari database aktif, lalu catat entri arsip (periode, jumlah, lokasi file, checksum).
+7. Jika gagal di tengah: rollback dan file sementara dihapus. Setelah sukses: `ANALYZE`/`VACUUM` bila perlu.
+
+Sifat arsip:
+- Bukan soft delete dan bukan hapus manual pengguna. Record transaksi hanya boleh keluar dari database aktif lewat alur ini.
+- Tidak muncul di daftar, dashboard, laporan aktif, atau perhitungan.
+- Bisa dilihat read-only dari daftar arsip dan diverifikasi checksum-nya.
+- File arsip berisi data pribadi; pengelola harus menyimpannya di luar aplikasi (penyimpanan perangkat/Drive) karena uninstall atau hapus data aplikasi akan menghilangkannya.
+
+#### Tahap 3 — Pemulihan dan koreksi
+
+- **Pulihkan arsip** dilakukan lewat validasi yang sama dengan import CSV: cek versi skema, relasi, duplikat ID, keunikan `(jadwal_id, tanggal)`, dan bentrok dengan data aktif. Restore hanya ke database kosong atau setelah pratinjau konflik ID.
+- Kalau ternyata ada pembayaran lama yang salah input setelah diarsipkan: **pulihkan periode dulu**, baru lakukan **pembayaran koreksi**. Jangan edit file arsip langsung.
+- Koreksi Presensi yang sudah terarsip juga mengikuti aturan yang sama: pulihkan periodenya dulu.
+
+#### Tahap 4 — Jangan ganggu operasi berjalan
+
+- Arsip hanya untuk tanggal yang sudah lewat; jadwal aktif dan WorkManager tidak berubah.
+- Setelah penghapusan data arsip dari database aktif, jalankan rekonsiliasi pengingat hanya jika ada Jadwal yang ikut terarsip; jadwal aktif tidak tersentuh.
+- Jangan arsipkan berdasarkan tanggal pembayaran saja, karena satu pembayaran bisa mencakup sesi lintas periode.
+
+### Aturan dokumen yang perlu disesuaikan nanti
+
+Saat ini `README.md` (bagian 8.4 dan 9) menyatakan transaksi **tidak memiliki aksi hapus pengguna**. Itu tetap benar, tetapi perlu tambahan pengecualian:
+
+> Record periode tertutup dapat dipindahkan ke arsip melalui alur **Tutup & Arsip Periode** setelah lolos syarat closure; bukan aksi hapus manual dan bukan soft delete.
+
+Belum ada dokumen yang diubah untuk usulan ini. Kalau setuju dengan model **bundle periode tertutup + file arsip CSV/checksum**, keputusan tersebut perlu dituliskan ke `README.md` (6.10 Export-Import Data, 6.12 Reset Data, 8.4 Hapus Data, 9 Model Data), `TEST_CASES.md`, `FAQ.md`, `PAIN_POINTS.md` (bila relevan), dan `wireframe.html`.
+
+---
+
+## Bagian B — Saran Detail Import Excel/CSV Berbantuan AI
+
+Bagian ini berisi saran desain produk, alur UX, arsitektur teknis, privasi, normalisasi data, serta daftar *edge case* untuk memperjelas dan memperkuat fitur **Import Excel (AI)** pada aplikasi **lespri**. Acuan utama tetap [README.md](README.md) dan [TEST_CASES.md](TEST_CASES.md).
+
+### 1. Tujuan & Prinsip Desain
 
 Fitur **Import Excel (AI)** adalah jalur **onboarding** bagi pengelola les privat/bimbel yang sebelumnya mencatat data di spreadsheet (Excel/Google Sheets/CSV). Fitur ini **bukan** pengganti mekanisme backup/restore CSV.
 
@@ -16,9 +124,7 @@ Prinsip yang harus dijaga:
 - **Human-in-the-loop** — tidak ada data yang ditulis ke database sebelum pengelola melihat ringkasan pratinjau dan menekan tombol konfirmasi.
 - **Mode Gabung (Merge)** — onboarding hanya menambah data baru dan menangani data yang cocok (lewati/perbarui setelah konfirmasi). Restore penuh tetap hanya melalui backup CSV.
 
----
-
-## 2. Alur Pengguna End-to-End
+### 2. Alur Pengguna End-to-End
 
 ```mermaid
 flowchart TD
@@ -43,7 +149,7 @@ flowchart TD
     O -->|"Berhasil"| Q["Ringkasan Hasil + Hitung Ulang Dashboard"]
 ```
 
-### Tahapan Layar yang Disarankan
+#### Tahapan Layar yang Disarankan
 
 1. **Layar Pengantar & Persetujuan (Onboarding)**
    - Jelaskan dengan bahasa sederhana:
@@ -63,19 +169,17 @@ flowchart TD
    - Sediakan tombol **Batalkan** yang benar-benar menghentikan request jaringan dan membersihkan file sementara.
    - Jika perangkat sedang offline saat membuka fitur, tampilkan banner offline dan langsung nonaktifkan tombol kirim AI (tidak ada request yang menggantung).
 
-3. **Layar Pratinjau Hasil** (detail di Bagian 7).
+3. **Layar Pratinjau Hasil** (detail di bagian 7).
 
 4. **Layar Ringkasan Selesai**
    - Jumlah data **Berhasil Ditambahkan**, **Diperbarui**, **Dilewati (Duplikat)**, dan **Gagal/Tidak Diimpor** per entitas.
    - Tombol **Unduh Laporan Error (CSV)** jika ada baris yang gagal atau dilewati.
    - Tombol **Lihat Dashboard** yang otomatis memicu hitung ulang indikator dashboard.
 
----
-
-## 3. Peningkatan Kritis: Privasi & Minimisasi Data (*Schema-Only + Sample Masking*)
+### 3. Peningkatan Kritis: Privasi & Minimisasi Data (*Schema-Only + Sample Masking*)
 
 > [!IMPORTANT]
-> Saat ini dokumentasi menyebut file terpilih dikirim ke layanan AI publik tanpa API key (`kilo.ai`, fallback `duck.ai`). Mengirim **seluruh file spreadsheet** yang berisi nama murid, nomor WhatsApp, alamat rumah, dan nomor rekening tutor memiliki risiko privasi tinggi, lambat, dan rawan melewati batas token.
+> Saat ini dokumentasi (`README.md` bagian 6.10) menyebut file terpilih dikirim ke layanan AI publik tanpa API key (`kilo.ai`, fallback `duck.ai`). Mengirim **seluruh file spreadsheet** yang berisi nama murid, nomor WhatsApp, alamat rumah, dan nomor rekening tutor memiliki risiko privasi tinggi, lambat, dan rawan melewati batas token.
 
 **Saran pendekatan:**
 
@@ -102,9 +206,7 @@ Gunakan pola **Schema-Only + Sample Masking**:
 - Tidak ada batas jumlah baris file (10 baris maupun 5.000 baris memakai ukuran prompt yang hampir sama).
 - Lebih tahan terhadap halusinasi AI karena AI tidak pernah "mengarang" atau memotong baris murid.
 
----
-
-## 4. Arsitektur Pipeline Import
+### 4. Arsitektur Pipeline Import
 
 | Tahap | Lokasi | Tugas Utama |
 |---|---|---|
@@ -117,7 +219,7 @@ Gunakan pola **Schema-Only + Sample Masking**:
 | 7. Preview & Koreksi Cepat | Lokal (UI Compose) | Tampilkan ringkasan, peringatan, konflik duplikat, dan baris gagal untuk ditinjau pengelola. |
 | 8. Commit Transaksional | Lokal (Room `@Transaction`) | Simpan sesuai urutan dependensi foreign key. Gagal fatal → rollback penuh. |
 
-### Detail Penting Tahap 1 (Pra-baca Lokal)
+#### Detail Penting Tahap 1 (Pra-baca Lokal)
 
 - **Batas aman file**: misalnya maks. `10 MB` atau `10.000` baris per sheet agar tidak menyebabkan OOM di ponsel Android kelas menengah.
 - **CSV Indonesia**: dukung delimiter koma (`,`), titik koma (`;` — sangat sering dipakai Excel locale Indonesia), dan tab (`\t`), serta encoding `UTF-8` (dengan/tanpa BOM) dan `ISO-8859-1`/`Windows-1252`.
@@ -125,9 +227,7 @@ Gunakan pola **Schema-Only + Sample Masking**:
 - **Merged Cells**: spreadsheet jadwal bimbel sering menggabungkan sel nama murid atau hari untuk beberapa baris. Saat membaca lokal, terapkan *unmerge & fill-down* untuk kolom yang jelas merupakan pengelompokan baris.
 - **Hitung ulang nilai formula**: untuk `.xlsx`/`.xls`, baca *cached formula result* (bukan string rumus `=SUM(...)`).
 
----
-
-## 5. Kontrak JSON & Prompt AI
+### 5. Kontrak JSON & Prompt AI
 
 Karena penyedia AI publik tanpa API key terkadang membalas dengan teks pengantar atau blok markdown (` ```json ... ``` `), parser harus:
 
@@ -135,7 +235,7 @@ Karena penyedia AI publik tanpa API key terkadang membalas dengan teks pengantar
 2. Memvalidasi struktur dengan *strict parser* dan **allowlist**.
 3. Menolak mapping bila `confidence` rendah atau field wajib minimum tidak terpetakan sama sekali (arahkan ke fallback).
 
-### Contoh Format Output JSON yang Diharapkan dari AI
+#### Contoh Format Output JSON yang Diharapkan dari AI
 
 ```json
 {
@@ -177,9 +277,7 @@ Karena penyedia AI publik tanpa API key terkadang membalas dengan teks pengantar
 
 Jika satu sheet ternyata berisi **data gabungan** (mis. satu tabel berisi Murid + Tutor + Mapel + Jadwal + Tarif sekaligus — sangat umum di bimbel rumahan!), dukung konsep *multi-entity mapping* dari satu sheet: ekstrak master unik (`murid`, `tutor`, `mata_pelajaran`) terlebih dahulu, lalu buat `jadwal` yang merujuk ke ID hasil ekstraksi tersebut.
 
----
-
-## 6. Aturan Normalisasi & Edge Cases Spesifik Lespri
+### 6. Aturan Normalisasi & Edge Cases Spesifik Lespri
 
 | Field / Konsep | Variasi Umum di Spreadsheet | Aturan Normalisasi Lokal |
 |---|---|---|
@@ -191,13 +289,11 @@ Jika satu sheet ternyata berisi **data gabungan** (mis. satu tabel berisi Murid 
 | **Tanggal** | `19/12/2026`, `19-12-26`, `2026-12-19`, `19 Des 2026`, Excel serial date (`46375`) | Konversi ke ISO 8601 (`YYYY-MM-DD`). Utamakan urutan `DD/MM/YYYY` (locale Indonesia) kecuali angka kedua > 12. |
 | **Jam** | `15:30`, `15.30`, `3:30 PM`, `15:30 - 17:00` | Pisahkan rentang jam menjadi `jam_mulai` dan `jam_selesai` (`HH:mm`). Pastikan `jam_selesai > jam_mulai`. |
 | **Status** | `Aktif`, `active`, `1`, `Nonaktif`, `Tidak aktif`, `Berhenti`, `Cuti` | Petakan hanya ke `Aktif` atau `Nonaktif`. Status kosong → default `Aktif`. Nilai asing (mis. `Prospek`/`Batal`) diberi peringatan dan default `Nonaktif`/`Aktif` sesuai pilihan user (jangan diam-diam gagal seluruh file). |
-| **Jadwal Berulang** | `"Senin & Rabu 16:00"`, `"Tiap Selasa"` | Model data Lespri: **setiap jadwal adalah satu sesi** (tidak ada jadwal berulang). Tandai baris sebagai **Perlu Cek / Tidak Dapat Diimpor Otomatis** dengan penjelasan jelas. |
+| **Jadwal Berulang (pola mingguan)** | `"Senin & Rabu 16:00"`, `"Tiap Selasa"`, `"Selasa 16:00–17:00"` | Model data Lespri: Jadwal adalah **pola rutin mingguan** (`hari`, `jam_mulai`, `jam_selesai`) tanpa tanggal. Pecah ekspresi hari menjadi satu baris `Jadwal` per hari (mis. `"Senin & Rabu 16:00"` → jadwal Senin dan Rabu dengan jam sama) dan perlakukan jam sebagai rentang; bila jam selesai tidak tersedia/ambigu atau frekuensi bukan mingguan (mis. bulanan/dua mingguan/tanggal tertentu), tandai baris **Perlu Cek** dengan penjelasan. |
 | **Ketersediaan & Bentrok Jadwal** | Jadwal historis/lama dengan tutor yang belum punya slot ketersediaan | Saat onboarding jadwal, beri peringatan bila tutor belum memiliki slot `KetersediaanTutor` atau bila ada jadwal bentrok, tanpa menghancurkan keseluruhan proses impor (bedakan *hard error* vs *warning*). |
-| **Satu Jadwal = Satu Tagihan / Honor** | Spreadsheet mencampur rekap tagihan & cicilan | Hanya buat `Tagihan` / `PembayaranHonor` jika relasi ke `jadwal` jelas. Jika tidak lengkap, impor master data & jadwal saja, lalu beri catatan di ringkasan. |
+| **Satu Presensi = Satu Tagihan / Honor** | Spreadsheet mencampur rekap tagihan & cicilan | Hanya buat `Tagihan` / `PembayaranHonor` jika relasi ke **record Presensi** (`presensi_id`) jelas. Satu record Presensi hanya boleh ditagih sekali dan dibayar honor sekali; jika relasi tidak lengkap, impor master data, jadwal, dan Presensi saja, lalu beri catatan di ringkasan. |
 
----
-
-## 7. Desain Layar Pratinjau & Koreksi Cepat
+### 7. Desain Layar Pratinjau & Koreksi Cepat
 
 Sesuai aturan di [README.md](README.md), layar pratinjau **tidak** menampilkan:
 - Field **Sheet / Range**
@@ -224,9 +320,7 @@ Yang **sebaiknya** ditampilkan:
 5. **Mode Lanjut Parsial**
    - Jika ada 95 baris valid dan 5 baris gagal, pengguna dapat memilih **Impor 95 baris yang siap** (5 baris gagal dicatat dalam laporan error CSV) atau **Batal**.
 
----
-
-## 8. Urutan Insert Transaksional (Room / SQLite)
+### 8. Urutan Insert Transaksional (Room / SQLite)
 
 Agar integritas *foreign key* selalu terjaga dalam satu `@Transaction`:
 
@@ -236,10 +330,10 @@ Agar integritas *foreign key* selalu terjaga dalam satu `@Transaction`:
 4. `KompetensiTutor` (butuh `tutor_id`, `mapel_id`, `jenjang_id`)
 5. `KetersediaanTutor` (butuh `tutor_id`)
 6. `Jadwal` (butuh `murid_id`, `mapel_id`, optional `tutor_id`)
-7. `Presensi` (butuh `jadwal_id`)
-8. `Tagihan` & `DetailTagihan` (butuh `murid_id`, `jadwal_id`; cek belum pernah ditagih)
+7. `Presensi` (butuh `jadwal_id`; wajib `tanggal` sesi dan unik `(jadwal_id, tanggal)`; snapshot murid/mapel/tutor/tarif/honor)
+8. `Tagihan` & `DetailTagihan` (butuh `murid_id`, `presensi_id`; cek Presensi belum pernah ditagih)
 9. `PembayaranTagihan` (butuh `tagihan_id`)
-10. `PembayaranHonor` & `DetailPembayaranHonor` (butuh `tutor_id`, `jadwal_id`; cek belum pernah dibayar)
+10. `PembayaranHonor` & `DetailPembayaranHonor` (butuh `tutor_id`, `presensi_id`; cek Presensi belum pernah dibayar honor)
 
 Aturan keamanan transaksi:
 - **Idempotensi**: simpan fingerprint/pengecekan duplikat saat mode **Gabung** agar mengimpor file yang sama dua kali tidak menggandakan record.
@@ -247,9 +341,7 @@ Aturan keamanan transaksi:
 - **Rollback**: jika terjadi exception tak terduga (mis. storage penuh), seluruh transaksi dibatalkan dan database tetap pada kondisi sebelum impor.
 - **Post-import**: jalankan penyegaran ulang query/state Dashboard agar angka *perlu ditindaklanjuti* dan peringatan langsung akurat.
 
----
-
-## 9. Fallback, Timeout & Keamanan Operasional
+### 9. Fallback, Timeout & Keamanan Operasional
 
 | Skenario | Perilaku yang Disarankan |
 |---|---|
@@ -260,23 +352,19 @@ Aturan keamanan transaksi:
 | File korup / terenkripsi password | Deteksi saat pra-baca lokal, tampilkan pesan ramah (mis. *"File terkunci password. Hapus password di Excel lalu coba lagi."*). |
 | Rate limit / perubahan API publik | Pisahkan adapter provider (`AiMappingProvider` interface) agar endpoint, header, dan parser `kilo.ai`/`duck.ai` mudah diperbarui tanpa mengubah logika UI maupun database. |
 
----
-
-## 10. Ketidakselarasan Dokumentasi yang Perlu Dirapikan
+### 10. Ketidakselarasan Dokumentasi yang Perlu Dirapikan
 
 Saat menelaah dokumen yang ada, ditemukan beberapa perbedaan kecil yang sebaiknya diselaraskan sebelum implementasi:
 
 1. **Pratinjau Pemetaan Kolom**:
-   - [README.md](README.md) & [USER_JOURNEY.md](USER_JOURNEY.md) menegaskan **tidak ada** section **Pratinjau Pemetaan Kolom**, **Sheet / Range**, atau nama penyedia teknis di UI.
-   - [NAVIGATION.md](NAVIGATION.md) baris 77 masih menulis *"Wajib pratinjau sebelum menyimpan: entitas target, pemetaan kolom, baris valid/gagal..."*. → **Saran:** hapus kata *pemetaan kolom* di `NAVIGATION.md`.
+   - [README.md](README.md) menegaskan **tidak ada** section **Pratinjau Pemetaan Kolom**, **Sheet / Range**, atau nama penyedia teknis di UI.
+   - `README.md` sudah konsisten; tidak ada dokumen navigasi terpisah lagi.
 2. **Data yang Dikirim ke AI**:
-   - [README.md](README.md) menulis *"isi file yang dipilih dikirim"*. → **Saran:** perbarui menjadi *"ringkasan struktur kolom dan beberapa contoh baris yang sudah disamarkan"* sesuai strategi *Schema-Only + Sample Masking* pada Bagian 3.
+   - [README.md](README.md) menulis *"isi file yang dipilih dikirim"*. → **Saran:** perbarui menjadi *"ringkasan struktur kolom dan beberapa contoh baris yang sudah disamarkan"* sesuai strategi *Schema-Only + Sample Masking* pada bagian 3.
 3. **Opsi Pemetaan Manual saat Offline/AI Gagal**:
    - [TEST_CASES.md](TEST_CASES.md) (`AI-07`) menyebut *"Ada opsi pemetaan manual atau arahkan ke CSV"*, sedangkan `README.md` tidak merencanakan UI pemetaan manual. → **Saran:** selaraskan `AI-07` ke fallback **Import CSV** (dengan template siap unduh) atau **input manual**.
 
----
-
-## 11. Prioritas Implementasi Bertahap
+### 11. Prioritas Implementasi Bertahap
 
 | Fase | Cakupan | Nilai Bisnis |
 |---|---|---|
@@ -284,9 +372,7 @@ Saat menelaah dokumen yang ada, ditemukan beberapa perbedaan kecil yang sebaikny
 | **Fase 2 (Operasional)** | Import `kompetensi_tutor`, `ketersediaan_tutor`, dan `jadwal` (termasuk ekstraksi dari 1 sheet gabungan, unmerge sel, normalisasi jam & rupiah). | Memindahkan operasional berjalan dari spreadsheet ke Lespri dalam sekali jalan. |
 | **Fase 3 (Keuangan & Presensi)** | Import `presensi`, `tagihan`, `pembayaran_tagihan`, dan `pembayaran_honor` untuk bimbel yang ingin membawa histori lengkap. | Melengkapi histori keuangan bila diperlukan (berisiko paling tinggi secara relasi, sehingga layak di fase akhir). |
 
----
-
-## 12. Saran Tambahan Test Cases (Melengkapi `AI-01`…`AI-20`)
+### 12. Saran Tambahan Test Cases (Melengkapi `AI-01`…`AI-20`)
 
 Tambahkan skenario berikut pada [TEST_CASES.md](TEST_CASES.md):
 
@@ -297,8 +383,42 @@ Tambahkan skenario berikut pada [TEST_CASES.md](TEST_CASES.md):
 | AI-23 | Excel serial date & format jam titik (`15.30`) | Tanggal terkonversi ke ISO `YYYY-MM-DD`; jam menjadi `15:30`. | P1 |
 | AI-24 | Respons AI terbungkus markdown / field asing | Parser mengekstrak JSON valid dan membuang field di luar allowlist tanpa crash. | P0 |
 | AI-25 | Merged cells pada Excel | Nilai grup yang di-merge terisi konsisten ke baris di bawahnya. | P1 |
-| AI-26 | Jadwal berulang teks bebas (`Senin & Rabu`) | Baris ditandai *Perlu cek / tidak dapat diimpor otomatis*; tidak membuat data jadwal rusak. | P1 |
+| AI-26 | Jadwal berulang teks bebas (`Senin & Rabu 16:00` / `Tiap Selasa`) | Ekspresi pola mingguan dipecah menjadi satu `Jadwal` per hari (tanpa tanggal); jam selesai/frekuensi ambigu ditandai *Perlu cek*; tidak membuat data jadwal rusak. | P1 |
 | AI-27 | File terproteksi password | Ditolak saat pra-baca lokal dengan pesan ramah; tidak dikirim ke AI. | P1 |
 | AI-28 | Template CSV fallback | Saat kedua provider gagal/offline, pengguna dapat mengunduh template CSV contoh lalu mengimpor lewat jalur CSV. | P1 |
 | AI-29 | Telepon `+62` tidak rusak oleh sanitasi formula | Nomor `+62812...` tetap valid sebagai nomor WhatsApp dan tidak dianggap formula berbahaya. | P0 |
 | AI-30 | Import ulang parsial setelah koreksi | Pengguna memperbaiki baris gagal di pratinjau lalu menyimpan; seluruh baris terpilih masuk dalam satu transaksi tanpa duplikat. | P1 |
+
+---
+
+## Bagian C — Fitur dan Keputusan Terbuka dari README.md
+
+Bagian ini merangkum fitur yang sudah disebut di [README.md](README.md) tetapi detailnya belum final atau masih bertentangan dengan usulan di atas. Semua butir di bawah **perlu diputuskan** sebelum masuk ke README/FAQ/TEST_CASES.
+
+| # | Fitur / topik | Yang tertulis di README.md sekarang | Yang perlu diputuskan |
+|---|---|---|---|
+| C1 | **Data yang dikirim ke AI pada Import Excel** | `README.md` bagian 3, 6.10, dan 13: hanya file terpilih yang dikirim setelah persetujuan; "isi file diproses" dan "mengirim isi file terpilih ke layanan AI publik". | Pilih: (a) tetap kirim seluruh isi file seperti README sekarang, atau (b) pakai **Schema-Only + Sample Masking** (Bagian B.3) — hanya ringkasan struktur + 3–5 baris contoh termasking. Keputusan ini mengubah copy onboarding, peringatan privasi, dan test case privasi (AI-09, AI-20, AI-21). |
+| C2 | **Fallback saat AI gagal / offline pada Import Excel** | `README.md` bagian 6.10: arahkan ke **Import CSV** atau input manual; tidak ada UI pemetaan manual. | Selaraskan `TEST_CASES.md` `AI-07` yang masih menyebut "opsi pemetaan manual". Putuskan apakah UI pemetaan manual dihapus dari test case (ikuti README) atau ditambahkan ke README. |
+| C3 | **Cakupan entitas Import Excel (terutama keuangan)** | `README.md` bagian 6.10: cakupan murid, tutor, mata pelajaran, kompetensi tutor, ketersediaan tutor, jadwal, "serta entitas keuangan bila kolomnya tersedia". | Putuskan apakah import `presensi`, `tagihan`, `pembayaran_tagihan`, `pembayaran_honor` masuk MVP atau ditunda seperti saran bertahap di Bagian B.11 (Fase 1 master → Fase 2 operasional → Fase 3 keuangan). |
+| C4 | **Pengarsipan periode tertutup (Tutup & Arsip Periode)** | `README.md` bagian 6.12 hanya punya **Reset Data** (hard delete seluruh database); bagian 8.4 dan 9 menyatakan transaksi tidak memiliki aksi hapus pengguna. | Putuskan apakah fitur **Tutup & Arsip Periode** (Bagian A) diterima sebagai pengganti yang lebih aman dari Reset Data. Jika diterima: tambahkan pengecualian aturan hapus transaksi di 8.4/9, entri arsip di model data, alur di 6.10 (Export-Import Data → Arsip Periode), test case, FAQ, dan wireframe. |
+| C5 | **Koreksi pembayaran honor tutor** | `README.md` bagian 6.9: pembayaran honor bersifat final; jika keliru, selesaikan manual di luar aplikasi; "koreksi pembayaran honor belum tersedia di MVP". (Bandingkan dengan tagihan murid di 6.8 yang sudah punya **pembayaran koreksi**.) | Putuskan apakah koreksi pembayaran honor dibuat seperti pembayaran koreksi tagihan murid (record koreksi baru, bukan hapus), atau tetap manual di luar aplikasi untuk MVP. |
+| C6 | **Detail lain Import Excel (normalisasi, keamanan, test case)** | `README.md` bagian 6.10 dan 9 sudah menyebut normalisasi jenjang/mapel/tanggal/angka, deteksi duplikat, sanitasi formula, dan fallback manual, tetapi belum merinci batas ukuran file, delimiter `;`, merged cell, format jam/rupiah, jadwal berulang, urutan insert transaksional, dan test case tambahan. | Tinjau Bagian B.4–B.12: terima, tolak, atau ubah tiap saran, lalu pindahkan yang disetujui ke README/TEST_CASES/FAQ. |
+
+**Sudah diputuskan (bukan bahan diskusi):**
+
+- Paket les prabayar tidak dipakai; penagihan dari sesi terlaksana (lihat Catatan di `README.md`).
+- Menu Keuangan tidak menampilkan laporan laba-rugi, grafik, atau rekap periode.
+- Tidak ada diskon, jatuh tempo, jenis tagihan, atau tagihan manual.
+- Pembayaran tagihan murid yang sudah tercatat tidak dapat dihapus; koreksi lewat **pembayaran koreksi**.
+- Tidak ada login/akun admin, tidak ada server, dan fitur inti berjalan offline.
+- Menu overflow berurutan: **Mata Pelajaran**, **Pesan WhatsApp**, **Export-Import Data**, **Bantuan**, **Pengaturan**.
+
+---
+
+## Dokumen Terkait
+
+- [README.md](README.md) — acuan utama rencana produk.
+- [FAQ.md](FAQ.md) — Pusat Bantuan pengguna.
+- [TEST_CASES.md](TEST_CASES.md) — test case, risiko, dan wayout.
+- [PAIN_POINTS.md](PAIN_POINTS.md) — daftar pain point pengelola.
+- [wireframe.html](wireframe.html) — wireframe low-fidelity.
