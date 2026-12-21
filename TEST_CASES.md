@@ -190,8 +190,10 @@ Status dokumen: **backlog QA**. Setiap test case berstatus `TODO` sampai diimple
 - 100% test case **P0** lulus.
 - Test case **P1** lulus atau penyimpangan disetujui tertulis.
 - Tidak ada open defect **S1/S2**.
+- Build berhasil dan terpasang di perangkat low-end (2 GB RAM, Android 10).
 - Regression suite dan E2E utama lulus.
 - Mitigasi risiko dan wayout pada bagian 5–6 diverifikasi.
+- Dokumen produk dan `FAQ.md` diperbarui sesuai perubahan aplikasi.
 - Sign-off QA dan product owner.
 
 ---

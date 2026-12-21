@@ -1266,9 +1266,10 @@ Fokus: menggantikan pencatatan manual untuk operasional harian.
 
 ## 13. Teknologi dan Arsitektur
 
-**Rekomendasi stack Android:**
+**Stack Android (final, G4):**
 
 - **Kotlin** dengan **Jetpack Compose** untuk antarmuka.
+- **minSdk 29 (Android 10)**, **targetSdk 35 (Android 15)**, **compileSdk 35**; versi library stabil dikunci di Gradle version catalog (`gradle/libs.versions.toml`) pada EP-01 (Kotlin 2.x, Compose BOM, Room 2.6+, WorkManager 2.9+, DataStore 1.1+).
 - **Room/SQLite** untuk database lokal dengan foreign key dan transaksi.
 - **MVVM** dengan repository dan use case untuk logika bisnis.
 - **WorkManager** untuk pengingat WhatsApp 30 menit sebelum sesi dan saat sesi selesai, pemantauan backup >7 hari, tagihan belum lunas, dan jadwal hari ini.
@@ -1347,6 +1348,7 @@ util/        format tanggal, format rupiah, validasi, id generator
 - Pengelola dapat bertanya cara memakai aplikasi lewat **⋮ → Bantuan** dan mendapat jawaban yang bersumber dari Pusat Bantuan resmi, tanpa mengubah data atau mengarang fitur.
 - Pengelola dapat membuka **⋮ → FAQ** untuk membaca Pusat Bantuan lengkap tanpa internet; FAQ tidak mengirim atau mengubah data.
 - Kriteria aksesibilitas dan performa di bagian 13 terpenuhi; aplikasi dioptimalkan untuk ponsel portrait (tablet/landscape tidak termasuk cakupan).
+- Build berhasil dan terpasang di perangkat low-end (2 GB RAM, Android 10) serta perangkat uji lain; tidak ada open defect S1/S2; sign-off QA dan product owner tercatat.
 - Setiap perubahan pada aplikasi memperbarui [FAQ.md](FAQ.md) pada commit yang sama sehingga jawaban Bantuan selalu sesuai versi aplikasi.
 
 ---
@@ -1355,6 +1357,7 @@ util/        format tanggal, format rupiah, validasi, id generator
 
 - [FAQ.md](FAQ.md) — Pusat Bantuan pengguna, dibaca lewat **⋮ → FAQ**, dan sumber jawaban fitur **Bantuan**.
 - [TEST_CASES.md](TEST_CASES.md) — test case, risiko, dan wayout.
+- [EXECUTION_PLAN.md](EXECUTION_PLAN.md) — rencana eksekusi, ketergantungan task, penanda model AI `[HIGH]`, dan grup paralelisasi.
 - [NEXT_FEATURES.md](NEXT_FEATURES.md) — arsip usulan yang ditunda/tidak dikerjakan saat ini beserta keputusan yang sudah diputuskan.
 - [KEPUTUSAN_ANTAR_EXECUTION_PLAN.md](KEPUTUSAN_ANTAR_EXECUTION_PLAN.md) — gate keputusan sebelum execution plan.
 - [wireframe.html](wireframe.html) — wireframe low-fidelity.

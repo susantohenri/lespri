@@ -1,44 +1,42 @@
 # Keputusan Sebelum Execution Plan — lespri
 
-Dokumen ini hanya memuat **butir yang belum diputuskan** sebelum rencana eksekusi (implementation plan) ditulis dan dijalankan. Keputusan yang sudah diambil telah dihapus dari dokumen ini dan dipindahkan ke [README.md](README.md), [TEST_CASES.md](TEST_CASES.md), [FAQ.md](FAQ.md), dan [wireframe.html](wireframe.html) bila relevan, sesuai kriteria di README bagian 14.
+Dokumen ini mencatat gate keputusan sebelum rencana eksekusi (implementation plan) ditulis dan dijalankan. Keputusan yang sudah diambil telah dipindahkan ke [README.md](README.md), [TEST_CASES.md](TEST_CASES.md), [FAQ.md](FAQ.md), [wireframe.html](wireframe.html), dan [EXECUTION_PLAN.md](EXECUTION_PLAN.md) bila relevan, sesuai kriteria di README bagian 14.
 
-**Status:** butir terbuka tinggal **G4** (stack dan arsitektur final) dan **G5** (definisi "selesai" dan deliverable).
+**Status:** **tidak ada butir terbuka.** Gate **G4** dan **G5** sudah disetujui pada 22 Desember 2026.
 
 ## Cara pakai
 
 - Jawab tiap butir dengan memilih opsi, menulis "terbuka" beserta alasan/batas waktunya, atau memberi perubahan pada rekomendasi.
 - Keputusan yang mengubah cakupan, aturan data, atau arsitektur harus ditulis ulang ke [README.md](README.md) (dan [TEST_CASES.md](TEST_CASES.md), [FAQ.md](FAQ.md), [wireframe.html](wireframe.html) bila relevan) pada commit yang sama.
-- Setelah diputuskan, hapus butir tersebut dari dokumen ini dan pindahkan keputusannya ke dokumen acuan.
+- Setelah diputuskan, pindahkan keputusannya ke dokumen acuan dan perbarui status di lembar jawaban.
 
 ## 1. Gate sebelum execution plan
 
-### G4 — Stack dan arsitektur final
+### G4 — Stack dan arsitektur final — **DISETUJUI 22 Desember 2026**
 
-README 13 masih berlabel "Rekomendasi stack". Konfirmasi:
+Keputusan:
 
-- Kotlin + Jetpack Compose + Room/SQLite + MVVM + WorkManager + DataStore.
+- **Kotlin** + **Jetpack Compose** + **Room/SQLite** + **MVVM** + **WorkManager** + **DataStore** + **Storage Access Framework (SAF)** + **NotificationManager** + klien **Bantuan**.
 - Tanpa server dan tanpa API key; nominal integer Rupiah; tanggal ISO 8601; format ID `SIS-xxxx` untuk murid, `TUT-xxxx`, `INV-YYYY-xxxx`.
+- **minSdk 29 (Android 10)**, **targetSdk 35 (Android 15)**, **compileSdk 35**.
+- Versi library memakai rilis stabil yang kompatibel dengan `compileSdk 35` dan dikunci di Gradle version catalog (`gradle/libs.versions.toml`) pada EP-01: Kotlin 2.x, Compose BOM, Room 2.6+, WorkManager 2.9+, DataStore 1.1+. Tidak memakai alpha/beta.
+- Tidak perlu pembaca Excel (Apache POI) atau klien AI import karena Import Excel AI tidak dikerjakan. Tidak ada backend, API key, atau layanan AI kunci di aplikasi.
 
-**Rekomendasi:** konfirmasi sesuai README 13; tambahkan min/target SDK dan versi library. Tidak perlu pembaca Excel (Apache POI) atau klien AI import karena Import Excel AI dikeluarkan dari cakupan. Jangan masukkan backend, API key, atau layanan AI kunci ke aplikasi.
+### G5 — Definisi "selesai" dan deliverable — **DISETUJUI 22 Desember 2026**
 
-Keputusan: ______________________
+Keputusan:
 
-### G5 — Definisi "selesai" dan deliverable
-
-Apa yang dianggap execution plan selesai?
-
-- Source code dan build/app bundle yang diinstal di perangkat uji.
-- Test otomatis/unit/integration/E2E sesuai TEST_CASES, dengan P0 100% lulus dan P1 lulus atau pengecualian tertulis.
-- Dokumen diperbarui dan keputusan tercatat.
-- Sign-off product owner/QA.
-
-**Rekomendasi:** pakai kriteria exit di TEST_CASES 2.6, tambahkan syarat "build berhasil di perangkat low-end" dan "tidak ada defect S1/S2". Tanpa ini, kata "selesai" menjadi opini.
-
-Keputusan: ______________________
+- Source code dan build/app bundle yang terpasang di perangkat uji.
+- Test otomatis/unit/integration/E2E sesuai [TEST_CASES.md](TEST_CASES.md): **P0 100% lulus**, **P1 lulus atau penyimpangan disetujui tertulis**, regression suite dan E2E utama lulus.
+- **Tidak ada open defect S1/S2.**
+- **Build berhasil dan terpasang di perangkat low-end** (2 GB RAM, Android 10) selain perangkat uji lain.
+- Mitigasi risiko dan wayout TEST_CASES bagian 5–6 diverifikasi.
+- Dokumen produk diperbarui, keputusan tercatat, dan `FAQ.md` diperbarui pada commit yang sama dengan perubahan aplikasi.
+- Sign-off QA dan product owner.
 
 ## 2. Lembar jawaban
 
 | ID | Keputusan | Status | Catatan |
 |---|---|---|---|
-| G4 | Stack final | Belum diputuskan | Perlu konfirmasi min/target SDK dan versi library; tanpa POI/AI import |
-| G5 | Definisi selesai | Belum diputuskan | |
+| G4 | Stack final | **Disetujui 22 Desember 2026** | Kotlin + Compose + Room/SQLite + MVVM + WorkManager + DataStore + SAF + NotificationManager + klien Bantuan; minSdk 29, targetSdk/compileSdk 35; versi library stabil dikunci di version catalog EP-01; tanpa POI/AI import |
+| G5 | Definisi selesai | **Disetujui 22 Desember 2026** | Exit criteria TEST_CASES 2.6 + build/instal di perangkat low-end + tidak ada open defect S1/S2 + dokumen/FAQ diperbarui + sign-off QA/PO |
