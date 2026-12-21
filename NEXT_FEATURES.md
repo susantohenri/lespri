@@ -1,8 +1,10 @@
-# Fitur yang Masih Perlu Didiskusikan — lespri
+# Fitur dan Usulan Berikutnya — lespri
 
-Dokumen ini mengumpulkan semua usulan fitur yang **belum final** dan masih perlu dibahas sebelum masuk ke [README.md](README.md). Isinya berasal dari dua dokumen usulan lama (arsip data dan saran import AI) yang sudah dihapus, ditambah daftar fitur di `README.md` yang statusnya masih terbuka.
+Dokumen ini mengarsipkan usulan fitur yang **ditunda/tidak dikerjakan** beserta riwayat keputusan terbuka yang sudah diputuskan. Isinya berasal dari dua dokumen usulan lama (arsip data dan saran import AI) yang sudah dihapus, ditambah daftar fitur di `README.md` yang dahulu berstatus terbuka.
 
-Acuan produk tetap [README.md](README.md). Dokumen ini bukan acuan implementasi; bagian yang sudah diputuskan akan dipindahkan ke `README.md`.
+Acuan produk tetap [README.md](README.md). Dokumen ini bukan acuan implementasi; keputusan final ada di `README.md`, `TEST_CASES.md`, dan `FAQ.md`.
+
+> **Status per 22 Desember 2026:** Bagian A (Tutup & Arsip Periode) dan Bagian B (Import Excel/CSV Berbantuan AI) **ditunda/tidak dikerjakan** dan dikeluarkan dari [README.md](README.md), sesuai [KEPUTUSAN_ANTAR_EXECUTION_PLAN.md](KEPUTUSAN_ANTAR_EXECUTION_PLAN.md) (G1 = B, G2 = C, C1–C3/C6 ditutup). Import Excel AI dinyatakan **tidak dikerjakan pada cakupan saat ini**. Seluruh butir keputusan terbuka pada Bagian C sudah diputuskan pada review 22 Desember 2026 dan dipindahkan ke README/TEST_CASES/FAQ. Dokumen ini disimpan sebagai arsip usulan.
 
 **Daftar isi:**
 
@@ -337,7 +339,7 @@ Agar integritas *foreign key* selalu terjaga dalam satu `@Transaction`:
 
 Aturan keamanan transaksi:
 - **Idempotensi**: simpan fingerprint/pengecekan duplikat saat mode **Gabung** agar mengimpor file yang sama dua kali tidak menggandakan record.
-- **ID Generator**: gunakan format standar Lespri (`MUR-xxxx`, `TUT-xxxx`, `INV-YYYY-xxxx`) dengan counter yang dihitung ulang dari database saat transaksi berjalan.
+- **ID Generator**: gunakan format standar Lespri (`SIS-xxxx` untuk murid, `TUT-xxxx`, `INV-YYYY-xxxx`) dengan counter yang dihitung ulang dari database saat transaksi berjalan.
 - **Rollback**: jika terjadi exception tak terduga (mis. storage penuh), seluruh transaksi dibatalkan dan database tetap pada kondisi sebelum impor.
 - **Post-import**: jalankan penyegaran ulang query/state Dashboard agar angka *perlu ditindaklanjuti* dan peringatan langsung akurat.
 
@@ -393,16 +395,33 @@ Tambahkan skenario berikut pada [TEST_CASES.md](TEST_CASES.md):
 
 ## Bagian C — Fitur dan Keputusan Terbuka dari README.md
 
-Bagian ini merangkum fitur yang sudah disebut di [README.md](README.md) tetapi detailnya belum final atau masih bertentangan dengan usulan di atas. Semua butir di bawah **perlu diputuskan** sebelum masuk ke README/FAQ/TEST_CASES.
+Bagian ini merangkum fitur yang semula disebut di [README.md](README.md) tetapi detailnya belum final. **Per 22 Desember 2026 seluruh butir sudah diputuskan** dan dipindahkan ke README/TEST_CASES/FAQ; tabel dipertahankan sebagai riwayat.
 
-| # | Fitur / topik | Yang tertulis di README.md sekarang | Yang perlu diputuskan |
+| # | Fitur / topik | Yang tertulis di README.md sekarang | Keputusan |
 |---|---|---|---|
-| C1 | **Data yang dikirim ke AI pada Import Excel** | `README.md` bagian 3, 6.10, dan 13: hanya file terpilih yang dikirim setelah persetujuan; "isi file diproses" dan "mengirim isi file terpilih ke layanan AI publik". | Pilih: (a) tetap kirim seluruh isi file seperti README sekarang, atau (b) pakai **Schema-Only + Sample Masking** (Bagian B.3) — hanya ringkasan struktur + 3–5 baris contoh termasking. Keputusan ini mengubah copy onboarding, peringatan privasi, dan test case privasi (AI-09, AI-20, AI-21). |
-| C2 | **Fallback saat AI gagal / offline pada Import Excel** | `README.md` bagian 6.10: arahkan ke **Import CSV** atau input manual; tidak ada UI pemetaan manual. | Selaraskan `TEST_CASES.md` `AI-07` yang masih menyebut "opsi pemetaan manual". Putuskan apakah UI pemetaan manual dihapus dari test case (ikuti README) atau ditambahkan ke README. |
-| C3 | **Cakupan entitas Import Excel (terutama keuangan)** | `README.md` bagian 6.10: cakupan murid, tutor, mata pelajaran, kompetensi tutor, ketersediaan tutor, jadwal, "serta entitas keuangan bila kolomnya tersedia". | Putuskan apakah import `presensi`, `tagihan`, `pembayaran_tagihan`, `pembayaran_honor` masuk MVP atau ditunda seperti saran bertahap di Bagian B.11 (Fase 1 master → Fase 2 operasional → Fase 3 keuangan). |
-| C4 | **Pengarsipan periode tertutup (Tutup & Arsip Periode)** | `README.md` bagian 6.12 hanya punya **Reset Data** (hard delete seluruh database); bagian 8.4 dan 9 menyatakan transaksi tidak memiliki aksi hapus pengguna. | Putuskan apakah fitur **Tutup & Arsip Periode** (Bagian A) diterima sebagai pengganti yang lebih aman dari Reset Data. Jika diterima: tambahkan pengecualian aturan hapus transaksi di 8.4/9, entri arsip di model data, alur di 6.10 (Export-Import Data → Arsip Periode), test case, FAQ, dan wireframe. |
-| C5 | **Koreksi pembayaran honor tutor** | `README.md` bagian 6.9: pembayaran honor bersifat final; jika keliru, selesaikan manual di luar aplikasi; "koreksi pembayaran honor belum tersedia di MVP". (Bandingkan dengan tagihan murid di 6.8 yang sudah punya **pembayaran koreksi**.) | Putuskan apakah koreksi pembayaran honor dibuat seperti pembayaran koreksi tagihan murid (record koreksi baru, bukan hapus), atau tetap manual di luar aplikasi untuk MVP. |
-| C6 | **Detail lain Import Excel (normalisasi, keamanan, test case)** | `README.md` bagian 6.10 dan 9 sudah menyebut normalisasi jenjang/mapel/tanggal/angka, deteksi duplikat, sanitasi formula, dan fallback manual, tetapi belum merinci batas ukuran file, delimiter `;`, merged cell, format jam/rupiah, jadwal berulang, urutan insert transaksional, dan test case tambahan. | Tinjau Bagian B.4–B.12: terima, tolak, atau ubah tiap saran, lalu pindahkan yang disetujui ke README/TEST_CASES/FAQ. |
+| C1 | **Data yang dikirim ke AI pada Import Excel** | Import Excel AI | **Tidak dikerjakan** pada cakupan saat ini; tidak ada menu, layar, atau alur import AI. |
+| C2 | **Fallback saat AI gagal / offline pada Import Excel** | Import Excel AI | **Tidak berlaku** karena Import Excel AI tidak dikerjakan; fallback CSV/manual tetap ada untuk Import CSV. |
+| C3 | **Cakupan entitas Import Excel** | Import Excel AI | **Tidak berlaku**; Import Excel AI tidak dikerjakan. |
+| C4 | **Pengarsipan periode tertutup (Tutup & Arsip Periode)** | README 6.12 hanya punya **Reset Data** | **Ditunda/tidak dikerjakan**; MVP memakai Reset Data + export/import CSV. |
+| C5 | **Koreksi pembayaran honor tutor** | **Diputuskan: dibuat seperti pembayaran koreksi tagihan** (record `PembayaranHonorKoreksi` baru, bukan hapus). `README.md` 6.9, 6.13, 7.6, 8.1–8.4, 9, 12, dan 14; `TEST_CASES.md` HON-28–HON-35; `FAQ.md` 10.5–10.11; `wireframe.html` layar `honor-koreksi`. | Sudah tidak terbuka. Record asli dan `DetailPembayaranHonor` tetap; sesi tetap dianggap sudah dibayar; total dan selisih bayar honor dihitung ulang dari pembayaran beserta koreksinya. |
+| C6 | **Detail lain Import Excel** | Import Excel AI | **Tidak dikerjakan**; saran Bagian B disimpan sebagai arsip. |
+
+**Keputusan review 22 Desember 2026 (sudah dipindahkan ke README/TEST_CASES/FAQ):**
+
+- Migrasi saat update menjaga data: backup programatis sebelum migrasi dan restore otomatis bila migrasi gagal.
+- Aplikasi hanya dipakai pada satu ponsel; pembayaran simultan dari dua perangkat tidak mungkin; double-tap dicegah.
+- Penyimpanan penuh cukup menampilkan error; operasi dibatalkan tanpa file parsial, tanpa solusi otomatis lain.
+- Murid Nonaktif tidak muncul di dropdown pembuatan jadwal dan tidak dapat dibuatkan jadwal baru.
+- Tutor Nonaktif melepas (deassign) semua jadwalnya: `tutor_id` dikosongkan, status jadwal tidak berubah.
+- Jadwal Nonaktif: tombol isi presensi disabled; jadwal dan Presensi lampau tetap tampil di riwayat murid dan tutor.
+- Telepon tidak valid boleh disimpan; aksi WhatsApp dinonaktifkan.
+- Import Excel berbantuan AI tidak dikerjakan pada cakupan saat ini.
+- ID siswa memakai prefix `SIS`, bukan `MUR`.
+- Sesi honor 0 boleh dibayar (Rp0) untuk menandai sesi sudah dibayar.
+- Tanggal bayar bebas (lampau/hari ini/akan datang) untuk tagihan dan honor.
+- Reset database kosong langsung dijalankan tanpa konfirmasi.
+- Aksesibilitas dan performa masuk README 13; tablet/landscape tidak termasuk cakupan.
+- SQL injection di luar cakupan dan diabaikan.
 
 **Sudah diputuskan (bukan bahan diskusi):**
 
@@ -410,8 +429,10 @@ Bagian ini merangkum fitur yang sudah disebut di [README.md](README.md) tetapi d
 - Menu Keuangan tidak menampilkan laporan laba-rugi, grafik, atau rekap periode.
 - Tidak ada diskon, jatuh tempo, jenis tagihan, atau tagihan manual.
 - Pembayaran tagihan murid yang sudah tercatat tidak dapat dihapus; koreksi lewat **pembayaran koreksi**.
+- Pembayaran honor tutor yang sudah tercatat tidak dapat dihapus; koreksi salah input nominal lewat **pembayaran koreksi honor** (`PembayaranHonorKoreksi`) tanpa mengubah status sesi sudah dibayar.
 - Tidak ada login/akun admin, tidak ada server, dan fitur inti berjalan offline.
-- Menu overflow berurutan: **Mata Pelajaran**, **Pesan WhatsApp**, **Export-Import Data**, **Bantuan**, **Pengaturan**.
+- Menu overflow berurutan: **Mata Pelajaran**, **Pesan WhatsApp**, **Export-Import Data**, **Bantuan**, **FAQ**, **Pengaturan**.
+- **FAQ** adalah item menu overflow **⋮ → FAQ** untuk membaca Pusat Bantuan di perangkat tanpa internet; Bantuan tetap menjawab dari dokumen yang sama.
 
 ---
 

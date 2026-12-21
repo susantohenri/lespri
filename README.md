@@ -2,7 +2,7 @@
 
 **Lespri** adalah aplikasi Android **offline-first** untuk mengelola operasional **agen les privat / bimbel rumahan** dengan model bisnis *Managed Tutoring Agency*. Aplikasi membantu pengelola mempertemukan murid dengan tutor freelance, mengatur jadwal, mencatat presensi pertemuan, menagih orang tua, membayar honor tutor, serta memantau margin per pertemuan.
 
-Seluruh data inti tersimpan **lokal di perangkat** dan aplikasi dapat berjalan tanpa internet. Data dapat dicadangkan dan dipindahkan melalui **export-import CSV**. Untuk onboarding bimbel yang sudah berjalan dengan spreadsheet, tersedia **import Excel berbantuan AI** (kilo.ai, fallback duck.ai) yang bersifat opsional dan membutuhkan internet. Pertanyaan tentang cara memakai aplikasi dapat ditanyakan lewat **Bantuan** (menu overflow **⋮ → Bantuan**), fitur opsional yang menjawab dari [FAQ.md](FAQ.md). Aplikasi hanya digunakan oleh **Pengelola Les/Admin**; murid/orang tua dan tutor tidak memiliki akun di aplikasi ini.
+Seluruh data inti tersimpan **lokal di perangkat** dan aplikasi dapat berjalan tanpa internet. Data dapat dicadangkan dan dipindahkan melalui **export-import CSV**. Pertanyaan tentang cara memakai aplikasi dapat ditanyakan lewat **Bantuan** (menu overflow **⋮ → Bantuan**), fitur opsional yang menjawab dari [FAQ.md](FAQ.md); dokumen yang sama juga dapat dibaca langsung lewat **⋮ → FAQ** tanpa internet. Aplikasi hanya digunakan oleh **Pengelola Les/Admin**; murid/orang tua dan tutor tidak memiliki akun di aplikasi ini.
 
 Aplikasi dibuka langsung tanpa login atau akun admin. Pengelola yang memegang perangkat dapat menggunakan seluruh fitur.
 
@@ -64,7 +64,6 @@ Lembaga berperan sebagai **operator layanan pendidikan**, bukan pemilik gedung a
 - Membantu **pencocokan tutor** berdasarkan kompetensi, domisili, dan ketersediaan.
 - Menjaga **kontinuitas layanan**: tutor berhalangan, jadwal bentrok, dan tagihan menunggak.
 - Menyediakan **cadangan data mandiri** melalui CSV yang tervalidasi.
-- Mempermudah **onboarding** bimbel yang sudah berjalan dengan spreadsheet melalui import Excel berbantuan AI.
 
 **Indikator keberhasilan produk:**
 
@@ -73,20 +72,21 @@ Lembaga berperan sebagai **operator layanan pendidikan**, bukan pemilik gedung a
 - Tidak ada honor yang dihitung ganda.
 - Pengelola dapat mengetahui margin per pertemuan pada bulan berjalan.
 - Backup dan restore CSV berhasil tanpa kehilangan relasi data.
-- Import Excel dari spreadsheet lama berhasil dipetakan, dipratinjau, dan diimpor tanpa duplikat.
 
 ---
 
 ## 3. Prinsip dan Batasan
 
-- **Offline-first** — seluruh fitur inti berjalan tanpa internet. Aplikasi tidak membutuhkan server atau sinkronisasi cloud. Import Excel berbantuan AI adalah fitur opsional yang membutuhkan internet; tanpa internet, import tetap dapat dilakukan lewat CSV atau input manual.
+- **Offline-first** — seluruh fitur inti berjalan tanpa internet. Aplikasi tidak membutuhkan server atau sinkronisasi cloud.
 - **Admin-only** — hanya pengelola yang menggunakan aplikasi. Tutor dan orang tua tidak memiliki akun.
 - **Single source of truth** — semua data operasional dan keuangan berasal dari database lokal yang sama.
 - **Traceable money** — setiap tagihan, pembayaran, dan honor memiliki jejak waktu, nominal, dan relasi ke Presensi (sesi terlaksana) serta tagihan.
 - **Penetapan tarif** — tarif dan honor ditetapkan langsung saat membuat jadwal, tidak melalui mekanisme default atau snapshot terpisah.
-- **CSV sebagai cadangan** — export-import CSV adalah mekanisme backup dan restore. Import Excel berbantuan AI adalah jalur onboarding dari spreadsheet, bukan pengganti backup.
-- **Local privacy** — data sensitif tidak dikirim otomatis ke luar perangkat. Pada import Excel AI, hanya file yang dipilih yang dikirim setelah pengguna menyetujui; Pada **Bantuan**, hanya teks pertanyaan dan dokumen FAQ publik yang dikirim setelah pengguna menekan **Kirim** (data murid/tutor/keuangan tidak pernah dikirim); pada pesan WhatsApp (pengingat, tagihan, konfirmasi pembayaran, konfirmasi honor), pesan hanya dibuka melalui tautan `wa.me` saat pengelola menekannya. Fitur inti tetap berjalan tanpa internet.
-- **Mobile-first** — antarmuka dioptimalkan untuk penggunaan cepat di ponsel Android.
+- **CSV sebagai cadangan** — export-import CSV adalah mekanisme backup dan restore.
+- **Local privacy** — data sensitif tidak dikirim otomatis ke luar perangkat. Pada **Bantuan**, hanya teks pertanyaan dan dokumen FAQ publik yang dikirim setelah pengguna menekan **Kirim** (data murid/tutor/keuangan tidak pernah dikirim); pada pesan WhatsApp (pengingat, tagihan, konfirmasi pembayaran, konfirmasi honor), pesan hanya dibuka melalui tautan `wa.me` saat pengelola menekannya. Fitur inti tetap berjalan tanpa internet.
+- **FAQ offline** — Pusat Bantuan (FAQ) tersedia lewat **⋮ → FAQ** dan dapat dibaca tanpa internet; fitur Bantuan opsional memakai dokumen yang sama.
+- **Mobile-first** — antarmuka dioptimalkan untuk penggunaan cepat di ponsel Android. Tablet dan orientasi landscape tidak termasuk cakupan MVP.
+- **Satu perangkat** — aplikasi dipakai oleh satu pengelola pada satu ponsel. Tidak ada multi-perangkat, sinkronisasi, atau pembayaran simultan dari dua perangkat; pengaman double-tap tetap diterapkan di perangkat yang sama.
 
 ---
 
@@ -114,10 +114,11 @@ Karena aplikasi hanya untuk pengelola dan tidak menggunakan login, aksi tidak di
 | Presensi dan Catatan Pertemuan | Presensi pascasesi, catatan pertemuan, dasar sesi terlaksana   | MVP       |
 | Penagihan dan Pembayaran         | Tagihan dari sesi terlaksana untuk satu murid, piutang, cicilan | MVP       |
 | Honor Tutor                      | Daftar sesi terlaksana belum dibayar, pembayaran honor per sesi | MVP       |
-| Export-Import Data               | Backup/restore CSV, import Excel berbantuan AI untuk onboarding | MVP       |
+| Export-Import Data               | Backup/restore CSV | MVP       |
 | Pesan WhatsApp                   | Template pengingat, tagihan, konfirmasi pembayaran, konfirmasi honor | MVP       |
 | Pengaturan                       | Versi aplikasi, privacy policy, reset data                 | MVP       |
 | Bantuan                          | Menjawab pertanyaan penggunaan aplikasi dari FAQ (opsional, butuh internet) | MVP       |
+| FAQ                              | Membaca Pusat Bantuan (FAQ) di perangkat tanpa internet | MVP       |
 
 Menu **Keuangan** adalah menu kelima pada navigasi bawah dan berisi tiga submenu: **Buat Tagihan**, **Tagihan Murid**, dan **Honor Tutor**. Semua nominal disimpan sebagai integer Rupiah dan seluruh transaksi berjalan lokal di perangkat. Menu ini tidak menampilkan laporan laba-rugi, grafik, atau rekap periode; fokusnya adalah daftar kerja dan pencatatan transaksi. Rincian ada di bagian 6.7–6.9.
 
@@ -140,45 +141,55 @@ Menu **Keuangan** adalah menu kelima pada navigasi bawah dan berisi tiga submenu
 
 1. **Aksi cepat (paling atas):** buat jadwal, tambah murid, catat pembayaran, bayar honor tutor, export backup.
 2. **Jadwal hari ini:** daftar jadwal **Aktif** yang hari polanya sama dengan hari ini (jam, murid, **nama tutor**, mapel, status) dengan aksi langsung untuk mengisi presensi setelah sesi berakhir, menonaktifkan jadwal, atau tombol **Kirim pengingat WA**. Jadwal hari ini dihitung dari pola `hari` + jam, bukan dari kolom tanggal. Nama tutor wajib tampil pada setiap baris (misalnya **Belum ada tutor** bila kosong). Tombol ini membuka WhatsApp tutor dengan pesan pengingat siap kirim bila notifikasi otomatis terlewat atau tertutup.
-3. **Perlu ditindaklanjuti:** lima angka ringkas yang masing-masing menaut ke daftar kerjanya:
-   - Sesi terlaksana (record `Presensi`) yang belum ditagihkan → buat tagihan.
-   - Tagihan belum lunas (total piutang) → catat pembayaran / kirim tagihan.
-   - Honor tutor terutang (record `Presensi` yang belum dibayar honor-nya) → bayar honor.
-   - Jadwal Aktif yang belum memiliki tutor → atur tutor.
-   - Murid Aktif yang belum memiliki jadwal → buat jadwal.
+3. **Perlu ditindaklanjuti:** lima angka ringkas yang masing-masing menaut ke halaman kerja dengan **tujuan halaman dan filter yang jelas**. Halaman tujuan menampilkan baris tujuan di bagian atas, chip filter aktif, dan aksi yang dapat mengubah filter tersebut. Membuka tautan dari Dashboard menerapkan filter awal berikut (hanya state tampilan, tidak mengubah data dan tidak disimpan permanen); jumlah baris hasil filter saat tautan dibuka harus sama dengan angka di Dashboard. Aksi apa pun yang menyelesaikan item (terbitkan tagihan, catat pembayaran, bayar honor, atur tutor, buat jadwal) langsung menghitung ulang angka dan daftar.
+
+   | Angka di Dashboard | Dihitung dari | Halaman tujuan dan tujuannya | Filter saat dibuka dari Dashboard | Aksi utama |
+   |---|---|---|---|---|
+   | **Presensi belum ditagih** | Jumlah record `Presensi` yang belum dirujuk `DetailTagihan` | **Keuangan → Buat Tagihan** — menagih sesi terlaksana (record `Presensi`) yang belum masuk tagihan | **Murid: Semua murid** (daftar sesi dikelompokkan per murid), **Status sesi: Belum ditagih** (tetap), **Sejak–Sampai: kosong** (semua tanggal sesi) | Pilih satu murid, centang satu atau beberapa sesi, **Terbitkan Tagihan** |
+   | **Tagihan belum lunas** | Total piutang tagihan berstatus **Belum Bayar/Sebagian** (`total_tagihan − total_pembayaran`) | **Keuangan → Tagihan Murid** — menindaklanjuti tagihan terbit yang belum lunas | **Status bayar: Belum Lunas** (gabungan **Belum Bayar** dan **Sebagian**), **Murid: Semua murid**, **Cari: kosong** (nomor invoice/nama murid) | Buka detail tagihan, **Catat Pembayaran** (termasuk cicilan/koreksi), **Kirim tagihan WA**, **Kirim konfirmasi pembayaran WA** |
+   | **Honor tutor terutang** | `Σ Presensi.honor_tutor` dari record `Presensi` yang belum dirujuk `DetailPembayaranHonor` | **Keuangan → Honor Tutor** — membayar honor tutor per sesi terlaksana yang belum dibayar | **Status honor: Belum dibayar** (tetap), **Tutor: Semua tutor** (daftar dikelompokkan per tutor), **Tanggal sesi awal–akhir: kosong** (semua tanggal) | Pilih satu tutor, centang satu atau beberapa sesi, **Bayar honor** |
+   | **Jadwal Aktif tanpa tutor** | Jumlah `Jadwal` berstatus **Aktif** dengan tutor kosong | **Jadwal** (tampilan **Daftar**) — mengelola pola jadwal rutin mingguan dan melengkapi tutor pada jadwal aktif | **Status: Aktif**, **Tutor: Belum ada tutor**, **Hari/Murid/Mapel: Semua** | **Atur Tutor** pada baris jadwal |
+   | **Murid Aktif tanpa jadwal** | Jumlah `Murid` berstatus **Aktif** yang belum memiliki record `Jadwal` (status apa pun) yang tidak di-soft-delete | **Murid** (Daftar) — mengelola data murid dan memastikan murid aktif memiliki jadwal | **Status: Aktif**, **Jadwal: Belum punya jadwal**, **Cari: kosong**, **Jenjang/Kelas: Semua** | **Buat Jadwal** pada baris murid (form jadwal terisi murid tersebut) |
+
+   Filter awal dari Dashboard dapat diubah atau dihapus pengguna; menghapus filter menampilkan seluruh data halaman (sesuai default halaman tersebut) tanpa mengubah angka di Dashboard sampai pengguna kembali. Tombol kembali mengembalikan Dashboard dengan angka terbaru.
 4. **Peringatan dasar:** setiap peringatan memiliki CTA yang dapat diklik:
    - Kemunculan terjadwal (dihitung dari pola `hari` + jam) yang sudah lewat lebih dari 3 hari sejak `created_at` jadwal dan belum memiliki presensi pada tanggal kemunculan itu, sementara jadwal masih **Aktif** (belum diisi presensi atau belum dinonaktifkan) → CTA **Lihat jadwal** membuka daftar jadwal terfilter.
    - Backup terakhir lebih dari 7 hari → CTA **Export backup** membuka layar Export-Import Data.
-5. **Kondisi kosong (deteksi otomatis):** teks **Belum ada data?** hanya tampil bila sistem mendeteksi database benar-benar kosong (belum ada data aktif yang tersimpan), bukan sekadar satu daftar kosong. Saat itu Dashboard menampilkan ajakan **Impor dari spreadsheet** yang membuka alur Import Excel (AI), di samping pilihan menambah data manual.
+5. **Kondisi kosong (deteksi otomatis):** teks **Belum ada data?** hanya tampil bila sistem mendeteksi database benar-benar kosong (belum ada data aktif yang tersimpan), bukan sekadar satu daftar kosong. Saat itu Dashboard menampilkan ajakan menambah data pertama (misalnya **Tambah Murid**) di samping pilihan **Import CSV** untuk restore backup.
 
 ---
 
 ### 6.2 Murid
 
+**Tujuan:** Mengelola data induk murid (identitas, kontak, lokasi belajar, status) dan memastikan setiap murid **Aktif** memiliki jadwal.
+
 **Data murid:**
 
 - Nama, jenjang (dipilih dari data master jenjang hasil seeder: SD, SMP, SMA), kelas.
 - Alamat dan lokasi belajar.
-- Telepon/WhatsApp dan catatan (kebutuhan belajar, preferensi jadwal/tutor, dll).
+- Telepon/WhatsApp dan catatan (kebutuhan belajar, preferensi jadwal/tutor, dll). Telepon boleh disimpan dalam format apa pun, termasuk nomor tidak valid; data tetap tersimpan, tetapi aksi WhatsApp dinonaktifkan dengan alasan nomor tidak valid sampai nomor diperbaiki.
 - Status: **Aktif, Nonaktif**.
 
 
 Menonaktifkan murid otomatis menonaktifkan semua jadwal miliknya. Menonaktifkan jadwal tidak mengubah status murid.
+
+Murid **Nonaktif** tidak muncul di dropdown/pemilih murid pada pembuatan atau perubahan jadwal, dan jadwal baru tidak dapat dibuat untuk murid Nonaktif. Murid harus diaktifkan kembali lebih dulu.
 
 Form **Tambah Murid** dan **Ubah Murid** tidak menampilkan input status. Murid baru otomatis berstatus **Aktif**; status hanya diubah lewat aksi eksplisit **Nonaktifkan** atau **Aktifkan** pada detail/daftar murid.
 
 **Fitur:**
 
 - Pencarian berdasarkan nama murid atau telepon.
-- Filter berdasarkan status, jenjang, dan kelas.
+- Filter berdasarkan status (**Aktif/Nonaktif**), jenjang, kelas, dan kepemilikan jadwal (**Semua/Sudah punya/Belum punya jadwal**; "belum punya jadwal" berarti belum memiliki record Jadwal yang tidak di-soft-delete, status jadwal apa pun).
+- Saat dibuka dari Dashboard angka **Murid Aktif tanpa jadwal**, filter awal adalah **Status: Aktif** dan **Jadwal: Belum punya jadwal**; setiap baris memiliki aksi **Buat Jadwal** yang membuka form jadwal dengan murid sudah terpilih.
 - Tambah, ubah, lihat detail, dan hapus murid.
 - Hapus murid: jika belum memiliki relasi, data di-hard delete permanen; jika sudah memiliki relasi/transaksi, data di-soft-delete (`deleted_at`) dan disimpan sebagai arsip.
 
 **Halaman detail murid:**
 
 - Biodata, alamat, dan telepon.
-- Daftar jadwal per mata pelajaran berupa pola rutin mingguan (hari, jam, tutor, tarif, dan honor per pertemuan).
-- Jadwal mendatang (dihitung dari pola jadwal) dan riwayat pertemuan (dari record Presensi).
+- Daftar jadwal per mata pelajaran berupa pola rutin mingguan (hari, jam, tutor, tarif, dan honor per pertemuan), termasuk jadwal **Nonaktif** sebagai riwayat.
+- Jadwal mendatang (dihitung dari pola jadwal) dan riwayat pertemuan (dari record Presensi); jadwal **Nonaktif** tetap tampil di riwayat.
 - Tagihan dan riwayat pembayaran; riwayat diurutkan kronologis dan diakhiri **baris selisih bayar** (`total pembayaran − total tagihan`) sehingga kurang atau lebih bayar terlihat langsung.
 - Tombol cepat: **Buat Jadwal**, **Buat Tagihan**, dan **Atur Tutor** (menggantikan label lama **Atur Jadwal**).
 
@@ -195,14 +206,17 @@ Form **Tambah Murid** dan **Ubah Murid** tidak menampilkan input status. Murid b
 
 Tanggal bergabung tidak diinput pengguna; memakai waktu pembuatan data (`created_at`).
 
+Menonaktifkan tutor otomatis **melepas (deassign) semua jadwal miliknya**: `tutor_id` pada seluruh jadwal diisi kosong. Status jadwal tidak berubah. Jadwal tersebut tampil sebagai **Belum ada tutor**, ikut dihitung pada angka Dashboard **Jadwal Aktif tanpa tutor**, dan seluruh pengingat WhatsApp-nya dibatalkan. Tutor **Nonaktif** tidak muncul di pemilih tutor maupun rekomendasi sampai diaktifkan kembali.
+
 **Ketersediaan:**
 
 - Slot rutin mingguan (hari, jam mulai, jam selesai).
 
 **Halaman detail tutor:**
 
-- Biodata, kompetensi, ketersediaan, jadwal mendatang, dan riwayat honor. Riwayat honor diakhiri **baris selisih bayar** (`nominal pembayaran − Σ honor sesi`) sehingga kurang atau lebih bayar terlihat langsung.
+- Biodata, kompetensi, ketersediaan, jadwal mendatang, dan riwayat honor. Riwayat honor menampilkan pembayaran honor beserta record **koreksi honor**; diakhiri **baris selisih bayar** (`total pembayaran honor setelah koreksi − Σ honor sesi`) sehingga kurang atau lebih bayar terlihat langsung.
 - Aksi **Bayar honor** membuka halaman pembayaran honor dengan tutor ini sudah dipilih (prefilled), agar pengelola langsung dapat memfilter rentang tanggal dan memilih sesi yang akan dibayar.
+- Setiap pembayaran honor pada riwayat memiliki aksi **Catat pembayaran koreksi honor** (record koreksi baru; record asli dan detail sesi tetap tersimpan).
 - Tabel **Jadwal cocok diassign**: daftar jadwal mendatang berstatus **Aktif** yang belum memiliki tutor dan lolos kriteria kecocokan. Setiap baris memiliki tombol **Assign** untuk menetapkan tutor pada jadwal tersebut. Tabel ini menyatu di halaman detail tutor; tidak ada layar atau menu terpisah untuk Jadwal Cocok diAssign.
 - Kriteria kecocokan, urutan prioritas, dan aksi Assign dijelaskan pada bagian 7.2.
 
@@ -210,7 +224,7 @@ Tanggal bergabung tidak diinput pengguna; memakai waktu pembuatan data (`created
 
 - Pencarian dan filter berdasarkan mapel, jenjang, dan status. Tidak ada filter domisili pada daftar tutor.
 - Pencocokan tutor: tampilkan tutor yang kompeten, domisili yang cocok, dan memiliki slot kosong.
-- Detail tutor: jadwal mendatang, jadwal cocok diassign, dan riwayat honor.
+- Detail tutor: jadwal mendatang, jadwal cocok diassign, dan riwayat honor. Riwayat jadwal tutor tetap menampilkan jadwal **Nonaktif** sebagai arsip.
 - Pada pemilih mapel di form Kompetensi Tutor dan form buat/ubah Jadwal tersedia aksi **+ Tambah mata pelajaran** untuk membuat mapel baru tanpa keluar dari form. Detail alur ada di bagian 6.4.
 - Hapus tutor yang sudah tidak aktif: tanpa relasi di-hard delete; dengan relasi di-soft-delete tanpa menghapus riwayat honor dan jadwal.
 
@@ -241,6 +255,8 @@ Mata pelajaran tidak menyimpan durasi. Formulir pembuatan jadwal meminta **jam m
 
 ### 6.5 Jadwal dan Ketersediaan
 
+**Tujuan:** Mengelola pola jadwal rutin mingguan (hari + jam) beserta tutor, tarif, honor, dan lokasi belajar, serta memastikan setiap jadwal **Aktif** memiliki tutor.
+
 **Data jadwal:**
 
 - **Hari** (Senin s.d. Minggu), jam mulai, dan jam selesai. Tidak ada tanggal, batas mulai, maupun batas akhir pada jadwal.
@@ -257,6 +273,7 @@ Mata pelajaran tidak menyimpan durasi. Formulir pembuatan jadwal meminta **jam m
 
 - Satu jadwal adalah **pola rutin mingguan**: satu hari + rentang jam. Tidak ada input tanggal, tanggal mulai/akhir, frekuensi, jadwal satu kali (*one-off*), atau jadwal ad-hoc.
 - Field **Hari \*** memakai pilihan hari (Senin s.d. Minggu), bukan input tanggal.
+- Field **Murid \*** hanya menampilkan murid **Aktif** yang belum di-soft-delete. Murid **Nonaktif** tidak muncul di dropdown dan jadwal baru untuk murid Nonaktif ditolak; aktifkan murid lebih dulu.
 - Field **Lokasi Belajar** berupa **teks bebas** (bukan pilihan preset) dengan default **alamat rumah murid**; pengelola dapat mengubahnya bila lokasi berbeda.
 - Pilih tutor untuk jadwal tersebut (opsional, boleh dikosongkan dan diisi nanti).
 - Saat memilih tutor, semua tutor aktif tetap tampil. Tutor yang tidak memiliki slot ketersediaan pada `hari` yang sama dan mencakup jam mulai sampai jam selesai jadwal ditampilkan **disabled** dengan keterangan **Tidak tersedia pada waktu ini**, sehingga tetap terlihat tetapi tidak dapat dipilih.
@@ -275,8 +292,10 @@ Mata pelajaran tidak menyimpan durasi. Formulir pembuatan jadwal meminta **jam m
 **Tampilan:**
 
 - Tampilan default adalah **agenda harian**; pengelola dapat beralih ke tampilan mingguan atau daftar jadwal. Agenda harian menampilkan jadwal **Aktif** yang `hari`-nya sama dengan hari ini; agenda mendatang dihitung dari pola (misalnya horizon 7/30 hari), bukan baris tanggal tersimpan.
-- Filter berdasarkan hari, tutor, murid, mapel, dan status (bukan filter tanggal tersimpan).
-- Aksi cepat: isi presensi (hanya setelah kemunculan sesi berakhir), ubah jadwal, nonaktifkan/aktifkan jadwal, ganti tutor.
+- Filter berdasarkan hari, tutor (termasuk pilihan **Belum ada tutor**), murid, mapel, dan status (bukan filter tanggal tersimpan).
+- Saat dibuka dari Dashboard angka **Jadwal Aktif tanpa tutor**, tampilan beralih ke **Daftar** dengan filter awal **Status: Aktif** dan **Tutor: Belum ada tutor**; setiap baris memiliki aksi **Atur Tutor**.
+- Aksi cepat: isi presensi (hanya setelah kemunculan sesi berakhir dan hanya untuk jadwal **Aktif**), ubah jadwal, nonaktifkan/aktifkan jadwal, ganti tutor.
+- Jadwal **Nonaktif** tidak dapat diisi presensi barunya: tombol isi presensi **disabled** dengan alasan jadwal nonaktif. Jadwal dan Presensi yang sudah ada tetap tampil di riwayat murid dan tutor sebagai arsip, serta tetap dapat dilihat pada detail murid/tutor.
 
 **Pengingat WhatsApp:**
 
@@ -289,7 +308,7 @@ Mata pelajaran tidak menyimpan durasi. Formulir pembuatan jadwal meminta **jam m
 - Notifikasi menampilkan pesan yang sudah dirender dan aksi **Chat tutor** ke `https://wa.me/{nomor}?text={pesan}` dengan pesan yang di-URL-encode. Tersedia juga aksi **Salin pesan** jika WhatsApp atau internet tidak tersedia.
 - Nomor WhatsApp diambil dari field telepon tutor, hanya digit, dan dinormalisasi ke format internasional tanpa `+` dan tanpa angka 0 di depan (misalnya `0812-3456-7890` menjadi `6281234567890`). Jika tutor belum diisi atau nomor tidak valid, pengingat tidak dijadwalkan, tautan dinonaktifkan, dan detail jadwal menampilkan peringatan.
 - Template pesan diisi seeder dan dapat diubah di menu **Pesan WhatsApp** (item overflow tersendiri, bukan submenu Pengaturan). Placeholder yang didukung: `{nama_tutor}`, `{nama_murid}`, `{lokasi}`, dan `{jam:menit}` yang diisi jam mulai jadwal dalam format 24 jam `HH:mm` (misalnya `15:30`). `{lokasi}` memakai teks Lokasi Belajar jadwal (default alamat murid bila tidak diubah). Halaman edit menampilkan daftar placeholder tersebut beserta artinya.
-- Saat jadwal diubah, tutor diganti, jadwal dinonaktifkan, atau dihapus: sistem membatalkan seluruh pekerjaan dengan tag `jadwal:{jadwal_id}`, lalu menghitung ulang kemunculan berikutnya dan menjadwalkan ulang bila jadwal masih **Aktif** dengan tutor dan nomor valid.
+- Saat jadwal diubah, tutor diganti, tutor dilepas karena dinonaktifkan, jadwal dinonaktifkan, atau dihapus: sistem membatalkan seluruh pekerjaan dengan tag `jadwal:{jadwal_id}`, lalu menghitung ulang kemunculan berikutnya dan menjadwalkan ulang bila jadwal masih **Aktif** dengan tutor dan nomor valid.
 - Jika jadwal dibuat atau direkonsiliasi kurang dari 30 menit sebelum jam mulai, pengingat 30 menit untuk kemunculan itu dilewati dan pengingat akhir sesi tetap dijadwalkan selama jam selesai belum lewat. Jika kemunculan hari itu sudah lewat seluruhnya, pengingat berikutnya dihitung untuk kemunculan minggu berikutnya.
 - Pada tanggal libur, pengingat tetap muncul karena dihitung dari pola; pengelola tidak mengisi presensi, dan kemunculan minggu berikutnya tetap dihitung dari pola yang sama.
 - Aplikasi tidak mengirim pesan WhatsApp otomatis. Pengelola menekan aksi **Chat tutor**, lalu mengirim pesan dari WhatsApp.
@@ -306,6 +325,7 @@ Karena tutor tidak memiliki akun, pengelola mengisi presensi dan Catatan pertemu
 **Aturan waktu input:**
 
 - Presensi hanya dapat diisi setelah kemunculan sesi berakhir, yaitu setelah jam selesai pada hari jadwal terlewati. Sebelum itu, aksi isi presensi belum tersedia.
+- Presensi hanya dapat diisi untuk jadwal **Aktif**. Jika jadwal **Nonaktif**, tombol isi presensi **disabled**; jadwal tersebut tetap tampil di riwayat murid dan tutor beserta Presensi yang sudah tercatat.
 - Presensi hanya diisi untuk sesi yang terselenggara. Jika sesi tidak terselenggara, presensi tidak diisi; jadwal tetap **Aktif** dan kemunculan minggu berikutnya tetap berjalan. Tidak ada pembatalan satu kemunculan; untuk menghentikan pola seterusnya, nonaktifkan jadwal atau ubah jadwal.
 
 **Data presensi:**
@@ -326,7 +346,7 @@ Karena tutor tidak memiliki akun, pengelola mengisi presensi dan Catatan pertemu
 - Presensi yang **belum masuk tagihan** dan **belum dibayar honor** dapat **diubah** (jam mulai/selesai aktual dan Catatan) atau **dihapus**.
 - **Hapus Presensi** adalah koreksi salah input, bukan pembatalan sesi: record Presensi dihapus, kemunculan kembali dianggap belum diisi, lalu pengelola mengisi ulang dari kemunculan yang benar. Tidak ada status batal/tidak hadir dan tidak ada pembatalan sesi.
 - Snapshot murid, mapel, tutor, `tarif_murid`, dan `honor_tutor` tidak diubah lewat form koreksi. Jika snapshot salah karena Jadwal salah, hapus Presensi (selama belum dirujuk), perbaiki Jadwal, lalu isi ulang.
-- Setelah Presensi masuk tagihan atau dibayar honor, Presensi **terkunci**: tidak dapat diubah atau dihapus karena sudah menjadi dasar transaksi. Wayout: koreksi sisi tagihan lewat **pembayaran koreksi**, selesaikan honor secara manual, dan catat penjelasan di luar aplikasi; jangan menghapus transaksi.
+- Setelah Presensi masuk tagihan atau dibayar honor, Presensi **terkunci**: tidak dapat diubah atau dihapus karena sudah menjadi dasar transaksi. Wayout: koreksi sisi tagihan lewat **pembayaran koreksi**, koreksi sisi honor lewat **pembayaran koreksi honor**, dan catat penjelasan di luar aplikasi; jangan menghapus transaksi.
 - Hapus Presensi hanya tersedia jika tidak ada `DetailTagihan` dan `DetailPembayaranHonor` yang merujuk record tersebut.
 
 **Penanganan sesi tidak terselenggara:**
@@ -341,10 +361,15 @@ Karena tutor tidak memiliki akun, pengelola mengisi presensi dan Catatan pertemu
 
 **Tujuan:** Menagih orang tua dari sesi yang sudah terlaksana, tanpa paket prabayar dan tanpa tagihan manual.
 
+**Filter halaman:**
+- **Murid** — pilih satu murid untuk ditagih, atau **Semua murid** saat dibuka dari Dashboard. Daftar sesi belum ditagih dikelompokkan per murid; tagihan hanya dapat berisi sesi milik satu murid, sehingga pengelola memilih satu murid lebih dulu (atau memilih kelompok murid) sebelum mencentang sesi.
+- **Sejak** dan **Sampai** — filter opsional tanggal sesi (`Presensi.tanggal`); kosong berarti semua tanggal. Saat dibuka dari Dashboard, keduanya kosong.
+- **Status sesi: Belum ditagih** — filter tetap halaman ini; sesi yang sudah masuk tagihan tidak tampil dan berpindah ke **Tagihan Murid**.
+
 **Cara kerja:**
 
 1. Pengelola membuka **Keuangan → Buat Tagihan**.
-2. Pengelola memilih murid. Satu tagihan hanya berisi sesi milik satu murid.
+2. Pengelola memilih murid. Satu tagihan hanya berisi sesi milik satu murid. Jika halaman dibuka dari Dashboard angka **Presensi belum ditagih**, filter **Murid** bernilai **Semua murid**, **Status sesi** tetap **Belum ditagih**, dan **Sejak–Sampai** kosong sehingga semua sesi belum ditagih tampil dikelompokkan per murid.
 3. Pengelola dapat mengatur filter **Sejak** dan **Sampai** untuk menyaring `tanggal` sesi pada Presensi. Filter bersifat opsional; jika kosong, semua sesi belum ditagih milik murid tersebut ditampilkan.
 4. Sistem menampilkan record **Presensi** milik murid tersebut yang belum masuk ke tagihan mana pun.
 5. Pengelola mencentang satu atau beberapa sesi (Presensi) yang akan ditagihkan. Minimal satu sesi.
@@ -369,6 +394,8 @@ Karena tutor tidak memiliki akun, pengelola mengisi presensi dan Catatan pertemu
 
 ### 6.8 Tagihan Murid
 
+**Tujuan:** Menindaklanjuti tagihan yang sudah terbit: menampilkan status bayar, sisa piutang, rincian tiap sesi, riwayat pembayaran, serta menyediakan aksi pembayaran, koreksi, dan pengiriman tagihan/konfirmasi WhatsApp.
+
 **Data tagihan:**
 
 - Nomor invoice dan murid.
@@ -388,6 +415,7 @@ Karena tutor tidak memiliki akun, pengelola mengisi presensi dan Catatan pertemu
 
 - Field: tagihan, nominal, tanggal, dan catatan.
 - Form pembayaran terisi otomatis dengan **sisa tagihan** sebagai jumlah yang seharusnya dibayar.
+- **Tanggal pembayaran bebas**: boleh tanggal lampau, hari ini, atau akan datang; default hari ini. Tanggal tidak mengubah status tagihan; status hanya ditentukan oleh nominal pembayaran.
 - Nominal boleh **kurang** atau **lebih** dari sisa tagihan; tidak ada validasi yang memaksa nominal sama.
 - **Kurang bayar:** sisa tagihan tetap ada dan status tetap **Sebagian**; kekurangan dapat dibayar pada pembayaran berikutnya.
 - **Lebih bayar:** jika nominal lebih besar dari sisa tagihan, muncul konfirmasi peringatan bahwa kelebihan tercatat sebagai **selisih bayar positif** dan **tidak dapat dikoreksi atau dikembalikan lewat aplikasi**; pembayaran hanya disimpan setelah pengelola menyetujui. Setelah tersimpan, status **Lunas**, sisa `Rp0`, dan kelebihan diselesaikan manual di luar aplikasi.
@@ -419,10 +447,18 @@ Karena tutor tidak memiliki akun, pengelola mengisi presensi dan Catatan pertemu
 - Aplikasi tidak mengirim pesan otomatis; tombol aktif hanya jika murid memiliki nomor WhatsApp valid. Mengirim konfirmasi tidak mengubah nominal, status tagihan, atau data pembayaran.
 - Jika pembayaran membuat tagihan **Lunas**, `{sisa_tagihan}` bernilai `Rp0`.
 
+**Filter daftar tagihan:**
+
+- **Status bayar** — pilihan **Belum Lunas** (default; gabungan **Belum Bayar** dan **Sebagian**), **Belum Bayar**, **Sebagian**, **Lunas**, dan **Semua**. Status dihitung dari record pembayaran, bukan field tersimpan; filter ikut berubah otomatis setelah pembayaran/koreksi.
+- **Murid** — **Semua murid** (default) atau satu murid.
+- **Cari** — nomor invoice atau nama murid.
+
+Saat dibuka dari Dashboard angka **Tagihan belum lunas**, halaman memakai filter **Status bayar: Belum Lunas**, **Murid: Semua murid**, dan **Cari kosong**; jumlah baris sama dengan jumlah tagihan belum lunas di Dashboard.
+
 **Fitur:**
 
 - Penerbitan tagihan dari **Keuangan → Buat Tagihan** untuk satu murid.
-- Daftar tagihan belum lunas.
+- Daftar tagihan dengan filter status bayar, murid, dan pencarian nomor invoice/nama murid.
 - Riwayat pembayaran per murid dan per tagihan.
 - Status bayar otomatis dari record pembayaran (Belum Bayar/Sebagian/Lunas).
 - Pengiriman tagihan dan konfirmasi pembayaran lewat WhatsApp.
@@ -433,54 +469,68 @@ Karena tutor tidak memiliki akun, pengelola mengisi presensi dan Catatan pertemu
 
 **Tujuan:** Membayar honor tutor per sesi secara transparan tanpa rekap atau penguncian periode.
 
+**Filter halaman:**
+
+- **Tutor** — dari menu Keuangan pengelola memilih satu tutor; saat dibuka dari Dashboard angka **Honor tutor terutang**, filter awal adalah **Semua tutor** dan daftar sesi belum dibayar ditampilkan dikelompokkan per tutor. Pembayaran honor hanya untuk sesi milik satu tutor, sehingga pengelola memilih satu tutor terlebih dulu sebelum mencentang sesi.
+- **Tanggal sesi awal–akhir** — filter opsional pada `Presensi.tanggal`; dari menu Keuangan default bulan berjalan, dari Dashboard kosong (semua tanggal). Filter ini tidak disimpan dan hanya menyaring tampilan.
+- **Status honor: Belum dibayar** — filter tetap halaman ini; sesi yang sudah dibayar tidak tampil.
+
 **Cara kerja:**
 
-- Pengelola memilih tutor, lalu mengatur filter rentang tanggal sesi (tanggal awal–akhir pada `Presensi.tanggal`; default bulan berjalan). Filter ini tidak disimpan dan hanya menyaring tampilan.
+- Pengelola memilih tutor (atau membuka dari Dashboard dengan **Semua tutor**), lalu mengatur filter rentang tanggal sesi (tanggal awal–akhir pada `Presensi.tanggal`). Filter ini tidak disimpan dan hanya menyaring tampilan.
 - Sistem menampilkan record **Presensi** milik tutor dalam rentang tersebut yang belum dibayar honor-nya.
+- Saat dibuka dari Dashboard angka **Honor tutor terutang**, filter awal adalah **Status honor: Belum dibayar**, **Tutor: Semua tutor**, dan **Tanggal sesi awal–akhir: kosong**; jumlah sesi dan total honor sama dengan angka terutang di Dashboard.
 - Setiap baris menampilkan centang, tanggal sesi, jam, murid, mata pelajaran, dan honor tutor (snapshot Presensi).
 - Total honor sesi terpilih dihitung otomatis: `Σ Presensi.honor_tutor` dari sesi yang dicentang.
 - Form pembayaran terisi otomatis dengan **total honor sesi terpilih** sebagai jumlah yang seharusnya dibayar. Nominal boleh diubah menjadi lebih kecil (kurang bayar) atau lebih besar (lebih bayar).
-- Jika nominal lebih besar dari total honor sesi terpilih, muncul konfirmasi peringatan bahwa kelebihan tercatat sebagai **selisih bayar positif** dan **tidak dapat dikoreksi atau dikembalikan lewat aplikasi**; pembayaran hanya disimpan setelah pengelola menyetujui.
+- Jika nominal lebih besar dari total honor sesi terpilih, muncul konfirmasi peringatan bahwa kelebihan tercatat sebagai **selisih bayar positif** dan **tidak dapat dikembalikan lewat aplikasi**; pembayaran koreksi honor hanya untuk memperbaiki salah input, bukan membatalkan kelebihan bayar yang sudah dikonfirmasi; pembayaran hanya disimpan setelah pengelola menyetujui.
 - Data rekening tutor ditampilkan pada layar pembayaran.
+- Jika ada pembayaran honor yang salah input, koreksi dilakukan lewat **Catat pembayaran koreksi honor** pada riwayat honor, bukan menghapus record.
 
 **Alur pembayaran:**
 
-1. Pengelola mencentang sesi mana saja yang ingin dibayar; tidak harus semua sesi dalam rentang tanggal.
+1. Pengelola memilih satu tutor, lalu mencentang sesi mana saja milik tutor tersebut yang ingin dibayar; tidak harus semua sesi dalam rentang tanggal. Jika dibuka dari Dashboard dengan filter **Semua tutor**, daftar dikelompokkan per tutor dan sesi lintas tutor tidak dapat dicentang dalam satu pembayaran.
 2. Pengelola menekan **Bayar honor**. Form terisi otomatis dengan total honor sesi terpilih; pengelola boleh mengubah nominal lebih kecil atau lebih besar. Jika lebih besar, konfirmasi peringatan kelebihan wajib disetujui. Setelah itu pengelola mengisi tanggal bayar (default hari ini) dan mengonfirmasi.
 3. Sistem menyimpan satu `PembayaranHonor` beserta `DetailPembayaranHonor` untuk setiap sesi terpilih.
 4. Sesi terpilih hilang dari daftar belum dibayar dan tampil di riwayat honor tutor.
-5. Setiap pembayaran honor pada riwayat dapat dikirim konfirmasinya lewat tombol **Kirim konfirmasi honor WA**.
+5. Setiap pembayaran honor dan record koreksi honor pada riwayat dapat dikirim konfirmasinya lewat tombol **Kirim konfirmasi honor WA**.
+6. Untuk salah input nominal, pengelola membuka riwayat pembayaran honor, memilih **Catat pembayaran koreksi honor**, lalu mengisi nominal koreksi, tanggal, dan catatan alasan. Sistem menyimpan `PembayaranHonorKoreksi` baru dan menghitung ulang total pembayaran honor serta selisih bayar honor; record asli dan detail sesi tetap, dan sesi tidak kembali ke daftar belum dibayar.
 
 **Aturan penting:**
 
 - Hanya record Presensi (sesi terlaksana) yang dapat dibayar honor-nya.
+- **Honor sesi boleh 0.** Sesi dengan honor 0 tetap dapat dipilih dan dibayar dengan nominal **Rp0** untuk menandai sesi tersebut sudah dibayar. Detail pembayaran honor bernilai 0 tetap tersimpan, sesi hilang dari daftar belum dibayar, dan total tidak boleh negatif.
+- **Tanggal bayar honor bebas**: boleh tanggal lampau, hari ini, atau akan datang; default hari ini.
 - Satu Presensi (satu sesi) hanya boleh masuk ke satu pembayaran honor; relasi unik mencegah pembayaran ganda. Kemunculan berbeda pada jadwal yang sama dibayar terpisah.
 - Tidak ada rekap honor, status Draft/Disetujui/Dibayar, bonus, potongan, atau penguncian periode.
-- Pembayaran honor yang sudah disimpan tidak dapat dihapus.
-- Nominal pembayaran honor boleh kurang atau lebih dari total honor sesi terpilih. Kurang bayar (selisih negatif) dan lebih bayar (selisih positif) tampil di riwayat honor dan diselesaikan manual di luar aplikasi; kelebihan bersifat final dan tidak dapat dikoreksi lewat aplikasi.
-- **Kurang bayar honor:** sesi tetap dianggap sudah dibayar karena sudah memiliki `DetailPembayaranHonor`; kekurangannya diselesaikan manual di luar aplikasi.
-- Pembayaran honor bersifat final. Jika terjadi kekeliruan, selesaikan selisih secara manual di luar aplikasi dengan bukti tertulis (misalnya percakapan WhatsApp); koreksi pembayaran honor belum tersedia di MVP.
+- **Pembayaran honor dan koreksinya tidak dapat dihapus.** Alasannya sama dengan pembayaran tagihan: menjaga jejak audit pembayaran honor, akuntabilitas setelah konfirmasi honor WA mungkin dikirim, total dan selisih bayar honor dihitung dari seluruh record, serta mencegah penghapusan bukti selisih kas.
+- **Wayout salah input honor:** pengelola mencatat **pembayaran koreksi honor** sebagai record `PembayaranHonorKoreksi` baru (pembayaran honor yang dikoreksi, nominal koreksi, tanggal, dan catatan alasan, misalnya "koreksi salah input nominal"). Record asli dan detail sesi tetap tersimpan; sistem menghitung ulang total pembayaran honor dan selisih bayar honor dari seluruh record pembayaran beserta koreksinya. Nominal koreksi dapat positif atau negatif sesuai arah koreksi. Pembayaran koreksi honor hanya untuk memperbaiki salah input, bukan untuk membatalkan kelebihan bayar yang sudah dikonfirmasi.
+- **Koreksi tidak mengubah status sesi:** `PembayaranHonorKoreksi` tidak menambah atau menghapus `DetailPembayaranHonor`, sehingga sesi yang sudah dibayar tetap dianggap sudah dibayar dan tidak kembali ke daftar belum dibayar. Koreksi dapat membuat total pembayaran honor lebih kecil (selisih bayar negatif/kurang bayar) atau lebih besar (selisih bayar positif/lebih bayar) dibanding total honor sesi.
+- Nominal pembayaran honor boleh kurang atau lebih dari total honor sesi terpilih. Kurang bayar (selisih negatif) dan lebih bayar (selisih positif) tampil di riwayat honor; kelebihan bersifat final dan tidak dapat dikembalikan lewat aplikasi.
+- **Kurang bayar honor:** sesi tetap dianggap sudah dibayar karena sudah memiliki `DetailPembayaranHonor`; kekurangannya dapat diselesaikan lewat **pembayaran koreksi honor** atau manual di luar aplikasi.
+- Halaman detail/riwayat pembayaran honor menampilkan tombol **Catat pembayaran koreksi honor** dan teks bantuan yang menjelaskan alasan larangan hapus serta jalur koreksi ini, bukan sekadar larangan.
 - Tidak ada metode pembayaran atau nomor referensi.
 - Honor dihitung dari `Presensi.honor_tutor` (snapshot) dan tidak bergantung pada pembayaran murid atau perubahan honor pada Jadwal setelah presensi.
 
 **Kirim konfirmasi honor WhatsApp:**
 
-- Setiap record `PembayaranHonor` pada riwayat honor tutor memiliki tombol **Kirim konfirmasi honor WA** yang membuka `wa.me` tutor dengan template yang sudah dirender.
+- Setiap record `PembayaranHonor` dan `PembayaranHonorKoreksi` pada riwayat honor tutor memiliki tombol **Kirim konfirmasi honor WA** yang membuka `wa.me` tutor dengan template yang sudah dirender.
 - Template default: `halo kak {nama_tutor}, honor mengajar {jumlah_sesi} sesi periode {tanggal_awal} sampai {tanggal_akhir} sebesar {total} sudah kami bayarkan pada {tanggal_bayar}. Terima kasih.`
-- Placeholder: `{nama_tutor}`, `{jumlah_sesi}`, `{tanggal_awal}`, `{tanggal_akhir}`, `{total}`, dan `{tanggal_bayar}`.
+- Placeholder: `{nama_tutor}`, `{jumlah_sesi}`, `{tanggal_awal}`, `{tanggal_akhir}`, `{total}` (total pembayaran honor setelah koreksi), dan `{tanggal_bayar}`.
+- Untuk record koreksi honor, `{jumlah_sesi}`, `{tanggal_awal}`, dan `{tanggal_akhir}` diambil dari pembayaran honor yang dikoreksi; `{total}` memakai total setelah koreksi dan `{tanggal_bayar}` memakai tanggal record koreksi. Untuk record pembayaran asli yang sudah dikoreksi, `{total}` juga memakai total setelah koreksi.
 - Template diisi seeder, dapat diubah di menu **Pesan WhatsApp**, memiliki pratinjau, info **Placeholder tersedia**, dan tombol **Kembalikan default**.
-- Aplikasi tidak mengirim pesan otomatis; tombol aktif hanya jika tutor memiliki nomor WhatsApp valid. Mengirim konfirmasi tidak mengubah data pembayaran honor.
+- Aplikasi tidak mengirim pesan otomatis; tombol aktif hanya jika tutor memiliki nomor WhatsApp valid. Mengirim konfirmasi tidak mengubah data pembayaran honor maupun koreksinya.
 
 ---
 
-### 6.10 Export-Import Data (CSV dan Excel)
+### 6.10 Export-Import Data (CSV)
 
 **Export:**
 
 - Menghasilkan arsip backup berisi satu file CSV per entitas:
   - murid, tutor, kompetensi_tutor, ketersediaan_tutor.
   - mata_pelajaran, jadwal, presensi.
-  - tagihan, detail_tagihan, pembayaran_tagihan, pembayaran_honor, detail_pembayaran_honor.
+  - tagihan, detail_tagihan, pembayaran_tagihan, pembayaran_honor, pembayaran_honor_koreksi, detail_pembayaran_honor.
   - pengaturan.
 - Setiap CSV entitas yang dapat dihapus (murid, tutor, kompetensi_tutor, ketersediaan_tutor, jadwal) menyertakan kolom `deleted_at` agar status soft delete dapat dipulihkan. Mata pelajaran tidak memiliki `deleted_at`.
 - CSV **Jadwal** memuat `hari` (bukan `tanggal`) beserta jam, tarif, honor, lokasi, status, `created_at`, dan `deleted_at`. CSV **Presensi** memuat `tanggal`, snapshot (`murid_id`, `mapel_id`, `tutor_id`, `tarif_murid`, `honor_tutor`), jam aktual, dan catatan; kombinasi `jadwal_id` + `tanggal` unik.
@@ -508,33 +558,16 @@ Karena tutor tidak memiliki akun, pengelola mengisi presensi dan Catatan pertemu
   - **Gabung** — tambah data baru, lewati atau perbarui data dengan ID yang sama.
   - **Restore** — ganti seluruh database setelah konfirmasi dan backup otomatis.
 - Import dijalankan dalam satu transaksi; jika gagal, database tidak berubah.
+- Sebelum export, import, atau restore, aplikasi memeriksa ruang penyimpanan. Jika ruang tidak cukup, operasi **dibatalkan** dan pesan error yang jelas ditampilkan; database tidak berubah dan tidak ada file parsial yang ditinggalkan. Tidak ada solusi otomatis lain (pembersihan atau pemindahan otomatis); pengelola harus mengosongkan ruang lalu mencoba lagi.
 - Hasil import menampilkan ringkasan berhasil/gagal dan file laporan error jika ada.
 - Setelah import, dashboard dan seluruh relasi dihitung ulang.
-
-**Import Excel (AI) — onboarding dari spreadsheet:**
-
-- **Penjelasan onboarding:** layar pengantar menjelaskan dalam bahasa pemakaian umum: data les yang sudah ada di Excel/CSV bisa dipindahkan tanpa mengetik ulang; cukup pilih file (.xlsx/.xls/.csv); aplikasi membaca dan mencocokkan data secara otomatis; pengguna meninjau ringkasan sebelum menyimpan; isi file diproses oleh layanan bantuan otomatis **hanya setelah persetujuan**; fitur ini **opsional** dan **membutuhkan internet**; jika layanan bantuan/internet tidak tersedia, tersedia jalur **Import CSV** atau input manual. Copy UI tidak menyebut AI, nama penyedia, atau detail teknis (sheet, range, pemetaan kolom).
-- Menerima file Excel `.xlsx`/`.xls` dan CSV dengan struktur bebas; nama kolom tidak harus sama dengan skema aplikasi.
-- Pengguna cukup memilih file. Aplikasi membaca workbook secara lokal; **sheet, baris header, dan pemetaan kolom dideteksi otomatis** — tidak ada field **Sheet / Range**, tidak ada input baris header, dan tidak ada section **Pratinjau Pemetaan Kolom** yang harus dikerjakan pengelola.
-- AI memetakan kolom ke field aplikasi. Urutan penyedia: **kilo.ai**, lalu **duck.ai** jika kilo.ai gagal atau melewati batas waktu. Tidak memakai API key atau akun.
-- Jika kedua penyedia tidak tersedia, pengguna diarahkan ke **Import CSV** atau input manual; import tetap dapat diselesaikan tanpa AI.
-- AI hanya menghasilkan usulan data terstruktur. Tidak ada data yang ditulis ke database sebelum pengguna melihat hasil pratinjau dan mengonfirmasi.
-- Pratinjau hasil menampilkan entitas target, jumlah baris valid/gagal, peringatan, dan baris yang perlu dikoreksi — tanpa meminta pengguna memetakan kolom secara manual.
-- Normalisasi: jenjang dicocokkan ke data master seeder (SD/SMP/SMA); mapel dicocokkan berdasarkan nama dan dapat ditambahkan lewat aksi tambah cepat; tanggal dan angka mengikuti format aplikasi; duplikat murid/tutor dideteksi dari nama dan telepon.
-- Mode onboarding memakai **Gabung**: data baru ditambahkan, data yang cocok dapat dilewati atau diperbarui setelah konfirmasi. Restore penuh tetap hanya lewat backup CSV.
-- Cakupan: murid, tutor, mata pelajaran, kompetensi tutor, ketersediaan tutor, jadwal, serta entitas keuangan bila kolomnya tersedia.
-- Import dijalankan dalam satu transaksi; hasil menampilkan ringkasan berhasil/gagal dan file laporan error.
-- Hanya file yang dipilih dan setelah persetujuan pengguna yang dikirim ke layanan AI; data tidak dikirim otomatis.
 
 **Keamanan:**
 
 - File backup mengandung data pribadi; pengelola harus menyimpannya di lokasi yang aman.
 - Backup otomatis sebelum restore.
 - Peringatan jika file tidak dikenal atau versi tidak cocok.
-- Sanitasi sel CSV/Excel yang berpotensi menjadi formula berbahaya.
-- Import Excel AI mengirim isi file terpilih ke layanan AI publik; gunakan sesuai ketentuan layanan dan kirim data seperlunya.
-- Karena layanan AI publik tanpa API key, ketersediaan, batas pemakaian, dan format respons dapat berubah; kegagalan harus ditangani dengan fallback manual.
-- Hasil AI diperlakukan sebagai data tidak tepercaya; validasi ulang sebelum disimpan.
+- Sanitasi sel CSV yang berpotensi menjadi formula berbahaya.
 
 ---
 
@@ -546,11 +579,11 @@ Karena tutor tidak memiliki akun, pengelola mengisi presensi dan Catatan pertemu
 - **Privacy policy** — tautan ke `https://susantohenri.github.io/privacy-policy`.
 - **Reset data** — membuka alur Reset Data (bagian 6.12).
 
-Tidak ada pengaturan lain di dalam menu Pengaturan: tidak ada pengingat backup, format tanggal, mata uang, maupun template WhatsApp. Format tanggal Indonesia dan mata uang Rupiah (IDR) adalah perilaku tetap aplikasi. Fitur **Bantuan** juga bukan isi Pengaturan; fitur bantuan ini dibuka lewat menu overflow **⋮ → Bantuan** (bagian 6.14).
+Tidak ada pengaturan lain di dalam menu Pengaturan: tidak ada pengingat backup, format tanggal, mata uang, maupun template WhatsApp. Format tanggal Indonesia dan mata uang Rupiah (IDR) adalah perilaku tetap aplikasi. Fitur **Bantuan** dan **FAQ** juga bukan isi Pengaturan; keduanya dibuka lewat menu overflow **⋮ → Bantuan** dan **⋮ → FAQ** (bagian 6.14).
 
 **Pesan WhatsApp (menu overflow tersendiri):**
 
-Template WhatsApp dikelola di layar **Pesan WhatsApp**, yaitu item menu overflow tersendiri (bukan submenu Pengaturan). Urutan menu overflow di pojok kanan atas: **Mata Pelajaran**, **Pesan WhatsApp**, **Export-Import Data**, **Pengaturan**.
+Template WhatsApp dikelola di layar **Pesan WhatsApp**, yaitu item menu overflow tersendiri (bukan submenu Pengaturan). Urutan menu overflow di pojok kanan atas: **Mata Pelajaran**, **Pesan WhatsApp**, **Export-Import Data**, **Bantuan**, **FAQ**, **Pengaturan**.
 
 Layar **Pesan WhatsApp** memuat lima template:
 
@@ -586,8 +619,10 @@ Halaman **Pesan WhatsApp** menampilkan info **Placeholder tersedia** di dekat fi
   - `{jumlah_sesi}` — jumlah sesi dalam pembayaran honor.
   - `{tanggal_awal}` — tanggal sesi paling awal dalam pembayaran, format tanggal Indonesia.
   - `{tanggal_akhir}` — tanggal sesi paling akhir dalam pembayaran, format tanggal Indonesia.
-  - `{total}` — total pembayaran honor dalam Rupiah, misalnya `Rp900.000`.
+  - `{total}` — total pembayaran honor setelah koreksi dalam Rupiah, misalnya `Rp900.000`.
   - `{tanggal_bayar}` — tanggal pembayaran honor, format tanggal Indonesia.
+
+Untuk record koreksi honor, `{jumlah_sesi}`, `{tanggal_awal}`, dan `{tanggal_akhir}` diambil dari pembayaran honor yang dikoreksi; `{total}` memakai total setelah koreksi.
 
 Placeholder ditulis persis seperti daftar tersebut; teks lain di sekitarnya ditampilkan apa adanya.
 
@@ -599,18 +634,22 @@ Placeholder ditulis persis seperti daftar tersebut; teks lain di sekitarnya dita
 
 **Alur reset data:**
 
-1. **Download CSV backup terakhir** — Sistem mengekspor semua data aplikasi ke file CSV (murid, tutor, jadwal, presensi, tagihan, pembayaran, pembayaran honor, pengaturan, dan entitas lainnya) dalam satu arsip ZIP.
+1. **Download CSV backup terakhir** — Sistem mengekspor semua data aplikasi ke file CSV (murid, tutor, jadwal, presensi, tagihan, pembayaran, pembayaran honor, koreksi pembayaran honor, pengaturan, dan entitas lainnya) dalam satu arsip ZIP.
 2. **Simpan file cadangan** — Pengelola menyimpan file ZIP ke penyimpanan perangkat atau membagikannya ke aplikasi lain (Google Drive, email, dll.) sebelum melanjutkan. Tombol lanjut baru aktif setelah file backup tersedia.
 3. **Konfirmasi ganda** — Sistem menampilkan peringatan bahwa semua data akan dihapus permanen dan tidak dapat dikembalikan tanpa file cadangan. Pengelola harus mengetik kata konfirmasi (misalnya "RESET") atau menekan tombol konfirmasi dua kali.
 4. **Eksekusi reset** — Setelah konfirmasi, semua data aplikasi dikosongkan:
    - Semua murid, tutor, dan mata pelajaran dihapus.
    - Data jenjang dikosongkan lalu diisi ulang oleh seeder (SD, SMP, SMA).
    - Semua jadwal dan presensi dihapus.
-   - Semua tagihan, pembayaran, dan pembayaran honor dihapus.
+   - Semua tagihan, pembayaran, pembayaran honor, dan koreksi pembayaran honor dihapus.
    - Pengaturan dikembalikan ke nilai default.
    - ID dan nomor urut direset ke awal.
    - Reset adalah hard delete dan menghapus juga record yang sudah soft-deleted.
 5. **Selesai** — Aplikasi kembali ke kondisi kosong siap digunakan untuk data baru.
+
+**Database kosong:** jika database benar-benar kosong (belum ada data selain jenjang seeder), Reset Data langsung dijalankan **tanpa backup dan tanpa konfirmasi**, lalu selesai tanpa error. Langkah backup dan konfirmasi hanya berlaku bila ada data yang akan dihapus.
+
+**Penyimpanan penuh:** sebelum backup/export dijalankan, aplikasi memeriksa ruang penyimpanan. Jika ruang tidak cukup, reset dibatalkan dengan error yang jelas; database tidak berubah dan tidak ada file parsial yang ditinggalkan. Pengelola harus mengosongkan ruang lalu mencoba lagi.
 
 **Data yang aman (tidak dihapus):**
 
@@ -650,6 +689,7 @@ Rincian per field untuk setiap formulir ada pada tabel di bagian ini. Acuan ring
 | Pembayaran tagihan | Tagihan dan nominal |
 | Pembayaran koreksi | Tagihan dan nominal koreksi |
 | Pembayaran honor | Tutor dan minimal satu record Presensi (sesi terlaksana) yang belum dibayar |
+| Pembayaran koreksi honor | Pembayaran honor dan nominal koreksi |
 | Pengaturan | Tidak ada; hanya informasi versi, privacy policy, dan reset data |
 | Pesan WhatsApp | Template tidak boleh kosong |
 
@@ -672,7 +712,7 @@ Keterangan: **W** = wajib, **O** = opsional, **K** = wajib bersyarat; **P** = pi
 | Murid | Kelas | T | O | — |
 
 | Murid | Alamat / lokasi belajar | T | O | — |
-| Murid | Telepon/WhatsApp | T | O | — |
+| Murid | Telepon/WhatsApp | T | O | Boleh format tidak valid; tetap tersimpan; aksi WA disabled sampai nomor valid |
 | Murid | Catatan (kebutuhan belajar, preferensi jadwal/tutor) | T | O | — |
 
 > Form Tambah/Ubah Murid tidak menampilkan input status; status murid hanya diubah lewat aksi eksplisit **Nonaktifkan**/**Aktifkan**.
@@ -691,19 +731,19 @@ Keterangan: **W** = wajib, **O** = opsional, **K** = wajib bersyarat; **P** = pi
 
 | Formulir | Field | Jenis | Wajib | Default / Catatan |
 |---|---|---|---|---|
-| Jadwal | Murid | P | W | Prefilled bila dari detail murid |
+| Jadwal | Murid | P | W | Prefilled bila dari detail murid; hanya murid **Aktif** yang muncul; murid Nonaktif tidak dapat dijadwalkan |
 | Jadwal | Mata pelajaran | P | W | — |
 | Jadwal | Tutor | P | O | Boleh kosong; pilih dari data tutor atau tutor pengganti |
 | Jadwal | Hari | P (Senin s.d. Minggu) | W | Pilih hari; jadwal adalah pola rutin mingguan tanpa tanggal |
 | Jadwal | Jam mulai | D | W | — |
 | Jadwal | Jam selesai | D | W | Harus setelah jam mulai |
 | Jadwal | Tarif dibayar murid per pertemuan | N | W | — |
-| Jadwal | Honor tutor per pertemuan | N | W | — |
+| Jadwal | Honor tutor per pertemuan | N | W | Boleh 0; sesi berhonor 0 tetap dapat dibayar untuk menandai sudah dibayar |
 | Jadwal | Lokasi belajar | T | O | Teks bebas; default alamat rumah murid |
 | Jadwal | Catatan | T | O | — |
 | Jadwal | Alasan override konflik | T | K | Muncul jika konflik di-override |
 | Jadwal | Alasan perubahan jadwal | T | K | Muncul saat ubah jadwal |
-| Presensi | Jadwal | P | W | Dipilih lebih dulu; presensi milik satu jadwal |
+| Presensi | Jadwal | P | W | Dipilih lebih dulu; presensi milik satu jadwal; hanya jadwal **Aktif** yang dapat diisi |
 | Presensi | Tanggal sesi | D | W (otomatis) | Tanggal kemunculan sesi; unik bersama jadwal; bukan input tanggal bebas |
 | Presensi | Jam mulai aktual | D | O | Prefill jam jadwal, dapat diubah; diisi setelah sesi berakhir |
 | Presensi | Jam selesai aktual | D | O | Prefill jam selesai jadwal, dapat diubah; diisi setelah sesi berakhir |
@@ -715,15 +755,19 @@ Keterangan: **W** = wajib, **O** = opsional, **K** = wajib bersyarat; **P** = pi
 | Tagihan | Pilih sesi terlaksana (record Presensi) | P | W | Minimal satu; satu Presensi hanya bisa dipilih sekali |
 | Tagihan | Catatan | T | O | — |
 | Pembayaran | Nominal | N | W | Prefill sisa tagihan; boleh kurang atau lebih; lebih besar memunculkan konfirmasi peringatan |
-| Pembayaran | Tanggal | D | O | Hari ini |
+| Pembayaran | Tanggal | D | O | Hari ini; bebas tanggal lampau/akan datang; tidak mengubah status |
 | Pembayaran | Catatan | T | O | — |
-| Pembayaran koreksi | Nominal koreksi | N | W | Record baru; record asli tetap |
+| Pembayaran koreksi | Nominal koreksi | N | W | Record baru; record asli tetap; positif/negatif sesuai arah koreksi |
+| Pembayaran koreksi | Tanggal | D | O | Hari ini; bebas tanggal lampau/akan datang |
 | Pembayaran koreksi | Catatan alasan | T | O | Misalnya: koreksi salah input nominal |
 | Pembayaran honor | Tutor | P | W | — |
 | Pembayaran honor | Rentang tanggal (filter) | D | O | Bulan berjalan; bukan field tersimpan |
 | Pembayaran honor | Sesi belum dibayar (centang) | P (multi-pilih) | W | Minimal satu record Presensi yang belum dibayar |
-| Pembayaran honor | Nominal | N | W (prefill) | Prefill total honor sesi terpilih; boleh kurang atau lebih; lebih besar memunculkan konfirmasi peringatan |
-| Pembayaran honor | Tanggal bayar | D | O | Hari ini |
+| Pembayaran honor | Nominal | N | W (prefill) | Prefill total honor sesi terpilih; boleh kurang atau lebih; **boleh Rp0** jika total sesi terpilih 0 untuk menandai sudah dibayar; lebih besar memunculkan konfirmasi peringatan |
+| Pembayaran honor | Tanggal bayar | D | O | Hari ini; bebas tanggal lampau/akan datang |
+| Pembayaran koreksi honor | Nominal koreksi | N | W | Record baru; record asli dan detail sesi tetap; positif/negatif sesuai arah koreksi |
+| Pembayaran koreksi honor | Tanggal | D | O | Hari ini; bebas tanggal lampau/akan datang |
+| Pembayaran koreksi honor | Catatan alasan | T | O | Misalnya: koreksi salah input nominal |
 
 > Presensi hanya diisi untuk kemunculan sesi yang terselenggara setelah sesi berakhir; sesi tanpa presensi tidak layak ditagih atau dihitung honor. Satu presensi = satu sesi untuk penagihan dan honor. Status jadwal tetap **Aktif/Nonaktif**.
 
@@ -731,8 +775,8 @@ Keterangan: **W** = wajib, **O** = opsional, **K** = wajib bersyarat; **P** = pi
 
 - Nomor invoice.
 - Total tagihan dan sisa tagihan.
-- Total pembayaran honor dan detail sesi terpilih.
-- Selisih bayar tagihan (`total pembayaran − total tagihan`) dan selisih bayar honor (`nominal pembayaran − Σ honor sesi`), ditampilkan di akhir riwayat pembayaran pada detail murid/tutor.
+- Total pembayaran honor setelah koreksi dan detail sesi terpilih.
+- Selisih bayar tagihan (`total pembayaran − total tagihan`) dan selisih bayar honor (`total pembayaran honor setelah koreksi − Σ honor sesi pada pembayaran tersebut`), ditampilkan di akhir riwayat pembayaran pada detail murid/tutor.
 - Status bayar tagihan diturunkan dari record pembayaran (Belum Bayar/Sebagian/Lunas); status jadwal hanya Aktif/Nonaktif (ditetapkan pengguna atau cascade dari murid).
 - Ringkasan margin per pertemuan.
 
@@ -770,8 +814,16 @@ Dokumen [FAQ.md](FAQ.md) adalah **satu-satunya sumber jawaban**. URL kanonik han
 
 **Penempatan dan navigasi:**
 
-- Item menu overflow **⋮ → Bantuan**. Urutan menu overflow: **Mata Pelajaran**, **Pesan WhatsApp**, **Export-Import Data**, **Bantuan**, **Pengaturan**.
-- Tidak ada ikon bantuan terpisah di bilah atas; Bantuan juga bukan submenu Pengaturan.
+- Item menu overflow **⋮ → Bantuan** dan **⋮ → FAQ**. Urutan menu overflow: **Mata Pelajaran**, **Pesan WhatsApp**, **Export-Import Data**, **Bantuan**, **FAQ**, **Pengaturan**.
+- Tidak ada ikon bantuan terpisah di bilah atas; Bantuan dan FAQ juga bukan submenu Pengaturan.
+- **Bantuan** adalah tanya jawab opsional yang menjawab dari FAQ; **FAQ** membuka dokumen Pusat Bantuan lengkap yang tersimpan di perangkat dan dapat dibaca tanpa internet. Tombol **Buka FAQ lengkap** di Bantuan membuka layar FAQ yang sama.
+
+**Layar FAQ (Pusat Bantuan):**
+
+- Memuat kolom **Cari di FAQ**, daftar bagian sesuai daftar isi `FAQ.md`, dan isi bagian saat dipilih.
+- Pencarian memakai salinan cache/aset yang sama dengan fallback Bantuan; tampilkan maksimal 5 hasil berisi judul, cuplikan, dan tombol **Buka**.
+- Read-only dan offline: tidak ada tombol **Kirim**, tidak memanggil layanan bantuan, tidak mengirim data, dan tidak dapat mengubah data.
+- Untuk bertanya dengan bahasa sendiri, pengguna membuka **⋮ → Bantuan**.
 
 **Label UI (tanpa menyebut AI/repository):**
 
@@ -784,7 +836,7 @@ Dokumen [FAQ.md](FAQ.md) adalah **satu-satunya sumber jawaban**. URL kanonik han
 
 **Mekanisme internal (AI — tidak diungkap ke pengguna):**
 
-- **Mekanisme yang sama dengan Import Excel:** penyedia **kilo.ai**, fallback **duck.ai** bila gagal/timeout; tanpa API key dan tanpa server. Adapter provider dipisah (mis. `HelpAiProvider`) agar endpoint/header/parser mudah diperbarui tanpa mengubah UI atau logika FAQ; adapter boleh berbagi implementasi dengan `AiMappingProvider` Import Excel, tetapi prompt dan validasi output berbeda.
+- **Penyedia bantuan internal:** penyedia **kilo.ai**, fallback **duck.ai** bila gagal/timeout; tanpa API key dan tanpa server. Adapter provider dipisah (mis. `HelpAiProvider`) agar endpoint/header/parser mudah diperbarui tanpa mengubah UI atau logika FAQ.
 - Timeout 15–20 detik; maksimal 1 kali percobaan ke provider berikutnya; satu request aktif; tombol **Kirim** disabled selama proses dan **Batalkan** benar-benar menghentikan request.
 - Opsional dan membutuhkan internet; fitur inti tetap offline-first. Batas pemakaian **10 pertanyaan per 10 menit per perangkat**. Percakapan **single-turn** (riwayat tidak dikirim ulang).
 - Konstanta:
@@ -882,7 +934,7 @@ ATURAN
 - **Read-only**: tidak dapat membaca database dan tidak dapat membuat/mengubah/menghapus data atau mengirim WhatsApp. Jika pertanyaan membutuhkan data perangkat (“berapa piutang saya?”), Bantuan menolak sopan dan mengarahkan ke menu terkait (mis. **Keuangan → Tagihan Murid**).
 - Bukan asisten operasional, bukan pengganti dokumentasi lengkap, bukan kanal dukungan manusia/tiket, dan bukan pencatat pertanyaan untuk analitik. FAQ tetap acuan; jawaban yang bertentangan dengan FAQ dianggap salah.
 
-**Kriteria penerimaan:** Bantuan dibuka dari menu overflow tanpa mengubah urutan menu; jawaban hanya dari FAQ kanonik dan selalu berfooter sumber (tanpa URL repository); pertanyaan di luar FAQ dijawab “belum tersedia”; read-only dan tidak meminta data pribadi; urutan kilo.ai → duck.ai tanpa API key; offline/kegagalan menghasilkan pencarian FAQ lokal; hanya teks pertanyaan + FAQ publik yang dikirim; riwayat tidak tersimpan; cache diperbarui maksimal tiap 24 jam dengan aset bawaan; semua copy berbahasa Indonesia dan tidak menyebut AI, penyedia, atau repository.
+**Kriteria penerimaan:** Bantuan dan FAQ dibuka dari menu overflow tanpa mengubah urutan menu; FAQ dapat dibaca offline tanpa mengirim data; jawaban hanya dari FAQ kanonik dan selalu berfooter sumber (tanpa URL repository); pertanyaan di luar FAQ dijawab “belum tersedia”; read-only dan tidak meminta data pribadi; urutan kilo.ai → duck.ai tanpa API key; offline/kegagalan menghasilkan pencarian FAQ lokal; hanya teks pertanyaan + FAQ publik yang dikirim; riwayat tidak tersimpan; cache diperbarui maksimal tiap 24 jam dengan aset bawaan; semua copy berbahasa Indonesia dan tidak menyebut AI, penyedia, atau repository.
 
 **Pemeliharaan:** **setiap perubahan pada aplikasi (fitur, menu, alur, aturan, teks tombol) wajib memperbarui [FAQ.md](FAQ.md) pada commit yang sama** — naikkan **Versi dokumen** dan **Terakhir diperbarui** di header FAQ. Jangan mengganti nama atau memindahkan `FAQ.md` tanpa memperbarui `FAQ_RAW_URL`; jaga judul bagian tetap stabil; aset bawaan diperbarui setiap rilis; selaraskan README → FAQ → test case.
 
@@ -970,7 +1022,7 @@ Aksi Assign:
 
 ### 7.5 Pembuatan Tagihan dan Pembayaran Murid
 
-1. Pengelola membuka **Keuangan → Buat Tagihan**, memilih murid, lalu dapat mengatur filter **Sejak–Sampai** untuk tanggal sesi pada Presensi.
+1. Pengelola membuka **Keuangan → Buat Tagihan**, memilih murid, lalu dapat mengatur filter **Sejak–Sampai** untuk tanggal sesi pada Presensi. Alternatifnya, menekan angka **Presensi belum ditagih** di Dashboard membuka halaman yang sama dengan filter **Murid: Semua murid**, **Status sesi: Belum ditagih**, dan **Sejak–Sampai** kosong.
 2. Sistem menampilkan record Presensi murid tersebut yang belum ditagihkan.
 3. Pengelola memilih satu atau beberapa record Presensi; subtotal dihitung dari `tarif_murid` pada snapshot Presensi dan total tagihan sama dengan subtotal.
 4. Periode tagihan diisi otomatis dari tanggal sesi pertama dan terakhir pada Presensi terpilih; nomor invoice dan `created_at` dibuat otomatis.
@@ -981,13 +1033,14 @@ Aksi Assign:
 
 ### 7.6 Pembayaran Honor Tutor
 
-1. Pengelola membuka **Keuangan → Honor Tutor**, atau menekan **Bayar honor** dari halaman detail tutor.
-2. Jika halaman dibuka dari detail tutor, tutor sudah terpilih (prefilled); jika dibuka dari menu Keuangan, pengelola memilih tutor. Lalu atur filter rentang tanggal sesi pada Presensi.
+1. Pengelola membuka **Keuangan → Honor Tutor**, atau menekan **Bayar honor** dari halaman detail tutor, atau menekan angka **Honor tutor terutang** di Dashboard.
+2. Jika halaman dibuka dari detail tutor, tutor sudah terpilih (prefilled); jika dibuka dari menu Keuangan, pengelola memilih tutor; jika dibuka dari Dashboard, filter **Status honor: Belum dibayar**, **Tutor: Semua tutor**, dan **Tanggal sesi awal–akhir** kosong (semua tanggal) aktif sehingga daftar sesi belum dibayar tampil dikelompokkan per tutor. Setelah itu pengelola dapat memilih satu tutor dan mengatur filter rentang tanggal sesi pada Presensi.
 3. Sistem menampilkan record Presensi milik tutor dalam rentang tanggal tersebut yang belum dibayar honor-nya.
 4. Pengelola mencentang sesi yang ingin dibayar; total honor sesi terpilih dihitung otomatis dari snapshot `honor_tutor` pada Presensi.
-5. Pengelola menekan **Bayar honor**. Form terisi otomatis dengan total honor sesi terpilih; nominal boleh kurang atau lebih. Jika lebih besar, konfirmasi peringatan bahwa kelebihan tidak dapat dikoreksi wajib disetujui. Setelah itu pengelola mengisi tanggal bayar dan mengonfirmasi.
+5. Pengelola menekan **Bayar honor**. Form terisi otomatis dengan total honor sesi terpilih; nominal boleh kurang atau lebih. Jika lebih besar, konfirmasi peringatan bahwa kelebihan tidak dapat dikembalikan lewat aplikasi wajib disetujui. Setelah itu pengelola mengisi tanggal bayar dan mengonfirmasi.
 6. Sistem menyimpan pembayaran honor beserta detail sesi terpilih; sesi tersebut tidak muncul lagi di daftar belum dibayar.
-7. Setiap pembayaran honor pada riwayat dapat dikirim konfirmasinya lewat tombol **Kirim konfirmasi honor WA** yang membuka WhatsApp tutor dengan template konfirmasi honor.
+7. Setiap pembayaran honor dan record koreksi honor pada riwayat dapat dikirim konfirmasinya lewat tombol **Kirim konfirmasi honor WA** yang membuka WhatsApp tutor dengan template konfirmasi honor.
+8. Jika terjadi salah input nominal pembayaran honor, pengelola membuka riwayat honor dan memilih **Catat pembayaran koreksi honor**, lalu mengisi nominal koreksi, tanggal, dan catatan alasan. Record asli dan detail sesi tetap tersimpan; sesi tidak kembali ke daftar belum dibayar; total pembayaran honor dan selisih bayar honor dihitung ulang. Konfirmasi honor WA dapat dikirim dengan total setelah koreksi.
 
 ### 7.7 Pergantian Tutor
 
@@ -1021,8 +1074,9 @@ Aksi Assign:
 | Selisih bayar tagihan | `total_pembayaran - total_tagihan` (negatif = kurang bayar, positif = lebih bayar) |
 | Honor tutor per sesi | `Presensi.honor_tutor` (snapshot honor jadwal saat presensi disimpan) |
 | Honor terutang | `Σ Presensi.honor_tutor` untuk Presensi yang belum memiliki `DetailPembayaranHonor` |
-| Total pembayaran honor | `Σ honor` pada detail pembayaran honor |
-| Selisih bayar honor | `PembayaranHonor.total - Σ honor` pada detail pembayaran honor tersebut (negatif = kurang bayar, positif = lebih bayar) |
+| Total pembayaran honor per pembayaran | `PembayaranHonor.total + Σ PembayaranHonorKoreksi.nominal` |
+| Total pembayaran honor tutor | `Σ PembayaranHonor.total + Σ PembayaranHonorKoreksi.nominal` |
+| Selisih bayar honor | `(PembayaranHonor.total + Σ PembayaranHonorKoreksi.nominal) - Σ honor` pada detail pembayaran honor tersebut (negatif = kurang bayar, positif = lebih bayar) |
 | Pendapatan terlaksana | `Σ nilai_pertemuan_terlaksana` (dari record Presensi) |
 | Kas masuk | `Σ pembayaran murid` |
 | Skor kecocokan tutor–jadwal | `100 + (domisili_cocok ? 20 : 0)` |
@@ -1035,16 +1089,24 @@ Catatan: honor dihitung dari snapshot `Presensi.honor_tutor`, bukan dari nilai j
 2. **Presensi sebagai dasar** - hanya record Presensi (sesi terlaksana) yang dapat ditagihkan dan dihitung honor. Presensi hanya diisi setelah kemunculan sesi berakhir untuk sesi yang terselenggara; menyimpan presensi langsung mengaktifkan kelayakan tagihan dan honor.
 3. **Satu Presensi, satu pembayaran honor** — satu record Presensi hanya boleh masuk ke satu `DetailPembayaranHonor` untuk mencegah pembayaran ganda. Kemunculan berbeda pada jadwal yang sama dibayar terpisah.
 4. **Satu Presensi, satu tagihan** — record Presensi yang sudah masuk tagihan tidak dapat dimasukkan ke tagihan lain. Tagihan tidak memiliki field status; status bayar diturunkan dari record pembayaran.
-5. **Pembayaran honor final** — pembayaran honor yang sudah disimpan tidak dapat dihapus; sesi yang sudah dibayar tidak muncul lagi di daftar belum dibayar.
+5. **Pembayaran honor tidak dapat dihapus + koreksi** — pembayaran honor yang sudah disimpan tidak dapat dihapus; sesi yang sudah dibayar tidak muncul lagi di daftar belum dibayar. Salah input nominal dikoreksi lewat record `PembayaranHonorKoreksi` baru (tidak menambah/menghapus `DetailPembayaranHonor`); total pembayaran honor dan selisih bayar honor dihitung ulang dari seluruh record pembayaran beserta koreksinya.
 6. **Sesi tidak terselenggara** - kemunculan tanpa Presensi tidak menghasilkan honor dan tidak ditagihkan; tidak ada status batal atau tidak hadir serta tidak ada pembatalan satu kemunculan. Untuk menghentikan pola, nonaktifkan atau ubah jadwal.
 7. **Tutor pengganti** — honor mengikuti tutor yang tercatat pada snapshot Presensi (tutor yang benar-benar mengajar), bukan tutor yang tercantum sebelumnya.
 8. **Konflik jadwal** — sistem memblokir atau memberi peringatan keras saat tutor/murid memiliki jadwal tumpang tindih pada hari dan jam yang sama.
 9. **Tagihan tanpa diskon** — tidak ada diskon, penyesuaian, atau alokasi diskon; total tagihan sama dengan subtotal.
 10. **Hapus data** - record tanpa relasi di-hard delete permanen; record yang masih memiliki relasi di-soft-delete dengan mengisi `deleted_at` dan tetap tersedia untuk relasi historis. Soft-deleted selalu berelasi sehingga ikut diekspor. Pengecualian: MataPelajaran tanpa relasi di-hard delete, sedangkan mapel yang masih dirujuk jadwal atau kompetensi tidak dapat dihapus (hard maupun soft delete).
-11. **Status murid dan jadwal** — keduanya hanya **Aktif/Nonaktif**. Menonaktifkan murid membuat semua jadwalnya ikut **Nonaktif**; menonaktifkan jadwal tidak mengubah status murid. Saat murid diaktifkan kembali, jadwal tidak otomatis aktif dan dapat diaktifkan manual selama murid **Aktif**.
+11. **Status murid dan jadwal** — keduanya hanya **Aktif/Nonaktif**. Menonaktifkan murid membuat semua jadwalnya ikut **Nonaktif**; menonaktifkan jadwal tidak mengubah status murid. Saat murid diaktifkan kembali, jadwal tidak otomatis aktif dan dapat diaktifkan manual selama murid **Aktif**. Murid **Nonaktif** tidak muncul di dropdown pembuatan jadwal dan tidak dapat dibuatkan jadwal baru.
 12. **Uang dalam Rupiah** — nominal disimpan sebagai bilangan bulat tanpa desimal untuk menghindari pembulatan floating point.
 13. **Zona waktu** — tanggal dan waktu mengikuti zona waktu perangkat; tanggal transaksi dan tanggal sesi Presensi disimpan dalam format ISO 8601.
 14. **Input minimum** - master data cukup nama; transaksi cukup pilihan inti dan nominal. Field lain opsional, memakai default, atau dihitung otomatis (lihat 6.13).
+15. **Tutor nonaktif melepas jadwal** — menonaktifkan tutor mengosongkan `tutor_id` pada semua jadwal miliknya (deassign) tanpa mengubah status jadwal; pengingat jadwal tersebut dibatalkan. Tutor nonaktif tidak muncul di pemilih/rekomendasi sampai diaktifkan.
+16. **Jadwal nonaktif tanpa presensi baru** — tombol isi presensi pada jadwal **Nonaktif** disabled; jadwal dan Presensi lampau tetap tampil di riwayat murid dan tutor.
+17. **Telepon boleh tidak valid** — data murid/tutor dengan telepon tidak valid tetap dapat disimpan; aksi WhatsApp dinonaktifkan sampai nomor valid.
+18. **Honor nol dan tanggal bayar bebas** — honor sesi boleh 0 dan sesi berhonor 0 dapat dibayar dengan nominal Rp0 untuk menandai sudah dibayar; tanggal pembayaran tagihan maupun honor bebas (lampau/hari ini/akan datang) dan tidak mengubah status.
+19. **Satu perangkat dan double submit** — aplikasi hanya dipakai pada satu ponsel sehingga pembayaran simultan dari dua perangkat tidak berlaku. Double-tap/retry pada perangkat yang sama dicegah dengan menonaktifkan tombol saat proses dan transaksi database; constraint unik tetap mencegah tagihan/honor ganda.
+20. **Penyimpanan penuh** — sebelum export/import/restore aplikasi memeriksa ruang; jika penuh, tampilkan error dan batalkan operasi tanpa mengubah database atau meninggalkan file parsial. Tidak ada solusi otomatis lain.
+21. **Reset database kosong** — jika database kosong, reset langsung dijalankan tanpa konfirmasi dan selesai tanpa error.
+22. **ID siswa** — murid memakai prefix `SIS` (mis. `SIS-0001`), bukan `MUR`.
 
 ### 8.3 Status Utama
 
@@ -1054,7 +1116,7 @@ Catatan: honor dihitung dari snapshot `Presensi.honor_tutor`, bukan dari nilai j
 | Tutor | Aktif, Nonaktif |
 | Jadwal | Aktif, Nonaktif |
 
-Catatan: status **Jadwal** mengikuti status **Murid** saat murid dinonaktifkan (semua jadwal murid ikut **Nonaktif**); menonaktifkan jadwal tidak mengubah status murid. Saat murid diaktifkan kembali, jadwal tetap **Nonaktif** dan dapat diaktifkan manual selama murid **Aktif**. Status jadwal hanya untuk siklus hidup/agenda aktif; sesi yang terselenggara dicatat lewat **Presensi**, bukan lewat status jadwal. Pembayaran honor tidak memakai field status; sesi dianggap belum dibayar bila belum memiliki `DetailPembayaranHonor` dan sudah dibayar bila sudah memiliki. **MataPelajaran** tidak memiliki field status maupun aksi soft delete; mapel tanpa relasi di-hard delete, sedangkan mapel yang masih dirujuk jadwal atau kompetensi tidak dapat dihapus. Tagihan tidak memiliki field status; status bayar diturunkan dari record `PembayaranTagihan` (Belum Bayar bila belum ada pembayaran, Sebagian bila total pembayaran < total tagihan, Lunas bila total pembayaran ≥ total tagihan).
+Catatan: status **Jadwal** mengikuti status **Murid** saat murid dinonaktifkan (semua jadwal murid ikut **Nonaktif**); menonaktifkan jadwal tidak mengubah status murid. Saat murid diaktifkan kembali, jadwal tetap **Nonaktif** dan dapat diaktifkan manual selama murid **Aktif**. Murid **Nonaktif** tidak muncul di dropdown jadwal dan tidak dapat dibuatkan jadwal baru. Menonaktifkan **Tutor** mengosongkan tutor pada semua jadwal miliknya (deassign) tanpa mengubah status jadwal. Status jadwal hanya untuk siklus hidup/agenda aktif; sesi yang terselenggara dicatat lewat **Presensi**, bukan lewat status jadwal. Jadwal **Nonaktif** tidak dapat diisi presensi baru (tombol absen disabled), tetapi jadwal dan Presensi lampau tetap tampil di riwayat murid dan tutor. Pembayaran honor tidak memakai field status; sesi dianggap belum dibayar bila belum memiliki `DetailPembayaranHonor` dan sudah dibayar bila sudah memiliki. Koreksi honor (`PembayaranHonorKoreksi`) tidak menambah atau menghapus `DetailPembayaranHonor`, sehingga tidak mengubah status sesi sudah/belum dibayar. **MataPelajaran** tidak memiliki field status maupun aksi soft delete; mapel tanpa relasi di-hard delete, sedangkan mapel yang masih dirujuk jadwal atau kompetensi tidak dapat dihapus. Tagihan tidak memiliki field status; status bayar diturunkan dari record `PembayaranTagihan` (Belum Bayar bila belum ada pembayaran, Sebagian bila total pembayaran < total tagihan, Lunas bila total pembayaran ≥ total tagihan).
 
 ### 8.4 Hapus Data (Hard Delete dan Soft Delete)
 
@@ -1062,7 +1124,7 @@ Catatan: status **Jadwal** mengikuti status **Murid** saat murid dinonaktifkan (
 - Record yang **tidak memiliki relasi** dengan record lain langsung di-**hard delete** permanen dan tidak ikut diekspor.
 - Record yang **masih memiliki relasi** di-**soft delete**: sistem mengisi `deleted_at` (timestamp ISO 8601). Record tetap disimpan untuk relasi historis dan menjadi arsip.
 - **Pengecualian MataPelajaran:** mapel tanpa relasi di-hard delete permanen; mapel yang masih dirujuk jadwal atau kompetensi **tidak dapat dihapus**, baik hard maupun soft delete, dan tidak memiliki field `deleted_at`.
-- **Presensi** memiliki aksi **Ubah** dan **Hapus** terbatas selama belum dirujuk `DetailTagihan` maupun `DetailPembayaranHonor`; setelah dirujuk, Presensi terkunci. Tagihan, pembayaran tagihan, dan pembayaran honor tidak memiliki aksi hapus pengguna; mengikuti aturan transaksi masing-masing. Soft delete tidak mengubah nilai status.
+- **Presensi** memiliki aksi **Ubah** dan **Hapus** terbatas selama belum dirujuk `DetailTagihan` maupun `DetailPembayaranHonor`; setelah dirujuk, Presensi terkunci. Tagihan, pembayaran tagihan, pembayaran koreksi, pembayaran honor, dan pembayaran koreksi honor tidak memiliki aksi hapus pengguna; mengikuti aturan transaksi masing-masing. Soft delete tidak mengubah nilai status.
 - Record soft-deleted tidak tampil di daftar, pencarian, filter, pilihan formulir, rekomendasi tutor, dashboard, dan perhitungan aktif.
 - **Aturan export:** record soft-deleted tetap disertakan saat export karena masih dirujuk record lain; record tanpa relasi sudah di-hard delete sehingga tidak ada di database.
 - Import mempertahankan nilai `deleted_at`; record yang diimpor tetap tersembunyi dari daftar aktif.
@@ -1087,20 +1149,23 @@ Catatan: status **Jadwal** mengikuti status **Murid** saat murid dinonaktifkan (
 | **PembayaranTagihan** | id, tagihan_id, tanggal, nominal, catatan                                                                                                 | Milik satu tagihan                                                   |
 | **PembayaranHonor**   | id, tutor_id, tanggal, total                                                                                                                  | Milik satu tutor; membayar banyak sesi                               |
 | **DetailPembayaranHonor** | id, pembayaran_honor_id, presensi_id, honor                                                                                                                    | Satu Presensi (satu sesi) hanya boleh muncul sekali                                |
+| **PembayaranHonorKoreksi** | id, pembayaran_honor_id, tanggal, nominal, catatan, created_at                                                                                            | Milik satu pembayaran honor; record koreksi nominal; tidak merujuk `presensi_id` |
 | **Pengaturan**        | key, value                                                                                                                                                   | Preferensi aplikasi                                                  |
 
-**Catatan hapus data:** entitas **Murid, Tutor, KompetensiTutor, KetersediaanTutor, dan Jadwal** memiliki field `deleted_at` (nullable; `null` = belum dihapus, terisi = soft-deleted). Record tanpa relasi di-hard delete; record yang masih berelasi di-soft-delete. Soft delete tidak mengubah nilai `status`. **MataPelajaran** tidak memiliki field `status` maupun `deleted_at`: mapel tanpa relasi di-hard delete, mapel yang masih dirujuk jadwal atau kompetensi tidak dapat dihapus. Presensi memiliki aksi ubah/hapus terbatas selama belum dirujuk tagihan atau pembayaran honor; entitas transaksi tidak memiliki aksi hapus pengguna.
+**Catatan hapus data:** entitas **Murid, Tutor, KompetensiTutor, KetersediaanTutor, dan Jadwal** memiliki field `deleted_at` (nullable; `null` = belum dihapus, terisi = soft-deleted). Record tanpa relasi di-hard delete; record yang masih berelasi di-soft-delete. Soft delete tidak mengubah nilai `status`. **MataPelajaran** tidak memiliki field `status` maupun `deleted_at`: mapel tanpa relasi di-hard delete, mapel yang masih dirujuk jadwal atau kompetensi tidak dapat dihapus. Presensi memiliki aksi ubah/hapus terbatas selama belum dirujuk tagihan atau pembayaran honor; entitas transaksi (termasuk pembayaran koreksi tagihan dan pembayaran koreksi honor) tidak memiliki aksi hapus pengguna.
 
 **Catatan relasi:**
 
+- Format ID: murid memakai prefix **`SIS`** (mis. `SIS-0001`), tutor `TUT-0001`, tagihan `INV-2026-0001`.
 - Satu murid dapat memiliki banyak jadwal dan tagihan.
 - `Jenjang` adalah data master hasil seeder berisi SD, SMP, dan SMA. Jenjang dipilih dari daftar tersebut pada data murid dan kompetensi tutor, tidak memiliki menu pengelolaan, status, atau aksi hapus, dan diisi ulang oleh seeder saat Reset Data.
-- Satu jadwal merujuk ke satu murid, satu mapel, dan satu tutor (bila sudah diisi), serta menyimpan pola rutin mingguan `hari` + `jam_mulai`–`jam_selesai` tanpa tanggal.
+- Satu jadwal merujuk ke satu murid, satu mapel, dan satu tutor (bila sudah diisi), serta menyimpan pola rutin mingguan `hari` + `jam_mulai`–`jam_selesai` tanpa tanggal. Menonaktifkan tutor mengosongkan `tutor_id` pada semua jadwal miliknya tanpa mengubah status jadwal.
 - Kemunculan sesi dihitung dari pola jadwal; setiap kemunculan yang terselenggara dicatat sebagai satu record `Presensi` dengan `tanggal` dan snapshot murid, mapel, tutor, `tarif_murid`, serta `honor_tutor`. Kombinasi `(jadwal_id, tanggal)` unik.
 - Tutor pada jadwal dapat diganti untuk kemunculan berikutnya; Presensi yang sudah tersimpan tetap memakai snapshot tutor saat sesi dicatat, dan honor mengikuti snapshot tersebut.
 - Satu tagihan memiliki banyak detail sesi (merujuk `presensi_id`); satu record Presensi hanya boleh masuk ke satu tagihan. Status bayar tagihan (Belum Bayar/Sebagian/Lunas) diturunkan dari record `PembayaranTagihan`, bukan field tersimpan.
-- Satu tagihan dapat memiliki banyak pembayaran (cicilan).
+- Satu tagihan dapat memiliki banyak pembayaran (cicilan) dan pembayaran koreksi.
 - Satu pembayaran honor memiliki banyak detail sesi (merujuk `presensi_id`); satu record Presensi tidak boleh masuk ke lebih dari satu pembayaran honor.
+- Satu pembayaran honor dapat memiliki banyak koreksi (`PembayaranHonorKoreksi`). Koreksi tidak menambah atau menghapus `DetailPembayaranHonor`; sesi yang sudah dibayar tetap dianggap sudah dibayar dan tidak kembali ke daftar belum dibayar. Total pembayaran honor dan selisih bayar honor dihitung dari `PembayaranHonor.total` ditambah seluruh koreksi pembayaran honor tersebut.
 
 ---
 
@@ -1124,7 +1189,7 @@ Bottom Navigation
 │     ├─ Riwayat honor
 ├─ Jadwal
 │  └─ Detail jadwal
-│     ├─ Presensi dan Catatan pertemuan (setelah sesi berakhir)
+│     ├─ Presensi dan Catatan pertemuan (setelah sesi berakhir; hanya jadwal Aktif)
 │     ├─ Ubah jadwal
 │     ├─ Aktifkan jadwal
 │     ├─ Nonaktifkan jadwal
@@ -1144,11 +1209,14 @@ Menu overflow (pojok kanan atas)
 │  └─ Template konfirmasi honor tutor
 ├─ Export-Import Data
 ├─ Bantuan
+├─ FAQ
 └─ Pengaturan
    ├─ Versi aplikasi
    ├─ Privacy policy
    └─ Reset data
 ```
+
+**Aturan navigasi:** tombol back mengikuti back stack standar Android dan kembali ke layar sebelumnya tanpa loop; state filter daftar dipertahankan saat pengguna membuka detail lalu kembali selama aplikasi masih berjalan. Tidak ada deep link publik ke layar internal.
 
 ---
 
@@ -1160,18 +1228,20 @@ Fokus: menggantikan pencatatan manual untuk operasional harian.
 
 - Master data: murid, tutor, kompetensi, ketersediaan, dan jenjang hasil seeder (SD, SMP, SMA).
 - Katalog mata pelajaran (nama).
-- Tagihan dari record Presensi (sesi terlaksana) untuk satu murid, filter tanggal, dan pembayaran cicilan, tanpa jenis tagihan/jatuh tempo/diskon.
+- Tagihan dari record Presensi (sesi terlaksana) untuk satu murid, filter tanggal, pembayaran cicilan, dan **pembayaran koreksi**, tanpa jenis tagihan/jatuh tempo/diskon.
 - Jadwal sebagai pola rutin mingguan (hari + jam mulai/jam selesai, tanpa tanggal tersimpan) dengan input tarif murid dan honor tutor, deteksi konflik, dan tutor pengganti.
 - Presensi per kemunculan sesi dengan tanggal sesi dan snapshot murid, mapel, tutor, tarif, serta honor; sesi terlaksana langsung siap ditagih dan dihitung honor.
-- Status murid dan jadwal Aktif/Nonaktif dengan cascade saat murid dinonaktifkan.
+- Status murid, tutor, dan jadwal Aktif/Nonaktif dengan cascade saat murid dinonaktifkan; tutor nonaktif melepas semua jadwalnya (tutor kosong); murid nonaktif tidak dapat dibuatkan jadwal baru; jadwal nonaktif tidak dapat diisi presensi baru tetapi tetap di riwayat.
+- Migrasi database yang menjaga data saat update: backup otomatis sebelum migrasi dan restore otomatis bila migrasi gagal.
 - Hapus data: record tanpa relasi di-hard delete; record berelasi di-soft-delete tanpa menghapus relasi historis dan tetap ikut diekspor. Mapel yang masih dirujuk tidak dapat dihapus.
-- Pembayaran honor tutor per record Presensi: daftar sesi terlaksana belum dibayar dengan filter rentang tanggal dan pilihan sesi lewat centang.
+- Pembayaran honor tutor per record Presensi: daftar sesi terlaksana belum dibayar dengan filter rentang tanggal, pilihan sesi lewat centang, dan **pembayaran koreksi honor** untuk salah input tanpa menghapus record asli.
 - Dashboard aksi: Aksi Cepat paling atas, jadwal hari ini (dihitung dari pola hari + jam) dengan nama tutor, tagihan/honor yang perlu ditindaklanjuti, peringatan dasar dengan CTA, dan empty state otomatis **Belum ada data?**.
 - Pengingat WhatsApp 30 menit sebelum sesi dan saat sesi selesai untuk setiap kemunculan mingguan, dijadwalkan sebagai pekerjaan WorkManager one-shot bernama unik deterministik (`rem30:{jadwal_id}:{yyyy-MM-dd}` dan `remEnd:{jadwal_id}:{yyyy-MM-dd}`) dengan tag `jadwal:{jadwal_id}` agar tidak ganda saat aplikasi dibuka ulang, reboot, atau direkonsiliasi; tautan `wa.me` tutor; template pesan diisi seeder dan dapat diubah di menu **Pesan WhatsApp**. Pengingat juga dapat dikirim ulang manual lewat tombol **Kirim pengingat WA** di jadwal hari ini pada Dashboard.
 - Pengiriman manual lewat WhatsApp untuk tagihan, konfirmasi pembayaran murid, dan konfirmasi pembayaran honor tutor melalui tombol di masing-masing record; semua template dapat diubah di menu **Pesan WhatsApp**.
-- Export-import CSV dengan validasi dan backup otomatis, serta import Excel berbantuan AI (kilo.ai, fallback duck.ai) untuk onboarding dari spreadsheet: pengguna cukup memilih file, sedangkan sheet/header/pemetaan kolom dideteksi otomatis; tersedia penjelasan onboarding dan fallback CSV/input manual.
+- Export-import CSV dengan validasi dan backup otomatis.
 - Pengaturan hanya berisi versi aplikasi, privacy policy, dan reset data.
-- **Bantuan** lewat menu overflow **⋮ → Bantuan**: menjawab pertanyaan penggunaan aplikasi dari `FAQ.md` dengan mekanisme internal yang sama seperti Import Excel (kilo.ai → duck.ai, tanpa API key), read-only, dan menyediakan pencarian FAQ lokal saat offline; UI tidak menyebut AI maupun repository.
+- **Bantuan** lewat menu overflow **⋮ → Bantuan**: menjawab pertanyaan penggunaan aplikasi dari `FAQ.md` dengan penyedia internal kilo.ai → duck.ai tanpa API key, read-only, dan menyediakan pencarian FAQ lokal saat offline; UI tidak menyebut AI maupun repository.
+- **FAQ** lewat menu overflow **⋮ → FAQ**: membaca Pusat Bantuan lengkap yang tersimpan di perangkat tanpa internet, dengan pencarian lokal; tidak mengirim data dan tidak mengubah data.
 
 **Definisi selesai:** pengelola dapat menyelesaikan satu siklus bulan penuh — dari pendaftaran murid sampai honor tutor dibayar — tanpa spreadsheet.
 
@@ -1187,7 +1257,9 @@ Fokus: menggantikan pencatatan manual untuk operasional harian.
 | Jadwal murid dan tutor bentrok            | Jadwal gagal                           | Deteksi konflik otomatis dan validasi ketersediaan tutor                                     |
 | Sulit mencari tutor pengganti             | Layanan terhenti                     | Pencarian berbasis kompetensi, domisili, dan ketersediaan                                      |
 | Pembayaran orang tua terlambat            | Arus kas terganggu                   | Daftar tagihan belum lunas, riwayat pembayaran/cicilan, pengiriman tagihan dan konfirmasi pembayaran WhatsApp |
-| Perselisihan perhitungan honor            | Kepercayaan tutor turun              | Tarif dan honor yang ditetapkan saat pembuatan jadwal, rincian sesi, pembayaran per sesi yang tercatat, dan konfirmasi honor WhatsApp |
+| Perselisihan perhitungan honor            | Kepercayaan tutor turun              | Tarif dan honor yang ditetapkan saat pembuatan jadwal, rincian sesi, pembayaran per sesi yang tercatat, pembayaran koreksi honor, dan konfirmasi honor WhatsApp |
+| Update aplikasi merusak data              | Data hilang setelah update           | Migrasi database menjaga data; backup otomatis sebelum migrasi dan restore otomatis bila migrasi gagal |
+| Penyimpanan penuh saat export/import/reset | Operasi gagal atau file parsial      | Pemeriksaan ruang sebelum operasi; error jelas; database tidak berubah; tidak ada file parsial |
 | Data hilang atau perangkat rusak          | Operasional lumpuh                   | Backup CSV terjadwal, validasi restore, peringatan backup                                    |
 
 ---
@@ -1201,21 +1273,43 @@ Fokus: menggantikan pencatatan manual untuk operasional harian.
 - **MVVM** dengan repository dan use case untuk logika bisnis.
 - **WorkManager** untuk pengingat WhatsApp 30 menit sebelum sesi dan saat sesi selesai, pemantauan backup >7 hari, tagihan belum lunas, dan jadwal hari ini.
 - **NotificationManager** dengan izin notifikasi Android 13+ untuk menampilkan pengingat; aksi notifikasi membuka tautan `wa.me` tutor atau menyalin pesan.
-- **Storage Access Framework (SAF)** untuk export-import CSV/Excel tanpa izin penyimpanan yang berlebihan.
-- **Pembaca Excel lokal** (misalnya Apache POI) untuk membaca `.xlsx`/`.xls` sebelum pemetaan.
-- **Klien AI opsional** ke kilo.ai dengan fallback duck.ai, tanpa API key; dipakai hanya untuk mendeteksi struktur dan memetakan kolom dari file yang dipilih setelah persetujuan pengguna.
-- **Klien AI bantuan** memakai adapter dan urutan fallback yang sama (kilo.ai → duck.ai) untuk fitur **Bantuan**; dokumen FAQ diambil dari URL kanonik, di-cache lokal, dan disertakan dalam prompt. Tidak ada API key dan tidak ada akses ke database.
+- **Storage Access Framework (SAF)** untuk export-import CSV tanpa izin penyimpanan yang berlebihan.
+- **Klien AI bantuan** dengan penyedia internal kilo.ai → duck.ai tanpa API key untuk fitur **Bantuan**; dokumen FAQ diambil dari URL kanonik, di-cache lokal, dan disertakan dalam prompt. Tidak ada akses ke database.
 - **DataStore** untuk preferensi aplikasi.
 
 **Prinsip teknis:**
 
-- Tanpa server dan tanpa API key. Fitur inti berjalan tanpa internet; izin internet hanya dibutuhkan untuk import Excel berbantuan AI yang bersifat opsional.
+- Tanpa server dan tanpa API key. Fitur inti berjalan tanpa internet; izin internet hanya dibutuhkan untuk fitur **Bantuan** yang bersifat opsional.
+- Aplikasi dipakai pada **satu perangkat** (satu ponsel pengelola); tidak ada multi-perangkat atau sinkronisasi. Double-tap/retry pada perangkat yang sama dicegah dengan menonaktifkan tombol saat proses dan transaksi database.
 - Semua nominal disimpan sebagai integer Rupiah.
 - Tanggal disimpan dalam format ISO 8601; tampilan disesuaikan locale Indonesia.
-- ID transaksi menggunakan format yang mudah dibaca, misalnya `MUR-0001`, `TUT-0001`, `INV-2026-0001`.
+- ID transaksi menggunakan format yang mudah dibaca: murid **`SIS-0001`** (prefix `SIS`, bukan `MUR`), tutor `TUT-0001`, tagihan `INV-2026-0001`. Generator ID menyimpan counter secara transaksional sehingga ID unik dan berurutan, tetap berlanjut setelah aplikasi ditutup/dibuka ulang, dan hanya direset oleh Reset Data.
 - Semua operasi yang mengubah tagihan dan honor dijalankan dalam transaksi database.
 - Logika perhitungan honor dan margin diuji dengan unit test.
-- Validasi import diuji dengan file valid, duplikat, relasi rusak, versi lama, kolom Excel yang tidak seragam, serta kegagalan AI (fallback ke duck.ai lalu arahan ke Import CSV/input manual).
+- Validasi import CSV diuji dengan file valid, duplikat, relasi rusak, dan versi lama.
+- **SQL injection** tidak termasuk cakupan pengujian aplikasi lokal satu perangkat; implementasi tetap memakai query terparameterisasi sebagai praktik standar.
+
+**Migrasi database:**
+
+- Setiap update aplikasi yang mengubah skema database wajib menjaga data pengguna tetap aman.
+- Sebelum migrasi dijalankan, aplikasi membuat **backup database lokal secara programatis** (salinan file database/backup internal) dan mencatat versi skema.
+- Migrasi berjalan dalam transaksi dan hanya sekali (versi skema dinaikkan setelah berhasil).
+- Jika migrasi berhasil, data dan relasi harus utuh; tidak ada kolom/tabel hilang.
+- Jika migrasi gagal, aplikasi **otomatis restore backup** yang dibuat sebelum migrasi, database kembali ke kondisi versi lama, dan update ditandai gagal dengan pesan yang jelas. Data pengguna tidak boleh hilang.
+- Downgrade ke versi aplikasi dengan skema lebih lama tidak didukung; restore dari backup CSV tetap tersedia sebagai jalur pemulihan.
+- Versi skema dan versi aplikasi ditampilkan di **Pengaturan → Versi aplikasi**.
+
+**Penyimpanan penuh:**
+
+- Sebelum export, import, restore, atau reset, aplikasi memeriksa ruang penyimpanan yang tersedia.
+- Jika ruang tidak cukup, operasi dibatalkan dan **error jelas** ditampilkan; database tidak berubah dan tidak ada file parsial.
+- Tidak ada solusi otomatis lain; pengelola mengosongkan ruang lalu mencoba lagi.
+
+**Kriteria non-fungsional (masuk kriteria keberhasilan):**
+
+- **Aksesibilitas:** mendukung font scale hingga **200%**, label dan fokus TalkBack pada kontrol utama, target sentuh memadai, dan tidak ada pemotongan teks fatal pada alur utama.
+- **Performa:** cold start tanpa ANR; daftar 1.000 murid/jadwal tetap responsif saat scroll/filter; 10.000 record campuran tanpa OOM; 500 record honor dan 100 sesi dalam satu tagihan tetap responsif; backup data besar selesai dengan ukuran dan checksum valid.
+- **Perangkat:** diuji pada ponsel low-end 2 GB RAM, mid-range, dan high-end. **Tablet/landscape tidak termasuk cakupan**; antarmuka dioptimalkan untuk ponsel portrait.
 
 **Struktur modul aplikasi:**
 
@@ -1231,6 +1325,11 @@ util/        format tanggal, format rupiah, validasi, id generator
 ## 14. Kriteria Keberhasilan
 
 - Pengelola dapat menyelesaikan satu bulan operasional penuh di aplikasi.
+- Update aplikasi/migrasi database tidak menghilangkan data; jika migrasi gagal, backup otomatis dipulihkan.
+- Murid Nonaktif tidak muncul di dropdown pembuatan jadwal dan tidak dapat dibuatkan jadwal baru; menonaktifkan tutor mengosongkan tutor pada semua jadwalnya; jadwal Nonaktif tidak dapat diisi presensi baru tetapi tetap tampil di riwayat murid dan tutor.
+- Honor sesi 0 dapat dibayar untuk menandai sesi sudah dibayar; tanggal pembayaran tagihan dan honor bebas diisi.
+- Reset database kosong berjalan tanpa konfirmasi dan selesai tanpa error.
+- Penyimpanan penuh menampilkan error jelas tanpa mengubah database atau meninggalkan file parsial.
 - Seluruh jadwal memiliki status yang jelas (Aktif/Nonaktif) dan status jadwal mengikuti status murid saat murid dinonaktifkan; jadwal berupa pola mingguan tanpa tanggal tersimpan, dan setiap kemunculan sesi yang terselenggara dicatat sebagai Presensi dengan tanggal serta snapshot data sesi.
 - Tidak ada record Presensi yang ditagih lebih dari sekali.
 - Tidak ada record Presensi yang dihitung honor lebih dari sekali.
@@ -1242,20 +1341,22 @@ util/        format tanggal, format rupiah, validasi, id generator
 - Export CSV menghasilkan backup lengkap dan import dapat memulihkannya.
 - Record tanpa relasi di-hard delete; record berelasi di-soft-delete dan tetap ikut diekspor sehingga relasi data tetap utuh.
 - Aplikasi tetap dapat digunakan tanpa koneksi internet.
-- Menu overflow berurutan **Mata Pelajaran**, **Pesan WhatsApp**, **Export-Import Data**, **Bantuan**, **Pengaturan**; Pengaturan hanya memuat versi aplikasi, privacy policy, dan reset data.
-- Pembayaran yang sudah tercatat tidak dapat dihapus dan koreksi salah input tercatat sebagai pembayaran koreksi.
-- Salah input Presensi dapat dikoreksi (jam aktual/Catatan) atau dihapus selama belum dirujuk tagihan atau pembayaran honor; setelah dirujuk, Presensi terkunci dan koreksi uang dilakukan lewat **pembayaran koreksi**/penyelesaian manual.
-- Import Excel dari spreadsheet lama dapat dipetakan, dipratinjau, dan diimpor tanpa duplikat; jika layanan AI gagal, import tetap bisa lewat CSV atau input manual.
+- Menu overflow berurutan **Mata Pelajaran**, **Pesan WhatsApp**, **Export-Import Data**, **Bantuan**, **FAQ**, **Pengaturan**; Pengaturan hanya memuat versi aplikasi, privacy policy, dan reset data.
+- Pembayaran tagihan dan pembayaran honor yang sudah tercatat tidak dapat dihapus dan koreksi salah input tercatat sebagai **pembayaran koreksi** (tagihan) atau **pembayaran koreksi honor** (honor).
+- Salah input Presensi dapat dikoreksi (jam aktual/Catatan) atau dihapus selama belum dirujuk tagihan atau pembayaran honor; setelah dirujuk, Presensi terkunci dan koreksi uang dilakukan lewat **pembayaran koreksi** (tagihan) atau **pembayaran koreksi honor**.
 - Pengelola dapat bertanya cara memakai aplikasi lewat **⋮ → Bantuan** dan mendapat jawaban yang bersumber dari Pusat Bantuan resmi, tanpa mengubah data atau mengarang fitur.
+- Pengelola dapat membuka **⋮ → FAQ** untuk membaca Pusat Bantuan lengkap tanpa internet; FAQ tidak mengirim atau mengubah data.
+- Kriteria aksesibilitas dan performa di bagian 13 terpenuhi; aplikasi dioptimalkan untuk ponsel portrait (tablet/landscape tidak termasuk cakupan).
 - Setiap perubahan pada aplikasi memperbarui [FAQ.md](FAQ.md) pada commit yang sama sehingga jawaban Bantuan selalu sesuai versi aplikasi.
 
 ---
 
 ## 15. Dokumen Terkait
 
-- [FAQ.md](FAQ.md) — Pusat Bantuan pengguna dan sumber jawaban fitur **Bantuan**.
+- [FAQ.md](FAQ.md) — Pusat Bantuan pengguna, dibaca lewat **⋮ → FAQ**, dan sumber jawaban fitur **Bantuan**.
 - [TEST_CASES.md](TEST_CASES.md) — test case, risiko, dan wayout.
-- [FITUR_DISKUSI.md](FITUR_DISKUSI.md) — fitur dan usulan yang masih perlu didiskusikan (arsip periode, saran Import Excel AI, dan keputusan terbuka).
+- [NEXT_FEATURES.md](NEXT_FEATURES.md) — arsip usulan yang ditunda/tidak dikerjakan saat ini beserta keputusan yang sudah diputuskan.
+- [KEPUTUSAN_ANTAR_EXECUTION_PLAN.md](KEPUTUSAN_ANTAR_EXECUTION_PLAN.md) — gate keputusan sebelum execution plan.
 - [wireframe.html](wireframe.html) — wireframe low-fidelity.
 
 ---

@@ -6,7 +6,7 @@
 >
 > **Pemeliharaan:** setiap perubahan pada aplikasi wajib memperbarui dokumen ini pada commit yang sama (naikkan **Versi dokumen** dan **Terakhir diperbarui**).
 
-**Versi dokumen:** 1.3 · **Terakhir diperbarui:** 20 Desember 2026 · **Berlaku untuk:** rencana produk MVP lespri · **Bahasa:** Indonesia
+**Versi dokumen:** 1.8 · **Terakhir diperbarui:** 22 Desember 2026 · **Berlaku untuk:** rencana produk MVP lespri · **Bahasa:** Indonesia
 
 ---
 
@@ -46,10 +46,7 @@ Hanya **Pengelola Les/Admin**. Aplikasi dibuka langsung tanpa login atau akun. M
 
 ### 1.3 Apakah aplikasi butuh internet?
 
-Tidak untuk fitur inti. Seluruh data tersimpan lokal dan aplikasi berjalan tanpa internet. Internet hanya dibutuhkan untuk dua fitur opsional:
-
-- **Import Excel** saat onboarding dari spreadsheet.
-- **Bantuan** untuk bertanya cara memakai aplikasi.
+Tidak untuk fitur inti. Seluruh data tersimpan lokal dan aplikasi berjalan tanpa internet. Internet hanya dibutuhkan untuk fitur opsional **Bantuan** (bertanya cara memakai aplikasi).
 
 ### 1.4 Di mana data saya disimpan?
 
@@ -57,7 +54,7 @@ Di database lokal perangkat Android. Tidak ada server, sinkronisasi cloud, atau 
 
 ### 1.5 Apakah aplikasi mengirim data saya ke luar?
 
-Tidak otomatis. Data hanya keluar jika pengelola sendiri memilih file untuk Import Excel setelah menyetujui, atau mengetik pertanyaan di Bantuan. Pesan WhatsApp dibuka lewat tautan `wa.me` saat pengelola menekan tombol; aplikasi tidak mengirim pesan otomatis.
+Tidak otomatis. Data hanya keluar jika pengelola mengetik pertanyaan di **Bantuan** lalu menekan **Kirim**. Pesan WhatsApp dibuka lewat tautan `wa.me` saat pengelola menekan tombol; aplikasi tidak mengirim pesan otomatis.
 
 ### 1.6 Format uang dan tanggal apa yang dipakai?
 
@@ -77,29 +74,17 @@ Mata uang Rupiah (IDR) tanpa desimal, disimpan sebagai bilangan bulat. Tanggal d
 
 Instal seperti aplikasi Android biasa, lalu buka. Aplikasi langsung menampilkan **Dashboard**; tidak ada layar login.
 
-### 2.2 Bagaimana cara memasukkan data bimbel yang sudah ada di Excel?
+### 2.2 Bagaimana cara menambah data pertama?
 
-Buka **menu overflow ⋮ → Export-Import Data → Import Excel**, setujui penjelasan, lalu pilih file `.xlsx`, `.xls`, atau `.csv`. Aplikasi membaca file, mencocokkan kolom secara otomatis, dan pengelola meninjau pratinjau sebelum menyimpan.
+Buka menu sesuai data yang ingin ditambahkan (misalnya **Murid** atau **Tutor**), lalu pilih **Tambah**. Jika sudah punya file backup CSV, gunakan **menu overflow ⋮ → Export-Import Data → Import** untuk restore.
 
-### 2.3 Apakah Import Excel bisa dipakai tanpa internet?
-
-Tidak. Import Excel bersifat opsional dan membutuhkan internet. Tanpa internet atau jika layanan bantuan otomatis gagal, gunakan **Import CSV** atau input manual; import tetap dapat diselesaikan.
-
-### 2.4 Apakah Import Excel menimpa data yang sudah ada?
-
-Tidak. Mode onboarding memakai **Gabung**: data baru ditambahkan, data yang cocok dapat dilewati atau diperbarui setelah konfirmasi. Restore penuh (mengganti seluruh database) hanya lewat backup CSV.
-
-### 2.5 Apakah data ditulis sebelum saya menyetujui?
-
-Tidak. Aplikasi hanya memberi usulan. Tidak ada data yang ditulis ke database sebelum pengelola melihat pratinjau dan menekan konfirmasi.
-
-### 2.6 Apakah saya bisa memakai aplikasi tanpa menyiapkan apa pun?
+### 2.3 Apakah saya bisa memakai aplikasi tanpa menyiapkan apa pun?
 
 Bisa. Data jenjang **SD, SMP, SMA** sudah tersedia otomatis. Pengelola dapat langsung menambah murid, tutor, mata pelajaran, lalu jadwal.
 
-### 2.7 Apakah ada batas jumlah data?
+### 2.4 Apakah ada batas jumlah data?
 
-Tidak ada batas keras di rencana MVP, tetapi perangkat kelas bawah dapat melambat pada ribuan record. Gunakan filter, export arsip, lalu reset setelah backup untuk memulai periode baru.
+Tidak ada batas keras di rencana MVP, tetapi perangkat kelas bawah dapat melambat pada ribuan record. Gunakan filter, export CSV, lalu reset setelah backup untuk memulai periode baru.
 
 ---
 
@@ -119,13 +104,15 @@ Dari **pola `hari` + jam** jadwal berstatus **Aktif**, bukan dari kolom tanggal.
 
 ### 3.4 Apa arti angka di "Perlu Ditindaklanjuti"?
 
-- **Sesi belum ditagih** → record Presensi (sesi terlaksana) yang belum masuk tagihan.
-- **Tagihan belum lunas** → total piutang murid.
-- **Honor terutang** → record Presensi yang belum dibayar honor-nya.
-- **Jadwal Aktif tanpa tutor** → jadwal yang perlu diisi tutornya.
-- **Murid Aktif tanpa jadwal** → murid yang perlu dibuat jadwalnya.
+Lima angka ringkas yang masing-masing menaut ke halaman kerja dengan tujuan dan filter awal yang jelas. Saat dibuka dari Dashboard, filter tampil sebagai chip aktif yang dapat diubah atau dihapus; jumlah baris hasil filter sama dengan angka di Dashboard.
 
-Masing-masing menaut ke daftar kerjanya.
+- **Presensi belum ditagih** → **Keuangan → Buat Tagihan** (tujuan: menagih sesi terlaksana yang belum masuk tagihan). Filter awal: **Murid: Semua murid**, **Status sesi: Belum ditagih**, **Sejak–Sampai kosong**.
+- **Tagihan belum lunas** → **Keuangan → Tagihan Murid** (tujuan: menindaklanjuti tagihan terbit yang belum lunas). Filter awal: **Status bayar: Belum Lunas** (Belum Bayar + Sebagian), **Murid: Semua murid**, **Cari kosong**.
+- **Honor tutor terutang** → **Keuangan → Honor Tutor** (tujuan: membayar honor tutor per sesi terlaksana yang belum dibayar). Filter awal: **Status honor: Belum dibayar**, **Tutor: Semua tutor** (daftar dikelompokkan per tutor), **Tanggal sesi awal–akhir kosong**.
+- **Jadwal Aktif tanpa tutor** → halaman **Jadwal** tampilan **Daftar** (tujuan: mengelola pola jadwal rutin mingguan dan melengkapi tutor pada jadwal aktif). Filter awal: **Status: Aktif**, **Tutor: Belum ada tutor**.
+- **Murid Aktif tanpa jadwal** → halaman **Murid** (tujuan: mengelola data murid dan memastikan setiap murid aktif punya jadwal). Filter awal: **Status: Aktif**, **Jadwal: Belum punya jadwal**.
+
+Setiap halaman tujuan menampilkan baris tujuan di bagian atas dan aksi penyelesai item: **Terbitkan Tagihan**, **Catat Pembayaran**, **Bayar honor**, **Atur Tutor**, atau **Buat Jadwal**.
 
 ### 3.5 Kapan peringatan "jadwal lewat belum ditutup" muncul?
 
@@ -137,7 +124,7 @@ Jika backup terakhir **lebih dari 7 hari**. Tombol **Export backup** membuka lay
 
 ### 3.7 Kapan tulisan "Belum ada data?" muncul?
 
-Hanya jika sistem mendeteksi database **benar-benar kosong**, bukan karena satu daftar kosong. Saat itu tersedia ajakan **Impor dari spreadsheet** dan pilihan menambah data manual.
+Hanya jika sistem mendeteksi database **benar-benar kosong**, bukan karena satu daftar kosong. Saat itu tersedia ajakan menambah data pertama (misalnya **Tambah Murid**) dan pilihan **Import CSV** untuk restore backup.
 
 ### 3.8 Mengapa jadwal saya tidak muncul di Dashboard hari ini?
 
@@ -149,7 +136,7 @@ Periksa: status jadwal harus **Aktif**, pola `hari` harus sama dengan hari ini, 
 
 ### 4.1 Data apa saja yang disimpan untuk murid?
 
-Nama, jenjang (SD/SMP/SMA), kelas, alamat/lokasi belajar, telepon/WhatsApp, catatan, dan status **Aktif/Nonaktif**. Hanya **nama** yang wajib.
+Nama, jenjang (SD/SMP/SMA), kelas, alamat/lokasi belajar, telepon/WhatsApp, catatan, dan status **Aktif/Nonaktif**. Hanya **nama** yang wajib. Telepon boleh disimpan meskipun formatnya tidak valid; data tetap tersimpan, tetapi tombol WhatsApp dinonaktifkan sampai nomor diperbaiki.
 
 ### 4.2 Mengapa tidak ada input status di form tambah/ubah murid?
 
@@ -157,7 +144,7 @@ Murid baru otomatis **Aktif**. Status hanya diubah lewat aksi eksplisit **Nonakt
 
 ### 4.3 Apa yang terjadi jika murid dinonaktifkan?
 
-Semua jadwal milik murid tersebut ikut menjadi **Nonaktif**. Riwayat presensi, tagihan, dan pembayaran tetap ada.
+Semua jadwal milik murid tersebut ikut menjadi **Nonaktif**. Murid **Nonaktif** tidak muncul di dropdown pembuatan jadwal dan tidak dapat dibuatkan jadwal baru. Riwayat presensi, tagihan, dan pembayaran tetap ada.
 
 ### 4.4 Jika murid diaktifkan kembali, apakah jadwalnya otomatis aktif?
 
@@ -165,7 +152,7 @@ Tidak. Jadwal tetap **Nonaktif** dan harus diaktifkan manual selama murid bersta
 
 ### 4.5 Bagaimana cara mencari murid?
 
-Cari berdasarkan nama atau telepon, lalu filter berdasarkan status, jenjang, dan kelas.
+Cari berdasarkan nama atau telepon, lalu filter berdasarkan status, jenjang, kelas, dan kepemilikan jadwal (**Semua/Sudah punya/Belum punya jadwal**).
 
 ### 4.6 Apa isi halaman detail murid?
 
@@ -233,7 +220,7 @@ Tekan **Bayar honor**; halaman Honor Tutor terbuka dengan tutor sudah terpilih. 
 
 ### 5.11 Apa yang terjadi jika tutor dihapus?
 
-Tanpa relasi → hard delete. Dengan relasi → soft delete tanpa menghapus riwayat honor dan jadwal. Tutor nonaktif tidak muncul di rekomendasi sampai diaktifkan.
+Tanpa relasi → hard delete. Dengan relasi → soft delete tanpa menghapus riwayat honor dan jadwal. Tutor nonaktif tidak muncul di rekomendasi/picker sampai diaktifkan. Menonaktifkan tutor otomatis **melepas semua jadwalnya** (`tutor_id` dikosongkan) tanpa mengubah status jadwal; jadwal tampil sebagai **Belum ada tutor**, pengingatnya dibatalkan, dan jadwal masuk hitungan Dashboard **Jadwal Aktif tanpa tutor**.
 
 ---
 
@@ -269,7 +256,7 @@ Satu jadwal adalah **pola rutin mingguan**: satu hari (Senin–Minggu) + jam mul
 
 ### 7.2 Field apa saja yang diisi saat membuat jadwal?
 
-Murid (wajib), mata pelajaran (wajib), tutor (opsional), hari (wajib), jam mulai dan selesai (wajib), tarif murid per pertemuan (wajib), honor tutor per pertemuan (wajib), lokasi belajar (opsional, default alamat murid), dan catatan.
+Murid (wajib; hanya murid **Aktif** yang muncul di dropdown), mata pelajaran (wajib), tutor (opsional), hari (wajib), jam mulai dan selesai (wajib), tarif murid per pertemuan (wajib), honor tutor per pertemuan (wajib, boleh 0), lokasi belajar (opsional, default alamat murid), dan catatan.
 
 ### 7.3 Apakah jadwal boleh tanpa tutor?
 
@@ -289,7 +276,7 @@ Cukup **tidak mengisi presensi** pada kemunculan itu. Pengingat tetap muncul ses
 
 ### 7.7 Bagaimana menghentikan les yang sudah selesai?
 
-**Nonaktifkan jadwal**. Ini menyembunyikan pola dari agenda aktif dan menghentikan kemunculan serta pengingat berikutnya, tanpa mengubah status murid dan tanpa menghapus Presensi lampau.
+**Nonaktifkan jadwal**. Ini menyembunyikan pola dari agenda aktif dan menghentikan kemunculan serta pengingat berikutnya, tanpa mengubah status murid dan tanpa menghapus Presensi lampau. Pada jadwal **Nonaktif**, tombol isi presensi **disabled**; jadwal dan Presensi lampau tetap tampil di riwayat murid dan tutor.
 
 ### 7.8 Kapan jadwal tidak bisa diaktifkan?
 
@@ -305,7 +292,7 @@ Ya. Jika belum ada tutor, tampil **Belum ada tutor**.
 
 ### 7.11 Apakah jadwal bisa difilter berdasarkan tanggal?
 
-Tidak. Filter memakai hari, tutor, murid, mapel, dan status. Tanggal hanya ada pada Presensi.
+Tidak. Filter memakai hari, tutor (termasuk **Belum ada tutor**), murid, mapel, dan status. Tanggal hanya ada pada Presensi.
 
 ### 7.12 Apakah perubahan tarif/honor mengubah transaksi lama?
 
@@ -337,7 +324,7 @@ Ya, karena dihitung dari pola. Pengelola cukup tidak mengisi presensi.
 
 ### 8.1 Kapan presensi boleh diisi?
 
-Setelah kemunculan sesi **berakhir** (setelah jam selesai pada hari jadwal terlewati). Sebelum itu, aksi isi presensi belum tersedia.
+Setelah kemunculan sesi **berakhir** (setelah jam selesai pada hari jadwal terlewati) dan hanya untuk jadwal **Aktif**. Sebelum itu atau jika jadwal **Nonaktif**, aksi isi presensi belum tersedia/disabled.
 
 ### 8.2 Apakah presensi diisi untuk semua kemunculan?
 
@@ -361,7 +348,7 @@ Selama presensi **belum masuk tagihan** dan **belum dibayar honor**, presensi da
 
 ### 8.7 Mengapa presensi tidak bisa diubah/dihapus?
 
-Setelah presensi dirujuk tagihan atau pembayaran honor, presensi **terkunci**. Wayout: koreksi sisi tagihan lewat **pembayaran koreksi**, selesaikan honor secara manual, dan catat penjelasan di luar aplikasi. Jangan menghapus transaksi.
+Setelah presensi dirujuk tagihan atau pembayaran honor, presensi **terkunci**. Wayout: koreksi sisi tagihan lewat **pembayaran koreksi**, koreksi sisi honor lewat **pembayaran koreksi honor**, dan catat penjelasan di luar aplikasi. Jangan menghapus transaksi.
 
 ### 8.8 Bagaimana jika snapshot salah karena jadwal salah?
 
@@ -381,7 +368,7 @@ Tidak. Status jadwal tetap **Aktif/Nonaktif**. Presensi hanya menandai kemuncula
 
 ### 9.1 Bagaimana cara membuat tagihan?
 
-**Keuangan → Buat Tagihan** → pilih murid → (opsional) atur filter **Sejak–Sampai** → centang satu atau beberapa record Presensi yang belum ditagih → simpan. Minimal satu sesi.
+**Keuangan → Buat Tagihan** → pilih murid → (opsional) atur filter **Sejak–Sampai** → centang satu atau beberapa record Presensi yang belum ditagih → simpan. Minimal satu sesi. Dari Dashboard, angka **Presensi belum ditagih** membuka halaman ini dengan filter **Murid: Semua murid**, **Status sesi: Belum ditagih**, dan **Sejak–Sampai** kosong; daftar sesi dikelompokkan per murid dan pengelola memilih satu murid sebelum mencentang sesi.
 
 ### 9.2 Mengapa sesi saya tidak muncul di Buat Tagihan?
 
@@ -405,7 +392,7 @@ Status tidak disimpan sebagai field, tetapi diturunkan dari record pembayaran: *
 
 ### 9.7 Bagaimana mencatat pembayaran?
 
-Buka **Keuangan → Tagihan Murid** → pilih tagihan → catat pembayaran. Form terisi otomatis dengan sisa tagihan; nominal boleh diubah lebih kecil atau lebih besar.
+Buka **Keuangan → Tagihan Murid** → pilih tagihan → catat pembayaran. Form terisi otomatis dengan sisa tagihan; nominal boleh diubah lebih kecil atau lebih besar. Tanggal pembayaran bebas diisi (lampau, hari ini, atau akan datang); default hari ini dan tanggal tidak mengubah status tagihan.
 
 ### 9.8 Apakah pembayaran cicilan didukung?
 
@@ -437,7 +424,7 @@ Setiap record pembayaran punya tombol **Kirim konfirmasi pembayaran WA**. Jika t
 
 ### 9.15 Di mana melihat piutang dan selisih bayar?
 
-Daftar **Tagihan Murid** menampilkan tagihan belum lunas. Detail murid menampilkan riwayat pembayaran yang diakhiri **baris selisih bayar** per tagihan.
+Daftar **Tagihan Murid** memakai filter **Status bayar** (**Belum Lunas** default = Belum Bayar + Sebagian, serta pilihan **Belum Bayar**, **Sebagian**, **Lunas**, **Semua**), filter **Murid**, dan pencarian nomor invoice/nama murid. Detail murid menampilkan riwayat pembayaran yang diakhiri **baris selisih bayar** per tagihan.
 
 ---
 
@@ -445,7 +432,7 @@ Daftar **Tagihan Murid** menampilkan tagihan belum lunas. Detail murid menampilk
 
 ### 10.1 Bagaimana cara membayar honor tutor?
 
-**Keuangan → Honor Tutor** (atau **Bayar honor** dari detail tutor) → pilih tutor → atur rentang tanggal sesi → centang record Presensi yang belum dibayar → isi nominal dan tanggal bayar.
+**Keuangan → Honor Tutor** (atau **Bayar honor** dari detail tutor, atau angka **Honor tutor terutang** di Dashboard) → pilih tutor → atur rentang tanggal sesi → centang record Presensi yang belum dibayar → isi nominal dan tanggal bayar. Dari Dashboard, filter awal **Status honor: Belum dibayar**, **Tutor: Semua tutor**, dan tanggal sesi kosong; daftar dikelompokkan per tutor dan pembayaran dilakukan untuk sesi milik satu tutor.
 
 ### 10.2 Dari mana honor dihitung?
 
@@ -461,11 +448,11 @@ Tidak. Satu record Presensi hanya boleh masuk ke satu pembayaran honor; relasi u
 
 ### 10.5 Apakah honor bisa dibayar kurang atau lebih?
 
-Bisa. Form terisi otomatis dengan total honor sesi terpilih. Kurang bayar menampilkan selisih negatif; lebih bayar memunculkan peringatan dan tercatat sebagai **selisih bayar positif** yang tidak dapat dikoreksi/dikembalikan lewat aplikasi.
+Bisa. Form terisi otomatis dengan total honor sesi terpilih. Kurang bayar menampilkan selisih negatif; lebih bayar memunculkan peringatan dan tercatat sebagai **selisih bayar positif** yang tidak dapat dikembalikan lewat aplikasi. **Pembayaran koreksi honor** hanya untuk memperbaiki salah input, bukan untuk membatalkan kelebihan bayar yang sudah dikonfirmasi.
 
 ### 10.6 Apakah pembayaran honor bisa dihapus?
 
-Tidak. Pembayaran honor bersifat final. Verifikasi kesalahan dari riwayat honor, detail sesi, dan bukti **Kirim konfirmasi honor WA**. Jika keliru, selesaikan selisih secara manual di luar aplikasi dengan bukti tertulis (misalnya percakapan WhatsApp). Jangan menghapus atau mengubah record lama; catat kebutuhan fitur koreksi honor sebagai umpan balik produk karena MVP belum menyediakan alur koreksi honor.
+Tidak. Pembayaran honor yang sudah tercatat tidak dapat dihapus agar jejak audit, akuntabilitas setelah konfirmasi honor WA mungkin dikirim, total dan selisih bayar honor tetap akurat, dan bukti selisih kas tidak hilang. Jika salah input, gunakan **Catat pembayaran koreksi honor** (record baru); record asli dan detail sesi tetap tersimpan.
 
 ### 10.7 Apakah ada rekap atau status approval honor?
 
@@ -473,11 +460,19 @@ Tidak. Tidak ada rekap honor, status Draft/Disetujui/Dibayar, bonus, potongan, a
 
 ### 10.8 Bagaimana mengirim konfirmasi honor?
 
-Setiap pembayaran honor di riwayat punya tombol **Kirim konfirmasi honor WA** ke WhatsApp tutor. Tombol aktif hanya jika nomor valid.
+Setiap pembayaran honor dan record koreksi honor di riwayat punya tombol **Kirim konfirmasi honor WA** ke WhatsApp tutor. Tombol aktif hanya jika nomor valid. Untuk record koreksi, data sesi diambil dari pembayaran yang dikoreksi, `{total}` memakai total setelah koreksi, dan `{tanggal_bayar}` memakai tanggal record koreksi.
 
 ### 10.9 Mengapa sesi yang sudah dibayar hilang dari daftar?
 
 Karena sudah memiliki `DetailPembayaranHonor`. Sesi tersebut pindah ke riwayat honor tutor.
+
+### 10.10 Bagaimana mengoreksi pembayaran honor yang salah input?
+
+Buka riwayat honor, pilih **Catat pembayaran koreksi honor**, lalu isi nominal koreksi, tanggal, dan catatan alasan (mis. "koreksi salah input nominal"). Sistem menyimpan record `PembayaranHonorKoreksi` baru; record asli dan detail sesi tetap tersimpan, sesi tidak kembali ke daftar belum dibayar, dan total pembayaran honor serta selisih bayar honor dihitung ulang dari seluruh record pembayaran beserta koreksinya. Nominal koreksi dapat positif atau negatif sesuai arah koreksi. Jika perlu, kirim **Kirim konfirmasi honor WA** dengan total setelah koreksi.
+
+### 10.11 Bagaimana dengan sesi yang honor tutor-nya 0?
+
+Honor sesi boleh 0. Sesi berhonor 0 tetap dapat dipilih dan dibayar dengan nominal **Rp0** untuk menandai sesi tersebut sudah dibayar; detail pembayaran honor bernilai 0 tersimpan dan sesi hilang dari daftar belum dibayar. Tanggal bayar honor bebas diisi (lampau, hari ini, atau akan datang) dan tidak mengubah status sesi.
 
 ---
 
@@ -532,25 +527,13 @@ Record **soft-deleted** tetap diekspor karena masih dirujuk record lain; kolom `
 
 Import dijalankan dalam satu transaksi. Jika gagal, database tidak berubah dan hasil menampilkan ringkasan serta file laporan error bila ada.
 
-### 12.5 Apakah Import CSV sama dengan Import Excel?
-
-Tidak. **Import CSV** adalah jalur backup/restore data aplikasi dengan struktur kolom yang dikenal. **Import Excel** adalah jalur onboarding dari spreadsheet bebas; aplikasi membantu memetakan kolom, lalu pengelola meninjau pratinjau.
-
-### 12.6 Data apa yang diproses saat Import Excel?
-
-Data dari file yang dipilih, dan hanya setelah pengelola menyetujui. File diproses oleh layanan bantuan otomatis; aplikasi tidak memproses atau mengirim data secara otomatis. Gunakan fitur ini sesuai ketentuan layanan dan kirim data seperlunya.
-
-### 12.7 Bagaimana jika layanan bantuan gagal atau saya sedang offline?
-
-Pengelola diarahkan ke **Import CSV** atau input manual. Import tetap dapat diselesaikan tanpa layanan bantuan.
-
-### 12.8 Apakah hasil Import Excel langsung masuk database?
-
-Tidak. Aplikasi hanya menghasilkan usulan. Pengelola melihat pratinjau (entitas, jumlah valid/gagal, peringatan, baris yang perlu dikoreksi) dan mengonfirmasi sebelum data disimpan. Hasil ini diperlakukan sebagai data tidak tepercaya dan divalidasi ulang.
-
-### 12.9 Apakah file backup aman?
+### 12.5 Apakah file backup aman?
 
 File backup berisi data pribadi. Simpan di lokasi aman, jangan bagikan tanpa perlindungan, dan jangan unggah ke tempat publik.
+
+### 12.6 Apakah update aplikasi bisa menghilangkan data?
+
+Tidak. Saat update yang mengubah database, aplikasi membuat backup database lokal secara otomatis sebelum migrasi. Jika migrasi berhasil, data dan relasi tetap utuh; jika migrasi gagal, backup otomatis dipulihkan sehingga data kembali seperti sebelum update. Pastikan ruang penyimpanan cukup sebelum update. Jika ruang penuh, aplikasi menampilkan error dan tidak melanjutkan migrasi.
 
 ---
 
@@ -562,11 +545,11 @@ Hanya **Versi aplikasi** (versi aplikasi + versi skema database), **Privacy poli
 
 ### 13.2 Bagaimana cara reset data?
 
-Buka **Pengaturan → Reset Data**. Alurnya: unduh backup CSV lengkap → simpan file → konfirmasi ganda/ketik `RESET` → eksekusi. Aplikasi kembali ke kondisi kosong seperti pertama kali diinstal.
+Buka **Pengaturan → Reset Data**. Alurnya: unduh backup CSV lengkap → simpan file → konfirmasi ganda/ketik `RESET` → eksekusi. Aplikasi kembali ke kondisi kosong seperti pertama kali diinstal. Jika database sudah kosong, reset langsung dijalankan tanpa backup dan tanpa konfirmasi.
 
 ### 13.3 Apa saja yang dihapus saat reset?
 
-Semua murid, tutor, mapel, jadwal, presensi, tagihan, pembayaran, pembayaran honor, dan pengaturan. Termasuk record soft-deleted. ID dan nomor urut direset; jenjang SD/SMP/SMA diisi ulang oleh seeder; template kembali default.
+Semua murid, tutor, mapel, jadwal, presensi, tagihan, pembayaran, pembayaran honor, koreksi pembayaran honor, dan pengaturan. Termasuk record soft-deleted. ID dan nomor urut direset; jenjang SD/SMP/SMA diisi ulang oleh seeder; template kembali default.
 
 ### 13.4 Apakah reset bisa dibatalkan?
 
@@ -586,7 +569,7 @@ Saat memulai periode baru dengan data nol tetapi ingin menyimpan catatan histori
 
 ### 14.2 Entitas mana yang bisa dihapus?
 
-Murid, tutor, kompetensi tutor, ketersediaan tutor, dan jadwal. Mapel hanya bisa di-hard delete jika tidak dirujuk. Presensi bisa diubah/dihapus terbatas. Transaksi (tagihan, pembayaran, honor) tidak punya aksi hapus pengguna.
+Murid, tutor, kompetensi tutor, ketersediaan tutor, dan jadwal. Mapel hanya bisa di-hard delete jika tidak dirujuk. Presensi bisa diubah/dihapus terbatas. Transaksi (tagihan, pembayaran, honor, dan koreksi pembayaran) tidak punya aksi hapus pengguna.
 
 ### 14.3 Mengapa data lama masih ada setelah dihapus?
 
@@ -598,7 +581,7 @@ Tidak di daftar aktif. Saat export-import, nilai `deleted_at` dipertahankan sehi
 
 ### 14.5 Mengapa tagihan/pembayaran tidak punya tombol hapus?
 
-Untuk menjaga jejak audit dan konsistensi keuangan. Salah input diselesaikan lewat **pembayaran koreksi** (tagihan) atau penyelesaian manual (honor).
+Untuk menjaga jejak audit dan konsistensi keuangan. Salah input diselesaikan lewat **pembayaran koreksi** (tagihan) atau **pembayaran koreksi honor** (honor); record asli tidak dihapus.
 
 ---
 
@@ -610,7 +593,7 @@ Fitur bantuan di dalam aplikasi untuk menjawab pertanyaan tentang cara memakai l
 
 ### 15.2 Di mana tombol Bantuan?
 
-Buka **menu overflow ⋮ → Bantuan** di pojok kanan atas aplikasi. Bantuan bukan submenu Pengaturan, sehingga urutan menu **Mata Pelajaran, Pesan WhatsApp, Export-Import Data, Bantuan, Pengaturan** tetap.
+Buka **menu overflow ⋮ → Bantuan** di pojok kanan atas aplikasi untuk bertanya, atau **⋮ → FAQ** untuk membaca Pusat Bantuan lengkap. Keduanya bukan submenu Pengaturan, sehingga urutan menu **Mata Pelajaran, Pesan WhatsApp, Export-Import Data, Bantuan, FAQ, Pengaturan** tetap.
 
 ### 15.3 Apakah Bantuan butuh internet?
 
@@ -644,6 +627,10 @@ Sebaiknya gunakan bahasa Indonesia agar cocok dengan dokumen sumber. Bantuan dia
 
 Gunakan tombol **Cari di FAQ lokal** (pencarian kata kunci pada salinan FAQ di aplikasi) atau **Buka FAQ lengkap** di dalam aplikasi. Untuk masalah operasional mendesak, gunakan panduan di bagian 16.
 
+### 15.11 Di mana FAQ lengkap?
+
+Buka **menu overflow ⋮ → FAQ** di pojok kanan atas aplikasi. FAQ lengkap tersimpan di perangkat dan dapat dibaca tanpa internet; layar yang sama juga terbuka dari tombol **Buka FAQ lengkap** di Bantuan. FAQ tidak mengirim data dan tidak dapat mengubah data.
+
 ---
 
 ## 16. Masalah Umum dan Solusinya
@@ -658,31 +645,35 @@ Gunakan tombol **Cari di FAQ lokal** (pencarian kata kunci pada salinan FAQ di a
 | Jadwal bentrok | Tutor atau murid sudah punya jadwal pada hari dan jam yang tumpang tindih | Ubah waktu jadwal atau pilih tutor lain; jika darurat isi **Alasan override konflik** agar alasan tercatat; atau nonaktifkan salah satu jadwal |
 | Sesi tidak terselenggara (murid berhalangan) | Sesi batal, misalnya murid sakit | Jangan isi presensi; biarkan jadwal untuk kemunculan berikutnya, nonaktifkan sementara, atau ubah pola hari/jam; tidak ada jadwal pengganti ad-hoc |
 | Sesi tidak muncul di Buat Tagihan | Belum ada Presensi, sudah masuk tagihan lain, atau di luar filter | Isi Presensi setelah sesi berakhir; cek tagihan yang sudah ada dan filter Sejak–Sampai |
-| Presensi tidak bisa diubah/dihapus | Sudah dirujuk tagihan atau pembayaran honor | Sebelum dirujuk: ubah atau hapus lalu isi ulang. Setelah dirujuk: gunakan pembayaran koreksi untuk sisi tagihan, selesaikan honor manual, dan catat penjelasan di luar aplikasi; jangan hapus transaksi |
-| Sesi sudah dibayar honor tetapi salah | Honor bersifat final dan tidak punya aksi hapus | Verifikasi riwayat honor, detail sesi, dan bukti **Kirim konfirmasi honor WA**; selesaikan selisih manual di luar aplikasi dengan bukti tertulis; usulkan fitur koreksi honor; MVP belum menyediakan alur koreksi honor |
-| Nominal pembayaran salah input | Salah ketik nominal atau salah pilih tagihan | Jangan cari tombol hapus; pilih **Catat pembayaran koreksi**, isi nominal koreksi, tanggal, dan catatan alasan; verifikasi status dan sisa; kirim konfirmasi pembayaran untuk record koreksi |
+| Presensi tidak bisa diubah/dihapus | Sudah dirujuk tagihan atau pembayaran honor | Sebelum dirujuk: ubah atau hapus lalu isi ulang. Setelah dirujuk: gunakan pembayaran koreksi untuk sisi tagihan, pembayaran koreksi honor untuk sisi honor, dan catat penjelasan di luar aplikasi; jangan hapus transaksi |
+| Sesi sudah dibayar honor tetapi salah | Pembayaran honor tidak punya aksi hapus; salah input nominal perlu dikoreksi | Buka riwayat honor → **Catat pembayaran koreksi honor**; isi nominal koreksi, tanggal, dan catatan alasan; verifikasi total dan selisih bayar honor; sesi tetap dianggap sudah dibayar dan tidak kembali ke daftar belum dibayar; kirim konfirmasi honor WA dengan total terbaru |
+| Nominal pembayaran salah input | Salah ketik nominal atau salah pilih tagihan/pembayaran honor | Jangan cari tombol hapus. Untuk tagihan: pilih **Catat pembayaran koreksi**, isi nominal koreksi, tanggal, dan catatan alasan; verifikasi status dan sisa; kirim konfirmasi pembayaran untuk record koreksi. Untuk honor: pilih **Catat pembayaran koreksi honor**; verifikasi total dan selisih bayar honor |
 | Tagihan tetap "Sebagian" (pembayaran terlambat) | Total pembayaran masih kurang | Catat pembayaran berikutnya (cicilan); kirim tagihan ulang lewat **Kirim tagihan WA**; follow-up manual; jangan hapus pembayaran |
-| Kelebihan bayar tidak bisa dikembalikan | Aturan aplikasi: kelebihan bersifat final | Selesaikan manual di luar aplikasi dengan bukti tertulis; jangan hapus record; **pembayaran koreksi** hanya untuk salah input, bukan untuk membatalkan kelebihan; tunjukkan **selisih bayar** di detail Murid/Tutor |
-| Salah tarif atau honor | Tarif/honor keliru diisi, transaksi sudah terbit | Edit jadwal untuk kemunculan berikutnya; transaksi lama tidak berubah karena snapshot Presensi; koreksi pembayaran untuk murid; eskalasi honor |
+| Kelebihan bayar tidak bisa dikembalikan | Aturan aplikasi: kelebihan bersifat final | Selesaikan manual di luar aplikasi dengan bukti tertulis; jangan hapus record; **pembayaran koreksi** (tagihan/honor) hanya untuk salah input, bukan untuk membatalkan kelebihan; tunjukkan **selisih bayar** di detail Murid/Tutor |
+| Salah tarif atau honor | Tarif/honor keliru diisi, transaksi sudah terbit | Edit jadwal untuk kemunculan berikutnya; transaksi lama tidak berubah karena snapshot Presensi; koreksi pembayaran untuk murid; koreksi pembayaran honor untuk sisi honor |
 | Salah pilih murid/tutor bernama sama | Ada dua murid/tutor dengan nama mirip | Verifikasi telepon, kelas, atau domisili di detail sebelum transaksi; tambahkan pembeda di catatan |
-| Tagihan atau honor ganda | Tombol ditekan dua kali atau dua perangkat mencatat bersamaan | Refresh daftar, verifikasi record; jangan hapus transaksi; gunakan pembayaran koreksi untuk sisi tagihan; eskalasi honor; laporkan bila tetap ganda |
+| Tagihan atau honor ganda | Tombol ditekan dua kali cepat pada satu ponsel (aplikasi hanya dipakai di satu perangkat) | Refresh daftar, verifikasi record; jangan hapus transaksi; gunakan pembayaran koreksi untuk sisi tagihan atau pembayaran koreksi honor untuk sisi honor; laporkan bila tetap ganda |
 | Tidak bisa menghapus mapel | Masih dirujuk jadwal atau kompetensi | Hapus/ubah relasinya lebih dulu |
 | Data hilang setelah ganti perangkat atau perangkat rusak | Belum restore backup | Restore backup CSV terakhir ke perangkat baru; jika belum ada backup, input ulang dari catatan manual/WhatsApp |
-| Import Excel gagal atau hasilnya aneh | Offline, layanan bantuan otomatis gangguan, file bermasalah, atau kolom salah dipetakan | Jika hasil aneh, jangan konfirmasi: perbaiki baris di pratinjau atau batalkan; coba lagi saat jaringan stabil; file besar diulang; fallback ke Import CSV atau input manual |
 | Backup/restore CSV gagal atau file korup | File terpotong, versi skema beda, atau ruang penyimpanan kurang | Gunakan backup sebelumnya; cek versi aplikasi/skema dan file; jangan restore paksa; perbaiki CSV manual lalu import ulang; import yang gagal tidak mengubah database |
-| Data ganda setelah import | File berisi ID atau baris duplikat (mis. nama+telepon sama) | Pilih skip/update pada mode Gabung; bersihkan spreadsheet; import ulang; restore backup sebelum import bila perlu; jangan hapus transaksi dengan edit manual |
+| Data ganda setelah import | File berisi ID atau baris duplikat (mis. nama+telepon sama) | Pilih skip/update pada mode Gabung; bersihkan CSV; import ulang; restore backup sebelum import bila perlu; jangan hapus transaksi dengan edit manual |
 | Data yang sudah dihapus muncul kembali | Record diimpor tanpa `deleted_at` | Import ulang dengan `deleted_at`; verifikasi export; jangan pakai arsip untuk transaksi baru |
-| File spreadsheet mencurigakan atau berisi formula | File dari sumber tidak aman | Tolak file mencurigakan; buka file hanya di lingkungan aman; gunakan CSV bersih |
-| Aplikasi lambat | Data besar / perangkat kelas bawah | Gunakan filter hari/status/tanggal sesi, export arsip, reset setelah backup untuk memulai periode baru |
+| File CSV mencurigakan atau berisi formula | File dari sumber tidak aman | Tolak file mencurigakan; buka file hanya di lingkungan aman; gunakan CSV bersih |
+| Aplikasi lambat | Data besar / perangkat kelas bawah | Gunakan filter hari/status/tanggal sesi, export CSV, reset setelah backup untuk memulai periode baru |
 | Tanggal atau pengingat bergeser setelah zona waktu berubah | Perangkat pindah zona waktu | Periksa tanggal setelah perubahan zona; ubah jadwal/pengingat bila perlu; samakan zona waktu perangkat |
 | Riwayat terasa hilang setelah menghapus data | Record masih dirujuk transaksi sehingga di-soft-delete | Riwayat tetap di arsip; jangan edit database langsung; restore backup/import bila perlu; gunakan arsip untuk audit |
 | Reset data tidak sengaja | Merasa tombol reset hanya menghapus filter | Batalkan bila belum konfirmasi; jika sudah terjadi, restore backup otomatis yang dibuat sebelum reset atau backup terakhir; tanpa backup data tidak dapat dipulihkan |
 | Aplikasi tertutup atau crash saat menyimpan | Proses berhenti di tengah transaksi | Buka ulang aplikasi, verifikasi data, ulangi aksi; restore backup jika database rusak |
-| Export/import/reset ditolak: penyimpanan penuh | Ruang tidak cukup | Kosongkan ruang atau simpan backup ke penyimpanan eksternal; ulangi aksi; jangan hapus database manual |
+| Export/import/reset ditolak: penyimpanan penuh | Ruang tidak cukup | Aplikasi menampilkan error dan membatalkan operasi; database tidak berubah dan tidak ada file parsial. Kosongkan ruang lalu ulangi aksi; jangan hapus database manual |
 | Tidak bisa mengirim data ke layanan bantuan otomatis (data pribadi) | Data pribadi tidak boleh dikirim | Batalkan pengiriman; gunakan Import CSV lokal atau input manual; simpan backup di lokasi aman dan jangan bagikan tanpa perlindungan |
 | "Belum ada data?" tidak muncul | Database tidak benar-benar kosong | Ini perilaku benar; empty state hanya untuk database kosong |
 | Jadwal tidak tampil di agenda hari ini | Jadwal Nonaktif atau pola hari berbeda | Aktifkan jadwal manual dan cek pola hari; cek daftar jadwal murid |
 | Tidak bisa mengaktifkan jadwal | Murid berstatus Nonaktif | Aktifkan murid lebih dulu; setelah itu aktifkan jadwal secara manual (tidak auto-aktif) |
+| Murid nonaktif tidak muncul di pembuatan jadwal | Hanya murid Aktif yang tampil di dropdown | Aktifkan murid lebih dulu; murid nonaktif tidak dapat dibuatkan jadwal baru |
+| Tutor nonaktif membuat jadwal jadi tanpa tutor | Menonaktifkan tutor melepas semua jadwalnya | Jadwal tampil **Belum ada tutor** dan masuk Dashboard **Jadwal Aktif tanpa tutor**; aktifkan tutor atau assign tutor pengganti |
+| Tombol presensi disabled pada jadwal | Jadwal berstatus Nonaktif atau sesi belum berakhir | Isi presensi hanya untuk jadwal Aktif setelah sesi berakhir; jadwal dan Presensi lampau tetap tampil di riwayat murid dan tutor |
+| Sesi honor 0 tidak bisa dibayar | Honor sesi 0 tetap dapat ditandai sudah dibayar | Pilih sesi lalu bayar dengan nominal Rp0; detail pembayaran honor bernilai 0 tersimpan dan sesi hilang dari daftar belum dibayar |
+| Data hilang setelah update aplikasi | Migrasi gagal atau terhenti | Aplikasi otomatis me-restore backup sebelum migrasi; pastikan ruang cukup lalu update ulang; jika perlu restore backup CSV terakhir |
 | Pengingat dobel | Seharusnya tidak terjadi (nama pekerjaan unik) | Buka ulang aplikasi agar rekonsiliasi berjalan; laporkan jika tetap dobel |
 | Bantuan menjawab salah atau tidak tersedia | Cache FAQ kedaluwarsa, offline, atau jawaban di luar FAQ | Buka **Buka FAQ lengkap** di aplikasi dan cocokkan; offline gunakan **Cari di FAQ lokal**; jangan bertransaksi berdasarkan jawaban yang tidak ada di FAQ; laporkan pertanyaan + jawaban tanpa data pribadi |
 
@@ -693,7 +684,9 @@ Gunakan tombol **Cari di FAQ lokal** (pencarian kata kunci pada salinan FAQ di a
 Hal berikut **sengaja tidak ada** di MVP:
 
 - Login, multi-user, role/permission, dan akun tutor/orang tua.
-- Sinkronisasi cloud, server pusat, dan multi-perangkat realtime.
+- Sinkronisasi cloud, server pusat, multi-perangkat realtime, dan pembayaran simultan dari dua perangkat; aplikasi dipakai pada satu ponsel pengelola.
+- Tablet dan orientasi landscape; antarmuka dioptimalkan untuk ponsel portrait.
+- Import Excel berbantuan AI (belum dikerjakan pada cakupan saat ini).
 - WhatsApp otomatis (bot/API resmi); aplikasi hanya membuka `wa.me`.
 - Tagihan manual, jenis tagihan, jatuh tempo, diskon, penyesuaian, dan data wali.
 - Metode pembayaran dan nomor referensi.
@@ -720,18 +713,21 @@ Jika kebutuhan Anda di luar daftar ini, catat sebagai umpan balik produk; jangan
 | Tagihan | Satu tagihan hanya untuk satu murid; total = subtotal; tanpa diskon |
 | Status tagihan | Turunan dari pembayaran: Belum Bayar / Sebagian / Lunas |
 | Pembayaran | Boleh kurang/lebih; lebih bayar final dan tidak dapat dikembalikan lewat aplikasi |
-| Koreksi pembayaran | Lewat **pembayaran koreksi** (record baru); record asli tidak dihapus |
-| Honor | Dari snapshot `Presensi.honor_tutor`; tidak tergantung pembayaran murid; final |
+| Koreksi pembayaran | Lewat **pembayaran koreksi** (tagihan) atau **pembayaran koreksi honor** (honor) sebagai record baru; record asli tidak dihapus |
+| Honor | Dari snapshot `Presensi.honor_tutor`; tidak tergantung pembayaran murid; tidak dapat dihapus, koreksi nominal lewat **pembayaran koreksi honor** tanpa mengubah status sesi sudah dibayar; honor sesi 0 boleh dibayar Rp0 untuk menandai sudah dibayar |
+| Tanggal bayar | Bebas (lampau, hari ini, akan datang) untuk tagihan maupun honor; status hanya dari nominal |
 | Jadwal | Pola mingguan hari + jam; tanpa tanggal; ubah = reschedule semua kemunculan berikutnya |
 | Libur | Jangan isi Presensi; tidak ada status batal |
 | Ketersediaan tutor | Wajib cocok jika tutor dipilih; tidak dapat di-override |
 | Konflik jadwal | Dapat di-override dengan alasan tercatat |
-| Status | Murid/tutor/jadwal hanya Aktif/Nonaktif; nonaktif murid → semua jadwal nonaktif |
+| Status | Murid/tutor/jadwal hanya Aktif/Nonaktif; nonaktif murid → semua jadwal nonaktif dan murid tidak dapat dijadwalkan; nonaktif tutor → semua jadwal dilepas (tutor kosong); jadwal nonaktif → tombol presensi disabled, tetap di riwayat |
+| ID siswa | Prefix `SIS` (mis. `SIS-0001`), bukan `MUR` |
 | Hapus | Tanpa relasi hard delete; berelasi soft delete; mapel dirujuk tidak bisa dihapus |
 | Presensi terkunci | Setelah masuk tagihan atau pembayaran honor |
 | Backup | CSV lengkap + metadata; soft-deleted ikut; restore mengganti seluruh database |
-| Reset | Backup dulu, konfirmasi ganda, hard delete semua, seeder jenjang diisi ulang |
-| Import Excel | Opsional, butuh internet, hanya usulan, tidak menulis sebelum konfirmasi |
+| Migrasi | Update menjaga data; backup otomatis sebelum migrasi dan restore otomatis bila migrasi gagal |
+| Penyimpanan penuh | Tampilkan error, batalkan operasi, database tidak berubah, tidak ada file parsial |
+| Reset | Backup dulu, konfirmasi ganda, hard delete semua, seeder jenjang diisi ulang; database kosong tanpa konfirmasi |
 | Bantuan | Hanya menjawab dari FAQ; tidak mengubah data; sumber Pusat Bantuan lespri |
 
 ---
@@ -740,4 +736,4 @@ Jika kebutuhan Anda di luar daftar ini, catat sebagai umpan balik produk; jangan
 
 - [README.md](README.md) — acuan produk utama (termasuk menu Keuangan, navigasi, field wajib/opsional, dan alur end-to-end).
 - [TEST_CASES.md](TEST_CASES.md) — test case dan wayout.
-- [FITUR_DISKUSI.md](FITUR_DISKUSI.md) — fitur dan usulan yang masih perlu didiskusikan.
+- [NEXT_FEATURES.md](NEXT_FEATURES.md) — arsip usulan yang ditunda/tidak dikerjakan saat ini.
