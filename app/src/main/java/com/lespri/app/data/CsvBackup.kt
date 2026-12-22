@@ -1,0 +1,562 @@
+package com.lespri.app.data
+
+import androidx.room.withTransaction
+import com.lespri.app.BuildConfig
+import com.lespri.app.domain.CsvUtil
+import com.lespri.app.domain.Formats
+import com.lespri.app.domain.RepoResult
+import java.io.ByteArrayOutputStream
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
+
+data class ImportPreview(
+    val schemaVersion: Int,
+    val appVersion: String,
+    val exportedAt: String,
+    val counts: Map<String, Int>,
+    val softDeleted: Int,
+    val issues: List<String>
+)
+
+data class ImportReport(
+    val success: Boolean,
+    val message: String,
+    val errors: List<String> = emptyList(),
+    val counts: Map<String, Int> = emptyMap()
+)
+
+class CsvBackup(db: AppDatabase) {
+    private val dao: LespriDao = db.dao()
+    private val database: AppDatabase = db
+
+    companion object {
+        const val FILE_MURID = "murid.csv"
+        const val FILE_TUTOR = "tutor.csv"
+        const val FILE_KOMPETENSI = "kompetensi_tutor.csv"
+        const val FILE_KETERSEDIAAN = "ketersediaan_tutor.csv"
+        const val FILE_MAPEL = "mata_pelajaran.csv"
+        const val FILE_JADWAL = "jadwal.csv"
+        const val FILE_PRESENSI = "presensi.csv"
+        const val FILE_TAGIHAN = "tagihan.csv"
+        const val FILE_DETAIL_TAGIHAN = "detail_tagihan.csv"
+        const val FILE_PEMBAYARAN_TAGIHAN = "pembayaran_tagihan.csv"
+        const val FILE_PEMBAYARAN_HONOR = "pembayaran_honor.csv"
+        const val FILE_DETAIL_HONOR = "detail_pembayaran_honor.csv"
+        const val FILE_KOREKSI_HONOR = "pembayaran_honor_koreksi.csv"
+        const val FILE_PENGATURAN = "pengaturan.csv"
+        const val FILE_METADATA = "metadata.csv"
+
+        val TABLES = listOf(
+            FILE_MURID, FILE_TUTOR, FILE_KOMPETENSI, FILE_KETERSEDIAAN, FILE_MAPEL, FILE_JADWAL,
+            FILE_PRESENSI, FILE_TAGIHAN, FILE_DETAIL_TAGIHAN, FILE_PEMBAYARAN_TAGIHAN,
+            FILE_PEMBAYARAN_HONOR, FILE_DETAIL_HONOR, FILE_KOREKSI_HONOR, FILE_PENGATURAN
+        )
+    }
+
+    // ---------- Export ----------
+    suspend fun exportZip(): RepoResult<ByteArray> {
+        return try {
+            val csvBytes = LinkedHashMap<String, String>()
+            csvBytes[FILE_MURID] = buildCsv(
+                listOf("id", "nama", "jenjang_id", "kelas", "alamat", "telepon", "catatan", "status", "created_at", "deleted_at"),
+                dao.getAllMuridAny().map { listOf(it.id, it.nama, it.jenjangId?.toString() ?: "", it.kelas, it.alamat, it.telepon, it.catatan, it.status, it.createdAt, it.deletedAt ?: "") }
+            )
+            csvBytes[FILE_TUTOR] = buildCsv(
+                listOf("id", "nama", "telepon", "catatan", "domisili", "rekening", "status", "created_at", "deleted_at"),
+                dao.getAllTutorAny().map { listOf(it.id, it.nama, it.telepon, it.catatan, it.domisili, it.rekening, it.status, it.createdAt, it.deletedAt ?: "") }
+            )
+            csvBytes[FILE_KOMPETENSI] = buildCsv(
+                listOf("id", "tutor_id", "mapel_id", "jenjang_id", "deleted_at"),
+                dao.getAllKompetensiAny().map { listOf(it.id, it.tutorId, it.mapelId, it.jenjangId.toString(), it.deletedAt ?: "") }
+            )
+            csvBytes[FILE_KETERSEDIAAN] = buildCsv(
+                listOf("id", "tutor_id", "hari", "jam_mulai", "jam_selesai", "deleted_at"),
+                dao.getAllKetersediaanAny().map { listOf(it.id, it.tutorId, it.hari.toString(), it.jamMulai, it.jamSelesai, it.deletedAt ?: "") }
+            )
+            csvBytes[FILE_MAPEL] = buildCsv(
+                listOf("id", "nama"),
+                dao.getMapel().map { listOf(it.id, it.nama) }
+            )
+            csvBytes[FILE_JADWAL] = buildCsv(
+                listOf("id", "tutor_id", "murid_id", "mapel_id", "hari", "jam_mulai", "jam_selesai", "tarif_murid", "honor_tutor", "lokasi", "status", "catatan", "created_at", "deleted_at"),
+                dao.getAllJadwalAny().map { listOf(it.id, it.tutorId ?: "", it.muridId, it.mapelId, it.hari.toString(), it.jamMulai, it.jamSelesai, it.tarifMurid.toString(), it.honorTutor.toString(), it.lokasi, it.status, it.catatan, it.createdAt, it.deletedAt ?: "") }
+            )
+            csvBytes[FILE_PRESENSI] = buildCsv(
+                listOf("id", "jadwal_id", "tanggal", "murid_id", "mapel_id", "tutor_id", "tarif_murid", "honor_tutor", "jam_mulai_aktual", "jam_selesai_aktual", "catatan", "created_at"),
+                dao.getPresensi().map { listOf(it.id, it.jadwalId, it.tanggal, it.muridId, it.mapelId, it.tutorId ?: "", it.tarifMurid.toString(), it.honorTutor.toString(), it.jamMulaiAktual, it.jamSelesaiAktual, it.catatan, it.createdAt) }
+            )
+            csvBytes[FILE_TAGIHAN] = buildCsv(
+                listOf("id", "nomor", "murid_id", "periode_mulai", "periode_akhir", "subtotal", "total", "catatan", "created_at"),
+                dao.getTagihan().map { listOf(it.id, it.nomor, it.muridId, it.periodeMulai, it.periodeAkhir, it.subtotal.toString(), it.total.toString(), it.catatan, it.createdAt) }
+            )
+            csvBytes[FILE_DETAIL_TAGIHAN] = buildCsv(
+                listOf("id", "tagihan_id", "presensi_id", "nilai_pertemuan", "subtotal"),
+                dao.getDetailTagihan().map { listOf(it.id, it.tagihanId, it.presensiId, it.nilaiPertemuan.toString(), it.subtotal.toString()) }
+            )
+            csvBytes[FILE_PEMBAYARAN_TAGIHAN] = buildCsv(
+                listOf("id", "tagihan_id", "tanggal", "nominal", "catatan"),
+                dao.getPembayaranTagihan().map { listOf(it.id, it.tagihanId, it.tanggal, it.nominal.toString(), it.catatan) }
+            )
+            csvBytes[FILE_PEMBAYARAN_HONOR] = buildCsv(
+                listOf("id", "tutor_id", "tanggal", "total"),
+                dao.getPembayaranHonor().map { listOf(it.id, it.tutorId, it.tanggal, it.total.toString()) }
+            )
+            csvBytes[FILE_DETAIL_HONOR] = buildCsv(
+                listOf("id", "pembayaran_honor_id", "presensi_id", "honor"),
+                dao.getDetailPembayaranHonor().map { listOf(it.id, it.pembayaranHonorId, it.presensiId, it.honor.toString()) }
+            )
+            csvBytes[FILE_KOREKSI_HONOR] = buildCsv(
+                listOf("id", "pembayaran_honor_id", "tanggal", "nominal", "catatan", "created_at"),
+                dao.getKoreksiHonor().map { listOf(it.id, it.pembayaranHonorId, it.tanggal, it.nominal.toString(), it.catatan, it.createdAt) }
+            )
+            csvBytes[FILE_PENGATURAN] = buildCsv(
+                listOf("key", "value"),
+                dao.getSettings().map { listOf(it.key, it.value) }
+            )
+
+            val checksum = CsvUtil.sha256(csvBytes.values.joinToString("\n").toByteArray(Charsets.UTF_8))
+            val softDeletedCount = dao.getAllMuridAny().count { it.deletedAt != null } +
+                dao.getAllTutorAny().count { it.deletedAt != null } +
+                                    dao.getAllJadwalAny().count { it.deletedAt != null } +
+                    dao.getAllKompetensiAny().count { it.deletedAt != null } +
+                    dao.getAllKetersediaanAny().count { it.deletedAt != null }
+            val metadataRows = mutableListOf(
+                listOf("key", "value"),
+                listOf("schema_version", AppDatabase.VERSION.toString()),
+                listOf("app_version", BuildConfig.VERSION_NAME),
+                listOf("exported_at", Formats.isoDateTime(java.time.LocalDateTime.now())),
+                listOf("checksum_sha256", checksum),
+                listOf("soft_deleted_count", softDeletedCount.toString())
+            )
+            for ((name, content) in csvBytes) {
+                val count = CsvUtil.parse(content).size - 1
+                metadataRows.add(listOf("row_count:$name", count.coerceAtLeast(0).toString()))
+            }
+
+            val bytes = ByteArrayOutputStream()
+            ZipOutputStream(bytes).use { zip ->
+                for ((name, content) in csvBytes) {
+                    zip.putNextEntry(ZipEntry(name))
+                    zip.write(content.toByteArray(Charsets.UTF_8))
+                    zip.closeEntry()
+                }
+                zip.putNextEntry(ZipEntry(FILE_METADATA))
+                zip.write(buildCsvFromRows(metadataRows).toByteArray(Charsets.UTF_8))
+                zip.closeEntry()
+            }
+            RepoResult.Ok(bytes.toByteArray())
+        } catch (e: Exception) {
+            RepoResult.Err("Gagal membuat backup CSV: ${e.message ?: "kesalahan tidak dikenal"}")
+        }
+    }
+
+    private fun buildCsv(header: List<String>, rows: List<List<String>>): String {
+        val sb = StringBuilder()
+        sb.append(CsvUtil.line(header)).append("\n")
+        for (r in rows) sb.append(CsvUtil.line(r)).append("\n")
+        return sb.toString()
+    }
+
+    private fun buildCsvFromRows(rows: List<List<String>>): String =
+        rows.joinToString("\n") { CsvUtil.line(it) } + "\n"
+
+    // ---------- Parse & validate ----------
+    private fun unzip(bytes: ByteArray): Map<String, String> {
+        val map = LinkedHashMap<String, String>()
+        ZipInputStream(bytes.inputStream()).use { zip ->
+            var entry: ZipEntry? = zip.nextEntry
+            while (entry != null) {
+                if (!entry.isDirectory) {
+                    val out = ByteArrayOutputStream()
+                    val buf = ByteArray(8192)
+                    var n = zip.read(buf)
+                    var total = 0
+                    while (n > 0) {
+                        total += n
+                        if (total > 50 * 1024 * 1024) throw IllegalStateException("File backup terlalu besar.")
+                        out.write(buf, 0, n)
+                        n = zip.read(buf)
+                    }
+                    map[entry.name] = out.toString(Charsets.UTF_8.name())
+                }
+                zip.closeEntry()
+                entry = zip.nextEntry
+            }
+        }
+        return map
+    }
+
+    private fun parseRows(text: String, requiredHeaders: List<String>): Pair<List<Map<String, String>>, List<String>> {
+        val errors = mutableListOf<String>()
+        val all = CsvUtil.parse(text)
+        if (all.isEmpty()) return emptyList<Map<String, String>>() to listOf("File CSV kosong.")
+        val header = all.first().map { it.trim() }
+        val missing = requiredHeaders.filter { it !in header }
+        if (missing.isNotEmpty()) {
+            errors.add("Kolom wajib tidak ditemukan: ${missing.joinToString(", ")}")
+            return emptyList<Map<String, String>>() to errors
+        }
+        val rows = all.drop(1).mapIndexed { idx, cols ->
+            val map = LinkedHashMap<String, String>()
+            header.forEachIndexed { i, h -> map[h] = cols.getOrElse(i) { "" } }
+            map
+        }
+        return rows to errors
+    }
+
+    private fun cleanCell(v: String): String {
+        return if (v.length >= 2 && v[0] == '\'' && (v[1] in charArrayOf('=', '+', '-', '@'))) v.substring(1) else v
+    }
+
+    private fun parseDate(v: String): String? {
+        if (v.isBlank()) return ""
+        return try {
+            java.time.LocalDate.parse(v.take(10))
+            v
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    private fun parseInt(v: String): Int? = v.trim().toIntOrNull()
+
+    suspend fun preview(zipBytes: ByteArray): RepoResult<ImportPreview> {
+        return try {
+            val files = unzip(zipBytes)
+            val issues = mutableListOf<String>()
+            if (FILE_METADATA !in files) return RepoResult.Err("File metadata.csv tidak ditemukan. Backup tidak dikenali.")
+            val metaRows = CsvUtil.parse(files[FILE_METADATA]!!).drop(1)
+            val meta = metaRows.associate { it.getOrElse(0) { "" } to it.getOrElse(1) { "" } }
+            val schemaVersion = meta["schema_version"]?.toIntOrNull()
+                ?: return RepoResult.Err("Versi skema tidak ditemukan di metadata.")
+            if (schemaVersion > AppDatabase.VERSION) {
+                return RepoResult.Err("Versi skema backup ($schemaVersion) lebih baru dari aplikasi (${AppDatabase.VERSION}). Update aplikasi terlebih dahulu.")
+            }
+            val appVersion = meta["app_version"] ?: "-"
+            val exportedAt = meta["exported_at"] ?: "-"
+            val expectedChecksum = meta["checksum_sha256"]
+            if (expectedChecksum != null) {
+                val joined = TABLES.filter { it in files }.joinToString("\n") { files[it]!! }
+                val actual = CsvUtil.sha256(joined.toByteArray(Charsets.UTF_8))
+                if (actual != expectedChecksum) issues.add("Checksum tidak cocok. File mungkin berubah atau rusak.")
+            }
+            val missing = TABLES.filter { it !in files }
+            if (missing.isNotEmpty()) issues.add("File tidak lengkap: ${missing.joinToString(", ")}")
+            val counts = LinkedHashMap<String, Int>()
+            for (table in TABLES) {
+                files[table]?.let { counts[table] = (CsvUtil.parse(it).size - 1).coerceAtLeast(0) }
+            }
+            val softDeleted = meta["soft_deleted_count"]?.toIntOrNull() ?: 0
+            RepoResult.Ok(ImportPreview(schemaVersion, appVersion, exportedAt, counts, softDeleted, issues))
+        } catch (e: Exception) {
+            RepoResult.Err("File backup tidak dapat dibaca: ${e.message ?: "format tidak dikenal"}")
+        }
+    }
+
+    suspend fun importZip(zipBytes: ByteArray, restore: Boolean): ImportReport {
+        return try {
+            val files = unzip(zipBytes)
+            val errors = mutableListOf<String>()
+            if (FILE_METADATA !in files) return ImportReport(false, "File metadata.csv tidak ditemukan.", listOf("metadata.csv tidak ada"))
+            val meta = CsvUtil.parse(files[FILE_METADATA]!!).drop(1).associate { it.getOrElse(0) { "" } to it.getOrElse(1) { "" } }
+            val schemaVersion = meta["schema_version"]?.toIntOrNull()
+            if (schemaVersion == null) return ImportReport(false, "Versi skema tidak ditemukan.", listOf("schema_version tidak valid"))
+            if (schemaVersion > AppDatabase.VERSION) {
+                return ImportReport(false, "Versi backup lebih baru dari aplikasi. Update aplikasi terlebih dahulu.", listOf("versi skema $schemaVersion tidak didukung"))
+            }
+            val expectedChecksum = meta["checksum_sha256"]
+            if (expectedChecksum != null) {
+                val joined = TABLES.filter { it in files }.joinToString("\n") { files[it]!! }
+                if (CsvUtil.sha256(joined.toByteArray(Charsets.UTF_8)) != expectedChecksum) {
+                    return ImportReport(false, "File backup rusak (checksum tidak cocok).", listOf("checksum tidak cocok"))
+                }
+            }
+            for (table in TABLES) {
+                if (table !in files) errors.add("File $table tidak ditemukan.")
+            }
+            if (errors.isNotEmpty()) return ImportReport(false, "Struktur backup tidak lengkap.", errors)
+
+            // Parse every table
+            val muridRows = parseRows(files[FILE_MURID]!!, listOf("id", "nama", "jenjang_id", "kelas", "alamat", "telepon", "catatan", "status", "created_at", "deleted_at"))
+            val tutorRows = parseRows(files[FILE_TUTOR]!!, listOf("id", "nama", "telepon", "catatan", "domisili", "rekening", "status", "created_at", "deleted_at"))
+            val kompRows = parseRows(files[FILE_KOMPETENSI]!!, listOf("id", "tutor_id", "mapel_id", "jenjang_id", "deleted_at"))
+            val ketRows = parseRows(files[FILE_KETERSEDIAAN]!!, listOf("id", "tutor_id", "hari", "jam_mulai", "jam_selesai", "deleted_at"))
+            val mapelRows = parseRows(files[FILE_MAPEL]!!, listOf("id", "nama"))
+            val jadwalRows = parseRows(files[FILE_JADWAL]!!, listOf("id", "tutor_id", "murid_id", "mapel_id", "hari", "jam_mulai", "jam_selesai", "tarif_murid", "honor_tutor", "lokasi", "status", "catatan", "created_at", "deleted_at"))
+            val presensiRows = parseRows(files[FILE_PRESENSI]!!, listOf("id", "jadwal_id", "tanggal", "murid_id", "mapel_id", "tutor_id", "tarif_murid", "honor_tutor", "jam_mulai_aktual", "jam_selesai_aktual", "catatan", "created_at"))
+            val tagihanRows = parseRows(files[FILE_TAGIHAN]!!, listOf("id", "nomor", "murid_id", "periode_mulai", "periode_akhir", "subtotal", "total", "catatan", "created_at"))
+            val detailTagihanRows = parseRows(files[FILE_DETAIL_TAGIHAN]!!, listOf("id", "tagihan_id", "presensi_id", "nilai_pertemuan", "subtotal"))
+            val bayarRows = parseRows(files[FILE_PEMBAYARAN_TAGIHAN]!!, listOf("id", "tagihan_id", "tanggal", "nominal", "catatan"))
+            val honorRows = parseRows(files[FILE_PEMBAYARAN_HONOR]!!, listOf("id", "tutor_id", "tanggal", "total"))
+            val detailHonorRows = parseRows(files[FILE_DETAIL_HONOR]!!, listOf("id", "pembayaran_honor_id", "presensi_id", "honor"))
+            val koreksiRows = parseRows(files[FILE_KOREKSI_HONOR]!!, listOf("id", "pembayaran_honor_id", "tanggal", "nominal", "catatan", "created_at"))
+            val settingRows = parseRows(files[FILE_PENGATURAN]!!, listOf("key", "value"))
+            val parseErrors = listOf(
+                muridRows, tutorRows, kompRows, ketRows, mapelRows, jadwalRows, presensiRows, tagihanRows,
+                detailTagihanRows, bayarRows, honorRows, detailHonorRows, koreksiRows, settingRows
+            ).flatMap { it.second }
+            errors.addAll(parseErrors)
+            if (errors.isNotEmpty()) return ImportReport(false, "Format CSV tidak valid.", errors.take(20))
+
+            val muridList = mutableListOf<Murid>()
+            val muridIds = mutableSetOf<String>()
+            for (r in muridRows.first) {
+                val id = r["id"].orEmpty(); val nama = cleanCell(r["nama"].orEmpty()).trim()
+                if (id.isBlank() || nama.isBlank()) { errors.add("Murid: id/nama wajib diisi."); continue }
+                if (!muridIds.add(id)) { errors.add("Murid: ID duplikat $id"); continue }
+                val status = r["status"].orEmpty()
+                if (status !in listOf("Aktif", "Nonaktif")) errors.add("Murid $id: status tidak dikenal ($status)")
+                val deleted = parseDate(r["deleted_at"].orEmpty())
+                if (deleted == null) errors.add("Murid $id: deleted_at tidak valid")
+                val created = parseDate(r["created_at"].orEmpty())
+                if (created == null) errors.add("Murid $id: created_at tidak valid")
+                muridList.add(Murid(id, nama, r["jenjang_id"]?.toIntOrNull(), cleanCell(r["kelas"].orEmpty()), cleanCell(r["alamat"].orEmpty()), cleanCell(r["telepon"].orEmpty()), cleanCell(r["catatan"].orEmpty()), status, created ?: "", deleted))
+            }
+            val tutorList = mutableListOf<Tutor>()
+            val tutorIds = mutableSetOf<String>()
+            for (r in tutorRows.first) {
+                val id = r["id"].orEmpty(); val nama = cleanCell(r["nama"].orEmpty()).trim()
+                if (id.isBlank() || nama.isBlank()) { errors.add("Tutor: id/nama wajib diisi."); continue }
+                if (!tutorIds.add(id)) { errors.add("Tutor: ID duplikat $id"); continue }
+                val status = r["status"].orEmpty()
+                if (status !in listOf("Aktif", "Nonaktif")) errors.add("Tutor $id: status tidak dikenal ($status)")
+                val deleted = parseDate(r["deleted_at"].orEmpty())
+                if (deleted == null) errors.add("Tutor $id: deleted_at tidak valid")
+                val created = parseDate(r["created_at"].orEmpty())
+                if (created == null) errors.add("Tutor $id: created_at tidak valid")
+                tutorList.add(Tutor(id, nama, cleanCell(r["telepon"].orEmpty()), cleanCell(r["catatan"].orEmpty()), cleanCell(r["domisili"].orEmpty()), cleanCell(r["rekening"].orEmpty()), status, created ?: "", deleted))
+            }
+            val mapelList = mutableListOf<MataPelajaran>()
+            val mapelIds = mutableSetOf<String>()
+            for (r in mapelRows.first) {
+                val id = r["id"].orEmpty(); val nama = cleanCell(r["nama"].orEmpty()).trim()
+                if (id.isBlank() || nama.isBlank()) { errors.add("Mata pelajaran: id/nama wajib diisi."); continue }
+                if (!mapelIds.add(id)) { errors.add("Mata pelajaran: ID duplikat $id"); continue }
+                mapelList.add(MataPelajaran(id, nama))
+            }
+
+            val existingMurid = if (restore) emptySet() else dao.getAllMuridAny().map { it.id }.toSet()
+            val existingTutor = if (restore) emptySet() else dao.getAllTutorAny().map { it.id }.toSet()
+            val existingMapel = if (restore) emptySet() else dao.getMapel().map { it.id }.toSet()
+            val knownMurid = muridIds + existingMurid
+            val knownTutor = tutorIds + existingTutor
+            val knownMapel = mapelIds + existingMapel
+            val existingJadwalIds = if (restore) emptySet() else dao.getJadwal().map { it.id }.toSet()
+
+            val kompList = mutableListOf<KompetensiTutor>()
+            val jenjangIds = setOf(1, 2, 3)
+            for (r in kompRows.first) {
+                val id = r["id"].orEmpty()
+                val tutorId = r["tutor_id"].orEmpty(); val mapelId = r["mapel_id"].orEmpty()
+                val jenjangId = parseInt(r["jenjang_id"].orEmpty())
+                if (id.isBlank()) { errors.add("Kompetensi: id wajib diisi."); continue }
+                if (tutorId !in knownTutor) errors.add("Kompetensi $id: tutor $tutorId tidak ditemukan")
+                if (mapelId !in knownMapel) errors.add("Kompetensi $id: mapel $mapelId tidak ditemukan")
+                if (jenjangId == null || jenjangId !in jenjangIds) errors.add("Kompetensi $id: jenjang tidak valid")
+                val deleted = parseDate(r["deleted_at"].orEmpty())
+                if (deleted == null) errors.add("Kompetensi $id: deleted_at tidak valid")
+                kompList.add(KompetensiTutor(id, tutorId, mapelId, jenjangId ?: 0, deleted))
+            }
+            val ketList = mutableListOf<KetersediaanTutor>()
+            for (r in ketRows.first) {
+                val id = r["id"].orEmpty()
+                val tutorId = r["tutor_id"].orEmpty()
+                val hari = parseInt(r["hari"].orEmpty())
+                if (id.isBlank()) { errors.add("Ketersediaan: id wajib diisi."); continue }
+                if (tutorId !in knownTutor) errors.add("Ketersediaan $id: tutor $tutorId tidak ditemukan")
+                if (hari == null || hari !in 1..7) errors.add("Ketersediaan $id: hari tidak valid")
+                if (Formats.parseTime(r["jam_mulai"].orEmpty()) == null || Formats.parseTime(r["jam_selesai"].orEmpty()) == null) {
+                    errors.add("Ketersediaan $id: jam tidak valid")
+                }
+                val deleted = parseDate(r["deleted_at"].orEmpty())
+                if (deleted == null) errors.add("Ketersediaan $id: deleted_at tidak valid")
+                ketList.add(KetersediaanTutor(id, tutorId, hari ?: 0, r["jam_mulai"].orEmpty(), r["jam_selesai"].orEmpty(), deleted))
+            }
+            val jadwalList = mutableListOf<Jadwal>()
+            val jadwalIds = mutableSetOf<String>()
+            for (r in jadwalRows.first) {
+                val id = r["id"].orEmpty()
+                val muridId = r["murid_id"].orEmpty(); val mapelId = r["mapel_id"].orEmpty()
+                val tutorId = r["tutor_id"].orEmpty().ifBlank { null }
+                val hari = parseInt(r["hari"].orEmpty())
+                val tarif = parseInt(r["tarif_murid"].orEmpty()); val honor = parseInt(r["honor_tutor"].orEmpty())
+                if (id.isBlank()) { errors.add("Jadwal: id wajib diisi."); continue }
+                if (!jadwalIds.add(id)) { errors.add("Jadwal: ID duplikat $id"); continue }
+                if (muridId !in knownMurid) errors.add("Jadwal $id: murid $muridId tidak ditemukan")
+                if (mapelId !in knownMapel) errors.add("Jadwal $id: mapel $mapelId tidak ditemukan")
+                if (tutorId != null && tutorId !in knownTutor) errors.add("Jadwal $id: tutor $tutorId tidak ditemukan")
+                if (hari == null || hari !in 1..7) errors.add("Jadwal $id: hari tidak valid")
+                if (tarif == null || tarif < 0) errors.add("Jadwal $id: tarif_murid tidak valid")
+                if (honor == null || honor < 0) errors.add("Jadwal $id: honor_tutor tidak valid")
+                val status = r["status"].orEmpty()
+                if (status !in listOf("Aktif", "Nonaktif")) errors.add("Jadwal $id: status tidak dikenal")
+                val created = parseDate(r["created_at"].orEmpty())
+                if (created == null) errors.add("Jadwal $id: created_at tidak valid")
+                val deleted = parseDate(r["deleted_at"].orEmpty())
+                if (deleted == null) errors.add("Jadwal $id: deleted_at tidak valid")
+                jadwalList.add(Jadwal(id, tutorId, muridId, mapelId, hari ?: 0, r["jam_mulai"].orEmpty(), r["jam_selesai"].orEmpty(), tarif ?: 0, honor ?: 0, cleanCell(r["lokasi"].orEmpty()), status, cleanCell(r["catatan"].orEmpty()), created ?: "", deleted))
+            }
+            val knownJadwal = jadwalIds + existingJadwalIds
+            val presensiList = mutableListOf<Presensi>()
+            val presensiIds = mutableSetOf<String>()
+            val jadwalTanggal = mutableSetOf<Pair<String, String>>()
+            for (r in presensiRows.first) {
+                val id = r["id"].orEmpty()
+                val jadwalId = r["jadwal_id"].orEmpty(); val tanggal = r["tanggal"].orEmpty()
+                val muridId = r["murid_id"].orEmpty(); val mapelId = r["mapel_id"].orEmpty()
+                val tutorId = r["tutor_id"].orEmpty().ifBlank { null }
+                val tarif = parseInt(r["tarif_murid"].orEmpty()); val honor = parseInt(r["honor_tutor"].orEmpty())
+                if (id.isBlank()) { errors.add("Presensi: id wajib diisi."); continue }
+                if (!presensiIds.add(id)) { errors.add("Presensi: ID duplikat $id"); continue }
+                if (jadwalId !in knownJadwal) errors.add("Presensi $id: jadwal $jadwalId tidak ditemukan")
+                if (muridId !in knownMurid) errors.add("Presensi $id: murid $muridId tidak ditemukan")
+                if (mapelId !in knownMapel) errors.add("Presensi $id: mapel $mapelId tidak ditemukan")
+                if (tutorId != null && tutorId !in knownTutor) errors.add("Presensi $id: tutor $tutorId tidak ditemukan")
+                val tgl = parseDate(tanggal)
+                if (tgl == null || tanggal.isBlank()) errors.add("Presensi $id: tanggal tidak valid")
+                if (!jadwalTanggal.add(jadwalId to tanggal)) errors.add("Presensi $id: duplikat (jadwal_id, tanggal)")
+                if (tarif == null || tarif < 0) errors.add("Presensi $id: tarif_murid tidak valid")
+                if (honor == null || honor < 0) errors.add("Presensi $id: honor_tutor tidak valid")
+                val created = parseDate(r["created_at"].orEmpty())
+                if (created == null) errors.add("Presensi $id: created_at tidak valid")
+                presensiList.add(Presensi(id, jadwalId, tanggal, muridId, mapelId, tutorId, tarif ?: 0, honor ?: 0, r["jam_mulai_aktual"].orEmpty(), r["jam_selesai_aktual"].orEmpty(), cleanCell(r["catatan"].orEmpty()), created ?: ""))
+            }
+            val tagihanList = mutableListOf<Tagihan>()
+            val tagihanIds = mutableSetOf<String>()
+            for (r in tagihanRows.first) {
+                val id = r["id"].orEmpty(); val nomor = r["nomor"].orEmpty(); val muridId = r["murid_id"].orEmpty()
+                val subtotal = parseInt(r["subtotal"].orEmpty()); val total = parseInt(r["total"].orEmpty())
+                if (id.isBlank() || nomor.isBlank()) { errors.add("Tagihan: id/nomor wajib diisi."); continue }
+                if (!tagihanIds.add(id)) { errors.add("Tagihan: ID duplikat $id"); continue }
+                if (muridId !in knownMurid) errors.add("Tagihan $id: murid $muridId tidak ditemukan")
+                if (parseDate(r["periode_mulai"].orEmpty()) == null || parseDate(r["periode_akhir"].orEmpty()) == null) errors.add("Tagihan $id: periode tidak valid")
+                if (subtotal == null || total == null) errors.add("Tagihan $id: nominal tidak valid")
+                val created = parseDate(r["created_at"].orEmpty())
+                if (created == null) errors.add("Tagihan $id: created_at tidak valid")
+                tagihanList.add(Tagihan(id, nomor, muridId, r["periode_mulai"].orEmpty(), r["periode_akhir"].orEmpty(), subtotal ?: 0, total ?: 0, cleanCell(r["catatan"].orEmpty()), created ?: ""))
+            }
+            val existingTagihanIds = if (restore) emptySet() else dao.getTagihan().map { it.id }.toSet()
+            val knownTagihan = tagihanIds + existingTagihanIds
+            val detailTagihanList = mutableListOf<DetailTagihan>()
+            val detailTagihanIds = mutableSetOf<String>()
+            val presensiInTagihan = mutableSetOf<String>()
+            for (r in detailTagihanRows.first) {
+                val id = r["id"].orEmpty(); val tagihanId = r["tagihan_id"].orEmpty(); val presensiId = r["presensi_id"].orEmpty()
+                val nilai = parseInt(r["nilai_pertemuan"].orEmpty()); val subtotal = parseInt(r["subtotal"].orEmpty())
+                if (id.isBlank()) { errors.add("DetailTagihan: id wajib diisi."); continue }
+                if (!detailTagihanIds.add(id)) { errors.add("DetailTagihan: ID duplikat $id"); continue }
+                if (tagihanId !in knownTagihan) errors.add("DetailTagihan $id: tagihan $tagihanId tidak ditemukan")
+                if (presensiId !in presensiIds) errors.add("DetailTagihan $id: presensi $presensiId tidak ditemukan")
+                if (!presensiInTagihan.add(presensiId)) errors.add("DetailTagihan $id: presensi $presensiId dirujuk lebih dari satu tagihan")
+                if (nilai == null || subtotal == null) errors.add("DetailTagihan $id: nominal tidak valid")
+                detailTagihanList.add(DetailTagihan(id, tagihanId, presensiId, nilai ?: 0, subtotal ?: 0))
+            }
+            val bayarList = mutableListOf<PembayaranTagihan>()
+            val bayarIds = mutableSetOf<String>()
+            for (r in bayarRows.first) {
+                val id = r["id"].orEmpty(); val tagihanId = r["tagihan_id"].orEmpty()
+                val nominal = parseInt(r["nominal"].orEmpty())
+                if (id.isBlank()) { errors.add("PembayaranTagihan: id wajib diisi."); continue }
+                if (!bayarIds.add(id)) { errors.add("PembayaranTagihan: ID duplikat $id"); continue }
+                if (tagihanId !in knownTagihan) errors.add("PembayaranTagihan $id: tagihan $tagihanId tidak ditemukan")
+                if (parseDate(r["tanggal"].orEmpty()) == null || r["tanggal"].orEmpty().isBlank()) errors.add("PembayaranTagihan $id: tanggal tidak valid")
+                if (nominal == null) errors.add("PembayaranTagihan $id: nominal tidak valid")
+                bayarList.add(PembayaranTagihan(id, tagihanId, r["tanggal"].orEmpty(), nominal ?: 0, cleanCell(r["catatan"].orEmpty())))
+            }
+            val honorList = mutableListOf<PembayaranHonor>()
+            val honorIds = mutableSetOf<String>()
+            for (r in honorRows.first) {
+                val id = r["id"].orEmpty(); val tutorId = r["tutor_id"].orEmpty()
+                val total = parseInt(r["total"].orEmpty())
+                if (id.isBlank()) { errors.add("PembayaranHonor: id wajib diisi."); continue }
+                if (!honorIds.add(id)) { errors.add("PembayaranHonor: ID duplikat $id"); continue }
+                if (tutorId !in knownTutor) errors.add("PembayaranHonor $id: tutor $tutorId tidak ditemukan")
+                if (parseDate(r["tanggal"].orEmpty()) == null || r["tanggal"].orEmpty().isBlank()) errors.add("PembayaranHonor $id: tanggal tidak valid")
+                if (total == null) errors.add("PembayaranHonor $id: total tidak valid")
+                honorList.add(PembayaranHonor(id, tutorId, r["tanggal"].orEmpty(), total ?: 0))
+            }
+            val existingHonorIds = if (restore) emptySet() else dao.getPembayaranHonor().map { it.id }.toSet()
+            val knownHonor = honorIds + existingHonorIds
+            val detailHonorList = mutableListOf<DetailPembayaranHonor>()
+            val detailHonorIds = mutableSetOf<String>()
+            val presensiInHonor = mutableSetOf<String>()
+            for (r in detailHonorRows.first) {
+                val id = r["id"].orEmpty(); val phId = r["pembayaran_honor_id"].orEmpty(); val presensiId = r["presensi_id"].orEmpty()
+                val honor = parseInt(r["honor"].orEmpty())
+                if (id.isBlank()) { errors.add("DetailPembayaranHonor: id wajib diisi."); continue }
+                if (!detailHonorIds.add(id)) { errors.add("DetailPembayaranHonor: ID duplikat $id"); continue }
+                if (phId !in knownHonor) errors.add("DetailPembayaranHonor $id: pembayaran honor $phId tidak ditemukan")
+                if (presensiId !in presensiIds) errors.add("DetailPembayaranHonor $id: presensi $presensiId tidak ditemukan")
+                if (!presensiInHonor.add(presensiId)) errors.add("DetailPembayaranHonor $id: presensi $presensiId dibayar lebih dari sekali")
+                if (honor == null) errors.add("DetailPembayaranHonor $id: honor tidak valid")
+                detailHonorList.add(DetailPembayaranHonor(id, phId, presensiId, honor ?: 0))
+            }
+            val koreksiList = mutableListOf<PembayaranHonorKoreksi>()
+            val koreksiIds = mutableSetOf<String>()
+            for (r in koreksiRows.first) {
+                val id = r["id"].orEmpty(); val phId = r["pembayaran_honor_id"].orEmpty()
+                val nominal = parseInt(r["nominal"].orEmpty())
+                if (id.isBlank()) { errors.add("PembayaranHonorKoreksi: id wajib diisi."); continue }
+                if (!koreksiIds.add(id)) { errors.add("PembayaranHonorKoreksi: ID duplikat $id"); continue }
+                if (phId !in knownHonor) errors.add("PembayaranHonorKoreksi $id: pembayaran honor $phId tidak ditemukan")
+                if (parseDate(r["tanggal"].orEmpty()) == null || r["tanggal"].orEmpty().isBlank()) errors.add("PembayaranHonorKoreksi $id: tanggal tidak valid")
+                if (nominal == null) errors.add("PembayaranHonorKoreksi $id: nominal tidak valid")
+                val created = parseDate(r["created_at"].orEmpty())
+                if (created == null) errors.add("PembayaranHonorKoreksi $id: created_at tidak valid")
+                koreksiList.add(PembayaranHonorKoreksi(id, phId, r["tanggal"].orEmpty(), nominal ?: 0, cleanCell(r["catatan"].orEmpty()), created ?: ""))
+            }
+            val settingList = settingRows.first.mapNotNull { r ->
+                val k = r["key"].orEmpty()
+                if (k.isBlank()) { errors.add("Pengaturan: key kosong."); null } else Pengaturan(k, cleanCell(r["value"].orEmpty()))
+            }
+
+            if (errors.isNotEmpty()) {
+                return ImportReport(false, "Validasi gagal. Tidak ada data yang diubah.", errors.distinct().take(30))
+            }
+
+            database.withTransaction {
+                if (restore) {
+                    dao.deleteAllDetailTagihan()
+                    dao.deleteAllPembayaranTagihan()
+                    dao.deleteAllTagihan()
+                    dao.deleteAllDetailHonor()
+                    dao.deleteAllKoreksiHonor()
+                    dao.deleteAllPembayaranHonor()
+                    dao.deleteAllPresensi()
+                    dao.deleteAllJadwal()
+                    dao.deleteAllKompetensi()
+                    dao.deleteAllKetersediaan()
+                    dao.deleteAllMapel()
+                    dao.deleteAllMurid()
+                    dao.deleteAllTutor()
+                    dao.clearSettings()
+                }
+                if (muridList.isNotEmpty()) dao.upsertMurid(muridList)
+                if (tutorList.isNotEmpty()) dao.upsertTutor(tutorList)
+                if (mapelList.isNotEmpty()) dao.upsertMapel(mapelList)
+                if (kompList.isNotEmpty()) dao.upsertKompetensi(kompList)
+                if (ketList.isNotEmpty()) dao.upsertKetersediaan(ketList)
+                if (jadwalList.isNotEmpty()) dao.upsertJadwal(jadwalList)
+                if (presensiList.isNotEmpty()) dao.upsertPresensi(presensiList)
+                if (tagihanList.isNotEmpty()) dao.upsertTagihan(tagihanList)
+                if (detailTagihanList.isNotEmpty()) dao.upsertDetailTagihan(detailTagihanList)
+                if (bayarList.isNotEmpty()) dao.upsertPembayaranTagihan(bayarList)
+                if (honorList.isNotEmpty()) dao.upsertPembayaranHonor(honorList)
+                if (detailHonorList.isNotEmpty()) dao.upsertDetailPembayaranHonor(detailHonorList)
+                if (koreksiList.isNotEmpty()) dao.upsertKoreksiHonor(koreksiList)
+                if (settingList.isNotEmpty()) dao.putSettings(settingList)
+            }
+
+            val counts = mapOf(
+                "murid" to muridList.size, "tutor" to tutorList.size, "mapel" to mapelList.size,
+                "jadwal" to jadwalList.size, "presensi" to presensiList.size, "tagihan" to tagihanList.size,
+                "pembayaran" to bayarList.size, "honor" to honorList.size
+            )
+            val msg = if (restore) "Restore berhasil. Seluruh data diganti dengan isi backup." else "Import gabung berhasil."
+            ImportReport(true, msg, emptyList(), counts)
+        } catch (e: Exception) {
+            ImportReport(false, "Import gagal: ${e.message ?: "kesalahan database"}. Database tidak diubah.", listOf(e.message ?: "error"))
+        }
+    }
+}

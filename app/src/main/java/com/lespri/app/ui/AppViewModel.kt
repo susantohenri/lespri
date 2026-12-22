@@ -1,0 +1,587 @@
+package com.lespri.app.ui
+
+import android.app.Application
+import android.net.Uri
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.lespri.app.LespriApp
+import com.lespri.app.data.CsvBackup
+import com.lespri.app.data.ImportPreview
+import com.lespri.app.data.ImportReport
+import com.lespri.app.data.Jadwal
+import com.lespri.app.data.KetersediaanTutor
+import com.lespri.app.data.KompetensiTutor
+import com.lespri.app.data.LespriRepository
+import com.lespri.app.data.Murid
+import com.lespri.app.data.PembayaranHonor
+import com.lespri.app.data.PembayaranTagihan
+import com.lespri.app.data.Presensi
+import com.lespri.app.data.Tagihan
+import com.lespri.app.data.Tutor
+import com.lespri.app.domain.Billing
+import com.lespri.app.domain.Formats
+import com.lespri.app.domain.JadwalInput
+import com.lespri.app.domain.JadwalValidation
+import com.lespri.app.domain.RepoResult
+import com.lespri.app.domain.TutorOption
+import com.lespri.app.help.FaqRepository
+import com.lespri.app.help.HelpService
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.LocalDateTime
+
+class AppViewModel(application: Application) : AndroidViewModel(application) {
+    private val app = application as LespriApp
+    val repo: LespriRepository = app.repository
+    private val dao = repo.dao
+    val csvBackup = CsvBackup(app.database)
+    val faqRepository = FaqRepository(application)
+    val helpService = HelpService(faqRepository)
+
+    private val _snack = MutableStateFlow<String?>(null)
+    val snack: StateFlow<String?> = _snack.asStateFlow()
+
+    private val _busy = MutableStateFlow(false)
+    val busy: StateFlow<Boolean> = _busy.asStateFlow()
+
+    // ---------- Initial dashboard navigation intents ----------
+    private val _fromDashboard = MutableStateFlow<String?>(null)
+    val fromDashboard: StateFlow<String?> = _fromDashboard.asStateFlow()
+
+    fun setFromDashboard(target: String?) { _fromDashboard.value = target }
+    fun clearFromDashboard() { _fromDashboard.value = null }
+    fun clearSnack() { _snack.value = null }
+    fun showSnack(msg: String) { _snack.value = msg }
+
+    // ---------- Filters (retained while app runs) ----------
+    var muridSearch = MutableStateFlow("")
+    var muridFilterStatus = MutableStateFlow("Semua")
+    var muridFilterJenjang = MutableStateFlow("Semua")
+    var muridFilterKelas = MutableStateFlow("")
+    var muridFilterJadwal = MutableStateFlow("Semua")
+
+    var tutorSearch = MutableStateFlow("")
+    var tutorFilterMapel = MutableStateFlow("Semua")
+    var tutorFilterJenjang = MutableStateFlow("Semua")
+    var tutorFilterStatus = MutableStateFlow("Semua")
+
+    var jadwalView = MutableStateFlow("Agenda")
+    var jadwalFilterHari = MutableStateFlow("Semua")
+    var jadwalFilterTutor = MutableStateFlow("Semua")
+    var jadwalFilterMurid = MutableStateFlow("Semua")
+    var jadwalFilterMapel = MutableStateFlow("Semua")
+    var jadwalFilterStatus = MutableStateFlow("Semua")
+    var jadwalFilterTanpaTutor = MutableStateFlow(false)
+
+    var tagihanFilterStatus = MutableStateFlow(Billing.FILTER_BELUM_LUNAS)
+    var tagihanFilterMurid = MutableStateFlow("Semua")
+    var tagihanSearch = MutableStateFlow("")
+
+    var buatTagihanFilterMurid = MutableStateFlow("Semua")
+    var buatTagihanSejak = MutableStateFlow("")
+    var buatTagihanSampai = MutableStateFlow("")
+
+    var honorFilterTutor = MutableStateFlow("Semua")
+    var honorFilterAwal = MutableStateFlow("")
+    var honorFilterAkhir = MutableStateFlow("")
+
+    var keuanganTab = MutableStateFlow(0)
+
+    // ---------- Observable data ----------
+    val murid: StateFlow<List<Murid>> = dao.observeMurid().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val tutor: StateFlow<List<Tutor>> = dao.observeTutor().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val mapel = dao.observeMapel().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val jadwal: StateFlow<List<Jadwal>> = dao.observeJadwal().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val presensi: StateFlow<List<Presensi>> = dao.observePresensi().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val presensiBelumDitagih: StateFlow<List<Presensi>> = dao.observePresensiBelumDitagih().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val presensiBelumDibayarHonor: StateFlow<List<Presensi>> = dao.observePresensiBelumDibayarHonor().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val tagihan: StateFlow<List<Tagihan>> = dao.observeTagihan().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val detailTagihan = dao.observeDetailTagihan().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val pembayaranTagihan: StateFlow<List<PembayaranTagihan>> = dao.observePembayaranTagihan().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val pembayaranHonor: StateFlow<List<PembayaranHonor>> = dao.observePembayaranHonor().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val detailPembayaranHonor = dao.observeDetailPembayaranHonor().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val koreksiHonor = dao.observeKoreksiHonor().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val jenjang = dao.observeJenjang().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val settings: StateFlow<Map<String, String>> = dao.observeSettings()
+        .map { list -> list.associate { it.key to it.value } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
+    val kompetensiAll: StateFlow<List<KompetensiTutor>> = dao.observeKompetensiAktifAll().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val ketersediaanAll: StateFlow<List<KetersediaanTutor>> = dao.observeKetersediaanAktifAll().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val disclosureAccepted: StateFlow<Boolean> = repo.disclosureAccepted().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+
+    init {
+        viewModelScope.launch {
+            repo.ensureSeeded()
+            reconcileReminders()
+        }
+    }
+
+    private suspend fun reconcileReminders() {
+        try {
+            app.reminderGateway.reconcileAll(dao.getJadwal())
+        } catch (e: Exception) { /* abaikan */ }
+    }
+
+    // ---------- Helpers ----------
+    fun jenjangName(id: Int?): String = jenjang.value.find { it.id == id }?.nama ?: "-"
+    fun muridName(id: String?): String = murid.value.find { it.id == id }?.nama ?: "-"
+    fun tutorName(id: String?): String = if (id == null) "Belum ada tutor" else tutor.value.find { it.id == id }?.nama ?: "-"
+    fun mapelName(id: String?): String = mapel.value.find { it.id == id }?.nama ?: "-"
+    fun jadwalById(id: String): Jadwal? = jadwal.value.find { it.id == id }
+    fun muridById(id: String): Murid? = murid.value.find { it.id == id }
+    fun tutorById(id: String): Tutor? = tutor.value.find { it.id == id }
+    fun tagihanById(id: String): Tagihan? = tagihan.value.find { it.id == id }
+    fun presensiById(id: String): Presensi? = presensi.value.find { it.id == id }
+
+    fun totalDibayar(tagihanId: String): Int =
+        pembayaranTagihan.value.filter { it.tagihanId == tagihanId }.sumOf { it.nominal }
+
+    fun statusTagihan(t: Tagihan): String = Billing.statusBayar(t.total, totalDibayar(t.id))
+
+    fun totalHonorSetelahKoreksi(phId: String): Int {
+        val ph = pembayaranHonor.value.find { it.id == phId } ?: return 0
+        val koreksi = koreksiHonor.value.filter { it.pembayaranHonorId == phId }.sumOf { it.nominal }
+        return Billing.totalHonorSetelahKoreksi(ph.total, listOf(koreksi))
+    }
+
+    fun totalHonorSesi(phId: String): Int =
+        detailPembayaranHonor.value.filter { it.pembayaranHonorId == phId }.sumOf { it.honor }
+
+    // ---------- Dashboard numbers ----------
+    val dashboardStats: StateFlow<DashboardStats> = kotlinx.coroutines.flow.combine(
+        presensiBelumDitagih, presensiBelumDibayarHonor, tagihan, pembayaranTagihan, jadwal, murid, presensi, detailTagihan, settings
+    ) { values ->
+        @Suppress("UNCHECKED_CAST")
+        val presensiBelum = values[0] as List<Presensi>
+        @Suppress("UNCHECKED_CAST")
+        val honorBelum = values[1] as List<Presensi>
+        @Suppress("UNCHECKED_CAST")
+        val listTagihan = values[2] as List<Tagihan>
+        @Suppress("UNCHECKED_CAST")
+        val payments = values[3] as List<PembayaranTagihan>
+        @Suppress("UNCHECKED_CAST")
+        val listJadwal = values[4] as List<Jadwal>
+        @Suppress("UNCHECKED_CAST")
+        val listMurid = values[5] as List<Murid>
+        @Suppress("UNCHECKED_CAST")
+        val listPresensi = values[6] as List<Presensi>
+        @Suppress("UNCHECKED_CAST")
+        val lastBackup = values[8] as Map<String, String>
+        val paidByTagihan = payments.groupBy { it.tagihanId }.mapValues { e -> e.value.sumOf { it.nominal } }
+        val belumLunas = listTagihan.filter { Billing.statusBayar(it.total, paidByTagihan[it.id] ?: 0) != Billing.STATUS_LUNAS }
+        val piutang = belumLunas.sumOf { Billing.sisaTagihan(it.total, paidByTagihan[it.id] ?: 0) }
+        val honorTerutang = honorBelum.sumOf { it.honorTutor }
+        val jadwalTanpaTutor = listJadwal.count { it.status == "Aktif" && it.tutorId == null }
+        val muridDenganJadwal = listJadwal.map { it.muridId }.toSet()
+        val muridTanpaJadwal = listMurid.count { it.status == "Aktif" && it.id !in muridDenganJadwal }
+
+        // peringatan: kemunculan lewat > 3 hari sejak created_at, belum ada presensi, jadwal Aktif
+        val now = LocalDateTime.now()
+        var missedWarning = false
+        for (j in listJadwal) {
+            if (j.status != "Aktif") continue
+            val created = Formats.parseIsoDateTime(j.createdAt) ?: continue
+            val endTime = Formats.parseTime(j.jamSelesai) ?: continue
+            val presensiTanggal = listPresensi.filter { it.jadwalId == j.id }.map { it.tanggal }.toSet()
+            var d = LocalDate.of(created.year, created.monthValue, created.dayOfMonth)
+            val limit = now.toLocalDate().minusDays(3)
+            var count = 0
+            while (!d.isAfter(limit) && count < 400) {
+                if (d.dayOfWeek.value == j.hari) {
+                    val end = LocalDateTime.of(d, endTime)
+                    if (!end.isAfter(created) && !end.isAfter(now) && d.toString() !in presensiTanggal) {
+                        missedWarning = true
+                        break
+                    }
+                }
+                d = d.plusDays(1)
+                count++
+            }
+            if (missedWarning) break
+        }
+        val lastBackupStr = lastBackup[LespriRepository.KEY_LAST_BACKUP].orEmpty()
+        val lastBackupDate = if (lastBackupStr.isBlank()) null else Formats.parseIsoDateTime(lastBackupStr)?.toLocalDate()
+        val backupWarning = lastBackupDate == null || lastBackupDate.isBefore(now.toLocalDate().minusDays(7))
+        DashboardStats(
+            presensiBelumDitagih = presensiBelum.size,
+            tagihanBelumLunasCount = belumLunas.size,
+            tagihanBelumLunasTotal = piutang,
+            honorTerutang = honorTerutang,
+            jadwalTanpaTutor = jadwalTanpaTutor,
+            muridTanpaJadwal = muridTanpaJadwal,
+            missedWarning = missedWarning,
+            backupWarning = backupWarning,
+            totalMurid = listMurid.size
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), DashboardStats())
+
+    // ---------- Actions ----------
+    private fun launchAction(onError: (String) -> Unit = { showSnack(it) }, block: suspend () -> Unit) {
+        viewModelScope.launch {
+            _busy.value = true
+            try {
+                block()
+            } catch (e: Exception) {
+                onError(e.message ?: "Terjadi kesalahan.")
+            } finally {
+                _busy.value = false
+            }
+        }
+    }
+
+    private fun <T> handle(result: RepoResult<T>) {
+        when (result) {
+            is RepoResult.Ok -> Unit
+            is RepoResult.Err -> showSnack(result.message)
+        }
+    }
+
+    fun saveMapel(id: String?, nama: String, onDone: (String?) -> Unit) {
+        launchAction {
+            val res = repo.saveMapel(id, nama)
+            if (res is RepoResult.Ok) { showSnack("Mata pelajaran disimpan."); onDone(res.data.id) } else handle(res)
+        }
+    }
+
+    fun findOrCreateMapel(nama: String, onDone: (String?) -> Unit) {
+        launchAction {
+            val res = repo.findOrCreateMapel(nama)
+            if (res is RepoResult.Ok) onDone(res.data.id) else handle(res)
+        }
+    }
+
+    fun deleteMapel(id: String, onDone: () -> Unit = {}) {
+        launchAction {
+            val res = repo.deleteMapel(id)
+            if (res is RepoResult.Ok) { showSnack("Mata pelajaran dihapus."); onDone() } else handle(res)
+        }
+    }
+
+    fun saveMurid(id: String?, nama: String, jenjangId: Int?, kelas: String, alamat: String, telepon: String, catatan: String, onDone: (String?) -> Unit) {
+        launchAction {
+            val res = repo.saveMurid(id, nama, jenjangId, kelas, alamat, telepon, catatan)
+            if (res is RepoResult.Ok) { showSnack("Murid disimpan."); onDone(res.data.id) } else handle(res)
+        }
+    }
+
+    fun setMuridStatus(id: String, status: String) {
+        launchAction { handle(repo.setMuridStatus(id, status)) }
+    }
+
+    fun deleteMurid(id: String, onDone: () -> Unit) {
+        launchAction {
+            val res = repo.deleteMurid(id)
+            if (res is RepoResult.Ok) { showSnack(res.data); onDone() } else handle(res)
+        }
+    }
+
+    fun saveTutor(id: String?, nama: String, telepon: String, domisili: String, rekening: String, catatan: String, onDone: (String?) -> Unit) {
+        launchAction {
+            val res = repo.saveTutor(id, nama, telepon, domisili, rekening, catatan)
+            if (res is RepoResult.Ok) { showSnack("Tutor disimpan."); onDone(res.data.id) } else handle(res)
+        }
+    }
+
+    fun setTutorStatus(id: String, status: String) {
+        launchAction {
+            val res = repo.setTutorStatus(id, status)
+            if (res is RepoResult.Ok) showSnack("Status tutor diperbarui.") else handle(res)
+        }
+    }
+
+    fun deleteTutor(id: String, onDone: () -> Unit) {
+        launchAction {
+            val res = repo.deleteTutor(id)
+            if (res is RepoResult.Ok) { showSnack(res.data); onDone() } else handle(res)
+        }
+    }
+
+    fun addKompetensi(tutorId: String, mapelId: String, jenjangId: Int) {
+        launchAction {
+            val res = repo.addKompetensi(tutorId, mapelId, jenjangId)
+            if (res is RepoResult.Ok) showSnack("Kompetensi ditambah.") else handle(res)
+        }
+    }
+
+    fun deleteKompetensi(id: String) { launchAction { handle(repo.deleteKompetensi(id)) } }
+
+    fun addKetersediaan(tutorId: String, hari: Int, jamMulai: String, jamSelesai: String) {
+        launchAction {
+            val res = repo.addKetersediaan(tutorId, hari, jamMulai, jamSelesai)
+            if (res is RepoResult.Ok) showSnack("Ketersediaan ditambah.") else handle(res)
+        }
+    }
+
+    fun deleteKetersediaan(id: String) { launchAction { handle(repo.deleteKetersediaan(id)) } }
+
+    fun checkJadwal(input: JadwalInput, onResult: (JadwalValidation) -> Unit) {
+        viewModelScope.launch { onResult(repo.checkJadwal(input)) }
+    }
+
+    fun getTutorOptions(hari: Int, jamMulai: String, jamSelesai: String, onResult: (List<TutorOption>) -> Unit) {
+        viewModelScope.launch { onResult(repo.getTutorOptionsFor(hari, jamMulai, jamSelesai)) }
+    }
+
+    suspend fun isPresensiLocked(presensiId: String): Boolean = repo.isPresensiLocked(presensiId)
+
+    fun saveJadwal(input: JadwalInput, overrideReason: String?, onDone: (String?) -> Unit) {
+        launchAction {
+            val res = repo.saveJadwal(input, overrideReason)
+            if (res is RepoResult.Ok) { showSnack("Jadwal disimpan."); onDone(res.data) } else handle(res)
+        }
+    }
+
+    fun setJadwalStatus(id: String, status: String) {
+        launchAction {
+            val res = repo.setJadwalStatus(id, status)
+            if (res is RepoResult.Ok) showSnack("Status jadwal diperbarui.") else handle(res)
+        }
+    }
+
+    fun deleteJadwal(id: String, onDone: () -> Unit) {
+        launchAction {
+            val res = repo.deleteJadwal(id)
+            if (res is RepoResult.Ok) { showSnack(res.data); onDone() } else handle(res)
+        }
+    }
+
+    fun savePresensi(
+        presensiId: String?, jadwalId: String, tanggal: String,
+        jamMulai: String, jamSelesai: String, catatan: String, onDone: () -> Unit
+    ) {
+        launchAction {
+            val res = repo.savePresensi(presensiId, jadwalId, tanggal, jamMulai, jamSelesai, catatan)
+            if (res is RepoResult.Ok) { showSnack("Presensi disimpan."); onDone() } else handle(res)
+        }
+    }
+
+    fun deletePresensi(id: String, onDone: () -> Unit) {
+        launchAction {
+            val res = repo.deletePresensi(id)
+            if (res is RepoResult.Ok) { showSnack("Presensi dihapus."); onDone() } else handle(res)
+        }
+    }
+
+    fun createTagihan(muridId: String, presensiIds: List<String>, catatan: String, onDone: (String?) -> Unit) {
+        launchAction {
+            val res = repo.createTagihan(muridId, presensiIds, catatan)
+            if (res is RepoResult.Ok) { showSnack("Tagihan ${res.data.nomor} diterbitkan."); onDone(res.data.id) } else handle(res)
+        }
+    }
+
+    fun addPembayaranTagihan(tagihanId: String, nominal: Int, tanggal: String, catatan: String, koreksi: Boolean, onDone: () -> Unit = {}) {
+        launchAction {
+            val res = repo.addPembayaranTagihan(tagihanId, nominal, tanggal, catatan, koreksi)
+            if (res is RepoResult.Ok) { showSnack(if (koreksi) "Pembayaran koreksi dicatat." else "Pembayaran dicatat."); onDone() } else handle(res)
+        }
+    }
+
+    fun addPembayaranHonor(tutorId: String, presensiIds: List<String>, nominal: Int, tanggal: String, onDone: () -> Unit = {}) {
+        launchAction {
+            val res = repo.addPembayaranHonor(tutorId, presensiIds, nominal, tanggal)
+            if (res is RepoResult.Ok) { showSnack("Pembayaran honor dicatat."); onDone() } else handle(res)
+        }
+    }
+
+    fun addKoreksiHonor(pembayaranHonorId: String, nominal: Int, tanggal: String, catatan: String, onDone: () -> Unit = {}) {
+        launchAction {
+            val res = repo.addKoreksiHonor(pembayaranHonorId, nominal, tanggal, catatan)
+            if (res is RepoResult.Ok) { showSnack("Koreksi honor dicatat."); onDone() } else handle(res)
+        }
+    }
+
+    fun setTemplate(key: String, value: String) {
+        launchAction {
+            val res = repo.setTemplate(key, value)
+            if (res is RepoResult.Ok) showSnack("Template disimpan.") else handle(res)
+        }
+    }
+
+    fun restoreTemplate(key: String) {
+        launchAction { repo.restoreDefaultTemplate(key); showSnack("Template dikembalikan ke default.") }
+    }
+
+    fun acceptDisclosure() {
+        launchAction { repo.setDisclosureAccepted(true) }
+    }
+
+    // ---------- Export / Import / Reset ----------
+    fun exportBackupTo(uri: Uri, onDone: (Boolean) -> Unit = {}) {
+        launchAction {
+            if (!repo.hasEnoughStorage(2L * 1024 * 1024)) {
+                showSnack("Penyimpanan hampir penuh. Kosongkan ruang lalu coba lagi.")
+                onDone(false); return@launchAction
+            }
+            val res = csvBackup.exportZip()
+            if (res is RepoResult.Ok) {
+                try {
+                    val bytes = res.data
+                    val stream = getApplication<Application>().contentResolver.openOutputStream(uri)
+                    if (stream == null) { showSnack("Lokasi penyimpanan tidak dapat ditulis."); onDone(false); return@launchAction }
+                    stream.use { it.write(bytes) }
+                    repo.setSetting(LespriRepository.KEY_LAST_BACKUP, repo.nowIso())
+                    showSnack("Backup CSV berhasil disimpan.")
+                    onDone(true)
+                } catch (e: Exception) {
+                    showSnack("Gagal menulis file backup: ${e.message ?: "penyimpanan penuh"}")
+                    onDone(false)
+                }
+            } else {
+                handle(res); onDone(false)
+            }
+        }
+    }
+
+    fun createBackupBytes(onResult: (ByteArray?) -> Unit) {
+        launchAction {
+            val res = csvBackup.exportZip()
+            when (res) {
+                is RepoResult.Ok -> onResult(res.data)
+                is RepoResult.Err -> { showSnack(res.message); onResult(null) }
+            }
+        }
+    }
+
+    fun saveBackupBytesToUri(bytes: ByteArray, uri: Uri, onDone: (Boolean) -> Unit) {
+        launchAction {
+            try {
+                val stream = getApplication<Application>().contentResolver.openOutputStream(uri)
+                if (stream == null) { showSnack("Lokasi penyimpanan tidak dapat ditulis."); onDone(false); return@launchAction }
+                stream.use { it.write(bytes) }
+                repo.setSetting(LespriRepository.KEY_LAST_BACKUP, repo.nowIso())
+                showSnack("Backup CSV berhasil disimpan.")
+                onDone(true)
+            } catch (e: Exception) {
+                showSnack("Gagal menulis file backup: ${e.message ?: "penyimpanan penuh"}")
+                onDone(false)
+            }
+        }
+    }
+
+    fun shareBackup(onResult: (android.net.Uri?) -> Unit) {
+        launchAction {
+            if (!repo.hasEnoughStorage(2L * 1024 * 1024)) {
+                showSnack("Penyimpanan hampir penuh. Kosongkan ruang lalu coba lagi.")
+                onResult(null); return@launchAction
+            }
+            val res = csvBackup.exportZip()
+            if (res is RepoResult.Ok) {
+                try {
+                    val dir = java.io.File(getApplication<Application>().cacheDir, "backups").apply { mkdirs() }
+                    val file = java.io.File(dir, "lespri_backup_${repo.todayIso()}.zip")
+                    file.writeBytes(res.data)
+                    val uri = androidx.core.content.FileProvider.getUriForFile(
+                        getApplication(), getApplication<Application>().packageName + ".fileprovider", file
+                    )
+                    repo.setSetting(LespriRepository.KEY_LAST_BACKUP, repo.nowIso())
+                    onResult(uri)
+                } catch (e: Exception) {
+                    showSnack("Gagal menyiapkan file backup: ${e.message ?: "kesalahan"}")
+                    onResult(null)
+                }
+            } else {
+                handle(res); onResult(null)
+            }
+        }
+    }
+
+    fun readImportFile(uri: Uri, onResult: (ByteArray?) -> Unit) {
+        launchAction {
+            try {
+                val bytes = getApplication<Application>().contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                if (bytes == null) { showSnack("File tidak dapat dibaca."); onResult(null) } else onResult(bytes)
+            } catch (e: Exception) {
+                showSnack("File tidak dapat dibaca: ${e.message ?: "kesalahan"}")
+                onResult(null)
+            }
+        }
+    }
+
+    fun previewImport(bytes: ByteArray, onResult: (ImportPreview?) -> Unit) {
+        launchAction {
+            when (val res = csvBackup.preview(bytes)) {
+                is RepoResult.Ok -> onResult(res.data)
+                is RepoResult.Err -> { showSnack(res.message); onResult(null) }
+            }
+        }
+    }
+
+    fun runImport(bytes: ByteArray, restore: Boolean, onResult: (ImportReport) -> Unit) {
+        launchAction {
+            if (!repo.hasEnoughStorage(bytes.size.toLong() * 2)) {
+                onResult(ImportReport(false, "Penyimpanan hampir penuh. Kosongkan ruang lalu coba lagi."))
+                return@launchAction
+            }
+            if (restore) {
+                // backup otomatis sebelum restore
+                val backup = csvBackup.exportZip()
+                if (backup is RepoResult.Ok) {
+                    try {
+                        val f = java.io.File(repo.dataDir(), "lespri_restore_backup.zip")
+                        f.writeBytes(backup.data)
+                    } catch (e: Exception) {
+                        onResult(ImportReport(false, "Backup otomatis sebelum restore gagal. Restore dibatalkan."))
+                        return@launchAction
+                    }
+                } else {
+                    onResult(ImportReport(false, "Backup otomatis sebelum restore gagal. Restore dibatalkan."))
+                    return@launchAction
+                }
+            }
+            val report = csvBackup.importZip(bytes, restore)
+            if (report.success) {
+                repo.ensureSeeded()
+                reconcileReminders()
+            }
+            onResult(report)
+        }
+    }
+
+    fun resetData(onDone: () -> Unit) {
+        launchAction {
+            if (!repo.hasEnoughStorage(2L * 1024 * 1024)) {
+                showSnack("Penyimpanan hampir penuh. Kosongkan ruang lalu coba lagi.")
+                return@launchAction
+            }
+            repo.resetAll()
+            showSnack("Reset data selesai. Aplikasi kembali kosong.")
+            onDone()
+        }
+    }
+
+    // ---------- WhatsApp links ----------
+    suspend fun reminder30Message(jadwal: Jadwal): Pair<String?, String> {
+        val tutor = jadwal.tutorId?.let { dao.getTutor(it) }
+        val murid = dao.getMurid(jadwal.muridId)
+        val template = repo.template(com.lespri.app.domain.WaTemplates.KEY_PENGINGAT_30)
+        val lokasi = jadwal.lokasi.ifBlank { murid?.alamat ?: "" }
+        val msg = com.lespri.app.domain.WaTemplates.render(
+            template,
+            mapOf(
+                "{nama_tutor}" to (tutor?.nama ?: ""), "{nama_murid}" to (murid?.nama ?: ""),
+                "{lokasi}" to lokasi, "{jam:menit}" to Formats.jam(jadwal.jamMulai)
+            )
+        )
+        return (tutor?.telepon?.let { Formats.waLink(it, msg) }) to msg
+    }
+
+}
+
+data class DashboardStats(
+    val presensiBelumDitagih: Int = 0,
+    val tagihanBelumLunasCount: Int = 0,
+    val tagihanBelumLunasTotal: Int = 0,
+    val honorTerutang: Int = 0,
+    val jadwalTanpaTutor: Int = 0,
+    val muridTanpaJadwal: Int = 0,
+    val missedWarning: Boolean = false,
+    val backupWarning: Boolean = false,
+    val totalMurid: Int = 0
+)

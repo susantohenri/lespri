@@ -1,0 +1,256 @@
+package com.lespri.app.ui.screens
+
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavHostController
+import com.lespri.app.domain.Formats
+import com.lespri.app.domain.ScheduleLogic
+import com.lespri.app.ui.AppViewModel
+import com.lespri.app.ui.EmptyNotice
+import com.lespri.app.ui.LabelValue
+import com.lespri.app.ui.RowItem
+import com.lespri.app.ui.ScreenColumn
+import com.lespri.app.ui.SectionCard
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.LocalDateTime
+
+@Composable
+fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
+    val stats by vm.dashboardStats.collectAsStateWithLifecycle()
+    val jadwal by vm.jadwal.collectAsStateWithLifecycle()
+    val murid by vm.murid.collectAsStateWithLifecycle()
+    val tutor by vm.tutor.collectAsStateWithLifecycle()
+    val presensi by vm.presensi.collectAsStateWithLifecycle()
+    val mapel by vm.mapel.collectAsStateWithLifecycle()
+    val tagihan by vm.tagihan.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+
+    val isEmptyDb = murid.isEmpty() && tutor.isEmpty() && mapel.isEmpty() && jadwal.isEmpty() && presensi.isEmpty() && tagihan.isEmpty()
+
+    ScreenColumn {
+        // 1. Aksi Cepat (paling atas)
+        SectionCard("Aksi Cepat") {
+            val quickActions = listOf<Pair<String, () -> Unit>>(
+                "Buat Jadwal" to { nav.navigate("jadwal_form") },
+                "Tambah Murid" to { nav.navigate("murid_form") },
+                "Catat Pembayaran" to {
+                    vm.keuanganTab.value = 1
+                    vm.setFromDashboard("bayar")
+                    nav.navigate("keuangan")
+                },
+                "Bayar Honor Tutor" to {
+                    vm.keuanganTab.value = 2
+                    vm.honorFilterTutor.value = "Semua"
+                    vm.honorFilterAwal.value = ""
+                    vm.honorFilterAkhir.value = ""
+                    vm.setFromDashboard("honor")
+                    nav.navigate("keuangan")
+                },
+                "Export Backup" to { nav.navigate("csv") }
+            )
+            quickActions.chunked(2).forEach { row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    row.forEach { (label, action) ->
+                        OutlinedButton(onClick = action, modifier = Modifier.weight(1f)) { Text(label, maxLines = 1) }
+                    }
+                    if (row.size == 1) Spacer(Modifier.weight(1f))
+                }
+                Spacer(Modifier.height(4.dp))
+            }
+        }
+
+        if (isEmptyDb) {
+            SectionCard("Belum ada data?") {
+                Text("Database masih kosong. Tambah murid pertama atau import backup CSV untuk memulai.")
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = { nav.navigate("murid_form") }) { Text("Tambah Murid") }
+                    OutlinedButton(onClick = { nav.navigate("csv") }) { Text("Import CSV") }
+                }
+            }
+        }
+
+        // 2. Jadwal hari ini
+        val today = LocalDate.now()
+        val todayList = jadwal.filter { it.hari == today.dayOfWeek.value && it.status == "Aktif" }
+            .sortedBy { it.jamMulai }
+        SectionCard("Jadwal Hari Ini (${Formats.namaHari(today.dayOfWeek.value)})") {
+            if (todayList.isEmpty()) EmptyNotice("Tidak ada jadwal aktif untuk hari ini.")
+            for (j in todayList) {
+                val now = LocalDateTime.now()
+                val ended = ScheduleLogic.occurrenceEnded(j.hari, j.jamSelesai, today, now)
+                val m = murid.find { it.id == j.muridId }
+                val t = tutor.find { it.id == j.tutorId }
+                RowItem(
+                    title = "${Formats.jam(j.jamMulai)}–${Formats.jam(j.jamSelesai)} · ${m?.nama ?: "-"}",
+                    subtitle = "${vm.mapelName(j.mapelId)} · Tutor: ${vm.tutorName(j.tutorId)} · ${j.status}",
+                    trailing = {
+                        Column {
+                            Button(
+                                onClick = {
+                                    nav.navigate("presensi_form?jadwalId=${j.id}&tanggal=$today")
+                                },
+                                enabled = ended && j.status == "Aktif"
+                            ) { Text(if (ended) "Isi Presensi" else "Belum selesai", maxLines = 1) }
+                        }
+                    }
+                )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    OutlinedButton(
+                        onClick = { vm.setJadwalStatus(j.id, "Nonaktif") },
+                        modifier = Modifier.weight(1f)
+                    ) { Text("Nonaktifkan", maxLines = 1) }
+                    val phone = t?.telepon?.let { Formats.normalizePhone(it) }
+                    OutlinedButton(
+                        onClick = {
+                            scope.launch {
+                                val (link, msg) = vm.reminder30Message(j)
+                                if (link != null) {
+                                    try {
+                                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                                    } catch (e: Exception) {
+                                        vm.showSnack("WhatsApp tidak tersedia. Pesan: $msg")
+                                    }
+                                } else {
+                                    vm.showSnack("Nomor WhatsApp tutor tidak valid atau tutor belum diisi.")
+                                }
+                            }
+                        },
+                        enabled = j.tutorId != null && phone != null,
+                        modifier = Modifier.weight(1f)
+                    ) { Text("Kirim pengingat WA", maxLines = 1) }
+                }
+            }
+            if (todayList.isNotEmpty()) {
+                Spacer(Modifier.height(4.dp))
+                Text("Tanpa izin notifikasi, pengingat otomatis tidak muncul. Tombol Kirim pengingat WA membuka WhatsApp tutor secara manual.", style = MaterialTheme.typography.bodySmall)
+            }
+        }
+
+        // 3. Perlu ditindaklanjuti
+        SectionCard("Perlu Ditindaklanjuti") {
+            FollowUpRow("Presensi belum ditagih", stats.presensiBelumDitagih.toString(), "Kelola") {
+                vm.keuanganTab.value = 0
+                vm.buatTagihanFilterMurid.value = "Semua"
+                vm.buatTagihanSejak.value = ""
+                vm.buatTagihanSampai.value = ""
+                vm.setFromDashboard("presensi")
+                nav.navigate("keuangan")
+            }
+            FollowUpRow("Tagihan belum lunas", "${stats.tagihanBelumLunasCount} tagihan · ${Formats.rupiah(stats.tagihanBelumLunasTotal)}", "Kelola") {
+                vm.keuanganTab.value = 1
+                vm.tagihanFilterStatus.value = com.lespri.app.domain.Billing.FILTER_BELUM_LUNAS
+                vm.tagihanFilterMurid.value = "Semua"
+                vm.tagihanSearch.value = ""
+                vm.setFromDashboard("tagihan")
+                nav.navigate("keuangan")
+            }
+            FollowUpRow("Honor tutor terutang", Formats.rupiah(stats.honorTerutang), "Kelola") {
+                vm.keuanganTab.value = 2
+                vm.honorFilterTutor.value = "Semua"
+                vm.honorFilterAwal.value = ""
+                vm.honorFilterAkhir.value = ""
+                vm.setFromDashboard("honor")
+                nav.navigate("keuangan")
+            }
+            FollowUpRow("Jadwal Aktif tanpa tutor", stats.jadwalTanpaTutor.toString(), "Kelola") {
+                vm.jadwalView.value = "Daftar"
+                vm.jadwalFilterHari.value = "Semua"
+                vm.jadwalFilterTutor.value = "Semua"
+                vm.jadwalFilterMurid.value = "Semua"
+                vm.jadwalFilterMapel.value = "Semua"
+                vm.jadwalFilterStatus.value = "Aktif"
+                vm.jadwalFilterTanpaTutor.value = true
+                vm.setFromDashboard("jadwal")
+                nav.navigate("jadwal")
+            }
+            FollowUpRow("Murid Aktif tanpa jadwal", stats.muridTanpaJadwal.toString(), "Kelola") {
+                vm.muridSearch.value = ""
+                vm.muridFilterStatus.value = "Aktif"
+                vm.muridFilterJenjang.value = "Semua"
+                vm.muridFilterKelas.value = ""
+                vm.muridFilterJadwal.value = "Belum punya"
+                vm.setFromDashboard("murid")
+                nav.navigate("murid")
+            }
+        }
+
+        // 4. Peringatan dasar dengan CTA
+        if (stats.missedWarning || stats.backupWarning) {
+            SectionCard("Peringatan") {
+                if (stats.missedWarning) {
+                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.4f))) {
+                        Column(Modifier.padding(10.dp)) {
+                            Text("Ada kemunculan jadwal yang sudah lewat lebih dari 3 hari dan belum diisi presensi.", fontWeight = FontWeight.SemiBold)
+                            Spacer(Modifier.height(4.dp))
+                            Button(onClick = {
+                                vm.jadwalView.value = "Daftar"
+                                vm.jadwalFilterStatus.value = "Aktif"
+                                vm.jadwalFilterTanpaTutor.value = false
+                                vm.jadwalFilterTutor.value = "Semua"
+                                vm.jadwalFilterHari.value = "Semua"
+                                vm.jadwalFilterMurid.value = "Semua"
+                                vm.jadwalFilterMapel.value = "Semua"
+                                vm.setFromDashboard("warning")
+                                nav.navigate("jadwal")
+                            }) { Text("Lihat jadwal") }
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                }
+                if (stats.backupWarning) {
+                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.4f))) {
+                        Column(Modifier.padding(10.dp)) {
+                            Text("Backup terakhir lebih dari 7 hari atau belum pernah dibuat.", fontWeight = FontWeight.SemiBold)
+                            Spacer(Modifier.height(4.dp))
+                            Button(onClick = { nav.navigate("csv") }) { Text("Export backup") }
+                        }
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(16.dp))
+    }
+}
+
+@Composable
+private fun FollowUpRow(label: String, value: String, action: String, onClick: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
+        onClick = onClick,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Row(Modifier.padding(10.dp).fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(label, style = MaterialTheme.typography.bodyMedium)
+                Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            }
+            Text(action, color = MaterialTheme.colorScheme.primary)
+        }
+    }
+}

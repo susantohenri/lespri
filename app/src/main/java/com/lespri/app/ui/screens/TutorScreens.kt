@@ -1,0 +1,457 @@
+package com.lespri.app.ui.screens
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavHostController
+import com.lespri.app.domain.Formats
+import com.lespri.app.domain.JadwalInfo
+import com.lespri.app.domain.JadwalInput
+import com.lespri.app.domain.ScheduleLogic
+import com.lespri.app.domain.TutorMatchInput
+import com.lespri.app.domain.TutorMatcher
+import com.lespri.app.ui.AppTextField
+import com.lespri.app.ui.AppViewModel
+import com.lespri.app.ui.ChipRow
+import com.lespri.app.ui.ConfirmDialog
+import com.lespri.app.ui.DateField
+import com.lespri.app.ui.DropdownField
+import com.lespri.app.ui.EmptyNotice
+import com.lespri.app.ui.LabelValue
+import com.lespri.app.ui.RowItem
+import com.lespri.app.ui.ScreenColumn
+import com.lespri.app.ui.SectionCard
+import com.lespri.app.ui.WaSender
+import java.time.LocalDate
+import java.time.LocalDateTime
+
+@Composable
+fun TutorListScreen(vm: AppViewModel, nav: NavHostController) {
+    val tutor by vm.tutor.collectAsStateWithLifecycle()
+    val kompetensi by vm.kompetensiAll.collectAsStateWithLifecycle()
+    val mapel by vm.mapel.collectAsStateWithLifecycle()
+    val search by vm.tutorSearch.collectAsState()
+    val fMapel by vm.tutorFilterMapel.collectAsState()
+    val fJenjang by vm.tutorFilterJenjang.collectAsState()
+    val fStatus by vm.tutorFilterStatus.collectAsState()
+
+    val filtered = tutor.filter { t ->
+        val q = search.trim().lowercase()
+        (q.isEmpty() || t.nama.lowercase().contains(q) || t.telepon.lowercase().contains(q)) &&
+            (fStatus == "Semua" || t.status == fStatus) &&
+            (fMapel == "Semua" || kompetensi.any { it.tutorId == t.id && it.mapelId == fMapel }) &&
+            (fJenjang == "Semua" || kompetensi.any { it.tutorId == t.id && it.jenjangId == fJenjang.toIntOrNull() })
+    }
+
+    ScreenColumn {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            AppTextField("Cari nama/telepon", search, { vm.tutorSearch.value = it }, modifier = Modifier.weight(1f))
+            Button(onClick = { nav.navigate("tutor_form") }, modifier = Modifier.padding(top = 4.dp)) { Text("Tambah") }
+        }
+        Text("Status", style = MaterialTheme.typography.labelMedium)
+        ChipRow(listOf("Semua" to "Semua", "Aktif" to "Aktif", "Nonaktif" to "Nonaktif"), fStatus, { vm.tutorFilterStatus.value = it })
+        val mapelOptions = listOf("Semua" to "Mapel: Semua") + mapel.map { it.id to "Mapel: ${it.nama}" }
+        DropdownField("Filter mapel", mapelOptions, fMapel, { vm.tutorFilterMapel.value = it })
+        val jenjangOptions = listOf("Semua" to "Jenjang: Semua", "1" to "Jenjang: SD", "2" to "Jenjang: SMP", "3" to "Jenjang: SMA")
+        DropdownField("Filter jenjang", jenjangOptions, fJenjang, { vm.tutorFilterJenjang.value = it })
+
+        if (filtered.isEmpty()) EmptyNotice("Belum ada tutor yang cocok.")
+        for (t in filtered) {
+            RowItem(
+                title = "${t.nama} · ${t.status}",
+                subtitle = "Telepon: ${t.telepon.ifBlank { "-" }} · Domisili: ${t.domisili.ifBlank { "-" }}",
+                onClick = { nav.navigate("tutor_detail/${t.id}") }
+            )
+        }
+        Spacer(Modifier.height(16.dp))
+    }
+}
+
+@Composable
+fun TutorFormScreen(vm: AppViewModel, nav: NavHostController, id: String?) {
+    val tutor by vm.tutor.collectAsStateWithLifecycle()
+    val existing = tutor.find { it.id == id }
+    var nama by remember(id) { mutableStateOf(existing?.nama ?: "") }
+    var telepon by remember(id) { mutableStateOf(existing?.telepon ?: "") }
+    var domisili by remember(id) { mutableStateOf(existing?.domisili ?: "") }
+    var rekening by remember(id) { mutableStateOf(existing?.rekening ?: "") }
+    var catatan by remember(id) { mutableStateOf(existing?.catatan ?: "") }
+
+    ScreenColumn {
+        Text(if (id == null) "Tambah Tutor" else "Ubah Tutor", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        AppTextField("Nama", nama, { nama = it }, required = true)
+        AppTextField("Telepon", telepon, { telepon = it })
+        AppTextField("Domisili", domisili, { domisili = it })
+        AppTextField("Rekening bank", rekening, { rekening = it })
+        AppTextField("Catatan", catatan, { catatan = it }, singleLine = false)
+        Spacer(Modifier.height(8.dp))
+        Button(onClick = {
+            vm.saveTutor(id, nama, telepon, domisili, rekening, catatan) { savedId ->
+                if (savedId != null) {
+                    if (id == null) nav.navigate("tutor_detail/$savedId") { popUpTo("tutor_form") { inclusive = true } }
+                    else nav.popBackStack()
+                }
+            }
+        }, modifier = Modifier.fillMaxWidth()) { Text("Simpan") }
+        Spacer(Modifier.height(16.dp))
+    }
+}
+
+@Composable
+fun TutorDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
+    val context = LocalContext.current
+    val tutor by vm.tutor.collectAsStateWithLifecycle()
+    val kompetensiAll by vm.kompetensiAll.collectAsStateWithLifecycle()
+    val ketersediaanAll by vm.ketersediaanAll.collectAsStateWithLifecycle()
+    val jadwal by vm.jadwal.collectAsStateWithLifecycle()
+    val murid by vm.murid.collectAsStateWithLifecycle()
+    val mapel by vm.mapel.collectAsStateWithLifecycle()
+    val presensi by vm.presensi.collectAsStateWithLifecycle()
+    val pembayaranHonor by vm.pembayaranHonor.collectAsStateWithLifecycle()
+    val detailHonor by vm.detailPembayaranHonor.collectAsStateWithLifecycle()
+    val koreksiHonor by vm.koreksiHonor.collectAsStateWithLifecycle()
+    val settings by vm.settings.collectAsStateWithLifecycle()
+
+    var confirmDelete by remember { mutableStateOf(false) }
+    var confirmStatus by remember { mutableStateOf(false) }
+    var showAddKompetensi by remember { mutableStateOf(false) }
+    var showAddKetersediaan by remember { mutableStateOf(false) }
+    var assignTarget by remember { mutableStateOf<Pair<com.lespri.app.data.Jadwal, com.lespri.app.domain.MatchResult>?>(null) }
+    var koreksiTarget by remember { mutableStateOf<String?>(null) }
+    var editKompetensi by remember { mutableStateOf(false) }
+
+    val t = tutor.find { it.id == id }
+    if (t == null) {
+        EmptyNotice("Tutor tidak ditemukan.")
+        return
+    }
+    val kompetensi = kompetensiAll.filter { it.tutorId == id }
+    val ketersediaan = ketersediaanAll.filter { it.tutorId == id }.sortedWith(compareBy({ it.hari }, { it.jamMulai }))
+    val jadwalTutor = jadwal.filter { it.tutorId == id }
+
+    // Jadwal cocok diassign
+    val now = LocalDateTime.now()
+    val matchRows = if (t.status == "Aktif") {
+        val aktifJadwal = jadwal.map { JadwalInfo(it.id, it.tutorId, it.muridId, it.hari, it.jamMulai, it.jamSelesai, it.status) }
+        val input = TutorMatchInput(
+            tutorId = t.id, tutorAktif = t.status == "Aktif",
+            kompetensiMapelIds = kompetensi.map { it.mapelId }.toSet(),
+            kompetensiJenjang = kompetensi.map { it.mapelId to it.jenjangId }.toSet(),
+            slotHari = ketersediaan.map { it.hari to (it.jamMulai to it.jamSelesai) },
+            jadwalAktif = aktifJadwal, domisili = t.domisili
+        )
+        jadwal.filter { it.tutorId == null && it.status == "Aktif" }.mapNotNull { j ->
+            val m = murid.find { it.id == j.muridId } ?: return@mapNotNull null
+            val nextDate = ScheduleLogic.nextOccurrence(j.hari, now)
+            if (nextDate.isBefore(LocalDate.now())) return@mapNotNull null
+            val info = JadwalInfo(j.id, j.tutorId, j.muridId, j.hari, j.jamMulai, j.jamSelesai, j.status)
+            val res = TutorMatcher.match(input, info, j.mapelId, m.jenjangId, m.alamat, j.lokasi) ?: return@mapNotNull null
+            Triple(j, res, nextDate)
+        }.sortedWith(compareByDescending<Triple<com.lespri.app.data.Jadwal, com.lespri.app.domain.MatchResult, LocalDate>> { it.second.skor }.thenBy { it.third }.thenBy { j -> murid.find { it.id == j.first.muridId }?.nama ?: "" })
+    } else emptyList()
+
+    ScreenColumn {
+        SectionCard("Biodata") {
+            LabelValue("Nama", t.nama)
+            LabelValue("Status", t.status)
+            LabelValue("Telepon", t.telepon)
+            LabelValue("Domisili", t.domisili)
+            LabelValue("Rekening bank", t.rekening)
+            LabelValue("Catatan", t.catatan)
+            LabelValue("Bergabung", Formats.tanggalIndonesia(t.createdAt))
+            Spacer(Modifier.height(6.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Button(onClick = { nav.navigate("tutor_form?id=${t.id}") }) { Text("Ubah") }
+                OutlinedButton(onClick = { confirmStatus = true }) { Text(if (t.status == "Aktif") "Nonaktifkan" else "Aktifkan") }
+                OutlinedButton(onClick = { confirmDelete = true }) { Text("Hapus") }
+            }
+        }
+        Button(onClick = {
+            vm.keuanganTab.value = 2
+            vm.honorFilterTutor.value = t.id
+            vm.honorFilterAwal.value = ""
+            vm.honorFilterAkhir.value = ""
+            vm.setFromDashboard(null)
+            nav.navigate("keuangan")
+        }, modifier = Modifier.fillMaxWidth()) { Text("Bayar honor") }
+
+        SectionCard("Kompetensi") {
+            if (kompetensi.isEmpty()) EmptyNotice("Belum ada kompetensi.")
+            for (k in kompetensi) {
+                RowItem(
+                    title = "${vm.mapelName(k.mapelId)} · ${vm.jenjangName(k.jenjangId)}",
+                    subtitle = "",
+                    trailing = { TextButton(onClick = { vm.deleteKompetensi(k.id) }) { Text("Hapus") } }
+                )
+            }
+            OutlinedButton(onClick = { showAddKompetensi = true }) { Text("Tambah Kompetensi") }
+        }
+
+        SectionCard("Ketersediaan") {
+            if (ketersediaan.isEmpty()) EmptyNotice("Belum ada slot ketersediaan.")
+            for (k in ketersediaan) {
+                RowItem(
+                    title = "${Formats.namaHari(k.hari)} ${Formats.jam(k.jamMulai)}–${Formats.jam(k.jamSelesai)}",
+                    subtitle = k.tutorId,
+                    trailing = { TextButton(onClick = { vm.deleteKetersediaan(k.id) }) { Text("Hapus") } }
+                )
+            }
+            OutlinedButton(onClick = { showAddKetersediaan = true }) { Text("Tambah Ketersediaan") }
+        }
+
+        SectionCard("Jadwal Cocok diassign") {
+            if (t.status != "Aktif") EmptyNotice("Tutor Nonaktif tidak memiliki rekomendasi.")
+            else if (matchRows.isEmpty()) EmptyNotice("Tidak ada jadwal yang cocok untuk tutor ini.")
+            for ((j, res, nextDate) in matchRows) {
+                val m = murid.find { it.id == j.muridId }
+                RowItem(
+                    title = "${Formats.namaHari(j.hari)} ${Formats.jam(j.jamMulai)}–${Formats.jam(j.jamSelesai)} · ${m?.nama ?: "-"}",
+                    subtitle = "${vm.mapelName(j.mapelId)} · ${vm.jenjangName(m?.jenjangId)} · Skor ${res.skor} · ${res.alasan.joinToString(", ")} · Berikutnya ${Formats.tanggalIndonesia(nextDate.toString())}",
+                    trailing = { Button(onClick = { assignTarget = j to res }) { Text("Assign") } }
+                )
+            }
+        }
+
+        SectionCard("Jadwal Mendatang") {
+            if (jadwalTutor.isEmpty()) EmptyNotice("Belum ada jadwal untuk tutor ini.")
+            for (j in jadwalTutor.sortedWith(compareBy({ it.hari }, { it.jamMulai }))) {
+                val m = murid.find { it.id == j.muridId }
+                RowItem(
+                    title = "${Formats.namaHari(j.hari)} ${Formats.jam(j.jamMulai)}–${Formats.jam(j.jamSelesai)} · ${m?.nama ?: "-"}",
+                    subtitle = "${vm.mapelName(j.mapelId)} · ${j.lokasi.ifBlank { m?.alamat ?: "" }} · ${j.status}",
+                    onClick = { nav.navigate("jadwal_detail/${j.id}") }
+                )
+            }
+        }
+
+        SectionCard("Riwayat Honor") {
+            val payments = pembayaranHonor.filter { it.tutorId == id }.sortedBy { it.tanggal }
+            if (payments.isEmpty()) EmptyNotice("Belum ada pembayaran honor.")
+            val honorTemplate = settings[com.lespri.app.domain.WaTemplates.KEY_KONFIRMASI_HONOR] ?: com.lespri.app.domain.WaTemplates.DEFAULT_KONFIRMASI_HONOR
+            var totalDibayar = 0
+            for (ph in payments) {
+                val detail = detailHonor.filter { it.pembayaranHonorId == ph.id }
+                val sesi = detail.mapNotNull { d -> presensi.find { it.id == d.presensiId } }
+                val koreksiList = koreksiHonor.filter { it.pembayaranHonorId == ph.id }.sortedBy { it.tanggal }
+                val totalSetelahKoreksi = ph.total + koreksiList.sumOf { it.nominal }
+                totalDibayar += totalSetelahKoreksi
+                val totalHonorSesi = detail.sumOf { it.honor }
+                val jumlahSesi = detail.size
+                val tglAwal = sesi.minOfOrNull { it.tanggal } ?: ""
+                val tglAkhir = sesi.maxOfOrNull { it.tanggal } ?: ""
+                Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                    RowItem(
+                        title = "Pembayaran ${Formats.tanggalIndonesia(ph.tanggal)} · ${Formats.rupiah(totalSetelahKoreksi)}",
+                        subtitle = "$jumlahSesi sesi · ${Formats.tanggalIndonesia(tglAwal)}–${Formats.tanggalIndonesia(tglAkhir)} · Selisih ${Formats.rupiah(totalSetelahKoreksi - totalHonorSesi)}",
+                        trailing = {
+                            Row {
+                                TextButton(onClick = {
+                                    val msg = com.lespri.app.domain.WaTemplates.render(
+                                        honorTemplate,
+                                        mapOf(
+                                            "{nama_tutor}" to t.nama, "{jumlah_sesi}" to jumlahSesi.toString(),
+                                            "{tanggal_awal}" to Formats.tanggalIndonesia(tglAwal),
+                                            "{tanggal_akhir}" to Formats.tanggalIndonesia(tglAkhir),
+                                            "{total}" to Formats.rupiah(totalSetelahKoreksi),
+                                            "{tanggal_bayar}" to Formats.tanggalIndonesia(ph.tanggal)
+                                        )
+                                    )
+                                    WaSender.open(context, t.telepon, msg) { vm.showSnack(it) }
+                                }) { Text("Kirim konfirmasi honor WA", maxLines = 1) }
+                            }
+                        }
+                    )
+                    val koreksiForPh = koreksiList
+                    if (koreksiForPh.isNotEmpty()) {
+                        for (k in koreksiForPh) {
+                            Text("Koreksi ${Formats.tanggalIndonesia(k.tanggal)}: ${Formats.rupiah(k.nominal)} — ${k.catatan.ifBlank { "tanpa catatan" }}", style = MaterialTheme.typography.bodySmall)
+                            TextButton(onClick = {
+                                val msg = com.lespri.app.domain.WaTemplates.render(
+                                    honorTemplate,
+                                    mapOf(
+                                        "{nama_tutor}" to t.nama, "{jumlah_sesi}" to jumlahSesi.toString(),
+                                        "{tanggal_awal}" to Formats.tanggalIndonesia(tglAwal),
+                                        "{tanggal_akhir}" to Formats.tanggalIndonesia(tglAkhir),
+                                        "{total}" to Formats.rupiah(totalSetelahKoreksi),
+                                        "{tanggal_bayar}" to Formats.tanggalIndonesia(k.tanggal)
+                                    )
+                                )
+                                WaSender.open(context, t.telepon, msg) { vm.showSnack(it) }
+                            }) { Text("Kirim konfirmasi honor WA (koreksi)") }
+                        }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        OutlinedButton(onClick = { koreksiTarget = ph.id }) { Text("Catat pembayaran koreksi honor") }
+                    }
+                }
+            }
+            if (payments.isNotEmpty()) {
+                val totalHonorAll = detailHonor.filter { d -> payments.any { it.id == d.pembayaranHonorId } }.sumOf { it.honor }
+                Text("Pembayaran honor dan koreksinya tidak dapat dihapus untuk menjaga jejak audit. Salah input nominal dikoreksi lewat Catat pembayaran koreksi honor (record baru; record asli dan detail sesi tetap tersimpan).", style = MaterialTheme.typography.bodySmall)
+                Spacer(Modifier.height(4.dp))
+                LabelValue("Total pembayaran honor", Formats.rupiah(totalDibayar))
+                LabelValue("Total honor sesi", Formats.rupiah(totalHonorAll))
+                LabelValue("Selisih bayar honor", Formats.rupiah(totalDibayar - totalHonorAll))
+            }
+        }
+        Spacer(Modifier.height(16.dp))
+    }
+
+    if (confirmStatus) {
+        ConfirmDialog(
+            title = if (t.status == "Aktif") "Nonaktifkan tutor?" else "Aktifkan tutor?",
+            text = if (t.status == "Aktif") "Semua jadwal milik tutor ini akan dilepas (Belum ada tutor). Status jadwal tidak berubah dan seluruh pengingatnya dibatalkan."
+            else "Tutor kembali Aktif dan muncul di pemilih tutor serta rekomendasi.",
+            onConfirm = { vm.setTutorStatus(t.id, if (t.status == "Aktif") "Nonaktif" else "Aktif") },
+            onDismiss = { confirmStatus = false }
+        )
+    }
+    if (confirmDelete) {
+        ConfirmDialog(
+            title = "Hapus tutor?",
+            text = "Tutor tanpa relasi dihapus permanen. Tutor dengan relasi diarsipkan (soft delete) tanpa menghapus riwayat honor dan jadwal.",
+            confirmLabel = "Hapus",
+            onConfirm = { vm.deleteTutor(t.id) { nav.popBackStack() } },
+            onDismiss = { confirmDelete = false }
+        )
+    }
+
+    if (showAddKompetensi) {
+        var selMapel by remember { mutableStateOf("") }
+        var selJenjang by remember { mutableStateOf("") }
+        var newMapel by remember { mutableStateOf("") }
+        var quickAdd by remember { mutableStateOf(false) }
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showAddKompetensi = false },
+            title = { Text("Tambah Kompetensi") },
+            text = {
+                Column {
+                    val options = listOf("" to "Pilih mata pelajaran") + mapel.map { it.id to it.nama }
+                    DropdownField("Mata pelajaran", options, selMapel, { selMapel = it })
+                    OutlinedButton(onClick = { quickAdd = !quickAdd }) { Text("+ Tambah mata pelajaran") }
+                    if (quickAdd) {
+                        AppTextField("Nama mata pelajaran baru", newMapel, { newMapel = it }, required = true)
+                        Button(onClick = {
+                            vm.findOrCreateMapel(newMapel) { newId ->
+                                if (newId != null) { selMapel = newId; newMapel = ""; quickAdd = false }
+                            }
+                        }) { Text("Simpan mapel") }
+                    }
+                    val jOptions = listOf("" to "Pilih jenjang") + listOf("1" to "SD", "2" to "SMP", "3" to "SMA")
+                    DropdownField("Jenjang", jOptions, selJenjang, { selJenjang = it })
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    val mId = selMapel; val jId = selJenjang.toIntOrNull()
+                    if (mId.isBlank() || jId == null) { vm.showSnack("Pilih mata pelajaran dan jenjang."); return@Button }
+                    vm.addKompetensi(t.id, mId, jId)
+                    showAddKompetensi = false
+                }) { Text("Simpan") }
+            },
+            dismissButton = { TextButton(onClick = { showAddKompetensi = false }) { Text("Batal") } }
+        )
+    }
+
+    if (showAddKetersediaan) {
+        var hari by remember { mutableStateOf("") }
+        var mulai by remember { mutableStateOf("") }
+        var selesai by remember { mutableStateOf("") }
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showAddKetersediaan = false },
+            title = { Text("Tambah Ketersediaan") },
+            text = {
+                Column {
+                    val options = listOf("" to "Pilih hari") + (1..7).map { it.toString() to Formats.namaHari(it) }
+                    DropdownField("Hari", options, hari, { hari = it })
+                    AppTextField("Jam mulai (HH:mm)", mulai, { mulai = it })
+                    AppTextField("Jam selesai (HH:mm)", selesai, { selesai = it })
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    if (hari.isBlank()) { vm.showSnack("Pilih hari."); return@Button }
+                    vm.addKetersediaan(t.id, hari.toInt(), mulai, selesai)
+                    showAddKetersediaan = false
+                }) { Text("Simpan") }
+            },
+            dismissButton = { TextButton(onClick = { showAddKetersediaan = false }) { Text("Batal") } }
+        )
+    }
+
+    assignTarget?.let { (j, res) ->
+        val m = murid.find { it.id == j.muridId }
+        ConfirmDialog(
+            title = "Assign tutor?",
+            text = "Jadwal: ${Formats.namaHari(j.hari)} ${Formats.jam(j.jamMulai)}–${Formats.jam(j.jamSelesai)}\nMurid: ${m?.nama ?: "-"}\nMapel: ${vm.mapelName(j.mapelId)}\nTutor: ${t.nama}\nAlasan: ${res.alasan.joinToString(", ")}",
+            confirmLabel = "Assign",
+            onConfirm = {
+                val input = JadwalInput(
+                    id = j.id, muridId = j.muridId, mapelId = j.mapelId, tutorId = t.id,
+                    hari = j.hari, jamMulai = j.jamMulai, jamSelesai = j.jamSelesai,
+                    tarifMurid = j.tarifMurid, honorTutor = j.honorTutor, lokasi = j.lokasi,
+                    catatan = j.catatan, alasanPerubahan = "Assign tutor ${t.nama}"
+                )
+                vm.checkJadwal(input) { validation ->
+                    if (validation.errors.isNotEmpty()) {
+                        vm.showSnack(validation.errors.first())
+                    } else if (validation.hasConflict) {
+                        vm.showSnack("Assign dibatalkan: jadwal bentrok dengan jadwal tutor lain.")
+                    } else {
+                        vm.saveJadwal(input, null) { _ -> }
+                    }
+                }
+            },
+            onDismiss = { assignTarget = null }
+        )
+    }
+
+    koreksiTarget?.let { phId ->
+        val ph = pembayaranHonor.find { it.id == phId }
+        var nominalText by remember { mutableStateOf("") }
+        var tanggal by remember { mutableStateOf(LocalDate.now().toString()) }
+        var catatan by remember { mutableStateOf("") }
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { koreksiTarget = null },
+            title = { Text("Catat pembayaran koreksi honor") },
+            text = {
+                Column {
+                    if (ph != null) Text("Pembayaran asli: ${Formats.tanggalIndonesia(ph.tanggal)} sebesar ${Formats.rupiah(ph.total)}")
+                    AppTextField("Nominal koreksi (boleh negatif)", nominalText, { nominalText = it }, required = true)
+                    DateField("Tanggal koreksi", tanggal, { tanggal = it })
+                    AppTextField("Catatan alasan", catatan, { catatan = it })
+                    Text("Record asli dan detail sesi tetap tersimpan; sesi tidak kembali ke daftar belum dibayar.", style = MaterialTheme.typography.bodySmall)
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    val nominal = Formats.parseSignedRupiah(nominalText)
+                    if (nominal == null || nominal == 0) { vm.showSnack("Nominal koreksi tidak valid."); return@Button }
+                    vm.addKoreksiHonor(phId, nominal, tanggal, catatan)
+                    koreksiTarget = null
+                }) { Text("Simpan") }
+            },
+            dismissButton = { TextButton(onClick = { koreksiTarget = null }) { Text("Batal") } }
+        )
+    }
+}

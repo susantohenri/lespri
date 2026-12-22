@@ -6,7 +6,7 @@
 >
 > **Pemeliharaan:** setiap perubahan pada aplikasi wajib memperbarui dokumen ini pada commit yang sama (naikkan **Versi dokumen** dan **Terakhir diperbarui**).
 
-**Versi dokumen:** 1.8 · **Terakhir diperbarui:** 22 Desember 2026 · **Berlaku untuk:** rencana produk MVP lespri · **Bahasa:** Indonesia
+**Versi dokumen:** 1.9 · **Terakhir diperbarui:** 22 Desember 2026 · **Berlaku untuk:** aplikasi lespri MVP · **Bahasa:** Indonesia
 
 ---
 
