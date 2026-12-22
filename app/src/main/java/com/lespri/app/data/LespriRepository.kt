@@ -40,6 +40,10 @@ class LespriRepository(
             if (dao.getJenjang().isEmpty()) {
                 dao.insertJenjang(listOf(Jenjang(1, "SD"), Jenjang(2, "SMP"), Jenjang(3, "SMA")))
             }
+            if (dao.getKelas().isEmpty()) {
+                dao.insertKelas(DEFAULT_KELAS.mapIndexed { index, nama -> Kelas(index + 1, nama) })
+            }
+            backfillKelasFromMurid()
             for (t in WaTemplates.all) {
                 if (dao.getSetting(t.key) == null) dao.putSetting(Pengaturan(t.key, t.default))
             }
@@ -78,6 +82,95 @@ class LespriRepository(
     private suspend fun nextInvoiceNumber(year: Int): String {
         val n = nextCounter("counter:INV:$year")
         return Formats.genInvoiceNumber(year, n)
+    }
+
+    // ---------- Jenjang ----------
+    suspend fun saveJenjang(id: Int?, nama: String): RepoResult<Jenjang> {
+        val clean = nama.trim()
+        if (clean.isEmpty()) return RepoResult.Err("Nama jenjang wajib diisi.")
+        if (dao.countJenjangByNama(clean, id ?: -1) > 0)
+            return RepoResult.Err("Jenjang dengan nama tersebut sudah ada.")
+        return try {
+            db.withTransaction {
+                if (id == null) {
+                    val newId = dao.maxJenjangId() + 1
+                    val item = Jenjang(newId, clean)
+                    dao.upsertJenjang(item)
+                    RepoResult.Ok(item)
+                } else {
+                    val existing = dao.getJenjangById(id) ?: return@withTransaction RepoResult.Err("Jenjang tidak ditemukan.")
+                    val updated = existing.copy(nama = clean)
+                    dao.updateJenjang(updated)
+                    RepoResult.Ok(updated)
+                }
+            }
+        } catch (e: Exception) {
+            RepoResult.Err("Gagal menyimpan jenjang: ${e.message ?: "kesalahan database"}")
+        }
+    }
+
+    suspend fun deleteJenjang(id: Int): RepoResult<Unit> {
+        val refs = dao.countMuridByJenjangAny(id) + dao.countKompetensiByJenjangAny(id)
+        if (refs > 0)
+            return RepoResult.Err("Jenjang masih dirujuk murid atau kompetensi tutor sehingga tidak dapat dihapus.")
+        return try {
+            dao.deleteJenjang(id)
+            RepoResult.Ok(Unit)
+        } catch (e: Exception) {
+            RepoResult.Err("Jenjang tidak dapat dihapus karena masih dirujuk.")
+        }
+    }
+
+    // ---------- Kelas ----------
+    /** Tambahkan nilai kelas lama pada murid yang belum ada di master kelas. */
+    private suspend fun backfillKelasFromMurid() {
+        val existing = dao.getKelas()
+        val known = existing.map { it.nama.trim().lowercase() }.toMutableSet()
+        var nextId = (existing.maxOfOrNull { it.id } ?: 0) + 1
+        val extra = mutableListOf<Kelas>()
+        for (raw in dao.getDistinctKelasFromMurid()) {
+            val clean = raw.trim()
+            if (clean.isEmpty() || !known.add(clean.lowercase())) continue
+            extra.add(Kelas(nextId++, clean))
+        }
+        if (extra.isNotEmpty()) dao.insertKelas(extra)
+    }
+
+    suspend fun saveKelas(id: Int?, nama: String): RepoResult<Kelas> {
+        val clean = nama.trim()
+        if (clean.isEmpty()) return RepoResult.Err("Nama kelas wajib diisi.")
+        if (dao.countKelasByNama(clean, id ?: -1) > 0)
+            return RepoResult.Err("Kelas dengan nama tersebut sudah ada.")
+        return try {
+            db.withTransaction {
+                if (id == null) {
+                    val newId = dao.maxKelasId() + 1
+                    val item = Kelas(newId, clean)
+                    dao.upsertKelas(item)
+                    RepoResult.Ok(item)
+                } else {
+                    val existing = dao.getKelasById(id) ?: return@withTransaction RepoResult.Err("Kelas tidak ditemukan.")
+                    val updated = existing.copy(nama = clean)
+                    dao.updateKelas(updated)
+                    if (existing.nama.trim() != clean) dao.renameKelasInMurid(existing.nama, clean)
+                    RepoResult.Ok(updated)
+                }
+            }
+        } catch (e: Exception) {
+            RepoResult.Err("Gagal menyimpan kelas: ${e.message ?: "kesalahan database"}")
+        }
+    }
+
+    suspend fun deleteKelas(id: Int): RepoResult<Unit> {
+        val existing = dao.getKelasById(id) ?: return RepoResult.Err("Kelas tidak ditemukan.")
+        if (dao.countMuridByKelasAny(existing.nama) > 0)
+            return RepoResult.Err("Kelas masih dipakai murid sehingga tidak dapat dihapus.")
+        return try {
+            dao.deleteKelas(id)
+            RepoResult.Ok(Unit)
+        } catch (e: Exception) {
+            RepoResult.Err("Kelas tidak dapat dihapus karena masih dirujuk.")
+        }
     }
 
     // ---------- Mata Pelajaran ----------
@@ -696,11 +789,13 @@ class LespriRepository(
             dao.deleteAllMurid()
             dao.deleteAllTutor()
             dao.clearJenjang()
+            dao.clearKelas()
             dao.clearSettings()
         }
         reminderGateway?.cancelAll()
         seedMutex.withLock {
             dao.insertJenjang(listOf(Jenjang(1, "SD"), Jenjang(2, "SMP"), Jenjang(3, "SMA")))
+            dao.insertKelas(DEFAULT_KELAS.mapIndexed { index, nama -> Kelas(index + 1, nama) })
             for (t in WaTemplates.all) dao.putSetting(Pengaturan(t.key, t.default))
             dao.putSetting(Pengaturan(KEY_LAST_BACKUP, ""))
         }
@@ -721,6 +816,7 @@ class LespriRepository(
 
     companion object {
         const val KEY_LAST_BACKUP = "last_backup_at"
+        val DEFAULT_KELAS: List<String> = (1..12).map { it.toString() }
         const val MIN_FREE_BYTES = 5L * 1024 * 1024
     }
 }

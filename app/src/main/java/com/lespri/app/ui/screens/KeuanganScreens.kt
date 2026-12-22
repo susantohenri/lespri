@@ -92,7 +92,7 @@ private fun BuatTagihanTab(vm: AppViewModel, nav: NavHostController) {
 
     if (fromDash == "presensi") {
         SectionCard("Tujuan: Keuangan → Buat Tagihan") {
-            Text("Filter awal dari Dashboard: Murid Semua murid · Status sesi Belum ditagih · Sejak–Sampai kosong.")
+            Text("Filter awal dari Dashboard: Murid Semua murid · Status sesi Belum ditagih · Sejak–Hingga kosong.")
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 OutlinedButton(onClick = {
                     vm.buatTagihanFilterMurid.value = "Semua"
@@ -108,7 +108,7 @@ private fun BuatTagihanTab(vm: AppViewModel, nav: NavHostController) {
     DropdownField("Murid", muridOptions, fMurid, { vm.buatTagihanFilterMurid.value = it; selected = emptySet() })
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         DateField("Sejak", sejak, { vm.buatTagihanSejak.value = it }, modifier = Modifier.weight(1f))
-        DateField("Sampai", sampai, { vm.buatTagihanSampai.value = it }, modifier = Modifier.weight(1f))
+        DateField("Hingga", sampai, { vm.buatTagihanSampai.value = it }, modifier = Modifier.weight(1f))
     }
     if (filtered.isEmpty()) {
         EmptyNotice("Belum ada record Presensi (sesi terlaksana) yang siap ditagih untuk murid dan rentang tanggal tersebut. Isi presensi lebih dulu setelah kemunculan sesi berakhir.")

@@ -203,7 +203,9 @@ Status dokumen: **backlog QA**. Setiap test case berstatus `TODO` sampai diimple
 | Modul | Test case | Risiko utama | Otomasi |
 |---|---|---|---|
 | Fondasi | FND-01…FND-15 | R-09, R-17, R-24 | Unit + integrasi |
-| Dashboard | DASH-01…DASH-24 | R-02, R-06, R-08 | UI + E2E |
+| Jenjang | JEN-01…JEN-10 | R-19, R-30 | UI + integrasi |
+| Kelas | KLS-01…KLS-12 | R-19, R-30 | UI + integrasi |
+| Dashboard | DASH-01…DASH-32 | R-02, R-06, R-08 | UI + E2E |
 | Murid | MUR-01…MUR-19 | R-29, R-30 | UI + integrasi |
 | Tutor | TUT-01…TUT-19 | R-01, R-05, R-08 | UI + integrasi |
 | Mata Pelajaran | MAP-01…MAP-10 | R-30 | UI + integrasi |
@@ -233,7 +235,8 @@ Status dokumen: **backlog QA**. Setiap test case berstatus `TODO` sampai diimple
 | FND-01 | Aplikasi dibuka tanpa login | Instal baru; buka aplikasi. | Langsung masuk **Dashboard**; tidak ada layar login/akun. | P0 | UI | — |
 | FND-02 | Fitur inti berjalan offline | Aktifkan mode pesawat; buat murid, tutor, jadwal, presensi, tagihan, pembayaran, honor. | Semua fitur inti berhasil; tidak ada error jaringan. | P0 | E2E | R-09 |
 | FND-03 | Bantuan butuh internet | Offline; buka Bantuan. | Penjelasan fitur opsional butuh internet dan tersedia fallback FAQ lokal; tidak ada request jaringan menggantung dan tidak ada data terkirim tanpa aksi pengguna. | P0 | UI | R-11, R-22 |
-| FND-04 | Jenjang seeder | Buka pilihan jenjang di Murid dan Kompetensi. | Hanya **SD, SMP, SMA**; tidak ada menu tambah/ubah/hapus jenjang. | P0 | UI | — |
+| FND-04 | Jenjang CRUD | Buka overflow ⋮ → Jenjang; tambah, ubah, hapus; validasi nama dan duplikat; coba hapus yang dirujuk. | Jenjang dapat ditambah/ubah/hapus; nama wajib dan unik case-insensitive; hapus ditolak bila dirujuk murid atau kompetensi; dropdown jenjang di Murid/Tutor mengikuti data terbaru. | P0 | UI | — |
+| FND-16 | Kelas CRUD | Buka overflow ⋮ → Kelas; tambah, ubah, hapus; validasi nama dan duplikat; coba hapus yang dirujuk murid. | Kelas dapat ditambah/ubah/hapus; nama boleh non-angka; nama wajib dan unik case-insensitive; hapus ditolak bila dipakai murid; dropdown dan filter kelas di Murid mengikuti data terbaru. | P0 | UI | — |
 | FND-05 | Format ID | Buat murid, tutor, tagihan. | ID mengikuti pola `SIS-0001`, `TUT-0001`, `INV-2026-0001`; prefix murid `SIS` (bukan `MUR`); tidak duplikat setelah restart. | P1 | Integrasi | R-18 |
 | FND-06 | Rupiah integer | Input tarif `200000`, honor `150000`, pembayaran `50000`. | Disimpan sebagai integer; tampil `Rp200.000`; tidak ada desimal/float drift. | P0 | Unit | R-27 |
 | FND-07 | Tanggal dan zona waktu | Simpan Presensi dengan tanggal sesi; ubah timezone perangkat; buka ulang. | Tanggal tersimpan ISO 8601; tampilan mengikuti locale Indonesia; tidak bergeser tanpa alasan. | P1 | Integrasi | R-17 |
@@ -250,7 +253,7 @@ Status dokumen: **backlog QA**. Setiap test case berstatus `TODO` sampai diimple
 
 | ID | Skenario | Langkah/Data | Expected | P | Tipe | Risiko |
 |---|---|---|---|---|---|---|
-| DASH-01 | Urutan Aksi Cepat | Buka Dashboard dengan data. | **Aksi Cepat** tampil paling atas, di atas **Jadwal Hari Ini**. | P0 | UI | — |
+| DASH-01 | Urutan Aksi Cepat | Buka Dashboard dengan data. | **Aksi Cepat** tampil paling atas, di atas **Jadwal Hari Ini**; hanya tombol yang relevan dengan kondisi data yang tampil, dengan urutan **Buat Jadwal → Tambah Murid → Tambah Tutor → Catat Pembayaran → Bayar Honor Tutor → Export Backup**. | P0 | UI | — |
 | DASH-02 | Isi Jadwal Hari Ini | DS-02; buka Dashboard. | Setiap baris menampilkan jam, murid, **nama tutor**, mapel, dan status; jadwal berasal dari pola `hari` + jam, bukan kolom tanggal. | P0 | UI | R-02 |
 | DASH-03 | Hanya jadwal pola hari ini | Buat jadwal pola hari lain, hari ini, dan besok; nonaktifkan satu jadwal pola hari ini. | Hanya jadwal **Aktif** yang `hari`-nya sama dengan hari ini yang tampil; jadwal nonaktif tidak tampil sebagai aktif. | P0 | UI | — |
 | DASH-04 | Aksi presensi sebelum sesi berakhir | Jadwal hari ini belum selesai. | Aksi isi presensi tidak tersedia/disabled dengan alasan; tidak bisa membuka form presensi. | P0 | UI | R-03 |
@@ -269,18 +272,26 @@ Status dokumen: **backlog QA**. Setiap test case berstatus `TODO` sampai diimple
 | DASH-17 | Jadwal tanpa tutor | Jadwal hari ini tanpa tutor. | Tutor ditampilkan sebagai **Belum ada tutor**; tombol pengingat WA disabled. | P1 | UI | R-13 |
 | DASH-18 | Refresh setelah import/reset/soft delete | Import data; reset; soft-delete. | Dashboard menghitung ulang dan tidak menampilkan data lama. | P0 | Integrasi | R-20 |
 | DASH-19 | Peringatan hari libur | Kemunculan jatuh pada tanggal libur; tidak ada Presensi. | Kemunculan berikutnya tetap dihitung dari pola; peringatan/agenda mengikuti pola, bukan status batal. | P1 | UI | — |
-| DASH-20 | Tindak lanjut Presensi belum ditagih | Tekan angka **Presensi belum ditagih** di Dashboard. | Terbuka **Keuangan → Buat Tagihan** dengan baris tujuan halaman, chip filter **Murid: Semua murid**, **Status sesi: Belum ditagih**, **Sejak–Sampai kosong**; sesi belum ditagih dikelompokkan per murid; jumlah sesi sama dengan angka Dashboard; memilih sesi lintas murid tidak diizinkan. | P0 | UI | R-06, R-18 |
+| DASH-20 | Tindak lanjut Presensi belum ditagih | Tekan angka **Presensi belum ditagih** di Dashboard. | Terbuka **Keuangan → Buat Tagihan** dengan baris tujuan halaman, chip filter **Murid: Semua murid**, **Status sesi: Belum ditagih**, **Sejak–Hingga kosong**; sesi belum ditagih dikelompokkan per murid; jumlah sesi sama dengan angka Dashboard; memilih sesi lintas murid tidak diizinkan. | P0 | UI | R-06, R-18 |
 | DASH-21 | Tindak lanjut Tagihan belum lunas | Tekan angka **Tagihan belum lunas** di Dashboard. | Terbuka **Keuangan → Tagihan Murid** dengan baris tujuan halaman dan chip filter **Status bayar: Belum Lunas**, **Murid: Semua murid**, **Cari kosong**; hanya tagihan **Belum Bayar/Sebagian** tampil; jumlah baris sama dengan angka Dashboard; filter dapat diubah ke **Semua/Lunas** atau dihapus tanpa mengubah data. | P0 | UI | R-06 |
 | DASH-22 | Tindak lanjut Honor tutor terutang | Tekan angka **Honor tutor terutang** di Dashboard. | Terbuka **Keuangan → Honor Tutor** dengan baris tujuan halaman dan chip filter **Status honor: Belum dibayar**, **Tutor: Semua tutor**, **Tanggal sesi awal–akhir kosong**; sesi belum dibayar dikelompokkan per tutor; jumlah sesi dan total honor sama dengan angka Dashboard; pembayaran hanya untuk sesi satu tutor. | P0 | UI | R-08 |
 | DASH-23 | Tindak lanjut Jadwal Aktif tanpa tutor | Tekan angka **Jadwal Aktif tanpa tutor** di Dashboard. | Terbuka **Jadwal** tampilan **Daftar** dengan baris tujuan halaman dan chip filter **Status: Aktif**, **Tutor: Belum ada tutor**; hanya jadwal **Aktif** tanpa tutor tampil; jumlah baris sama dengan angka Dashboard; aksi **Atur Tutor** membuka form dengan jadwal tersebut. | P0 | UI | R-01 |
 | DASH-24 | Tindak lanjut Murid Aktif tanpa jadwal | Tekan angka **Murid Aktif tanpa jadwal** di Dashboard. | Terbuka **Murid** dengan baris tujuan halaman dan chip filter **Status: Aktif**, **Jadwal: Belum punya jadwal**, **Cari kosong**, **Jenjang/Kelas: Semua**; hanya murid **Aktif** tanpa record Jadwal (tidak di-soft-delete) tampil; jumlah baris sama dengan angka Dashboard; aksi **Buat Jadwal** membuka form jadwal dengan murid sudah terpilih. | P0 | UI | — |
+| DASH-25 | Aksi Cepat saat database kosong | Reset Data (atau database kosong). | **Aksi Cepat** hanya menampilkan **Tambah Murid** dan **Tambah Tutor**; **Buat Jadwal**, **Catat Pembayaran**, **Bayar Honor Tutor**, dan **Export Backup** tidak tampil. | P0 | UI | — |
+| DASH-26 | Aksi Cepat saat semua murid Nonaktif | Hanya ada murid Nonaktif. | **Buat Jadwal** tidak tampil; setelah satu murid diaktifkan, tombol tampil. | P0 | UI | — |
+| DASH-27 | Buat Jadwal tanpa tutor/mapel | Ada murid Aktif, belum ada tutor dan mapel. | **Buat Jadwal** tetap tampil; form jadwal dapat dibuka. | P1 | UI | — |
+| DASH-28 | Visibilitas Catat Pembayaran | Belum ada tagihan, atau semua tagihan Lunas. | **Catat Pembayaran** tidak tampil. Setelah ada tagihan **Belum Bayar** atau **Sebagian**, tombol tampil dan membuka **Keuangan → Tagihan Murid** dengan filter **Status bayar: Belum Lunas**, **Murid: Semua murid**, **Cari kosong**. | P0 | UI | R-06 |
+| DASH-29 | Visibilitas Bayar Honor Tutor | Belum ada presensi, atau semua honor sudah dibayar. | **Bayar Honor Tutor** tidak tampil. Presensi belum dibayar dengan tutor dan honor Rp0 → tampil. Presensi belum dibayar tanpa tutor → tidak tampil. | P0 | UI | R-08 |
+| DASH-30 | Visibilitas Export Backup | Ada data operasional (mis. 1 murid). | **Export Backup** tampil dan membuka layar Export-Import Data. Database benar-benar kosong → tombol tidak tampil. | P1 | UI | — |
+| DASH-31 | Aksi Cepat berubah dinamis | Tambah murid, aktifkan murid, terbitkan tagihan, isi presensi, bayar lunas, bayar honor, import, lalu reset. | Setiap tombol muncul atau hilang sesuai kondisi data tanpa restart aplikasi. | P0 | UI | — |
+| DASH-32 | Tata letak tombol ganjil | Kondisi yang menyisakan 3 tombol (mis. **Buat Jadwal**, **Tambah Murid**, **Tambah Tutor**). | Baris terakhir berisi satu tombol selebar setengah baris (tidak melebar penuh); tombol lain tetap rapi dua per baris. | P2 | UI | — |
 
 ### 4.3 Murid
 
 | ID | Skenario | Langkah/Data | Expected | P | Tipe | Risiko |
 |---|---|---|---|---|---|---|
 | MUR-01 | Daftar dan pencarian | DS-03; buka Murid. | Menampilkan nama, jenjang, kelas, telepon, status; pencarian nama/telepon bekerja. | P1 | UI | — |
-| MUR-02 | Filter | DS-03; filter status, jenjang, kelas, dan kepemilikan jadwal (**Semua/Sudah punya/Belum punya jadwal**). | Filter bekerja sendiri/kombinasi; hasil sesuai; reset filter mengembalikan semua; murid dengan jadwal **Nonaktif** dihitung **Sudah punya jadwal**, jadwal soft-deleted tidak dihitung. | P1 | UI | — |
+| MUR-02 | Filter | DS-03; filter status, jenjang, kelas (dropdown dari data master), dan kepemilikan jadwal (**Semua/Sudah punya/Belum punya jadwal**). | Filter bekerja sendiri/kombinasi; hasil sesuai; reset filter mengembalikan semua; murid dengan jadwal **Nonaktif** dihitung **Sudah punya jadwal**, jadwal soft-deleted tidak dihitung. | P1 | UI | — |
 | MUR-03 | Tambah murid minimal | Isi nama saja; simpan. | Murid tersimpan dengan status **Aktif**; langsung masuk detail. | P0 | UI | — |
 | MUR-04 | Input status disembunyikan | Buka form Tambah/Ubah Murid. | Tidak ada field status; status tidak dapat diubah dari form ini. | P0 | UI | R-29 |
 | MUR-05 | Ubah status lewat aksi eksplisit | Dari detail/daftar, nonaktifkan murid. | Status berubah **Nonaktif**; semua jadwal murid ikut **Nonaktif**; murid tidak muncul di dropdown pembuatan jadwal dan tidak dapat dibuatkan jadwal baru. | P0 | Integrasi | R-29 |
@@ -294,7 +305,7 @@ Status dokumen: **backlog QA**. Setiap test case berstatus `TODO` sampai diimple
 | MUR-13 | Telepon invalid | Isi telepon `abc`; simpan; coba kirim WA. | Data boleh tersimpan (format telepon tidak valid tidak menolak simpan); tombol WA disabled dengan alasan nomor tidak valid. | P1 | UI | R-13 |
 | MUR-14 | Empty state murid | DS-01; buka Murid. | Empty state spesifik murid; tidak menampilkan data palsu. | P2 | UI | — |
 | MUR-15 | Teks panjang/karakter khusus | Nama/catatan dengan emoji, `<script>`, `;`, newline. | Tersimpan dan tampil aman; tidak mengeksekusi script; tidak merusak CSV. | P1 | Keamanan | R-21 |
-| MUR-16 | Field opsional kosong | Simpan murid tanpa jenjang/kelas/alamat/telepon. | Tersimpan; filter/daftar menangani nilai kosong; jadwal tetap bisa dibuat. | P1 | UI | — |
+| MUR-16 | Field opsional kosong | Simpan murid tanpa jenjang/kelas/alamat/telepon. | Kelas dipilih dari dropdown (boleh dikosongkan); tersimpan; filter/daftar menangani nilai kosong; jadwal tetap bisa dibuat. | P1 | UI | — |
 | MUR-17 | Soft-deleted tidak dapat dipilih | Soft-delete murid; buat jadwal/tagihan baru. | Murid tidak muncul di picker; tidak bisa dipilih. | P0 | Integrasi | R-20 |
 | MUR-18 | Murid tanpa alamat | Murid tanpa alamat; buat jadwal. | Lokasi belajar default kosong atau meminta teks; tidak error; dapat diisi manual. | P2 | UI | — |
 | MUR-19 | Filter belum punya jadwal dari Dashboard | Tekan angka **Murid Aktif tanpa jadwal**; lalu ubah/hapus filter. | Hanya murid **Aktif** tanpa record Jadwal yang tidak di-soft-delete yang tampil; jumlah baris sama dengan angka Dashboard; **Buat Jadwal** membuka form dengan murid terpilih; mengubah/menghapus filter tidak mengubah data dan tidak tersimpan permanen. | P0 | UI | — |
@@ -342,6 +353,38 @@ Status dokumen: **backlog QA**. Setiap test case berstatus `TODO` sampai diimple
 | MAP-08 | Tambah mapel cepat dari jadwal | Buka form jadwal; **+ Tambah mata pelajaran**; simpan. | Kembali ke form jadwal; isian tetap; mapel baru terpilih. | P0 | UI | — |
 | MAP-09 | Batal tambah mapel dari jadwal | Buka quick add; batal. | Form jadwal tetap seperti sebelumnya. | P1 | UI | — |
 | MAP-10 | Empty state mapel | DS-01; buka Mata Pelajaran. | Empty state spesifik mapel. | P2 | UI | — |
+
+### 4.5.1 Jenjang
+
+| ID | Skenario | Langkah/Data | Expected | P | Tipe | Risiko |
+|---|---|---|---|---|---|---|
+| JEN-01 | Buka overflow ⋮ → Jenjang | Buka menu overflow; pilih Jenjang. | Layar Jenjang terbuka; tombol back kembali ke layar asal. | P0 | UI | — |
+| JEN-02 | Daftar & cari | DS-01; buka Jenjang; ketik kata kunci. | SD, SMP, SMA + jenjang kustom tampil; pencarian case-insensitive bekerja; empty state bila tidak ada hasil. | P0 | UI | — |
+| JEN-03 | Tambah valid | Isi nama baru (mis. "SLTP"); simpan. | Jenjang baru muncul di daftar, dropdown Murid, filter Tutor, dan dialog Kompetensi. | P0 | UI | — |
+| JEN-04 | Nama kosong/duplikat | Ketik nama kosong atau nama yang sama (beda kapital). | Ditolak dengan pesan jelas; duplikat case-insensitive ditolak; data tidak berubah. | P0 | UI | — |
+| JEN-05 | Ubah nama | Pilih Jenjang; tekan Ubah; ganti nama; simpan. | Nama baru tampil di semua layar/filter; ID dan relasi tidak berubah. | P1 | UI | — |
+| JEN-06 | Hapus tanpa relasi | Jenjang baru tanpa murid/kompetensi; hapus. | Jenjang terhapus permanen; hilang dari daftar dan export. | P0 | Integrasi | R-30 |
+| JEN-07 | Hapus dirujuk | Jenjang yang dipakai murid/kompetensi; coba hapus. | Ditolak dengan pesan; data tidak berubah; jenjang tetap tampil di daftar. | P0 | Integrasi | R-30 |
+| JEN-08 | Export/import | Export backup; periksa ada `jenjang.csv`; restore file. | `jenjang.csv` ada dalam ZIP; restore mengembalikan jenjang dan relasi; gabung tidak menggandakan. | P1 | Integrasi | R-09, R-10 |
+| JEN-09 | Referensi invalid | Import file dengan `jenjang_id` yang tidak dikenal pada murid/kompetensi. | Import ditolak dengan error; database tidak berubah. | P1 | Integrasi | R-10 |
+| JEN-10 | Reset | Tambah jenjang kustom; jalankan Reset Data. | Jenjang kustom hilang; SD/SMP/SMA kembali; dropdown jenjang hanya SD/SMP/SMA. | P1 | UI | R-23 |
+
+### 4.5.2 Kelas
+
+| ID | Skenario | Langkah/Data | Expected | P | Tipe | Risiko |
+|---|---|---|---|---|---|---|
+| KLS-01 | Buka overflow ⋮ → Kelas | Buka menu overflow; pilih Kelas. | Layar Kelas terbuka; tombol back kembali ke layar asal. | P0 | UI | — |
+| KLS-02 | Daftar & cari | DS-01; buka Kelas; ketik kata kunci. | Kelas `1`–`12` + kelas kustom tampil; pencarian case-insensitive; empty state bila tidak ada hasil. | P0 | UI | — |
+| KLS-03 | Tambah valid non-angka | Tambah kelas `TK A`; simpan. | Kelas baru muncul di daftar, dropdown form Murid, dan filter daftar Murid. | P0 | UI | — |
+| KLS-04 | Nama kosong/duplikat | Simpan nama kosong atau nama yang sama dengan kapital berbeda. | Ditolak dengan pesan jelas; duplikat case-insensitive ditolak; data tidak berubah. | P0 | UI | — |
+| KLS-05 | Ubah nama | Pilih kelas yang dipakai murid; Ubah nama; simpan. | Nama baru tampil di master, detail/daftar Murid, form, dan filter; ID dan relasi murid tidak berubah. | P1 | Integrasi | R-30 |
+| KLS-06 | Hapus tanpa relasi | Kelas baru tanpa murid; hapus. | Kelas terhapus permanen; hilang dari daftar, dropdown, filter, dan export. | P0 | Integrasi | R-30 |
+| KLS-07 | Hapus dirujuk | Kelas yang dipakai murid (termasuk murid nonaktif); coba hapus. | Ditolak dengan pesan; data tidak berubah. | P0 | Integrasi | R-30 |
+| KLS-08 | Dropdown input | Buka form Murid dan filter daftar Murid. | Kelas dipilih lewat dropdown dari data master, bukan teks bebas; kelas boleh kosong pada form; filter punya opsi **Semua**. | P0 | UI | — |
+| KLS-09 | Export/import | Export backup; periksa `kelas.csv`; restore dan gabung. | `kelas.csv` ada; restore mengembalikan kelas dan relasi; gabung tidak menggandakan kelas. | P1 | Integrasi | R-09, R-10 |
+| KLS-10 | Referensi invalid | Import `murid.csv` dengan `kelas` yang tidak ada di `kelas.csv`. | Import ditolak dengan error; database tidak berubah. | P1 | Integrasi | R-10 |
+| KLS-11 | Reset | Tambah kelas kustom; jalankan Reset Data. | Kelas kustom hilang; `1`–`12` kembali; dropdown kelas hanya berisi `1`–`12`. | P1 | UI | R-23 |
+| KLS-12 | Upgrade data lama | Database versi 1 berisi murid dengan kelas `5A`; pasang versi baru. | Migrasi berhasil; `1`–`12` ada dan `5A` masuk master serta tampil di dropdown. | P0 | Integrasi | R-24 |
 
 ### 4.6 Jadwal dan Ketersediaan
 
@@ -425,7 +468,7 @@ Status dokumen: **backlog QA**. Setiap test case berstatus `TODO` sampai diimple
 |---|---|---|---|---|---|---|
 | INV-01 | Pilih murid | Buka Buat Tagihan; pilih murid. | Hanya sesi milik murid terpilih yang tampil. | P0 | UI | — |
 | INV-02 | Tanpa murid | Buka tanpa memilih murid. | Daftar kosong; tombol terbitkan disabled; ada arahan memilih murid. | P0 | UI | — |
-| INV-03 | Filter opsional | Isi/ubah Sejak dan Sampai pada `Presensi.tanggal`. | Hanya menyaring tampilan berdasarkan tanggal sesi; tidak tersimpan; kosong berarti semua sesi. | P1 | UI | — |
+| INV-03 | Filter opsional | Isi/ubah Sejak dan Hingga pada `Presensi.tanggal`. | Hanya menyaring tampilan berdasarkan tanggal sesi; tidak tersimpan; kosong berarti semua sesi. | P1 | UI | — |
 | INV-04 | Tidak ada sesi | Murid tanpa Presensi pada rentang. | Empty state menjelaskan belum ada record Presensi (sesi terlaksana) siap ditagih dan presensi harus diisi dulu; tidak dapat terbit. | P0 | UI | R-03 |
 | INV-05 | Pilih satu/beberapa sesi | Centang dua record Presensi tarif Rp200.000 dan Rp250.000. | Subtotal Rp450.000; total Rp450.000; tanpa diskon. | P0 | Unit | R-27 |
 | INV-06 | Periode dari tanggal sesi | Dua Presensi bertanggal 15 dan 17 Jun. | Periode 15–17 Jun dari `Presensi.tanggal`; bukan tanggal pembuatan. | P0 | Integrasi | — |
@@ -443,7 +486,7 @@ Status dokumen: **backlog QA**. Setiap test case berstatus `TODO` sampai diimple
 | INV-18 | Banyak sesi | 100 sesi dalam satu tagihan. | Total benar; UI tetap responsif. | P2 | Non-fungsional | R-25 |
 | INV-19 | Kirim tagihan WA | Tagihan murid bernomor valid. | Tombol **Kirim tagihan WA** membuka `wa.me` dengan template tagihan terisi; status tidak berubah. | P1 | Manual | R-13 |
 | INV-20 | Export/import/reset | Export, restore, reset. | Tagihan dan detail konsisten; reset menghapus transaksi. | P1 | Integrasi | R-09 |
-| INV-21 | Filter dari Dashboard Presensi belum ditagih | Tekan angka **Presensi belum ditagih**; lalu ubah/hapus filter. | Terbuka **Buat Tagihan** dengan baris tujuan halaman dan filter **Murid: Semua murid**, **Status sesi: Belum ditagih**, **Sejak–Sampai kosong**; sesi dikelompokkan per murid; jumlah sesi sama dengan angka Dashboard; memilih murid membatasi centang ke murid itu; filter tidak tersimpan permanen. | P0 | UI | R-06 |
+| INV-21 | Filter dari Dashboard Presensi belum ditagih | Tekan angka **Presensi belum ditagih**; lalu ubah/hapus filter. | Terbuka **Buat Tagihan** dengan baris tujuan halaman dan filter **Murid: Semua murid**, **Status sesi: Belum ditagih**, **Sejak–Hingga kosong**; sesi dikelompokkan per murid; jumlah sesi sama dengan angka Dashboard; memilih murid membatasi centang ke murid itu; filter tidak tersimpan permanen. | P0 | UI | R-06 |
 
 ### 4.9 Keuangan — Tagihan Murid dan Pembayaran
 
@@ -552,7 +595,7 @@ Status dokumen: **backlog QA**. Setiap test case berstatus `TODO` sampai diimple
 |---|---|---|---|---|---|---|
 | EXP-01 | Export arsip lengkap | Buka Export-Import Data; export. | Menghasilkan satu arsip berisi CSV per entitas: murid, tutor, kompetensi, ketersediaan, mapel, jadwal, presensi, tagihan, detail, pembayaran, honor, detail honor, pengaturan. | P0 | Integrasi | R-09 |
 | EXP-02 | Kolom `deleted_at` | Periksa CSV hasil export. | Murid, tutor, kompetensi, ketersediaan, jadwal punya `deleted_at`; MataPelajaran tidak punya `deleted_at`. | P0 | Integrasi | R-30 |
-| EXP-03 | Jenjang tidak diekspor | Periksa arsip. | Tidak ada CSV jenjang; data SD/SMP/SMA berasal dari seeder. | P1 | Integrasi | — |
+| EXP-03 | Master jenjang dan kelas diekspor | Periksa arsip. | Ada `jenjang.csv` (SD/SMP/SMA) dan `kelas.csv` (`1`–`12` + kustom), masing-masing header `id,nama`. | P1 | Integrasi | — |
 | EXP-04 | Soft-deleted ikut, hard-deleted tidak | DS-06; export. | Record soft-deleted ada dengan `deleted_at`; record tanpa relasi yang sudah di-hard delete tidak ada. | P0 | Integrasi | R-30 |
 | EXP-05 | `metadata.csv` | Buka metadata hasil export. | Memuat versi skema, versi aplikasi, waktu export, jumlah baris, checksum, jumlah soft-deleted. | P1 | Integrasi | R-09 |
 | EXP-06 | Format CSV | Periksa file dengan editor teks. | UTF-8; pemisah koma; tanggal ISO 8601; Rupiah integer tanpa desimal; teks di-escape benar. | P0 | Integrasi | R-21 |
@@ -593,7 +636,7 @@ Status dokumen: **backlog QA**. Setiap test case berstatus `TODO` sampai diimple
 | SET-08 | Konfirmasi ganda | Lanjut reset. | Ada peringatan hapus permanen dan konfirmasi ganda/ketik `RESET`. | P0 | UI | R-23 |
 | SET-09 | Batal reset | Batalkan di tengah alur. | Tidak ada data terhapus; preferensi tidak berubah. | P0 | UI | — |
 | SET-10 | Reset hard delete semua | Konfirmasi reset. | Semua data dan record soft-deleted dihapus; transaksi ikut terhapus. | P0 | Integrasi | R-23 |
-| SET-11 | Reset seeder/default | Setelah reset, buka aplikasi. | Jenjang SD/SMP/SMA diisi ulang; pengaturan/template kembali default; nomor urut ID direset. | P0 | Integrasi | — |
+| SET-11 | Reset seeder/default | Setelah reset, buka aplikasi. | Jenjang SD/SMP/SMA dan kelas `1`–`12` diisi ulang; pengaturan/template kembali default; nomor urut ID direset. | P0 | Integrasi | — |
 | SET-12 | Backup gagal saat reset | Simulasikan storage penuh/export gagal. | Reset diblokir; data tidak dihapus; ada pesan error. | P0 | Integrasi | R-16 |
 | SET-13 | Kondisi setelah reset | Selesai reset. | Dashboard kosong menampilkan empty state; tidak ada data lama. | P0 | UI | R-23 |
 | SET-14 | Reset data kosong | Reset saat database kosong. | Langsung dijalankan tanpa backup dan tanpa konfirmasi/ketik `RESET`; selesai tanpa error; seeder jenjang tetap tersedia. | P2 | UI | — |
@@ -945,7 +988,7 @@ Jalankan setiap rilis:
 1. Semua test case **P0**.
 2. E2E-01 sampai E2E-13.
 3. Setelah perubahan skema/migrasi: FND-11, EXP-01 sampai IMP-20, SET-07 sampai SET-15.
-4. Setelah perubahan UI/navigasi: DASH-01, DASH-10, DASH-14, DASH-20 sampai DASH-24, MUR-04, MUR-05, MUR-09, MUR-13, MUR-19, JDW-27, JDW-29, JDW-41, PRE-10, INV-21, PAY-28, HON-27, HON-31, HON-35, TUT-02, TUT-06, TUT-17, WA-10, WA-11, CHAT-13, SET-01, SET-02, SET-14.
+4. Setelah perubahan UI/navigasi: DASH-01, DASH-10, DASH-14, DASH-20 sampai DASH-32, MUR-04, MUR-05, MUR-09, MUR-13, MUR-19, JDW-27, JDW-29, JDW-41, PRE-10, INV-21, PAY-28, HON-27, HON-31, HON-35, TUT-02, TUT-06, TUT-17, WA-10, WA-11, CHAT-13, SET-01, SET-02, SET-14.
 5. Setelah perubahan WhatsApp/template: WA-01 sampai WA-23, DASH-07, PAY-15 sampai PAY-17, HON-12.
 6. Setelah perubahan keuangan: INV-01 sampai PAY-28, HON-01 sampai HON-35, PAY-19, PAY-20, HON-17, HON-18.
 7. Setelah perubahan aturan honor/koreksi honor: HON-11, HON-18, HON-28 sampai HON-35, E2E-13.
@@ -958,7 +1001,7 @@ Jalankan setiap rilis:
 
 | Aturan/keputusan | Test case kunci |
 |---|---|
-| Aksi Cepat di atas Dashboard | DASH-01 |
+| Aksi Cepat di atas Dashboard, hanya tombol yang relevan | DASH-01, DASH-25…DASH-32 |
 | Empty state otomatis | DASH-15, DASH-16 |
 | Jadwal Hari Ini menampilkan tutor | DASH-02, DASH-17 |
 | Peringatan Dasar punya CTA | DASH-14 |
@@ -990,6 +1033,7 @@ Jalankan setiap rilis:
 | Status hanya Aktif/Nonaktif + cascade murid + tutor nonaktif deassign jadwal | MUR-04, MUR-05, MUR-06, JDW-17, JDW-18, JDW-29, TUT-17 |
 | Soft delete entities dan pengecualian mapel | DEL-01 sampai DEL-13, MAP-07 |
 | Jenjang seeder SD/SMP/SMA | FND-04, SET-11 |
+| Kelas master `1`–`12` + CRUD + dropdown/filter murid | FND-16, KLS-01…KLS-12, MUR-02, MUR-16, EXP-03, SET-11 |
 | Tidak ada auto-send WhatsApp | WA-07, PAY-15, PAY-16, HON-12, DASH-09 |
 | Bantuan: item menu overflow **⋮ → Bantuan**, bukan ikon terpisah/Pengaturan | CHAT-01, SET-01 |
 | FAQ: item menu overflow **⋮ → FAQ**, dapat dibaca offline, tanpa kirim/ubah data | CHAT-13, SET-01 |

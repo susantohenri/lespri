@@ -11,6 +11,12 @@ data class Jenjang(
     val nama: String
 )
 
+@Entity(tableName = "kelas")
+data class Kelas(
+    @PrimaryKey val id: Int,
+    val nama: String
+)
+
 @Entity(
     tableName = "murid",
     indices = [Index("nama"), Index("telepon")]

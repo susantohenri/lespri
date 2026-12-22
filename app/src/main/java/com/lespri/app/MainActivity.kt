@@ -52,6 +52,9 @@ import com.lespri.app.ui.screens.FaqScreen
 import com.lespri.app.ui.screens.HelpScreen
 import com.lespri.app.ui.screens.JadwalDetailScreen
 import com.lespri.app.ui.screens.JadwalFormScreen
+import com.lespri.app.ui.screens.JenjangScreen
+import com.lespri.app.ui.screens.KelasScreen
+import com.lespri.app.ui.screens.JadwalFormScreen
 import com.lespri.app.ui.screens.JadwalScreen
 import com.lespri.app.ui.screens.KeuanganScreen
 import com.lespri.app.ui.screens.MapelScreen
@@ -114,7 +117,7 @@ fun AppRoot(vm: AppViewModel) {
     val baseRoute = currentRoute.substringBefore("?").substringBefore("/")
     val isTop = currentRoute.substringBefore("?") in topLevel
     val title = when (baseRoute) {
-        "dashboard" -> "lespri"
+        "dashboard" -> "Dashboard"
         "murid" -> "Murid"
         "murid_form" -> "Form Murid"
         "murid_detail" -> "Detail Murid"
@@ -124,6 +127,8 @@ fun AppRoot(vm: AppViewModel) {
         "jadwal" -> "Jadwal"
         "jadwal_form" -> "Form Jadwal"
         "jadwal_detail" -> "Detail Jadwal"
+        "jenjang" -> "Jenjang"
+        "kelas" -> "Kelas"
         "presensi_form" -> "Presensi"
         "keuangan" -> "Keuangan"
         "tagihan_detail" -> "Detail Tagihan"
@@ -155,6 +160,8 @@ fun AppRoot(vm: AppViewModel) {
                     DropdownMenu(expanded = overflowOpen, onDismissRequest = { overflowOpen = false }) {
                         val items = listOf(
                             "Mata Pelajaran" to "mapel",
+                            "Jenjang" to "jenjang",
+                            "Kelas" to "kelas",
                             "Pesan WhatsApp" to "wa",
                             "Export-Import Data" to "csv",
                             "Bantuan" to "help",
@@ -238,6 +245,8 @@ fun AppRoot(vm: AppViewModel) {
             composable("jadwal_detail/{id}", arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry ->
                 JadwalDetailScreen(vm, nav, entry.arguments?.getString("id") ?: "")
             }
+            composable("jenjang") { JenjangScreen(vm, nav) }
+            composable("kelas") { KelasScreen(vm, nav) }
             composable(
                 "presensi_form?jadwalId={jadwalId}&presensiId={presensiId}&tanggal={tanggal}",
                 arguments = listOf(

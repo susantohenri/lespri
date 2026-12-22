@@ -102,21 +102,21 @@ fun JadwalScreen(vm: AppViewModel, nav: NavHostController) {
         ChipRow(listOf("Agenda" to "Agenda", "Mingguan" to "Mingguan", "Daftar" to "Daftar"), view, { vm.jadwalView.value = it })
         Text("Filter aktif: Hari $fHari · Tutor ${if (fTutor == "NONE") "Belum ada tutor" else if (fTutor == "Semua") "Semua" else vm.tutorName(fTutor)} · Status $fStatus", style = MaterialTheme.typography.bodySmall)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            val hariOptions = listOf("Semua" to "Hari: Semua") + (1..7).map { it.toString() to "Hari: ${Formats.namaHari(it)}" }
+            val hariOptions = listOf("Semua" to "Semua") + (1..7).map { it.toString() to Formats.namaHari(it) }
             DropdownField("Hari", hariOptions, fHari, { vm.jadwalFilterHari.value = it }, modifier = Modifier.weight(1f))
-            val statusOptions = listOf("Semua" to "Status: Semua", "Aktif" to "Status: Aktif", "Nonaktif" to "Status: Nonaktif")
+            val statusOptions = listOf("Semua" to "Semua", "Aktif" to "Aktif", "Nonaktif" to "Nonaktif")
             DropdownField("Status", statusOptions, fStatus, { vm.jadwalFilterStatus.value = it }, modifier = Modifier.weight(1f))
         }
-        val tutorOptions = listOf("Semua" to "Tutor: Semua", "NONE" to "Tutor: Belum ada tutor") + tutor.map { it.id to "Tutor: ${it.nama}" }
+        val tutorOptions = listOf("Semua" to "Semua", "NONE" to "Belum ada tutor") + tutor.map { it.id to it.nama }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             DropdownField("Tutor", tutorOptions, fTutor, { id ->
                 vm.jadwalFilterTutor.value = id
                 vm.jadwalFilterTanpaTutor.value = false
             }, modifier = Modifier.weight(1f))
-            val muridOptions = listOf("Semua" to "Murid: Semua") + murid.map { it.id to "Murid: ${it.nama}" }
+            val muridOptions = listOf("Semua" to "Semua") + murid.map { it.id to it.nama }
             DropdownField("Murid", muridOptions, fMurid, { vm.jadwalFilterMurid.value = it }, modifier = Modifier.weight(1f))
         }
-        val mapelOptions = listOf("Semua" to "Mapel: Semua") + mapel.map { it.id to "Mapel: ${it.nama}" }
+        val mapelOptions = listOf("Semua" to "Semua") + mapel.map { it.id to it.nama }
         DropdownField("Mapel", mapelOptions, fMapel, { vm.jadwalFilterMapel.value = it })
         if (fTanpaTutor) Text("Filter tambahan: hanya jadwal tanpa tutor", style = MaterialTheme.typography.bodySmall)
 

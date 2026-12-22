@@ -47,40 +47,57 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
     val presensi by vm.presensi.collectAsStateWithLifecycle()
     val mapel by vm.mapel.collectAsStateWithLifecycle()
     val tagihan by vm.tagihan.collectAsStateWithLifecycle()
+    val presensiBelumDibayarHonor by vm.presensiBelumDibayarHonor.collectAsStateWithLifecycle()
+    val pembayaranTagihan by vm.pembayaranTagihan.collectAsStateWithLifecycle()
+    val pembayaranHonor by vm.pembayaranHonor.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
     val isEmptyDb = murid.isEmpty() && tutor.isEmpty() && mapel.isEmpty() && jadwal.isEmpty() && presensi.isEmpty() && tagihan.isEmpty()
 
+    // Aksi Cepat: hanya tombol yang relevan dengan kondisi data saat ini.
+    val adaMuridAktif = murid.any { it.status == "Aktif" }
+    val adaTagihanBelumLunas = stats.tagihanBelumLunasCount > 0
+    val adaHonorBelumDibayar = presensiBelumDibayarHonor.any { it.tutorId != null }
+    val adaData = murid.isNotEmpty() || tutor.isNotEmpty() || mapel.isNotEmpty() ||
+        jadwal.isNotEmpty() || presensi.isNotEmpty() || tagihan.isNotEmpty() ||
+        pembayaranTagihan.isNotEmpty() || pembayaranHonor.isNotEmpty()
+    val quickActions = buildList<Pair<String, () -> Unit>> {
+        if (adaMuridAktif) add("Buat Jadwal" to { nav.navigate("jadwal_form") })
+        add("Tambah Murid" to { nav.navigate("murid_form") })
+        add("Tambah Tutor" to { nav.navigate("tutor_form") })
+        if (adaTagihanBelumLunas) add("Catat Pembayaran" to {
+            vm.keuanganTab.value = 1
+            vm.tagihanFilterStatus.value = com.lespri.app.domain.Billing.FILTER_BELUM_LUNAS
+            vm.tagihanFilterMurid.value = "Semua"
+            vm.tagihanSearch.value = ""
+            vm.setFromDashboard("tagihan")
+            nav.navigate("keuangan")
+        })
+        if (adaHonorBelumDibayar) add("Bayar Honor Tutor" to {
+            vm.keuanganTab.value = 2
+            vm.honorFilterTutor.value = "Semua"
+            vm.honorFilterAwal.value = ""
+            vm.honorFilterAkhir.value = ""
+            vm.setFromDashboard("honor")
+            nav.navigate("keuangan")
+        })
+        if (adaData) add("Export Backup" to { nav.navigate("csv") })
+    }
+
     ScreenColumn {
         // 1. Aksi Cepat (paling atas)
-        SectionCard("Aksi Cepat") {
-            val quickActions = listOf<Pair<String, () -> Unit>>(
-                "Buat Jadwal" to { nav.navigate("jadwal_form") },
-                "Tambah Murid" to { nav.navigate("murid_form") },
-                "Catat Pembayaran" to {
-                    vm.keuanganTab.value = 1
-                    vm.setFromDashboard("bayar")
-                    nav.navigate("keuangan")
-                },
-                "Bayar Honor Tutor" to {
-                    vm.keuanganTab.value = 2
-                    vm.honorFilterTutor.value = "Semua"
-                    vm.honorFilterAwal.value = ""
-                    vm.honorFilterAkhir.value = ""
-                    vm.setFromDashboard("honor")
-                    nav.navigate("keuangan")
-                },
-                "Export Backup" to { nav.navigate("csv") }
-            )
-            quickActions.chunked(2).forEach { row ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    row.forEach { (label, action) ->
-                        OutlinedButton(onClick = action, modifier = Modifier.weight(1f)) { Text(label, maxLines = 1) }
+        if (quickActions.isNotEmpty()) {
+            SectionCard("Aksi Cepat") {
+                quickActions.chunked(2).forEach { row ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        row.forEach { (label, action) ->
+                            OutlinedButton(onClick = action, modifier = Modifier.weight(1f)) { Text(label, maxLines = 1) }
+                        }
+                        if (row.size == 1) Spacer(Modifier.weight(1f))
                     }
-                    if (row.size == 1) Spacer(Modifier.weight(1f))
+                    Spacer(Modifier.height(4.dp))
                 }
-                Spacer(Modifier.height(4.dp))
             }
         }
 
@@ -193,7 +210,7 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
                 vm.muridSearch.value = ""
                 vm.muridFilterStatus.value = "Aktif"
                 vm.muridFilterJenjang.value = "Semua"
-                vm.muridFilterKelas.value = ""
+                vm.muridFilterKelas.value = "Semua"
                 vm.muridFilterJadwal.value = "Belum punya"
                 vm.setFromDashboard("murid")
                 nav.navigate("murid")

@@ -156,22 +156,32 @@ fun DropdownField(
 @Composable
 fun DateField(label: String, iso: String, onChange: (String) -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    OutlinedTextField(
-        value = if (iso.isBlank()) "" else iso,
-        onValueChange = {},
-        readOnly = true,
-        label = { Text(label) },
-        placeholder = { Text("Pilih tanggal") },
-        modifier = modifier.fillMaxWidth().padding(vertical = 4.dp).clickable {
-            val initial = try { LocalDate.parse(iso) } catch (e: Exception) { LocalDate.now() }
-            DatePickerDialog(
-                context,
-                { _, y, m, d -> onChange(LocalDate.of(y, m + 1, d).toString()) },
-                initial.year, initial.monthValue - 1, initial.dayOfMonth
-            ).show()
-        },
-        trailingIcon = { TextButton(onClick = { onChange("") }) { Text("Kosongkan", fontSize = 11.sp) } }
-    )
+    val openPicker = {
+        val initial = try { LocalDate.parse(iso) } catch (e: Exception) { LocalDate.now() }
+        DatePickerDialog(
+            context,
+            { _, y, m, d -> onChange(LocalDate.of(y, m + 1, d).toString()) },
+            initial.year, initial.monthValue - 1, initial.dayOfMonth
+        ).show()
+    }
+    Box(modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+        OutlinedTextField(
+            value = if (iso.isBlank()) "" else iso,
+            onValueChange = {},
+            readOnly = true,
+            label = { Text(label) },
+            placeholder = { Text("Pilih tanggal") },
+            modifier = Modifier.fillMaxWidth()
+        )
+        // Lapisan klik di atas field: klik pada area field membuka dialog tanggal.
+        Box(Modifier.matchParentSize().clickable { openPicker() })
+        if (iso.isNotBlank()) {
+            TextButton(
+                onClick = { onChange("") },
+                modifier = Modifier.align(Alignment.CenterEnd).padding(end = 4.dp)
+            ) { Text("Kosongkan", fontSize = 11.sp) }
+        }
+    }
 }
 
 @Composable

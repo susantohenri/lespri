@@ -50,6 +50,7 @@ fun TutorListScreen(vm: AppViewModel, nav: NavHostController) {
     val tutor by vm.tutor.collectAsStateWithLifecycle()
     val kompetensi by vm.kompetensiAll.collectAsStateWithLifecycle()
     val mapel by vm.mapel.collectAsStateWithLifecycle()
+    val jenjang by vm.jenjang.collectAsStateWithLifecycle()
     val search by vm.tutorSearch.collectAsState()
     val fMapel by vm.tutorFilterMapel.collectAsState()
     val fJenjang by vm.tutorFilterJenjang.collectAsState()
@@ -70,10 +71,10 @@ fun TutorListScreen(vm: AppViewModel, nav: NavHostController) {
         }
         Text("Status", style = MaterialTheme.typography.labelMedium)
         ChipRow(listOf("Semua" to "Semua", "Aktif" to "Aktif", "Nonaktif" to "Nonaktif"), fStatus, { vm.tutorFilterStatus.value = it })
-        val mapelOptions = listOf("Semua" to "Mapel: Semua") + mapel.map { it.id to "Mapel: ${it.nama}" }
-        DropdownField("Filter mapel", mapelOptions, fMapel, { vm.tutorFilterMapel.value = it })
-        val jenjangOptions = listOf("Semua" to "Jenjang: Semua", "1" to "Jenjang: SD", "2" to "Jenjang: SMP", "3" to "Jenjang: SMA")
-        DropdownField("Filter jenjang", jenjangOptions, fJenjang, { vm.tutorFilterJenjang.value = it })
+        val mapelOptions = listOf("Semua" to "Semua") + mapel.map { it.id to it.nama }
+        DropdownField("Mapel", mapelOptions, fMapel, { vm.tutorFilterMapel.value = it })
+        val jenjangOptions = listOf("Semua" to "Semua") + jenjang.map { it.id.toString() to it.nama }
+        DropdownField("Jenjang", jenjangOptions, fJenjang, { vm.tutorFilterJenjang.value = it })
 
         if (filtered.isEmpty()) EmptyNotice("Belum ada tutor yang cocok.")
         for (t in filtered) {
@@ -130,6 +131,7 @@ fun TutorDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
     val pembayaranHonor by vm.pembayaranHonor.collectAsStateWithLifecycle()
     val detailHonor by vm.detailPembayaranHonor.collectAsStateWithLifecycle()
     val koreksiHonor by vm.koreksiHonor.collectAsStateWithLifecycle()
+    val jenjang by vm.jenjang.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
 
     var confirmDelete by remember { mutableStateOf(false) }
@@ -357,7 +359,7 @@ fun TutorDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
                             }
                         }) { Text("Simpan mapel") }
                     }
-                    val jOptions = listOf("" to "Pilih jenjang") + listOf("1" to "SD", "2" to "SMP", "3" to "SMA")
+                    val jOptions = listOf("" to "Pilih jenjang") + jenjang.map { it.id.toString() to it.nama }
                     DropdownField("Jenjang", jOptions, selJenjang, { selJenjang = it })
                 }
             },

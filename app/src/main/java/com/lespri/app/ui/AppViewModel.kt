@@ -64,7 +64,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     var muridSearch = MutableStateFlow("")
     var muridFilterStatus = MutableStateFlow("Semua")
     var muridFilterJenjang = MutableStateFlow("Semua")
-    var muridFilterKelas = MutableStateFlow("")
+    var muridFilterKelas = MutableStateFlow("Semua")
     var muridFilterJadwal = MutableStateFlow("Semua")
 
     var tutorSearch = MutableStateFlow("")
@@ -109,6 +109,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val detailPembayaranHonor = dao.observeDetailPembayaranHonor().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val koreksiHonor = dao.observeKoreksiHonor().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val jenjang = dao.observeJenjang().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val kelas = dao.observeKelas().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val settings: StateFlow<Map<String, String>> = dao.observeSettings()
         .map { list -> list.associate { it.key to it.value } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
@@ -261,6 +262,34 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         launchAction {
             val res = repo.deleteMapel(id)
             if (res is RepoResult.Ok) { showSnack("Mata pelajaran dihapus."); onDone() } else handle(res)
+        }
+    }
+
+    fun saveJenjang(id: Int?, nama: String, onDone: (Int?) -> Unit = {}) {
+        launchAction {
+            val res = repo.saveJenjang(id, nama)
+            if (res is RepoResult.Ok) { showSnack("Jenjang disimpan."); onDone(res.data.id) } else handle(res)
+        }
+    }
+
+    fun deleteJenjang(id: Int, onDone: () -> Unit = {}) {
+        launchAction {
+            val res = repo.deleteJenjang(id)
+            if (res is RepoResult.Ok) { showSnack("Jenjang dihapus."); onDone() } else handle(res)
+        }
+    }
+
+    fun saveKelas(id: Int?, nama: String, onDone: (Int?) -> Unit = {}) {
+        launchAction {
+            val res = repo.saveKelas(id, nama)
+            if (res is RepoResult.Ok) { showSnack("Kelas disimpan."); onDone(res.data.id) } else handle(res)
+        }
+    }
+
+    fun deleteKelas(id: Int, onDone: () -> Unit = {}) {
+        launchAction {
+            val res = repo.deleteKelas(id)
+            if (res is RepoResult.Ok) { showSnack("Kelas dihapus."); onDone() } else handle(res)
         }
     }
 

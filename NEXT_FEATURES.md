@@ -4,7 +4,7 @@ Dokumen ini mengarsipkan usulan fitur yang **ditunda/tidak dikerjakan** beserta 
 
 Acuan produk tetap [README.md](README.md). Dokumen ini bukan acuan implementasi; keputusan final ada di `README.md`, `TEST_CASES.md`, dan `FAQ.md`.
 
-> **Status per 22 Desember 2026:** Bagian A (Tutup & Arsip Periode) dan Bagian B (Import Excel/CSV Berbantuan AI) **ditunda/tidak dikerjakan** dan dikeluarkan dari [README.md](README.md), sesuai [KEPUTUSAN_ANTAR_EXECUTION_PLAN.md](KEPUTUSAN_ANTAR_EXECUTION_PLAN.md) (G1 = B, G2 = C, C1–C3/C6 ditutup). Import Excel AI dinyatakan **tidak dikerjakan pada cakupan saat ini**. Seluruh butir keputusan terbuka pada Bagian C sudah diputuskan pada review 22 Desember 2026 dan dipindahkan ke README/TEST_CASES/FAQ. Dokumen ini disimpan sebagai arsip usulan.
+> **Status per 22 Desember 2026:** Bagian A (Tutup & Arsip Periode) dan Bagian B (Import Excel/CSV Berbantuan AI) **ditunda/tidak dikerjakan** dan dikeluarkan dari [README.md](README.md), sesuai keputusan cakupan yang tercatat di README.md dan TEST_CASES.md (G1 = B, G2 = C, C1–C3/C6 ditutup). Import Excel AI dinyatakan **tidak dikerjakan pada cakupan saat ini**. Seluruh butir keputusan terbuka pada Bagian C sudah diputuskan pada review 22 Desember 2026 dan dipindahkan ke README/TEST_CASES/FAQ. Dokumen ini disimpan sebagai arsip usulan.
 
 **Daftar isi:**
 

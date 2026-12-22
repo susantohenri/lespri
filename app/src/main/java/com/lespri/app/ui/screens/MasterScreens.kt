@@ -111,6 +111,122 @@ fun MapelScreen(vm: AppViewModel, nav: NavHostController) {
     }
 }
 
+// ---------------- Jenjang ----------------
+@Composable
+fun JenjangScreen(vm: AppViewModel, nav: NavHostController) {
+    val jenjang by vm.jenjang.collectAsStateWithLifecycle()
+    val murid by vm.murid.collectAsStateWithLifecycle()
+    val kompetensi by vm.kompetensiAll.collectAsStateWithLifecycle()
+    var search by remember { mutableStateOf("") }
+    var newNama by remember { mutableStateOf("") }
+    var editTarget by remember { mutableStateOf<com.lespri.app.data.Jenjang?>(null) }
+    var deleteTarget by remember { mutableStateOf<com.lespri.app.data.Jenjang?>(null) }
+    val filtered = jenjang.filter { it.nama.lowercase().contains(search.trim().lowercase()) }
+
+    ScreenColumn {
+        AppTextField("Cari jenjang", search, { search = it })
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            AppTextField("Nama jenjang baru", newNama, { newNama = it }, modifier = Modifier.weight(1f))
+            Button(onClick = {
+                vm.saveJenjang(null, newNama) { if (it != null) newNama = "" }
+            }, modifier = Modifier.padding(top = 4.dp)) { Text("Tambah") }
+        }
+        if (filtered.isEmpty()) EmptyNotice("Belum ada jenjang.")
+        for (j in filtered) {
+            val refMurid = murid.count { it.jenjangId == j.id }
+            val refKomp = kompetensi.count { it.jenjangId == j.id }
+            RowItem(
+                title = j.nama,
+                subtitle = "Dirujuk $refMurid murid · $refKomp kompetensi",
+                trailing = {
+                    Row {
+                        TextButton(onClick = { editTarget = j }) { Text("Ubah") }
+                        TextButton(onClick = { deleteTarget = j }) { Text("Hapus") }
+                    }
+                }
+            )
+        }
+        Spacer(Modifier.height(16.dp))
+    }
+
+    editTarget?.let { j ->
+        var nama by remember(j.id) { mutableStateOf(j.nama) }
+        AlertDialog(
+            onDismissRequest = { editTarget = null },
+            title = { Text("Ubah Jenjang") },
+            text = { AppTextField("Nama", nama, { nama = it }, required = true) },
+            confirmButton = { Button(onClick = { vm.saveJenjang(j.id, nama) { editTarget = null } }) { Text("Simpan") } },
+            dismissButton = { TextButton(onClick = { editTarget = null }) { Text("Batal") } }
+        )
+    }
+    deleteTarget?.let { j ->
+        AlertDialog(
+            onDismissRequest = { deleteTarget = null },
+            title = { Text("Hapus jenjang?") },
+            text = { Text("Jenjang tanpa relasi dihapus permanen. Jenjang yang masih dirujuk murid atau kompetensi tutor tidak dapat dihapus.") },
+            confirmButton = { Button(onClick = { vm.deleteJenjang(j.id) { deleteTarget = null } }) { Text("Hapus") } },
+            dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text("Batal") } }
+        )
+    }
+}
+
+// ---------------- Kelas ----------------
+@Composable
+fun KelasScreen(vm: AppViewModel, nav: NavHostController) {
+    val kelas by vm.kelas.collectAsStateWithLifecycle()
+    val murid by vm.murid.collectAsStateWithLifecycle()
+    var search by remember { mutableStateOf("") }
+    var newNama by remember { mutableStateOf("") }
+    var editTarget by remember { mutableStateOf<com.lespri.app.data.Kelas?>(null) }
+    var deleteTarget by remember { mutableStateOf<com.lespri.app.data.Kelas?>(null) }
+    val filtered = kelas.filter { it.nama.lowercase().contains(search.trim().lowercase()) }
+
+    ScreenColumn {
+        AppTextField("Cari kelas", search, { search = it })
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            AppTextField("Nama kelas baru", newNama, { newNama = it }, modifier = Modifier.weight(1f))
+            Button(onClick = {
+                vm.saveKelas(null, newNama) { if (it != null) newNama = "" }
+            }, modifier = Modifier.padding(top = 4.dp)) { Text("Tambah") }
+        }
+        if (filtered.isEmpty()) EmptyNotice("Belum ada kelas.")
+        for (k in filtered) {
+            val refMurid = murid.count { it.kelas.trim().equals(k.nama.trim(), ignoreCase = true) }
+            RowItem(
+                title = k.nama,
+                subtitle = "Dipakai $refMurid murid",
+                trailing = {
+                    Row {
+                        TextButton(onClick = { editTarget = k }) { Text("Ubah") }
+                        TextButton(onClick = { deleteTarget = k }) { Text("Hapus") }
+                    }
+                }
+            )
+        }
+        Spacer(Modifier.height(16.dp))
+    }
+
+    editTarget?.let { k ->
+        var nama by remember(k.id) { mutableStateOf(k.nama) }
+        AlertDialog(
+            onDismissRequest = { editTarget = null },
+            title = { Text("Ubah Kelas") },
+            text = { AppTextField("Nama", nama, { nama = it }, required = true) },
+            confirmButton = { Button(onClick = { vm.saveKelas(k.id, nama) { editTarget = null } }) { Text("Simpan") } },
+            dismissButton = { TextButton(onClick = { editTarget = null }) { Text("Batal") } }
+        )
+    }
+    deleteTarget?.let { k ->
+        AlertDialog(
+            onDismissRequest = { deleteTarget = null },
+            title = { Text("Hapus kelas?") },
+            text = { Text("Kelas tanpa relasi dihapus permanen. Kelas yang masih dipakai murid (termasuk murid nonaktif) tidak dapat dihapus.") },
+            confirmButton = { Button(onClick = { vm.deleteKelas(k.id) { deleteTarget = null } }) { Text("Hapus") } },
+            dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text("Batal") } }
+        )
+    }
+}
+
 // ---------------- Pesan WhatsApp ----------------
 @Composable
 fun WaTemplatesScreen(vm: AppViewModel) {

@@ -6,7 +6,7 @@
 >
 > **Pemeliharaan:** setiap perubahan pada aplikasi wajib memperbarui dokumen ini pada commit yang sama (naikkan **Versi dokumen** dan **Terakhir diperbarui**).
 
-**Versi dokumen:** 1.9 · **Terakhir diperbarui:** 22 Desember 2026 · **Berlaku untuk:** aplikasi lespri MVP · **Bahasa:** Indonesia
+**Versi dokumen:** 2.0 · **Terakhir diperbarui:** 23 Desember 2026 · **Berlaku untuk:** aplikasi lespri MVP · **Bahasa:** Indonesia
 
 ---
 
@@ -106,7 +106,7 @@ Dari **pola `hari` + jam** jadwal berstatus **Aktif**, bukan dari kolom tanggal.
 
 Lima angka ringkas yang masing-masing menaut ke halaman kerja dengan tujuan dan filter awal yang jelas. Saat dibuka dari Dashboard, filter tampil sebagai chip aktif yang dapat diubah atau dihapus; jumlah baris hasil filter sama dengan angka di Dashboard.
 
-- **Presensi belum ditagih** → **Keuangan → Buat Tagihan** (tujuan: menagih sesi terlaksana yang belum masuk tagihan). Filter awal: **Murid: Semua murid**, **Status sesi: Belum ditagih**, **Sejak–Sampai kosong**.
+- **Presensi belum ditagih** → **Keuangan → Buat Tagihan** (tujuan: menagih sesi terlaksana yang belum masuk tagihan). Filter awal: **Murid: Semua murid**, **Status sesi: Belum ditagih**, **Sejak–Hingga kosong**.
 - **Tagihan belum lunas** → **Keuangan → Tagihan Murid** (tujuan: menindaklanjuti tagihan terbit yang belum lunas). Filter awal: **Status bayar: Belum Lunas** (Belum Bayar + Sebagian), **Murid: Semua murid**, **Cari kosong**.
 - **Honor tutor terutang** → **Keuangan → Honor Tutor** (tujuan: membayar honor tutor per sesi terlaksana yang belum dibayar). Filter awal: **Status honor: Belum dibayar**, **Tutor: Semua tutor** (daftar dikelompokkan per tutor), **Tanggal sesi awal–akhir kosong**.
 - **Jadwal Aktif tanpa tutor** → halaman **Jadwal** tampilan **Daftar** (tujuan: mengelola pola jadwal rutin mingguan dan melengkapi tutor pada jadwal aktif). Filter awal: **Status: Aktif**, **Tutor: Belum ada tutor**.
@@ -136,7 +136,7 @@ Periksa: status jadwal harus **Aktif**, pola `hari` harus sama dengan hari ini, 
 
 ### 4.1 Data apa saja yang disimpan untuk murid?
 
-Nama, jenjang (SD/SMP/SMA), kelas, alamat/lokasi belajar, telepon/WhatsApp, catatan, dan status **Aktif/Nonaktif**. Hanya **nama** yang wajib. Telepon boleh disimpan meskipun formatnya tidak valid; data tetap tersimpan, tetapi tombol WhatsApp dinonaktifkan sampai nomor diperbaiki.
+Nama, jenjang (SD/SMP/SMA), kelas (dropdown dari data master kelas), alamat/lokasi belajar, telepon/WhatsApp, catatan, dan status **Aktif/Nonaktif**. Hanya **nama** yang wajib. Telepon boleh disimpan meskipun formatnya tidak valid; data tetap tersimpan, tetapi tombol WhatsApp dinonaktifkan sampai nomor diperbaiki.
 
 ### 4.2 Mengapa tidak ada input status di form tambah/ubah murid?
 
@@ -152,7 +152,7 @@ Tidak. Jadwal tetap **Nonaktif** dan harus diaktifkan manual selama murid bersta
 
 ### 4.5 Bagaimana cara mencari murid?
 
-Cari berdasarkan nama atau telepon, lalu filter berdasarkan status, jenjang, kelas, dan kepemilikan jadwal (**Semua/Sudah punya/Belum punya jadwal**).
+Cari berdasarkan nama atau telepon, lalu filter berdasarkan status, jenjang, kelas (dropdown), dan kepemilikan jadwal (**Semua/Sudah punya/Belum punya jadwal**).
 
 ### 4.6 Apa isi halaman detail murid?
 
@@ -168,9 +168,13 @@ Jika belum punya relasi, data di-**hard delete** permanen. Jika sudah punya rela
 
 ### 4.9 Apakah saya bisa mengubah data jenjang?
 
-Tidak. Jenjang adalah data master hasil seeder (**SD, SMP, SMA**); tidak ada menu tambah, ubah, atau hapus.
+Bisa. Buka **menu overflow ⋮ → Jenjang** untuk menambah, mengubah, atau menghapus data jenjang (SD, SMP, SMA, dan kustom). Jenjang baru akan otomatis muncul di pilihan jenjang pada form Murid dan dialog Kompetensi Tutor. Jenjang yang sudah dipakai murid atau kompetensi tutor **tidak dapat dihapus** hingga relasinya diubah atau dihapus terlebih dahulu.
 
-### 4.10 Bagaimana menandai murid yang perlu perhatian khusus?
+### 4.10 Apakah saya bisa mengubah data kelas?
+
+Bisa. Buka **menu overflow ⋮ → Kelas** untuk menambah, mengubah, atau menghapus data kelas. Secara default tersedia kelas **1** sampai **12**. Nama kelas bebas dan tidak harus angka (misalnya `TK A`, `7A`, atau `Alumni`). Kelas baru otomatis muncul di dropdown kelas pada form Murid dan filter daftar Murid. Mengubah nama kelas ikut mengubah data murid yang memakainya. Kelas yang sudah dipakai murid **tidak dapat dihapus** hingga murid tersebut diubah atau dihapus.
+
+### 4.11 Bagaimana menandai murid yang perlu perhatian khusus?
 
 Belum ada penanda khusus. Untuk sementara, tulis kebutuhan/preferensi di **catatan** murid.
 
@@ -368,7 +372,7 @@ Tidak. Status jadwal tetap **Aktif/Nonaktif**. Presensi hanya menandai kemuncula
 
 ### 9.1 Bagaimana cara membuat tagihan?
 
-**Keuangan → Buat Tagihan** → pilih murid → (opsional) atur filter **Sejak–Sampai** → centang satu atau beberapa record Presensi yang belum ditagih → simpan. Minimal satu sesi. Dari Dashboard, angka **Presensi belum ditagih** membuka halaman ini dengan filter **Murid: Semua murid**, **Status sesi: Belum ditagih**, dan **Sejak–Sampai** kosong; daftar sesi dikelompokkan per murid dan pengelola memilih satu murid sebelum mencentang sesi.
+**Keuangan → Buat Tagihan** → pilih murid → (opsional) atur filter **Sejak–Hingga** → centang satu atau beberapa record Presensi yang belum ditagih → simpan. Minimal satu sesi. Dari Dashboard, angka **Presensi belum ditagih** membuka halaman ini dengan filter **Murid: Semua murid**, **Status sesi: Belum ditagih**, dan **Sejak–Hingga** kosong; daftar sesi dikelompokkan per murid dan pengelola memilih satu murid sebelum mencentang sesi.
 
 ### 9.2 Mengapa sesi saya tidak muncul di Buat Tagihan?
 
@@ -549,7 +553,7 @@ Buka **Pengaturan → Reset Data**. Alurnya: unduh backup CSV lengkap → simpan
 
 ### 13.3 Apa saja yang dihapus saat reset?
 
-Semua murid, tutor, mapel, jadwal, presensi, tagihan, pembayaran, pembayaran honor, koreksi pembayaran honor, dan pengaturan. Termasuk record soft-deleted. ID dan nomor urut direset; jenjang SD/SMP/SMA diisi ulang oleh seeder; template kembali default.
+Semua murid, tutor, mapel, jadwal, presensi, tagihan, pembayaran, pembayaran honor, koreksi pembayaran honor, dan pengaturan. Termasuk record soft-deleted. ID dan nomor urut direset; jenjang SD/SMP/SMA dan kelas 1–12 diisi ulang oleh seeder; template kembali default.
 
 ### 13.4 Apakah reset bisa dibatalkan?
 
@@ -644,7 +648,7 @@ Buka **menu overflow ⋮ → FAQ** di pojok kanan atas aplikasi. FAQ lengkap ter
 | Muncul "Tutor tidak tersedia pada waktu jadwal" | Hari/jam diubah sehingga keluar dari slot ketersediaan | Kembalikan waktu, pilih tutor lain, atau perbarui ketersediaan; nonaktifkan jadwal bila perlu; ketersediaan tidak dapat di-override |
 | Jadwal bentrok | Tutor atau murid sudah punya jadwal pada hari dan jam yang tumpang tindih | Ubah waktu jadwal atau pilih tutor lain; jika darurat isi **Alasan override konflik** agar alasan tercatat; atau nonaktifkan salah satu jadwal |
 | Sesi tidak terselenggara (murid berhalangan) | Sesi batal, misalnya murid sakit | Jangan isi presensi; biarkan jadwal untuk kemunculan berikutnya, nonaktifkan sementara, atau ubah pola hari/jam; tidak ada jadwal pengganti ad-hoc |
-| Sesi tidak muncul di Buat Tagihan | Belum ada Presensi, sudah masuk tagihan lain, atau di luar filter | Isi Presensi setelah sesi berakhir; cek tagihan yang sudah ada dan filter Sejak–Sampai |
+| Sesi tidak muncul di Buat Tagihan | Belum ada Presensi, sudah masuk tagihan lain, atau di luar filter | Isi Presensi setelah sesi berakhir; cek tagihan yang sudah ada dan filter Sejak–Hingga |
 | Presensi tidak bisa diubah/dihapus | Sudah dirujuk tagihan atau pembayaran honor | Sebelum dirujuk: ubah atau hapus lalu isi ulang. Setelah dirujuk: gunakan pembayaran koreksi untuk sisi tagihan, pembayaran koreksi honor untuk sisi honor, dan catat penjelasan di luar aplikasi; jangan hapus transaksi |
 | Sesi sudah dibayar honor tetapi salah | Pembayaran honor tidak punya aksi hapus; salah input nominal perlu dikoreksi | Buka riwayat honor → **Catat pembayaran koreksi honor**; isi nominal koreksi, tanggal, dan catatan alasan; verifikasi total dan selisih bayar honor; sesi tetap dianggap sudah dibayar dan tidak kembali ke daftar belum dibayar; kirim konfirmasi honor WA dengan total terbaru |
 | Nominal pembayaran salah input | Salah ketik nominal atau salah pilih tagihan/pembayaran honor | Jangan cari tombol hapus. Untuk tagihan: pilih **Catat pembayaran koreksi**, isi nominal koreksi, tanggal, dan catatan alasan; verifikasi status dan sisa; kirim konfirmasi pembayaran untuk record koreksi. Untuk honor: pilih **Catat pembayaran koreksi honor**; verifikasi total dan selisih bayar honor |
@@ -727,7 +731,7 @@ Jika kebutuhan Anda di luar daftar ini, catat sebagai umpan balik produk; jangan
 | Backup | CSV lengkap + metadata; soft-deleted ikut; restore mengganti seluruh database |
 | Migrasi | Update menjaga data; backup otomatis sebelum migrasi dan restore otomatis bila migrasi gagal |
 | Penyimpanan penuh | Tampilkan error, batalkan operasi, database tidak berubah, tidak ada file parsial |
-| Reset | Backup dulu, konfirmasi ganda, hard delete semua, seeder jenjang diisi ulang; database kosong tanpa konfirmasi |
+| Reset | Backup dulu, konfirmasi ganda, hard delete semua, seeder jenjang dan kelas diisi ulang; database kosong tanpa konfirmasi |
 | Bantuan | Hanya menjawab dari FAQ; tidak mengubah data; sumber Pusat Bantuan lespri |
 
 ---

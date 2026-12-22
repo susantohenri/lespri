@@ -3,7 +3,6 @@
 **Status:** Siap dieksekusi — gate **G4** dan **G5** sudah disetujui pada 22 Desember 2026
 **Versi:** 1.1 · **Tanggal:** 22 Desember 2026
 **Acuan produk:** [README.md](README.md), [TEST_CASES.md](TEST_CASES.md), [FAQ.md](FAQ.md), [wireframe.html](wireframe.html)
-**Gate keputusan:** [KEPUTUSAN_ANTAR_EXECUTION_PLAN.md](KEPUTUSAN_ANTAR_EXECUTION_PLAN.md)
 
 Dokumen ini adalah rencana eksekusi implementasi aplikasi Android lespri MVP. Urutan, ketergantungan, penanda model AI, dan paralelisasi task di bawah mengikuti keputusan produk yang sudah final di `README.md` dan oracle pengujian di `TEST_CASES.md`.
 
@@ -47,7 +46,7 @@ Dokumen ini adalah rencana eksekusi implementasi aplikasi Android lespri MVP. Ur
 
 ## 3. Gate Awal — Sudah Diputuskan
 
-Gate **G4** (stack dan arsitektur final) dan **G5** (definisi selesai) sudah disetujui pada 22 Desember 2026 dan dicatat di `KEPUTUSAN_ANTAR_EXECUTION_PLAN.md`.
+Gate **G4** (stack dan arsitektur final) dan **G5** (definisi selesai) sudah disetujui pada 22 Desember 2026 dan tercatat di `README.md` bagian 13–14 serta `TEST_CASES.md` bagian 2.6.
 
 - **G4 (disetujui):** Kotlin + Jetpack Compose + Room/SQLite + MVVM + WorkManager + DataStore + SAF + NotificationManager + klien Bantuan; minSdk 29 (Android 10), targetSdk/compileSdk 35 (Android 15); versi library stabil dikunci di Gradle version catalog pada EP-01; tanpa server/API key; ID `SIS`/`TUT`/`INV`; tanpa POI/AI import.
 - **G5 (disetujui):** exit criteria TEST_CASES 2.6 + build/instal di perangkat low-end (2 GB RAM, Android 10) + tidak ada open defect S1/S2 + dokumen/FAQ diperbarui + sign-off QA/PO.
@@ -119,10 +118,10 @@ EP-00 (gate G4/G5)
 
 | ID | Task | Model | Paralel | Deps | Acceptance / Test | Status |
 |---|---|---|---|---|---|---|
-| EP-00 | Finalisasi G4/G5: konfirmasi stack, min/target SDK, versi library, definisi selesai, dan catat keputusan di `KEPUTUSAN_ANTAR_EXECUTION_PLAN.md` serta dokumen acuan. | `[HIGH]` | — | — | G4/G5 disetujui 22 Desember 2026; stack final dan DoD tercatat di README 13/14, TEST_CASES 2.6, dan KEPUTUSAN. | DONE |
-| EP-01 | Setup project Android: Gradle KTS, Kotlin, Compose, Room, WorkManager, DataStore, SAF, NotificationManager, test runner, dan CI build. | `[STD]` | P0 | EP-00 | Build debug hijau; task lint/test/CI tersedia. | DONE |
+| EP-00 | Finalisasi G4/G5: konfirmasi stack, min/target SDK, versi library, definisi selesai, dan catat keputusan di dokumen acuan (`README.md` bagian 13–14 dan `TEST_CASES.md` bagian 2.6). | `[HIGH]` | — | — | G4/G5 disetujui 22 Desember 2026; stack final dan DoD tercatat di README 13/14 dan TEST_CASES 2.6. | DONE |
+| EP-01 | Setup project Android: Gradle KTS, Kotlin, Compose, Room, WorkManager, DataStore, SAF, NotificationManager, dan test runner. | `[STD]` | P0 | EP-00 | Build debug hijau; task lint/test tersedia. | DONE |
 | EP-02 | Arsitektur modul (`data/domain/ui/util`), pola MVVM/repository/use case, state & error handling, design system Compose, bottom nav 5, urutan overflow 6 item, back stack/retensi filter, tanpa deep link publik. | `[HIGH]` | P0 | EP-00 | FND-15; README 10; SET-01 terkait urutan menu; tidak ada deep link publik. | DONE |
-| EP-03 | QA harness: dataset DS-01…DS-10, scaffold unit/integration/UI/E2E, checklist manual perangkat, dan laporan test di CI. | `[STD]` | P0 | EP-01 | Perintah test berjalan; dataset dan checklist tersedia. | DONE |
+| EP-03 | QA harness: dataset DS-01…DS-10, scaffold unit/integration/UI/E2E, dan test case manual perangkat. | `[STD]` | P0 | EP-01 | Perintah test berjalan; dataset dan test case tersedia. | DONE |
 
 ### Phase 1 — Data Core, Migrasi, dan Utilitas
 
@@ -130,7 +129,7 @@ EP-00 (gate G4/G5)
 |---|---|---|---|---|---|---|
 | EP-10 | Schema Room/SQLite lengkap: seluruh entitas README 9, foreign key, unique `(jadwal_id, tanggal)`, unique `presensi_id` pada detail tagihan/honor, `deleted_at`, indeks, DAO contract; tanpa status pada Tagihan/Mapel. | `[HIGH]` | — (blocker) | EP-02 | FND-10; INV-08; HON-08; PRE-14; DEL-01…DEL-13; constraint dan relasi teruji. | DONE |
 | EP-11 | Migrasi database aman: versioning, backup database lokal programatis sebelum migrasi, migrasi transaksional sekali jalan, restore otomatis bila gagal, versi skema di Pengaturan, downgrade tidak didukung. | `[HIGH]` | P1 | EP-10 | FND-11; R-34; playbook 6.16; skenario sukses dan gagal/restore. | DONE |
-| EP-12 | Generator ID transaksional: `SIS-0001`, `TUT-0001`, `INV-YYYY-0001`, counter persisten setelah restart, reset hanya lewat Reset Data; seeder jenjang SD/SMP/SMA. | `[HIGH]` | P1 | EP-10 | FND-04; FND-05; INV-17; SET-11; ID tidak duplikat setelah restart. | DONE |
+| EP-12 | Generator ID transaksional: `SIS-0001`, `TUT-0001`, `INV-YYYY-0001`, counter persisten setelah restart, reset hanya lewat Reset Data; seeder jenjang SD/SMP/SMA dan kelas `1`–`12`. | `[HIGH]` | P1 | EP-10 | FND-04; FND-05; FND-16; INV-17; SET-11; ID tidak duplikat setelah restart. | DONE |
 | EP-13 | Utilitas: integer Rupiah, tanggal ISO 8601/locale Indonesia/zona waktu, normalisasi nomor WA, validasi input, teks aman/escape, formatter. | `[STD]` | P1 | EP-02 | FND-06; FND-13; NFR-07; MUR-13; TUT-21; MUR-15; PRE-13. | DONE |
 | EP-14 | Fondasi transaksi & keamanan operasi: helper repository/use case, transaksi DB, pemetaan unique violation, guard double-submit satu perangkat, preflight ruang penyimpanan, atomic write file sementara + rename. | `[HIGH]` | P1 | EP-10 | PAY-20; HON-17; INV-14; IMP-17; EXP-08; NFR-06; rollback transaksi. | DONE |
 | EP-15 | DataStore preferensi + seeder 5 template WhatsApp default/placeholder + reset ke default. | `[STD]` | P1 | EP-10 | WA-01/02/12–15; WA-18; SET-11. | DONE |
@@ -173,7 +172,7 @@ EP-00 (gate G4/G5)
 | EP-51 | Export CSV: arsip ZIP + `metadata.csv` (versi skema/aplikasi, waktu, jumlah baris, checksum), semua tabel termasuk soft-deleted dan koreksi honor, UTF-8 koma ISO 8601 integer Rupiah, sanitasi formula, SAF, preflight storage, atomic write, error tanpa file parsial. | `[HIGH]` | P5A | EP-10, EP-12, EP-14, EP-15 | EXP-01…EXP-08; NFR-11/NFR-20; IMP-17; R-09/R-16/R-21. | DONE |
 | EP-54 | Pengaturan & FAQ offline: Pengaturan hanya versi aplikasi/versi skema, privacy policy, reset data; urutan overflow 6 item; layar FAQ membaca aset lokal dengan pencarian, offline, read-only, tanpa kirim data. Tombol Reset Data diintegrasikan ke alur EP-53 setelah EP-53 selesai. | `[STD]` | P5A | EP-02, EP-15 | SET-01…SET-06; CHAT-13; FAQ; R-22/R-33. | DONE |
 | EP-52 | Import CSV: pilih file + pratinjau; validasi struktur/versi/field wajib/tanggal/angka/duplikat ID/relasi/status/`deleted_at`/unique constraint; mode Gabung dan Restore dengan backup otomatis; satu transaksi rollback; preflight storage; laporan error; sanitasi formula; refresh Dashboard. | `[HIGH]` | P5B | EP-51, EP-14 | IMP-01…IMP-20; R-09/R-10/R-16/R-21; playbook 6.x import. | DONE |
-| EP-53 | Reset Data: backup CSV → simpan file → peringatan & konfirmasi ganda/ketik `RESET` → hard delete semua termasuk soft-deleted → seeder jenjang → default pengaturan/template → reset ID; database kosong langsung reset tanpa backup/konfirmasi; storage penuh error; batal tidak mengubah data. | `[STD]` | P5B | EP-51, EP-12, EP-15, EP-14 | SET-01…SET-18; DEL-08; E2E-09; R-16/R-23. | DONE |
+| EP-53 | Reset Data: backup CSV → simpan file → peringatan & konfirmasi ganda/ketik `RESET` → hard delete semua termasuk soft-deleted → seeder jenjang dan kelas → default pengaturan/template → reset ID; database kosong langsung reset tanpa backup/konfirmasi; storage penuh error; batal tidak mengubah data. | `[STD]` | P5B | EP-51, EP-12, EP-15, EP-14 | SET-01…SET-18; DEL-08; E2E-09; R-16/R-23. | DONE |
 | EP-55 | Bantuan (Tanya Jawab): item overflow, jawaban hanya dari FAQ kanonik + footer **Sumber: Pusat Bantuan lespri**, penyedia kilo.ai → duck.ai tanpa API key, cache 24 jam + aset bawaan, fallback pencarian FAQ lokal offline, konfirmasi data pribadi, read-only, tanpa akses database, validasi output, tanpa URL/AI/repository di UI, tanpa riwayat. | `[HIGH]` | P5B | EP-54 | CHAT-01…CHAT-12; NFR-13; R-11/R-22/R-33. | DONE |
 
 ### Phase 6 — Non-Fungsional, QA, dan Rilis
@@ -230,7 +229,7 @@ EP-00 (gate G4/G5)
 
 - **Update dokumen:** setiap perubahan perilaku harus memperbarui `README.md`; setiap perubahan fitur aplikasi harus memperbarui `FAQ.md` pada commit yang sama; oracle pengujian di `TEST_CASES.md` tidak boleh berbeda dari README tanpa catatan.
 - **Larangan cakupan:** jangan menambahkan fitur di luar MVP seperti Import Excel AI, arsip periode, login/multi-user, cloud sync, tablet/landscape, atau laporan laba-rugi.
-- **Perubahan stack:** G4/G5 sudah diputuskan; perubahan stack/SDK/DoD setelah ini harus melalui keputusan baru yang dicatat di `KEPUTUSAN_ANTAR_EXECUTION_PLAN.md` dan disalin ke dokumen acuan.
+- **Perubahan stack:** G4/G5 sudah diputuskan; perubahan stack/SDK/DoD setelah ini harus melalui keputusan baru yang dicatat di `README.md` bagian 13–14 dan `TEST_CASES.md` (serta `FAQ.md` bila relevan) sebelum implementasi.
 - **Urutan kerja minimum yang aman:** EP-00 (selesai) → EP-01/02/03 → EP-10 → P1 → P2A → EP-30 → P3B → P3C → P4A → P4B → P5A → P5B → P6A → EP-63 → EP-64.
 
 ---
@@ -239,7 +238,7 @@ EP-00 (gate G4/G5)
 
 - **EP-01 sampai EP-61 dikerjakan** sesuai urutan dependency. Kode ada di `app/`; build debug dan 23 unit test JVM lulus (`./gradlew testDebugUnitTest assembleDebug`); APK debug terpasang dan terbuka di emulator Android (Dashboard dan urutan menu overflow terverifikasi visual).
 - **Verifikasi otomatis yang berjalan:** unit test JVM untuk format Rupiah/tanggal/zona, normalisasi nomor WA, format ID, deteksi konflik dan ketersediaan tutor, pengingat `rem30`/`remEnd`, pencocokan tutor dan skor, status/selisih tagihan, honor dan koreksi, sanitasi/escape/parse CSV, pencarian dan validasi jawaban FAQ.
-- **EP-62 tetap TODO:** uji manual perangkat (WorkManager reboot/Doze, `wa.me`, SAF/storage penuh, migrasi gagal-restore nyata, perangkat low-end 2 GB RAM) belum dijalankan; checklist ada di `QA/CHECKLIST_MANUAL.md`, dataset di `QA/DATASET.md`.
+- **EP-62 tetap TODO:** uji manual perangkat (WorkManager reboot/Doze, `wa.me`, SAF/storage penuh, migrasi gagal-restore nyata, perangkat low-end 2 GB RAM) belum dijalankan; acuan test case dan dataset ada di [TEST_CASES.md](TEST_CASES.md).
 - **EP-63 WIP:** regression P0/P1/E2E penuh dan sign-off QA/PO belum dijalankan; belum ada defect S1/S2 yang tercatat.
 - **EP-64 WIP:** dokumentasi (`README.md`, `FAQ.md`, `CHANGELOG.md`) sudah disinkronkan; build release bertanda tangan dan instal di perangkat low-end belum dilakukan.
 - **Catatan implementasi Bantuan:** adapter kilo.ai → duck.ai tanpa API key sudah ada; endpoint publik belum diuji dengan layanan produksi. Offline/kegagalan jatuh ke pencarian FAQ lokal.

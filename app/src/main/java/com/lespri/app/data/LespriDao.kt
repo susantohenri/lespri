@@ -17,11 +17,75 @@ interface LespriDao {
     @Query("SELECT * FROM jenjang ORDER BY id")
     suspend fun getJenjang(): List<Jenjang>
 
+    @Query("SELECT * FROM jenjang WHERE id = :id")
+    suspend fun getJenjangById(id: Int): Jenjang?
+
+    @Query("SELECT COALESCE(MAX(id), 0) FROM jenjang")
+    suspend fun maxJenjangId(): Int
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertJenjang(items: List<Jenjang>)
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertJenjang(item: Jenjang)
+
+    @Update
+    suspend fun updateJenjang(item: Jenjang)
+
+    @Query("DELETE FROM jenjang WHERE id = :id")
+    suspend fun deleteJenjang(id: Int)
+
     @Query("DELETE FROM jenjang")
     suspend fun clearJenjang()
+
+    @Query("SELECT COUNT(*) FROM murid WHERE jenjangId = :jenjangId")
+    suspend fun countMuridByJenjangAny(jenjangId: Int): Int
+
+    @Query("SELECT COUNT(*) FROM kompetensi_tutor WHERE jenjangId = :jenjangId")
+    suspend fun countKompetensiByJenjangAny(jenjangId: Int): Int
+
+    @Query("SELECT COUNT(*) FROM jenjang WHERE LOWER(TRIM(nama)) = LOWER(TRIM(:nama)) AND id <> :exceptId")
+    suspend fun countJenjangByNama(nama: String, exceptId: Int): Int
+
+    // ---------- Kelas ----------
+    @Query("SELECT * FROM kelas ORDER BY id")
+    fun observeKelas(): Flow<List<Kelas>>
+
+    @Query("SELECT * FROM kelas ORDER BY id")
+    suspend fun getKelas(): List<Kelas>
+
+    @Query("SELECT * FROM kelas WHERE id = :id")
+    suspend fun getKelasById(id: Int): Kelas?
+
+    @Query("SELECT COALESCE(MAX(id), 0) FROM kelas")
+    suspend fun maxKelasId(): Int
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertKelas(items: List<Kelas>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertKelas(item: Kelas)
+
+    @Update
+    suspend fun updateKelas(item: Kelas)
+
+    @Query("DELETE FROM kelas WHERE id = :id")
+    suspend fun deleteKelas(id: Int)
+
+    @Query("DELETE FROM kelas")
+    suspend fun clearKelas()
+
+    @Query("SELECT COUNT(*) FROM kelas WHERE LOWER(TRIM(nama)) = LOWER(TRIM(:nama)) AND id <> :exceptId")
+    suspend fun countKelasByNama(nama: String, exceptId: Int): Int
+
+    @Query("SELECT COUNT(*) FROM murid WHERE LOWER(TRIM(kelas)) = LOWER(TRIM(:nama))")
+    suspend fun countMuridByKelasAny(nama: String): Int
+
+    @Query("UPDATE murid SET kelas = :namaBaru WHERE LOWER(TRIM(kelas)) = LOWER(TRIM(:namaLama))")
+    suspend fun renameKelasInMurid(namaLama: String, namaBaru: String)
+
+    @Query("SELECT DISTINCT TRIM(kelas) FROM murid WHERE kelas IS NOT NULL AND TRIM(kelas) <> ''")
+    suspend fun getDistinctKelasFromMurid(): List<String>
 
     // ---------- Murid ----------
     @Query("SELECT * FROM murid WHERE deletedAt IS NULL ORDER BY nama COLLATE NOCASE")

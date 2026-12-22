@@ -42,6 +42,7 @@ fun MuridListScreen(vm: AppViewModel, nav: NavHostController) {
     val murid by vm.murid.collectAsStateWithLifecycle()
     val jadwal by vm.jadwal.collectAsStateWithLifecycle()
     val jenjang by vm.jenjang.collectAsStateWithLifecycle()
+    val kelas by vm.kelas.collectAsStateWithLifecycle()
     val fromDash by vm.fromDashboard.collectAsStateWithLifecycle()
     val search by vm.muridSearch.collectAsState()
     val fStatus by vm.muridFilterStatus.collectAsState()
@@ -55,7 +56,7 @@ fun MuridListScreen(vm: AppViewModel, nav: NavHostController) {
         (q.isEmpty() || m.nama.lowercase().contains(q) || m.telepon.lowercase().contains(q)) &&
             (fStatus == "Semua" || m.status == fStatus) &&
             (fJenjang == "Semua" || m.jenjangId?.toString() == fJenjang) &&
-            (fKelas.isBlank() || m.kelas.lowercase().contains(fKelas.trim().lowercase())) &&
+            (fKelas == "Semua" || m.kelas.trim().equals(fKelas.trim(), ignoreCase = true)) &&
             when (fJadwal) {
                 "Sudah punya" -> jadwal.any { it.muridId == m.id }
                 "Belum punya" -> jadwal.none { it.muridId == m.id }
@@ -87,9 +88,10 @@ fun MuridListScreen(vm: AppViewModel, nav: NavHostController) {
         Text("Kepemilikan jadwal", style = MaterialTheme.typography.labelMedium)
         ChipRow(listOf("Semua" to "Semua", "Sudah punya" to "Sudah punya", "Belum punya" to "Belum punya"), fJadwal, { vm.muridFilterJadwal.value = it })
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            val jOptions = listOf("Semua" to "Jenjang: Semua") + jenjang.map { it.id.toString() to "Jenjang: ${it.nama}" }
+            val jOptions = listOf("Semua" to "Semua") + jenjang.map { it.id.toString() to it.nama }
             DropdownField("Jenjang", jOptions, fJenjang, { vm.muridFilterJenjang.value = it }, modifier = Modifier.weight(1f))
-            AppTextField("Kelas", fKelas, { vm.muridFilterKelas.value = it }, modifier = Modifier.weight(1f))
+            val kOptions = listOf("Semua" to "Semua") + kelas.map { it.nama to it.nama }
+            DropdownField("Kelas", kOptions, fKelas, { vm.muridFilterKelas.value = it }, modifier = Modifier.weight(1f))
         }
         if (fromDash == "murid") {
             Text("Filter aktif: Status $fStatus · Jadwal $fJadwal", style = MaterialTheme.typography.bodySmall)
@@ -116,6 +118,7 @@ fun MuridListScreen(vm: AppViewModel, nav: NavHostController) {
 fun MuridFormScreen(vm: AppViewModel, nav: NavHostController, id: String?) {
     val murid by vm.murid.collectAsStateWithLifecycle()
     val jenjang by vm.jenjang.collectAsStateWithLifecycle()
+    val kelasList by vm.kelas.collectAsStateWithLifecycle()
     val existing = murid.find { it.id == id }
     var nama by remember(id) { mutableStateOf(existing?.nama ?: "") }
     var jenjangId by remember(id) { mutableStateOf(existing?.jenjangId?.toString() ?: "") }
@@ -129,7 +132,8 @@ fun MuridFormScreen(vm: AppViewModel, nav: NavHostController, id: String?) {
         AppTextField("Nama", nama, { nama = it }, required = true)
         val jOptions = listOf("" to "Pilih jenjang") + jenjang.map { it.id.toString() to it.nama }
         DropdownField("Jenjang", jOptions, jenjangId, { jenjangId = it })
-        AppTextField("Kelas", kelas, { kelas = it })
+        val kOptions = listOf("" to "Pilih kelas") + kelasList.map { it.nama to it.nama }
+        DropdownField("Kelas", kOptions, kelas, { kelas = it })
         AppTextField("Alamat / lokasi belajar", alamat, { alamat = it }, singleLine = false)
         AppTextField("Telepon/WhatsApp", telepon, { telepon = it })
         AppTextField("Catatan", catatan, { catatan = it }, singleLine = false)

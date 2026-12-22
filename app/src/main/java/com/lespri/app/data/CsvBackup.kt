@@ -33,6 +33,8 @@ class CsvBackup(db: AppDatabase) {
     companion object {
         const val FILE_MURID = "murid.csv"
         const val FILE_TUTOR = "tutor.csv"
+        const val FILE_JENJANG = "jenjang.csv"
+        const val FILE_KELAS = "kelas.csv"
         const val FILE_KOMPETENSI = "kompetensi_tutor.csv"
         const val FILE_KETERSEDIAAN = "ketersediaan_tutor.csv"
         const val FILE_MAPEL = "mata_pelajaran.csv"
@@ -48,7 +50,7 @@ class CsvBackup(db: AppDatabase) {
         const val FILE_METADATA = "metadata.csv"
 
         val TABLES = listOf(
-            FILE_MURID, FILE_TUTOR, FILE_KOMPETENSI, FILE_KETERSEDIAAN, FILE_MAPEL, FILE_JADWAL,
+            FILE_MURID, FILE_TUTOR, FILE_JENJANG, FILE_KELAS, FILE_KOMPETENSI, FILE_KETERSEDIAAN, FILE_MAPEL, FILE_JADWAL,
             FILE_PRESENSI, FILE_TAGIHAN, FILE_DETAIL_TAGIHAN, FILE_PEMBAYARAN_TAGIHAN,
             FILE_PEMBAYARAN_HONOR, FILE_DETAIL_HONOR, FILE_KOREKSI_HONOR, FILE_PENGATURAN
         )
@@ -65,6 +67,14 @@ class CsvBackup(db: AppDatabase) {
             csvBytes[FILE_TUTOR] = buildCsv(
                 listOf("id", "nama", "telepon", "catatan", "domisili", "rekening", "status", "created_at", "deleted_at"),
                 dao.getAllTutorAny().map { listOf(it.id, it.nama, it.telepon, it.catatan, it.domisili, it.rekening, it.status, it.createdAt, it.deletedAt ?: "") }
+            )
+            csvBytes[FILE_JENJANG] = buildCsv(
+                listOf("id", "nama"),
+                dao.getJenjang().map { listOf(it.id.toString(), it.nama) }
+            )
+            csvBytes[FILE_KELAS] = buildCsv(
+                listOf("id", "nama"),
+                dao.getKelas().map { listOf(it.id.toString(), it.nama) }
             )
             csvBytes[FILE_KOMPETENSI] = buildCsv(
                 listOf("id", "tutor_id", "mapel_id", "jenjang_id", "deleted_at"),
@@ -241,7 +251,7 @@ class CsvBackup(db: AppDatabase) {
                 val actual = CsvUtil.sha256(joined.toByteArray(Charsets.UTF_8))
                 if (actual != expectedChecksum) issues.add("Checksum tidak cocok. File mungkin berubah atau rusak.")
             }
-            val missing = TABLES.filter { it !in files }
+            val missing = TABLES.filter { it != FILE_JENJANG && it != FILE_KELAS && it !in files }
             if (missing.isNotEmpty()) issues.add("File tidak lengkap: ${missing.joinToString(", ")}")
             val counts = LinkedHashMap<String, Int>()
             for (table in TABLES) {
@@ -273,13 +283,15 @@ class CsvBackup(db: AppDatabase) {
                 }
             }
             for (table in TABLES) {
-                if (table !in files) errors.add("File $table tidak ditemukan.")
+                if (table != FILE_JENJANG && table != FILE_KELAS && table !in files) errors.add("File $table tidak ditemukan.")
             }
             if (errors.isNotEmpty()) return ImportReport(false, "Struktur backup tidak lengkap.", errors)
 
             // Parse every table
             val muridRows = parseRows(files[FILE_MURID]!!, listOf("id", "nama", "jenjang_id", "kelas", "alamat", "telepon", "catatan", "status", "created_at", "deleted_at"))
             val tutorRows = parseRows(files[FILE_TUTOR]!!, listOf("id", "nama", "telepon", "catatan", "domisili", "rekening", "status", "created_at", "deleted_at"))
+            val jenjangRows = if (FILE_JENJANG in files) parseRows(files[FILE_JENJANG]!!, listOf("id", "nama")) else emptyList<Map<String, String>>() to emptyList<String>()
+            val kelasRows = if (FILE_KELAS in files) parseRows(files[FILE_KELAS]!!, listOf("id", "nama")) else emptyList<Map<String, String>>() to emptyList<String>()
             val kompRows = parseRows(files[FILE_KOMPETENSI]!!, listOf("id", "tutor_id", "mapel_id", "jenjang_id", "deleted_at"))
             val ketRows = parseRows(files[FILE_KETERSEDIAAN]!!, listOf("id", "tutor_id", "hari", "jam_mulai", "jam_selesai", "deleted_at"))
             val mapelRows = parseRows(files[FILE_MAPEL]!!, listOf("id", "nama"))
@@ -293,7 +305,7 @@ class CsvBackup(db: AppDatabase) {
             val koreksiRows = parseRows(files[FILE_KOREKSI_HONOR]!!, listOf("id", "pembayaran_honor_id", "tanggal", "nominal", "catatan", "created_at"))
             val settingRows = parseRows(files[FILE_PENGATURAN]!!, listOf("key", "value"))
             val parseErrors = listOf(
-                muridRows, tutorRows, kompRows, ketRows, mapelRows, jadwalRows, presensiRows, tagihanRows,
+                muridRows, tutorRows, jenjangRows, kelasRows, kompRows, ketRows, mapelRows, jadwalRows, presensiRows, tagihanRows,
                 detailTagihanRows, bayarRows, honorRows, detailHonorRows, koreksiRows, settingRows
             ).flatMap { it.second }
             errors.addAll(parseErrors)
@@ -327,6 +339,62 @@ class CsvBackup(db: AppDatabase) {
                 if (created == null) errors.add("Tutor $id: created_at tidak valid")
                 tutorList.add(Tutor(id, nama, cleanCell(r["telepon"].orEmpty()), cleanCell(r["catatan"].orEmpty()), cleanCell(r["domisili"].orEmpty()), cleanCell(r["rekening"].orEmpty()), status, created ?: "", deleted))
             }
+            val jenjangList = mutableListOf<Jenjang>()
+            val jenjangIds = mutableSetOf<Int>()
+            if (FILE_JENJANG in files) {
+                for (r in jenjangRows.first) {
+                    val idStr = r["id"].orEmpty()
+                    val nama = cleanCell(r["nama"].orEmpty()).trim()
+                    val id = idStr.toIntOrNull()
+                    if (id == null) { errors.add("Jenjang: id wajib berupa angka ($idStr)."); continue }
+                    if (nama.isEmpty()) { errors.add("Jenjang $id: nama wajib diisi."); continue }
+                    if (!jenjangIds.add(id)) { errors.add("Jenjang: ID duplikat $id"); continue }
+                    jenjangList.add(Jenjang(id, nama))
+                }
+            } else {
+                // Backup lama tanpa jenjang.csv: gunakan jenjang yang sudah ada di DB
+                dao.getJenjang().forEach { jenjangIds.add(it.id) }
+            }
+            // Validasi referensi jenjang pada murid
+            for (m in muridList) {
+                val jid = m.jenjangId
+                if (jid != null && jid !in jenjangIds) {
+                    errors.add("Murid ${m.id}: jenjang_id $jid tidak dikenal.")
+                }
+            }
+            // Master kelas: dari kelas.csv, atau default 1–12 + nilai lama murid untuk backup lama.
+            val kelasList = mutableListOf<Kelas>()
+            val existingKelas = dao.getKelas()
+            if (FILE_KELAS in files) {
+                val kelasIds = mutableSetOf<Int>()
+                val kelasNames = mutableSetOf<String>()
+                for (r in kelasRows.first) {
+                    val idStr = r["id"].orEmpty()
+                    val nama = cleanCell(r["nama"].orEmpty()).trim()
+                    val id = idStr.toIntOrNull()
+                    if (id == null) { errors.add("Kelas: id wajib berupa angka ($idStr)."); continue }
+                    if (nama.isEmpty()) { errors.add("Kelas $id: nama wajib diisi."); continue }
+                    if (!kelasIds.add(id)) { errors.add("Kelas: ID duplikat $id"); continue }
+                    if (!kelasNames.add(nama.lowercase())) { errors.add("Kelas: nama duplikat $nama"); continue }
+                    kelasList.add(Kelas(id, nama))
+                }
+                for (m in muridList) {
+                    val k = m.kelas.trim()
+                    if (k.isNotEmpty() && k.lowercase() !in kelasNames)
+                        errors.add("Murid ${m.id}: kelas $k tidak ada di kelas.csv.")
+                }
+            } else {
+                val derived = (LespriRepository.DEFAULT_KELAS + muridList.map { it.kelas })
+                    .map { it.trim() }.filter { it.isNotEmpty() }
+                    .distinctBy { it.lowercase() }
+                val known = if (restore) emptySet() else existingKelas.map { it.nama.trim().lowercase() }.toSet()
+                var nextId = if (restore) 1 else (existingKelas.maxOfOrNull { it.id } ?: 0).coerceAtLeast(12) + 1
+                for (nama in derived) {
+                    if (nama.lowercase() in known) continue
+                    kelasList.add(Kelas(nextId++, nama))
+                }
+            }
+            // Validasi referensi jenjang pada kompetensi (akan dicek lagi saat loop komp)
             val mapelList = mutableListOf<MataPelajaran>()
             val mapelIds = mutableSetOf<String>()
             for (r in mapelRows.first) {
@@ -345,7 +413,6 @@ class CsvBackup(db: AppDatabase) {
             val existingJadwalIds = if (restore) emptySet() else dao.getJadwal().map { it.id }.toSet()
 
             val kompList = mutableListOf<KompetensiTutor>()
-            val jenjangIds = setOf(1, 2, 3)
             for (r in kompRows.first) {
                 val id = r["id"].orEmpty()
                 val tutorId = r["tutor_id"].orEmpty(); val mapelId = r["mapel_id"].orEmpty()
@@ -530,10 +597,13 @@ class CsvBackup(db: AppDatabase) {
                     dao.deleteAllMapel()
                     dao.deleteAllMurid()
                     dao.deleteAllTutor()
+                    dao.clearKelas()
                     dao.clearSettings()
                 }
                 if (muridList.isNotEmpty()) dao.upsertMurid(muridList)
                 if (tutorList.isNotEmpty()) dao.upsertTutor(tutorList)
+                if (jenjangList.isNotEmpty()) dao.insertJenjang(jenjangList)
+                if (kelasList.isNotEmpty()) dao.insertKelas(kelasList)
                 if (mapelList.isNotEmpty()) dao.upsertMapel(mapelList)
                 if (kompList.isNotEmpty()) dao.upsertKompetensi(kompList)
                 if (ketList.isNotEmpty()) dao.upsertKetersediaan(ketList)
@@ -549,7 +619,7 @@ class CsvBackup(db: AppDatabase) {
             }
 
             val counts = mapOf(
-                "murid" to muridList.size, "tutor" to tutorList.size, "mapel" to mapelList.size,
+                "murid" to muridList.size, "tutor" to tutorList.size, "jenjang" to jenjangList.size, "kelas" to kelasList.size, "mapel" to mapelList.size,
                 "jadwal" to jadwalList.size, "presensi" to presensiList.size, "tagihan" to tagihanList.size,
                 "pembayaran" to bayarList.size, "honor" to honorList.size
             )
