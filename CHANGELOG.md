@@ -91,4 +91,4 @@ Rilis implementasi MVP sesuai `EXECUTION_PLAN.md`, `README.md`, dan `TEST_CASES.
 - EP-62: uji manual perangkat (WorkManager reboot/Doze, `wa.me` terpasang/tidak, SAF/storage penuh, migrasi nyata gagal-restore, perangkat low-end 2 GB RAM).
 - EP-63: regression penuh P0/P1/E2E dan sign-off QA/PO.
 - EP-64: build release bertanda tangan dan instal di perangkat low-end.
-- Klien Bantuan memakai endpoint publik kilo.ai → duck.ai tanpa API key; ketahanan endpoint produksi belum diuji dengan kunci sungguhan.
+- Klien Bantuan memakai endpoint gateway Kilo gratis anonim `https://ai-gateway.kilo.ai/api/v1/chat/completions` dengan model `kilo-auto/free`; tidak ada fallback duck.ai. Offline atau kegagalan menampilkan Pusat Bantuan lokal di layar Bantuan.

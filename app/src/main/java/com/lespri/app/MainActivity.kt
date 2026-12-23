@@ -165,7 +165,6 @@ fun AppRoot(vm: AppViewModel) {
                             "Pesan WhatsApp" to "wa",
                             "Export-Import Data" to "csv",
                             "Bantuan" to "help",
-                            "FAQ" to "faq",
                             "Pengaturan" to "settings"
                         )
                         for ((label, route) in items) {

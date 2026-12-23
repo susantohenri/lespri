@@ -6,9 +6,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
-import java.io.BufferedReader
 import java.io.File
-import java.io.InputStreamReader
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.ArrayDeque
@@ -86,7 +84,7 @@ class KiloAiProvider(private val endpoint: String = KiloAiProvider.DEFAULT_ENDPO
     override suspend fun ask(systemPrompt: String, faqDocument: String, question: String): String? = withContext(Dispatchers.IO) {
         try {
             val body = JSONObject().apply {
-                put("model", "kilo-chat")
+                put("model", "kilo-auto/free")
                 put("stream", false)
                 put("messages", JSONArray().apply {
                     put(JSONObject().put("role", "system").put("content", systemPrompt))
@@ -125,77 +123,12 @@ class KiloAiProvider(private val endpoint: String = KiloAiProvider.DEFAULT_ENDPO
     }
 
     companion object {
-        const val DEFAULT_ENDPOINT = "https://api.kilo.ai/api/chat/completions"
-    }
-}
-
-class DuckAiProvider : HelpAiProvider {
-    override val name = "duck.ai"
-
-    override suspend fun ask(systemPrompt: String, faqDocument: String, question: String): String? = withContext(Dispatchers.IO) {
-        try {
-            // 1. Ambil token vqd
-            val statusConn = (URL("https://duckduckgo.com/duckchat/v1/status").openConnection() as HttpURLConnection).apply {
-                connectTimeout = FaqLogic.CHAT_TIMEOUT_SECONDS * 1000
-                readTimeout = FaqLogic.CHAT_TIMEOUT_SECONDS * 1000
-                requestMethod = "GET"
-                setRequestProperty("x-vqd-accept", "1")
-                setRequestProperty("User-Agent", "Mozilla/5.0")
-            }
-            val vqd: String
-            try {
-                if (statusConn.responseCode !in 200..299) return@withContext null
-                vqd = statusConn.getHeaderField("x-vqd-4") ?: return@withContext null
-            } finally {
-                statusConn.disconnect()
-            }
-            // 2. Kirim pertanyaan
-            val body = JSONObject().apply {
-                put("model", "gpt-4o-mini")
-                put("messages", JSONArray().apply {
-                    put(JSONObject().put("role", "user").put("content", systemPrompt + "\n\n" + FaqLogic.userContextMessage(faqDocument) + "\n\nPertanyaan: " + question.take(FaqLogic.CHAT_MAX_QUESTION_CHARS)))
-                })
-            }.toString()
-            val chatConn = (URL("https://duckduckgo.com/duckchat/v1/chat").openConnection() as HttpURLConnection).apply {
-                connectTimeout = FaqLogic.CHAT_TIMEOUT_SECONDS * 1000
-                readTimeout = FaqLogic.CHAT_TIMEOUT_SECONDS * 1000
-                requestMethod = "POST"
-                doOutput = true
-                setRequestProperty("Content-Type", "application/json")
-                setRequestProperty("x-vqd-4", vqd)
-                setRequestProperty("User-Agent", "Mozilla/5.0")
-            }
-            try {
-                chatConn.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
-                if (chatConn.responseCode !in 200..299) return@withContext null
-                val sb = StringBuilder()
-                BufferedReader(InputStreamReader(chatConn.inputStream, Charsets.UTF_8)).use { reader ->
-                    var line = reader.readLine()
-                    while (line != null) {
-                        if (line.startsWith("data:")) {
-                            val payload = line.removePrefix("data:").trim()
-                            if (payload != "[DONE]") {
-                                try {
-                                    val obj = JSONObject(payload)
-                                    if (obj.has("message")) sb.append(obj.optString("message"))
-                                } catch (e: Exception) { /* abaikan baris rusak */ }
-                            }
-                        }
-                        line = reader.readLine()
-                    }
-                }
-                sb.toString().takeIf { it.isNotBlank() }
-            } finally {
-                chatConn.disconnect()
-            }
-        } catch (e: Exception) {
-            null
-        }
+        const val DEFAULT_ENDPOINT = "https://ai-gateway.kilo.ai/api/v1/chat/completions"
     }
 }
 
 class HelpService(private val faqRepository: FaqRepository) {
-    private val providers: List<HelpAiProvider> = listOf(KiloAiProvider(), DuckAiProvider())
+    private val providers: List<HelpAiProvider> = listOf(KiloAiProvider())
     private val requestTimes = ArrayDeque<Long>()
     private var active: Boolean = false
 
@@ -208,8 +141,8 @@ class HelpService(private val faqRepository: FaqRepository) {
     }
 
     /**
-     * Mengirim pertanyaan ke penyedia bantuan (kilo.ai lalu duck.ai).
-     * Mengembalikan jawaban tervalidasi, atau null bila semua penyedia gagal.
+     * Mengirim pertanyaan ke kilo.ai.
+     * Mengembalikan jawaban tervalidasi, atau null bila penyedia gagal.
      */
     suspend fun ask(question: String): String? {
         val q = question.trim().take(FaqLogic.CHAT_MAX_QUESTION_CHARS)

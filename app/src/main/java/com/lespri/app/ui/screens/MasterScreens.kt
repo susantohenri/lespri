@@ -6,6 +6,7 @@ import android.net.NetworkCapabilities
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,6 +16,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -27,6 +30,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -43,6 +47,7 @@ import com.lespri.app.domain.WaTemplates
 import com.lespri.app.ui.AppTextField
 import com.lespri.app.ui.AppViewModel
 import com.lespri.app.ui.EmptyNotice
+import com.lespri.app.ui.parseMarkdownToAnnotatedString
 import com.lespri.app.ui.LabelValue
 import com.lespri.app.ui.RowItem
 import com.lespri.app.ui.ScreenColumn
@@ -419,36 +424,102 @@ fun FaqScreen(vm: AppViewModel) {
         value = withContext(Dispatchers.IO) { vm.faqRepository.loadFaq() }
     }
     var search by remember { mutableStateOf("") }
-    var selectedSection by remember { mutableStateOf<Int?>(null) }
+    var expandedIndex by remember { mutableStateOf<Int?>(null) }
     val sections = remember(faqText) { FaqLogic.parseSections(faqText) }
 
     ScreenColumn {
-        Text("Pusat Bantuan lespri", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        Text("Dibaca langsung dari perangkat. Tanpa internet. Tidak mengirim atau mengubah data.", style = MaterialTheme.typography.bodySmall)
-        AppTextField("Cari di FAQ", search, { search = it; selectedSection = null })
+        AppTextField("Cari di FAQ", search, { search = it; expandedIndex = null })
+
         val hits = remember(search, faqText) { if (search.isBlank()) emptyList() else FaqLogic.search(search, faqText, 5) }
+
         if (search.isNotBlank()) {
-            if (hits.isEmpty()) EmptyNotice("Tidak ada hasil di Pusat Bantuan.")
-            for (hit in hits) {
-                RowItem(
-                    title = hit.title, subtitle = hit.snippet,
-                    trailing = { Button(onClick = { selectedSection = hit.sectionIndex; search = "" }) { Text("Buka") } }
-                )
-            }
-            Spacer(Modifier.height(8.dp))
-        }
-        val current = selectedSection
-        if (current != null) {
-            val section = sections.getOrNull(current)
-            if (section != null) {
-                SectionCard(section.title) {
-                    Text(section.content.removePrefix("### "), style = MaterialTheme.typography.bodyMedium)
+            if (hits.isEmpty()) {
+                EmptyNotice("Tidak ada hasil di Pusat Bantuan.")
+            } else {
+                for (hit in hits) {
+                    val isExpanded = expandedIndex == hit.sectionIndex
+                    val section = sections.getOrNull(hit.sectionIndex)
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 3.dp)
+                            .clickable {
+                                expandedIndex = if (isExpanded) null else hit.sectionIndex
+                            },
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                    ) {
+                        Column(Modifier.padding(12.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    hit.title,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Text(
+                                    if (isExpanded) "▲" else "▼",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                            if (!isExpanded && hit.snippet.isNotBlank()) {
+                                Spacer(Modifier.height(2.dp))
+                                Text(hit.snippet, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            if (isExpanded && section != null) {
+                                Spacer(Modifier.height(8.dp))
+                                Text(
+                                    parseMarkdownToAnnotatedString(section.content),
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                            }
+                        }
+                    }
                 }
-                OutlinedButton(onClick = { selectedSection = null }) { Text("Kembali ke daftar bagian") }
             }
-        } else if (search.isBlank()) {
+        } else {
             for ((idx, s) in sections.withIndex()) {
-                RowItem(title = s.title, subtitle = "Ketuk untuk membaca", onClick = { selectedSection = idx })
+                val isExpanded = expandedIndex == idx
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 3.dp)
+                        .clickable {
+                            expandedIndex = if (isExpanded) null else idx
+                        },
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                ) {
+                    Column(Modifier.padding(12.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                s.title,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Text(
+                                if (isExpanded) "▲" else "▼",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        if (isExpanded) {
+                            Spacer(Modifier.height(8.dp))
+                            Text(
+                                parseMarkdownToAnnotatedString(s.content),
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        }
+                    }
+                }
             }
         }
         Spacer(Modifier.height(16.dp))
@@ -459,7 +530,6 @@ fun FaqScreen(vm: AppViewModel) {
 @Composable
 fun HelpScreen(vm: AppViewModel, nav: NavHostController) {
     val context = LocalContext.current
-    val accepted by vm.disclosureAccepted.collectAsStateWithLifecycle()
     val faqText by androidx.compose.runtime.produceState(initialValue = "") {
         value = withContext(Dispatchers.IO) { vm.faqRepository.loadFaq() }
     }
@@ -470,7 +540,6 @@ fun HelpScreen(vm: AppViewModel, nav: NavHostController) {
     var localHits by remember { mutableStateOf<List<FaqLogic.FaqHit>>(emptyList()) }
     var localQuery by remember { mutableStateOf("") }
     var askPersonalConfirm by remember { mutableStateOf<String?>(null) }
-    var showAbout by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     var job by remember { mutableStateOf<Job?>(null) }
     val online = remember { isOnline(context) }
@@ -497,24 +566,19 @@ fun HelpScreen(vm: AppViewModel, nav: NavHostController) {
     }
 
     ScreenColumn {
-        Text("Bantuan", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        Text("Bantuan penggunaan lespri", style = MaterialTheme.typography.bodyMedium)
-        if (!accepted) {
-            SectionCard("Tentang Bantuan") {
-                Text("Bantuan opsional, butuh internet. Pertanyaan Anda dikirim ke layanan bantuan otomatis. Jangan mengetik data pribadi.")
-                Spacer(Modifier.height(4.dp))
-                Text("Sumber jawaban adalah Pusat Bantuan lespri. Fitur ini hanya menjelaskan cara memakai aplikasi dan tidak dapat mengubah data.", style = MaterialTheme.typography.bodySmall)
-                Spacer(Modifier.height(8.dp))
-                Button(onClick = { vm.acceptDisclosure() }) { Text("Mengerti") }
-            }
-            return@ScreenColumn
-        }
-        Text("Bantuan opsional, butuh internet. Pertanyaan Anda dikirim ke layanan bantuan otomatis. Jangan mengetik data pribadi.", style = MaterialTheme.typography.bodySmall)
         if (!online) {
             Text("Anda sedang offline. Bantuan membutuhkan internet; gunakan pencarian Pusat Bantuan lokal.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            TextButton(onClick = { showAbout = true }) { Text("Tentang Bantuan") }
+            SectionCard("Pusat Bantuan Lokal") {
+                Text("Layanan bantuan tidak tersedia saat ini. Berikut adalah Pusat Bantuan lespri:")
+                Spacer(Modifier.height(6.dp))
+                val localSections = FaqLogic.parseSections(faqText)
+                for (section in localSections.take(5)) {
+                    Text(section.title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                    Text(parseMarkdownToAnnotatedString(section.content.take(220).trim()), style = MaterialTheme.typography.bodySmall)
+                    Spacer(Modifier.height(4.dp))
+                }
+                OutlinedButton(onClick = { nav.navigate("faq") }) { Text("Buka FAQ lengkap") }
+            }
         }
         AppTextField("Tulis pertanyaan tentang cara memakai aplikasi…", question, { if (it.length <= FaqLogic.CHAT_MAX_QUESTION_CHARS) question = it }, singleLine = false, supportingText = "${question.length}/${FaqLogic.CHAT_MAX_QUESTION_CHARS}")
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -527,9 +591,12 @@ fun HelpScreen(vm: AppViewModel, nav: NavHostController) {
                     }
                 ) { Text("Kirim") }
             }
-            if (!online || loading || question.isBlank()) {
-                OutlinedButton(enabled = question.isNotBlank(), onClick = { doLocalSearch(question) }) { Text("Cari di FAQ lokal") }
-            }
+            OutlinedButton(
+                onClick = {
+                    if (question.isNotBlank()) doLocalSearch(question)
+                    else nav.navigate("faq")
+                }
+            ) { Text("Lihat FAQ") }
             if (loading) {
                 OutlinedButton(onClick = { job?.cancel(); loading = false; answer = null }) { Text("Batalkan") }
             }
@@ -540,15 +607,11 @@ fun HelpScreen(vm: AppViewModel, nav: NavHostController) {
             Text("Mencari jawaban…")
             androidx.compose.material3.LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
         }
-        Text("Pertanyaan populer:", style = MaterialTheme.typography.labelMedium)
-        for (q in FaqLogic.POPULAR_QUESTIONS) {
-            TextButton(onClick = { if (q.length <= FaqLogic.CHAT_MAX_QUESTION_CHARS) question = q }) { Text(q) }
-        }
 
         answer?.let { a ->
             Spacer(Modifier.height(8.dp))
             SectionCard("Jawaban") {
-                Text(a, style = MaterialTheme.typography.bodyMedium)
+                Text(parseMarkdownToAnnotatedString(a), style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(4.dp))
                 Text(FaqLogic.SOURCE_FOOTER, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(4.dp))
@@ -565,7 +628,12 @@ fun HelpScreen(vm: AppViewModel, nav: NavHostController) {
                 Spacer(Modifier.height(6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Button(onClick = { if (question.isNotBlank()) doAsk(question) }) { Text("Coba lagi") }
-                    OutlinedButton(onClick = { doLocalSearch(question) }) { Text("Cari di FAQ lokal") }
+                    OutlinedButton(
+                        onClick = {
+                            if (question.isNotBlank()) doLocalSearch(question)
+                            else nav.navigate("faq")
+                        }
+                    ) { Text("Lihat FAQ") }
                     OutlinedButton(onClick = { nav.navigate("faq") }) { Text("Buka FAQ lengkap") }
                 }
             }
@@ -594,14 +662,6 @@ fun HelpScreen(vm: AppViewModel, nav: NavHostController) {
                 Button(onClick = { askPersonalConfirm = null; doAsk(q) }) { Text("Kirim") }
             },
             dismissButton = { TextButton(onClick = { askPersonalConfirm = null }) { Text("Batal") } }
-        )
-    }
-    if (showAbout) {
-        AlertDialog(
-            onDismissRequest = { showAbout = false },
-            title = { Text("Tentang Bantuan") },
-            text = { Text("Bantuan opsional, butuh internet. Pertanyaan Anda dikirim ke layanan bantuan otomatis. Jangan mengetik data pribadi.\n\nSumber jawaban: Pusat Bantuan lespri. Bantuan hanya menjelaskan cara memakai aplikasi, tidak dapat membaca atau mengubah data.\n\nHanya teks pertanyaan dan dokumen FAQ publik yang dikirim. Riwayat pertanyaan tidak disimpan.") },
-            confirmButton = { Button(onClick = { showAbout = false }) { Text("Tutup") } }
         )
     }
 }

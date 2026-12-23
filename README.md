@@ -2,7 +2,7 @@
 
 **Lespri** adalah aplikasi Android **offline-first** untuk mengelola operasional **agen les privat / bimbel rumahan** dengan model bisnis *Managed Tutoring Agency*. Aplikasi membantu pengelola mempertemukan murid dengan tutor freelance, mengatur jadwal, mencatat presensi pertemuan, menagih orang tua, membayar honor tutor, serta memantau margin per pertemuan.
 
-Seluruh data inti tersimpan **lokal di perangkat** dan aplikasi dapat berjalan tanpa internet. Data dapat dicadangkan dan dipindahkan melalui **export-import CSV**. Pertanyaan tentang cara memakai aplikasi dapat ditanyakan lewat **Bantuan** (menu overflow **⋮ → Bantuan**), fitur opsional yang menjawab dari [FAQ.md](FAQ.md); dokumen yang sama juga dapat dibaca langsung lewat **⋮ → FAQ** tanpa internet. Aplikasi hanya digunakan oleh **Pengelola Les/Admin**; murid/orang tua dan tutor tidak memiliki akun di aplikasi ini.
+Seluruh data inti tersimpan **lokal di perangkat** dan aplikasi dapat berjalan tanpa internet. Data dapat dicadangkan dan dipindahkan melalui **export-import CSV**. Pertanyaan tentang cara memakai aplikasi dapat ditanyakan lewat satu menu **Bantuan** (menu overflow **⋮ → Bantuan**); jawaban otomatis memakai [FAQ.md](FAQ.md), sedangkan Pusat Bantuan lokal dapat dibaca dari layar Bantuan saat offline. Aplikasi hanya digunakan oleh **Pengelola Les/Admin**; murid/orang tua dan tutor tidak memiliki akun di aplikasi ini.
 
 Aplikasi dibuka langsung tanpa login atau akun admin. Pengelola yang memegang perangkat dapat menggunakan seluruh fitur.
 
@@ -84,7 +84,7 @@ Lembaga berperan sebagai **operator layanan pendidikan**, bukan pemilik gedung a
 - **Penetapan tarif** — tarif dan honor ditetapkan langsung saat membuat jadwal, tidak melalui mekanisme default atau snapshot terpisah.
 - **CSV sebagai cadangan** — export-import CSV adalah mekanisme backup dan restore.
 - **Local privacy** — data sensitif tidak dikirim otomatis ke luar perangkat. Pada **Bantuan**, hanya teks pertanyaan dan dokumen FAQ publik yang dikirim setelah pengguna menekan **Kirim** (data murid/tutor/keuangan tidak pernah dikirim); pada pesan WhatsApp (pengingat, tagihan, konfirmasi pembayaran, konfirmasi honor), pesan hanya dibuka melalui tautan `wa.me` saat pengelola menekannya. Fitur inti tetap berjalan tanpa internet.
-- **FAQ offline** — Pusat Bantuan (FAQ) tersedia lewat **⋮ → FAQ** dan dapat dibaca tanpa internet; fitur Bantuan opsional memakai dokumen yang sama.
+- **FAQ offline** — Pusat Bantuan (FAQ) tersedia di dalam layar **Bantuan** dan dapat dibaca tanpa internet; tidak ada item FAQ terpisah di menu overflow.
 - **Mobile-first** — antarmuka dioptimalkan untuk penggunaan cepat di ponsel Android. Tablet dan orientasi landscape tidak termasuk cakupan MVP.
 - **Satu perangkat** — aplikasi dipakai oleh satu pengelola pada satu ponsel. Tidak ada multi-perangkat, sinkronisasi, atau pembayaran simultan dari dua perangkat; pengaman double-tap tetap diterapkan di perangkat yang sama.
 
@@ -639,11 +639,11 @@ Saat dibuka dari Dashboard angka **Tagihan belum lunas**, halaman memakai filter
 - **Privacy policy** — tautan ke `https://susantohenri.github.io/privacy-policy`.
 - **Reset data** — membuka alur Reset Data (bagian 6.14).
 
-Tidak ada pengaturan lain di dalam menu Pengaturan: tidak ada pengingat backup, format tanggal, mata uang, maupun template WhatsApp. Format tanggal Indonesia dan mata uang Rupiah (IDR) adalah perilaku tetap aplikasi. Fitur **Bantuan** dan **FAQ** juga bukan isi Pengaturan; keduanya dibuka lewat menu overflow **⋮ → Bantuan** dan **⋮ → FAQ** (bagian 6.16).
+Tidak ada pengaturan lain di dalam menu Pengaturan: tidak ada pengingat backup, format tanggal, mata uang, maupun template WhatsApp. Format tanggal Indonesia dan mata uang Rupiah (IDR) adalah perilaku tetap aplikasi. Fitur **Bantuan** dan Pusat Bantuan dibuka lewat satu menu overflow **⋮ → Bantuan** (bagian 6.16).
 
 **Pesan WhatsApp (menu overflow tersendiri):**
 
-Template WhatsApp dikelola di layar **Pesan WhatsApp**, yaitu item menu overflow tersendiri (bukan submenu Pengaturan). Urutan menu overflow di pojok kanan atas: **Mata Pelajaran**, **Jenjang**, **Kelas**, **Pesan WhatsApp**, **Export-Import Data**, **Bantuan**, **FAQ**, **Pengaturan**.
+Template WhatsApp dikelola di layar **Pesan WhatsApp**, yaitu item menu overflow tersendiri (bukan submenu Pengaturan). Urutan menu overflow di pojok kanan atas: **Mata Pelajaran**, **Jenjang**, **Kelas**, **Pesan WhatsApp**, **Export-Import Data**, **Bantuan**, **Pengaturan**.
 
 Layar **Pesan WhatsApp** memuat lima template:
 
@@ -875,9 +875,9 @@ Dokumen [FAQ.md](FAQ.md) adalah **satu-satunya sumber jawaban**. URL kanonik han
 
 **Penempatan dan navigasi:**
 
-- Item menu overflow **⋮ → Bantuan** dan **⋮ → FAQ**. Urutan menu overflow: **Mata Pelajaran**, **Jenjang**, **Kelas**, **Pesan WhatsApp**, **Export-Import Data**, **Bantuan**, **FAQ**, **Pengaturan**.
-- Tidak ada ikon bantuan terpisah di bilah atas; Bantuan dan FAQ juga bukan submenu Pengaturan.
-- **Bantuan** adalah tanya jawab opsional yang menjawab dari FAQ; **FAQ** membuka dokumen Pusat Bantuan lengkap yang tersimpan di perangkat dan dapat dibaca tanpa internet. Tombol **Buka FAQ lengkap** di Bantuan membuka layar FAQ yang sama.
+- Satu item menu overflow **⋮ → Bantuan**. Urutan: **Mata Pelajaran**, **Jenjang**, **Kelas**, **Pesan WhatsApp**, **Export-Import Data**, **Bantuan**, **Pengaturan**.
+- Tidak ada ikon bantuan terpisah di bilah atas atau item FAQ terpisah. Bantuan dan Pusat Bantuan bukan submenu Pengaturan.
+- **Bantuan** adalah tanya jawab opsional yang menjawab dari FAQ. Saat offline atau layanan gagal, layar Bantuan menampilkan Pusat Bantuan lokal. Tombol **Buka FAQ lengkap** membuka dokumen yang tersimpan di perangkat.
 
 **Layar FAQ (Pusat Bantuan):**
 
@@ -897,7 +897,7 @@ Dokumen [FAQ.md](FAQ.md) adalah **satu-satunya sumber jawaban**. URL kanonik han
 
 **Mekanisme internal (AI — tidak diungkap ke pengguna):**
 
-- **Penyedia bantuan internal:** penyedia **kilo.ai**, fallback **duck.ai** bila gagal/timeout; tanpa API key dan tanpa server. Adapter provider dipisah (mis. `HelpAiProvider`) agar endpoint/header/parser mudah diperbarui tanpa mengubah UI atau logika FAQ.
+- **Penyedia bantuan internal:** **kilo.ai** melalui gateway gratis anonim. Tidak ada fallback ke penyedia AI publik lain. Adapter provider dipisah agar endpoint/header/parser mudah diperbarui.
 - Timeout 15–20 detik; maksimal 1 kali percobaan ke provider berikutnya; satu request aktif; tombol **Kirim** disabled selama proses dan **Batalkan** benar-benar menghentikan request.
 - Opsional dan membutuhkan internet; fitur inti tetap offline-first. Batas pemakaian **10 pertanyaan per 10 menit per perangkat**. Percakapan **single-turn** (riwayat tidak dikirim ulang).
 - Konstanta:
@@ -972,9 +972,8 @@ ATURAN
 | Skenario | Perilaku |
 |---|---|
 | Offline | Banner offline; tombol Kirim diganti **Cari di FAQ lokal**; tidak ada request menggantung |
-| kilo.ai timeout/429/5xx | Otomatis coba duck.ai tanpa popup error menakutkan |
-| duck.ai juga gagal | Pesan ramah + **Coba lagi** / **Cari di FAQ lokal** / **Buka FAQ lengkap** |
-| Respons bukan teks/JSON rusak | Anggap gagal; fallback provider berikutnya, lalu FAQ lokal |
+| kilo.ai timeout/429/5xx | Pesan ramah + **Coba lagi** / **Cari di FAQ lokal** / **Buka FAQ lengkap** |
+| Respons bukan teks/JSON rusak | Anggap gagal; tampilkan FAQ lokal |
 | Respons kosong/terlalu panjang | Potong/tolak; tampilkan pesan aman |
 | Prompt terlalu besar/ditolak provider | Kirim ulang versi ringkas (daftar isi + maks. 8 bagian relevan, maks. 16 KB); jika gagal, FAQ lokal |
 | Pengguna menekan Batalkan | Batalkan coroutine/HTTP call; tidak ada jawaban ditampilkan |
@@ -995,7 +994,7 @@ ATURAN
 - **Read-only**: tidak dapat membaca database dan tidak dapat membuat/mengubah/menghapus data atau mengirim WhatsApp. Jika pertanyaan membutuhkan data perangkat (“berapa piutang saya?”), Bantuan menolak sopan dan mengarahkan ke menu terkait (mis. **Keuangan → Tagihan Murid**).
 - Bukan asisten operasional, bukan pengganti dokumentasi lengkap, bukan kanal dukungan manusia/tiket, dan bukan pencatat pertanyaan untuk analitik. FAQ tetap acuan; jawaban yang bertentangan dengan FAQ dianggap salah.
 
-**Kriteria penerimaan:** Bantuan dan FAQ dibuka dari menu overflow tanpa mengubah urutan menu; FAQ dapat dibaca offline tanpa mengirim data; jawaban hanya dari FAQ kanonik dan selalu berfooter sumber (tanpa URL repository); pertanyaan di luar FAQ dijawab “belum tersedia”; read-only dan tidak meminta data pribadi; urutan kilo.ai → duck.ai tanpa API key; offline/kegagalan menghasilkan pencarian FAQ lokal; hanya teks pertanyaan + FAQ publik yang dikirim; riwayat tidak tersimpan; cache diperbarui maksimal tiap 24 jam dengan aset bawaan; semua copy berbahasa Indonesia dan tidak menyebut AI, penyedia, atau repository.
+**Kriteria penerimaan:** Bantuan dibuka dari satu menu overflow tanpa item FAQ terpisah; FAQ dapat dibaca offline tanpa mengirim data; jawaban hanya dari FAQ kanonik dan selalu berfooter sumber (tanpa URL repository); pertanyaan di luar FAQ dijawab “belum tersedia”; read-only dan tidak meminta data pribadi; kilo.ai adalah satu-satunya penyedia; offline/kegagalan menampilkan Pusat Bantuan lokal; hanya teks pertanyaan + FAQ publik yang dikirim; riwayat tidak tersimpan; cache diperbarui maksimal tiap 24 jam dengan aset bawaan; semua copy berbahasa Indonesia dan tidak menyebut AI, penyedia, atau repository.
 
 **Pemeliharaan:** **setiap perubahan pada aplikasi (fitur, menu, alur, aturan, teks tombol) wajib memperbarui [FAQ.md](FAQ.md) pada commit yang sama** — naikkan **Versi dokumen** dan **Terakhir diperbarui** di header FAQ. Jangan mengganti nama atau memindahkan `FAQ.md` tanpa memperbarui `FAQ_RAW_URL`; jaga judul bagian tetap stabil; aset bawaan diperbarui setiap rilis; selaraskan README → FAQ → test case.
 
@@ -1303,8 +1302,7 @@ Fokus: menggantikan pencatatan manual untuk operasional harian.
 - Pengiriman manual lewat WhatsApp untuk tagihan, konfirmasi pembayaran murid, dan konfirmasi pembayaran honor tutor melalui tombol di masing-masing record; semua template dapat diubah di menu **Pesan WhatsApp**.
 - Export-import CSV dengan validasi dan backup otomatis.
 - Pengaturan hanya berisi versi aplikasi, privacy policy, dan reset data.
-- **Bantuan** lewat menu overflow **⋮ → Bantuan**: menjawab pertanyaan penggunaan aplikasi dari `FAQ.md` dengan penyedia internal kilo.ai → duck.ai tanpa API key, read-only, dan menyediakan pencarian FAQ lokal saat offline; UI tidak menyebut AI maupun repository.
-- **FAQ** lewat menu overflow **⋮ → FAQ**: membaca Pusat Bantuan lengkap yang tersimpan di perangkat tanpa internet, dengan pencarian lokal; tidak mengirim data dan tidak mengubah data.
+- **Bantuan** lewat satu menu overflow **⋮ → Bantuan**: menjawab pertanyaan penggunaan aplikasi dari `FAQ.md` dengan kilo.ai, read-only, dan menampilkan Pusat Bantuan lokal saat offline atau gagal; tidak ada penyedia AI cadangan.
 
 **Definisi selesai:** pengelola dapat menyelesaikan satu siklus bulan penuh — dari pendaftaran murid sampai honor tutor dibayar — tanpa spreadsheet.
 
@@ -1338,7 +1336,7 @@ Fokus: menggantikan pencatatan manual untuk operasional harian.
 - **WorkManager** untuk pengingat WhatsApp 30 menit sebelum sesi dan saat sesi selesai, pemantauan backup >7 hari, tagihan belum lunas, dan jadwal hari ini.
 - **NotificationManager** dengan izin notifikasi Android 13+ untuk menampilkan pengingat; aksi notifikasi membuka tautan `wa.me` tutor atau menyalin pesan.
 - **Storage Access Framework (SAF)** untuk export-import CSV tanpa izin penyimpanan yang berlebihan.
-- **Klien AI bantuan** dengan penyedia internal kilo.ai → duck.ai tanpa API key untuk fitur **Bantuan**; dokumen FAQ diambil dari URL kanonik, di-cache lokal, dan disertakan dalam prompt. Tidak ada akses ke database.
+- **Klien AI bantuan** menggunakan kilo.ai untuk fitur **Bantuan**; dokumen FAQ diambil dari URL kanonik, di-cache lokal, dan disertakan dalam prompt. Tidak ada penyedia cadangan atau akses ke database.
 - **DataStore** untuk preferensi aplikasi.
 - **Tanpa pembaca Excel (Apache POI) atau klien AI import** karena Import Excel berbantuan AI tidak dikerjakan pada cakupan saat ini.
 
@@ -1406,11 +1404,11 @@ util/        format tanggal, format rupiah, validasi, id generator
 - Export CSV menghasilkan backup lengkap dan import dapat memulihkannya.
 - Record tanpa relasi di-hard delete; record berelasi di-soft-delete dan tetap ikut diekspor sehingga relasi data tetap utuh.
 - Aplikasi tetap dapat digunakan tanpa koneksi internet.
-- Menu overflow berurutan **Mata Pelajaran**, **Pesan WhatsApp**, **Export-Import Data**, **Bantuan**, **FAQ**, **Pengaturan**; Pengaturan hanya memuat versi aplikasi, privacy policy, dan reset data.
+-- Menu overflow berurutan **Mata Pelajaran**, **Jenjang**, **Kelas**, **Pesan WhatsApp**, **Export-Import Data**, **Bantuan**, **Pengaturan**; Pengaturan hanya memuat versi aplikasi, privacy policy, dan reset data.
 - Pembayaran tagihan dan pembayaran honor yang sudah tercatat tidak dapat dihapus dan koreksi salah input tercatat sebagai **pembayaran koreksi** (tagihan) atau **pembayaran koreksi honor** (honor).
 - Salah input Presensi dapat dikoreksi (jam aktual/Catatan) atau dihapus selama belum dirujuk tagihan atau pembayaran honor; setelah dirujuk, Presensi terkunci dan koreksi uang dilakukan lewat **pembayaran koreksi** (tagihan) atau **pembayaran koreksi honor**.
 - Pengelola dapat bertanya cara memakai aplikasi lewat **⋮ → Bantuan** dan mendapat jawaban yang bersumber dari Pusat Bantuan resmi, tanpa mengubah data atau mengarang fitur.
-- Pengelola dapat membuka **⋮ → FAQ** untuk membaca Pusat Bantuan lengkap tanpa internet; FAQ tidak mengirim atau mengubah data.
+- Pengelola dapat membuka **⋮ → Bantuan** lalu **Buka FAQ lengkap** untuk membaca Pusat Bantuan tanpa internet; FAQ tidak mengirim atau mengubah data.
 - Kriteria aksesibilitas dan performa di bagian 13 terpenuhi; aplikasi dioptimalkan untuk ponsel portrait (tablet/landscape tidak termasuk cakupan).
 - Build berhasil dan terpasang di perangkat low-end (2 GB RAM, Android 10) serta perangkat uji lain; tidak ada open defect S1/S2; sign-off QA dan product owner tercatat.
 - Setiap perubahan pada aplikasi memperbarui [FAQ.md](FAQ.md) pada commit yang sama sehingga jawaban Bantuan selalu sesuai versi aplikasi.
@@ -1419,7 +1417,7 @@ util/        format tanggal, format rupiah, validasi, id generator
 
 ## 15. Dokumen Terkait
 
-- [FAQ.md](FAQ.md) — Pusat Bantuan pengguna, dibaca lewat **⋮ → FAQ**, dan sumber jawaban fitur **Bantuan**.
+- [FAQ.md](FAQ.md) — Pusat Bantuan pengguna, dibaca dari layar **Bantuan**, dan sumber jawaban fitur **Bantuan**.
 - [TEST_CASES.md](TEST_CASES.md) — test case, risiko, dan wayout.
 - [EXECUTION_PLAN.md](EXECUTION_PLAN.md) — rencana eksekusi, ketergantungan task, penanda model AI `[HIGH]`, dan grup paralelisasi.
 - [NEXT_FEATURES.md](NEXT_FEATURES.md) — arsip usulan yang ditunda/tidak dikerjakan saat ini beserta keputusan yang sudah diputuskan.

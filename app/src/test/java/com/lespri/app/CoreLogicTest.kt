@@ -291,6 +291,12 @@ Buka Jadwal lalu tekan Isi Presensi setelah sesi berakhir.
         assertFalse(FaqLogic.containsPersonalData("Cara membuat tagihan?"))
     }
 
+    @Test fun faqOfflineFallbackSearch() {
+        val hits = FaqLogic.search("cara absen", sampleFaq)
+        assertTrue(hits.isNotEmpty())
+        assertEquals("8. Presensi", hits.first().title)
+    }
+
     @Test fun emptyDatabaseDetection() {
         assertTrue(com.lespri.app.domain.EmptyState.isDatabaseEmpty(0, 0, 0, 0, 0, 0))
         assertFalse(com.lespri.app.domain.EmptyState.isDatabaseEmpty(0, 0, 0, 0, 0, 1))

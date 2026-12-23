@@ -44,6 +44,31 @@ object FaqLogic {
     data class FaqSection(val title: String, val content: String)
     data class FaqHit(val title: String, val snippet: String, val sectionIndex: Int)
 
+    fun stripMarkdown(raw: String): String {
+        return raw.lines()
+            .map { line ->
+                var l = line.trim()
+                if (l.startsWith("```")) return@map ""
+                if (l.startsWith("#")) l = l.replace(Regex("^#+\\s*"), "").trim()
+                if (l.startsWith("> ")) l = l.removePrefix("> ").trim()
+                if (l.startsWith("- ") || l.startsWith("* ")) l = "• " + l.substring(2).trim()
+                if (l.startsWith("|") && (l.contains("---") || l.contains(":---"))) return@map ""
+                if (l.startsWith("|") && l.endsWith("|")) {
+                    val cols = l.split("|").map { it.trim() }.filter { it.isNotEmpty() }
+                    l = cols.joinToString("  •  ")
+                }
+                l.replace(Regex("\\[([^\\]]+)\\]\\([^\\)]+\\)"), "$1")
+                    .replace(Regex("\\*\\*([^*]+)\\*\\*"), "$1")
+                    .replace(Regex("\\*([^*]+)\\*"), "$1")
+                    .replace(Regex("__([^_]+)__"), "$1")
+                    .replace(Regex("_([^_]+)_"), "$1")
+                    .replace("`", "")
+            }
+            .filter { it.isNotBlank() }
+            .joinToString("\n")
+            .trim()
+    }
+
     fun parseSections(markdown: String): List<FaqSection> {
         val sections = mutableListOf<FaqSection>()
         val lines = markdown.lines()
@@ -55,7 +80,7 @@ object FaqLogic {
                     sections.add(FaqSection(currentTitle, current.toString().trim()))
                     current.setLength(0)
                 }
-                currentTitle = line.removePrefix("## ").trim()
+                currentTitle = stripMarkdown(line.removePrefix("## ").trim())
             } else if (currentTitle != null) {
                 current.appendLine(line)
             }
@@ -96,7 +121,7 @@ object FaqLogic {
     private fun snippetFor(content: String, tokens: List<String>): String {
         val lines = content.lines().map { it.trim() }.filter { it.isNotEmpty() }
         val line = lines.firstOrNull { l -> tokens.any { l.lowercase().contains(it) } } ?: lines.firstOrNull().orEmpty()
-        val clean = line.removePrefix("### ").removePrefix("- ").trim()
+        val clean = stripMarkdown(line)
         return if (clean.length > 140) clean.take(137) + "..." else clean
     }
 

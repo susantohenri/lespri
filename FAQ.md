@@ -6,7 +6,7 @@
 >
 > **Pemeliharaan:** setiap perubahan pada aplikasi wajib memperbarui dokumen ini pada commit yang sama (naikkan **Versi dokumen** dan **Terakhir diperbarui**).
 
-**Versi dokumen:** 2.0 · **Terakhir diperbarui:** 23 Desember 2026 · **Berlaku untuk:** aplikasi lespri MVP · **Bahasa:** Indonesia
+**Versi dokumen:** 2.1 · **Terakhir diperbarui:** 23 Desember 2026 · **Berlaku untuk:** aplikasi lespri MVP · **Bahasa:** Indonesia
 
 ---
 
@@ -597,11 +597,11 @@ Fitur bantuan di dalam aplikasi untuk menjawab pertanyaan tentang cara memakai l
 
 ### 15.2 Di mana tombol Bantuan?
 
-Buka **menu overflow ⋮ → Bantuan** di pojok kanan atas aplikasi untuk bertanya, atau **⋮ → FAQ** untuk membaca Pusat Bantuan lengkap. Keduanya bukan submenu Pengaturan, sehingga urutan menu **Mata Pelajaran, Pesan WhatsApp, Export-Import Data, Bantuan, FAQ, Pengaturan** tetap.
+Buka **menu overflow ⋮ → Bantuan** di pojok kanan atas aplikasi. Bantuan adalah satu-satunya menu di overflow untuk tanya jawab dan Pusat Bantuan; tidak ada item **FAQ** terpisah. Urutan menu tetap: **Mata Pelajaran, Jenjang, Kelas, Pesan WhatsApp, Export-Import Data, Bantuan, Pengaturan**.
 
 ### 15.3 Apakah Bantuan butuh internet?
 
-Ya. Fitur ini opsional dan membutuhkan internet. Tanpa internet, gunakan pencarian Pusat Bantuan lokal atau buka FAQ lengkap di dalam aplikasi.
+Ya untuk jawaban otomatis. Saat offline atau layanan kilo.ai gagal, layar Bantuan menampilkan Pusat Bantuan lokal dan pencarian FAQ tanpa mengirim data. FAQ lengkap tetap dapat dibuka dari layar Bantuan.
 
 ### 15.4 Apa sumber jawaban Bantuan?
 
@@ -629,11 +629,11 @@ Sebaiknya gunakan bahasa Indonesia agar cocok dengan dokumen sumber. Bantuan dia
 
 ### 15.10 Apa yang harus saya lakukan jika Bantuan tidak tersedia?
 
-Gunakan tombol **Cari di FAQ lokal** (pencarian kata kunci pada salinan FAQ di aplikasi) atau **Buka FAQ lengkap** di dalam aplikasi. Untuk masalah operasional mendesak, gunakan panduan di bagian 16.
+Di layar **Bantuan**, gunakan pencarian Pusat Bantuan lokal atau tombol **Buka FAQ lengkap**. Layanan tidak menampilkan data pribadi atau mengubah database; untuk masalah mendesak, gunakan panduan di bagian 16.
 
 ### 15.11 Di mana FAQ lengkap?
 
-Buka **menu overflow ⋮ → FAQ** di pojok kanan atas aplikasi. FAQ lengkap tersimpan di perangkat dan dapat dibaca tanpa internet; layar yang sama juga terbuka dari tombol **Buka FAQ lengkap** di Bantuan. FAQ tidak mengirim data dan tidak dapat mengubah data.
+Buka **⋮ → Bantuan**, lalu pilih **Buka FAQ lengkap**. FAQ lengkap tersimpan di perangkat dan dapat dibaca tanpa internet. FAQ tidak mengirim data dan tidak dapat mengubah data.
 
 ---
 

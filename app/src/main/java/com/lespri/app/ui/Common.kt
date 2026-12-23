@@ -36,6 +36,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
@@ -244,4 +247,112 @@ fun RowItem(title: String, subtitle: String, onClick: (() -> Unit)? = null, trai
 @Composable
 fun ScreenColumn(content: @Composable () -> Unit) {
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(12.dp)) { content() }
+}
+
+fun parseMarkdownToAnnotatedString(markdown: String): AnnotatedString {
+    val builder = AnnotatedString.Builder()
+    val lines = markdown.lines()
+    var inCodeBlock = false
+
+    for ((index, rawLine) in lines.withIndex()) {
+        val trimmed = rawLine.trim()
+        if (trimmed.startsWith("```")) {
+            inCodeBlock = !inCodeBlock
+            continue
+        }
+        if (inCodeBlock) {
+            builder.append(rawLine)
+            if (index < lines.lastIndex) builder.append("\n")
+            continue
+        }
+
+        if (trimmed.isBlank()) {
+            if (index < lines.lastIndex && builder.length > 0 && !builder.toAnnotatedString().text.endsWith("\n\n")) {
+                builder.append("\n\n")
+            }
+            continue
+        }
+
+        if (trimmed.startsWith("|") && (trimmed.contains("---") || trimmed.contains(":---"))) {
+            continue
+        }
+
+        var line = trimmed
+
+        if (line.startsWith("|") && line.endsWith("|")) {
+            val cols = line.split("|").map { it.trim() }.filter { it.isNotEmpty() }
+            line = cols.joinToString("  •  ")
+        }
+
+        var isHeader = false
+        if (line.startsWith("#")) {
+            line = line.replace(Regex("^#+\\s*"), "").trim()
+            isHeader = true
+        }
+
+        if (line.startsWith("> ")) {
+            line = line.removePrefix("> ").trim()
+        }
+
+        if (line.startsWith("- ") || line.startsWith("* ")) {
+            line = "• " + line.substring(2).trim()
+        }
+
+        line = line.replace(Regex("\\[([^\\]]+)\\]\\([^\\)]+\\)"), "$1")
+        line = line.replace("`", "")
+
+        val lineStart = builder.length
+        appendInlineFormattedText(builder, line)
+
+        if (isHeader) {
+            builder.addStyle(
+                SpanStyle(fontWeight = FontWeight.Bold),
+                lineStart,
+                builder.length
+            )
+        }
+
+        if (index < lines.lastIndex && lines[index + 1].trim().isNotBlank()) {
+            builder.append("\n")
+        }
+    }
+    return builder.toAnnotatedString()
+}
+
+private fun appendInlineFormattedText(builder: AnnotatedString.Builder, text: String) {
+    var i = 0
+    val len = text.length
+    while (i < len) {
+        if ((i + 1 < len && text[i] == '*' && text[i + 1] == '*') ||
+            (i + 1 < len && text[i] == '_' && text[i + 1] == '_')
+        ) {
+            val delim = text.substring(i, i + 2)
+            val end = text.indexOf(delim, i + 2)
+            if (end != -1) {
+                val content = text.substring(i + 2, end)
+                val start = builder.length
+                appendInlineFormattedText(builder, content)
+                builder.addStyle(SpanStyle(fontWeight = FontWeight.Bold), start, builder.length)
+                i = end + 2
+                continue
+            }
+        }
+        if ((text[i] == '*' || text[i] == '_') &&
+            (i == 0 || text[i - 1] != text[i]) &&
+            (i + 1 < len && text[i + 1] != text[i])
+        ) {
+            val delim = text[i]
+            val end = text.indexOf(delim, i + 1)
+            if (end != -1 && (end + 1 >= len || text[end + 1] != delim)) {
+                val content = text.substring(i + 1, end)
+                val start = builder.length
+                builder.append(content)
+                builder.addStyle(SpanStyle(fontStyle = FontStyle.Italic), start, builder.length)
+                i = end + 1
+                continue
+            }
+        }
+        builder.append(text[i])
+        i++
+    }
 }
