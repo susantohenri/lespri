@@ -38,6 +38,8 @@ import com.lespri.app.ui.DateField
 import com.lespri.app.ui.DropdownField
 import com.lespri.app.ui.EmptyNotice
 import com.lespri.app.ui.LabelValue
+import com.lespri.app.ui.TimeField
+import com.lespri.app.ui.addOneHour
 import com.lespri.app.ui.RowItem
 import com.lespri.app.ui.ScreenColumn
 import com.lespri.app.ui.SectionCard
@@ -66,7 +68,7 @@ fun TutorListScreen(vm: AppViewModel, nav: NavHostController) {
 
     ScreenColumn {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            AppTextField("Cari nama/telepon", search, { vm.tutorSearch.value = it }, modifier = Modifier.weight(1f))
+            AppTextField("Cari nama/telepon", search, { vm.tutorSearch.value = it }, modifier = Modifier.weight(1f), clearable = true)
             Button(onClick = { nav.navigate("tutor_form") }, modifier = Modifier.padding(top = 4.dp)) { Text("Tambah") }
         }
         Text("Status", style = MaterialTheme.typography.labelMedium)
@@ -350,7 +352,7 @@ fun TutorDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
                 Column {
                     val options = listOf("" to "Pilih mata pelajaran") + mapel.map { it.id to it.nama }
                     DropdownField("Mata pelajaran", options, selMapel, { selMapel = it })
-                    OutlinedButton(onClick = { quickAdd = !quickAdd }) { Text("+ Tambah mata pelajaran") }
+                    OutlinedButton(onClick = { quickAdd = !quickAdd }) { Text("Mapel tidak ada di daftar? Tambah") }
                     if (quickAdd) {
                         AppTextField("Nama mata pelajaran baru", newMapel, { newMapel = it }, required = true)
                         Button(onClick = {
@@ -386,13 +388,18 @@ fun TutorDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
                 Column {
                     val options = listOf("" to "Pilih hari") + (1..7).map { it.toString() to Formats.namaHari(it) }
                     DropdownField("Hari", options, hari, { hari = it })
-                    AppTextField("Jam mulai (HH:mm)", mulai, { mulai = it })
-                    AppTextField("Jam selesai (HH:mm)", selesai, { selesai = it })
+                    TimeField("Jam mulai", mulai, { newStart ->
+                        mulai = newStart
+                        if (selesai.isBlank()) addOneHour(newStart)?.let { selesai = it }
+                    })
+                    TimeField("Jam selesai", selesai, { selesai = it },
+                        error = if (mulai.isNotBlank() && selesai.isNotBlank() && !ScheduleLogic.validTimeRange(mulai, selesai)) "Harus setelah jam mulai" else null)
                 }
             },
             confirmButton = {
                 Button(onClick = {
                     if (hari.isBlank()) { vm.showSnack("Pilih hari."); return@Button }
+                    if (!ScheduleLogic.validTimeRange(mulai, selesai)) { vm.showSnack("Jam selesai harus setelah jam mulai."); return@Button }
                     vm.addKetersediaan(t.id, hari.toInt(), mulai, selesai)
                     showAddKetersediaan = false
                 }) { Text("Simpan") }

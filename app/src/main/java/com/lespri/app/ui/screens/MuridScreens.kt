@@ -36,6 +36,7 @@ import com.lespri.app.ui.LabelValue
 import com.lespri.app.ui.RowItem
 import com.lespri.app.ui.ScreenColumn
 import com.lespri.app.ui.SectionCard
+import com.lespri.app.ui.jenjangKelasLabel
 
 @Composable
 fun MuridListScreen(vm: AppViewModel, nav: NavHostController) {
@@ -80,7 +81,7 @@ fun MuridListScreen(vm: AppViewModel, nav: NavHostController) {
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            AppTextField("Cari nama/telepon", search, { vm.muridSearch.value = it }, modifier = Modifier.weight(1f))
+            AppTextField("Cari nama/telepon", search, { vm.muridSearch.value = it }, modifier = Modifier.weight(1f), clearable = true)
             Button(onClick = { nav.navigate("murid_form") }, modifier = Modifier.padding(top = 4.dp)) { Text("Tambah") }
         }
         Text("Status", style = MaterialTheme.typography.labelMedium)
@@ -99,9 +100,10 @@ fun MuridListScreen(vm: AppViewModel, nav: NavHostController) {
 
         if (filtered.isEmpty()) EmptyNotice("Tidak ada murid yang cocok dengan filter.")
         for (m in filtered) {
+            val jk = jenjangKelasLabel(vm.jenjangName(m.jenjangId), m.kelas)
             RowItem(
                 title = "${m.nama} · ${m.status}",
-                subtitle = "${vm.jenjangName(m.jenjangId)} ${m.kelas} · ${m.telepon.ifBlank { "-" }}",
+                subtitle = listOf(jk, m.telepon.ifBlank { "-" }).filter { it.isNotEmpty() }.joinToString(" · "),
                 onClick = { nav.navigate("murid_detail/${m.id}") },
                 trailing = {
                     if (fromDash == "murid") {

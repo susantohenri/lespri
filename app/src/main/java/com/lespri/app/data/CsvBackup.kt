@@ -220,13 +220,18 @@ class CsvBackup(db: AppDatabase) {
     }
 
     private fun parseDate(v: String): String? {
-        if (v.isBlank()) return ""
+        if (v.isBlank()) return null
         return try {
             java.time.LocalDate.parse(v.take(10))
             v
         } catch (e: Exception) {
             null
         }
+    }
+
+    private fun parseDeletedAt(v: String): String? {
+        if (v.isBlank()) return null
+        return parseDate(v)
     }
 
     private fun parseInt(v: String): Int? = v.trim().toIntOrNull()
@@ -319,8 +324,9 @@ class CsvBackup(db: AppDatabase) {
                 if (!muridIds.add(id)) { errors.add("Murid: ID duplikat $id"); continue }
                 val status = r["status"].orEmpty()
                 if (status !in listOf("Aktif", "Nonaktif")) errors.add("Murid $id: status tidak dikenal ($status)")
-                val deleted = parseDate(r["deleted_at"].orEmpty())
-                if (deleted == null) errors.add("Murid $id: deleted_at tidak valid")
+                val deletedRaw = r["deleted_at"].orEmpty()
+                val deleted = parseDeletedAt(deletedRaw)
+                if (deletedRaw.isNotBlank() && deleted == null) errors.add("Murid $id: deleted_at tidak valid")
                 val created = parseDate(r["created_at"].orEmpty())
                 if (created == null) errors.add("Murid $id: created_at tidak valid")
                 muridList.add(Murid(id, nama, r["jenjang_id"]?.toIntOrNull(), cleanCell(r["kelas"].orEmpty()), cleanCell(r["alamat"].orEmpty()), cleanCell(r["telepon"].orEmpty()), cleanCell(r["catatan"].orEmpty()), status, created ?: "", deleted))
@@ -333,8 +339,9 @@ class CsvBackup(db: AppDatabase) {
                 if (!tutorIds.add(id)) { errors.add("Tutor: ID duplikat $id"); continue }
                 val status = r["status"].orEmpty()
                 if (status !in listOf("Aktif", "Nonaktif")) errors.add("Tutor $id: status tidak dikenal ($status)")
-                val deleted = parseDate(r["deleted_at"].orEmpty())
-                if (deleted == null) errors.add("Tutor $id: deleted_at tidak valid")
+                val deletedRaw = r["deleted_at"].orEmpty()
+                val deleted = parseDeletedAt(deletedRaw)
+                if (deletedRaw.isNotBlank() && deleted == null) errors.add("Tutor $id: deleted_at tidak valid")
                 val created = parseDate(r["created_at"].orEmpty())
                 if (created == null) errors.add("Tutor $id: created_at tidak valid")
                 tutorList.add(Tutor(id, nama, cleanCell(r["telepon"].orEmpty()), cleanCell(r["catatan"].orEmpty()), cleanCell(r["domisili"].orEmpty()), cleanCell(r["rekening"].orEmpty()), status, created ?: "", deleted))
@@ -421,8 +428,9 @@ class CsvBackup(db: AppDatabase) {
                 if (tutorId !in knownTutor) errors.add("Kompetensi $id: tutor $tutorId tidak ditemukan")
                 if (mapelId !in knownMapel) errors.add("Kompetensi $id: mapel $mapelId tidak ditemukan")
                 if (jenjangId == null || jenjangId !in jenjangIds) errors.add("Kompetensi $id: jenjang tidak valid")
-                val deleted = parseDate(r["deleted_at"].orEmpty())
-                if (deleted == null) errors.add("Kompetensi $id: deleted_at tidak valid")
+                val deletedRaw = r["deleted_at"].orEmpty()
+                val deleted = parseDeletedAt(deletedRaw)
+                if (deletedRaw.isNotBlank() && deleted == null) errors.add("Kompetensi $id: deleted_at tidak valid")
                 kompList.add(KompetensiTutor(id, tutorId, mapelId, jenjangId ?: 0, deleted))
             }
             val ketList = mutableListOf<KetersediaanTutor>()
@@ -436,8 +444,9 @@ class CsvBackup(db: AppDatabase) {
                 if (Formats.parseTime(r["jam_mulai"].orEmpty()) == null || Formats.parseTime(r["jam_selesai"].orEmpty()) == null) {
                     errors.add("Ketersediaan $id: jam tidak valid")
                 }
-                val deleted = parseDate(r["deleted_at"].orEmpty())
-                if (deleted == null) errors.add("Ketersediaan $id: deleted_at tidak valid")
+                val deletedRaw = r["deleted_at"].orEmpty()
+                val deleted = parseDeletedAt(deletedRaw)
+                if (deletedRaw.isNotBlank() && deleted == null) errors.add("Ketersediaan $id: deleted_at tidak valid")
                 ketList.add(KetersediaanTutor(id, tutorId, hari ?: 0, r["jam_mulai"].orEmpty(), r["jam_selesai"].orEmpty(), deleted))
             }
             val jadwalList = mutableListOf<Jadwal>()
@@ -460,8 +469,9 @@ class CsvBackup(db: AppDatabase) {
                 if (status !in listOf("Aktif", "Nonaktif")) errors.add("Jadwal $id: status tidak dikenal")
                 val created = parseDate(r["created_at"].orEmpty())
                 if (created == null) errors.add("Jadwal $id: created_at tidak valid")
-                val deleted = parseDate(r["deleted_at"].orEmpty())
-                if (deleted == null) errors.add("Jadwal $id: deleted_at tidak valid")
+                val deletedRaw = r["deleted_at"].orEmpty()
+                val deleted = parseDeletedAt(deletedRaw)
+                if (deletedRaw.isNotBlank() && deleted == null) errors.add("Jadwal $id: deleted_at tidak valid")
                 jadwalList.add(Jadwal(id, tutorId, muridId, mapelId, hari ?: 0, r["jam_mulai"].orEmpty(), r["jam_selesai"].orEmpty(), tarif ?: 0, honor ?: 0, cleanCell(r["lokasi"].orEmpty()), status, cleanCell(r["catatan"].orEmpty()), created ?: "", deleted))
             }
             val knownJadwal = jadwalIds + existingJadwalIds

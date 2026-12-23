@@ -197,7 +197,7 @@ private fun TagihanMuridTab(vm: AppViewModel, nav: NavHostController) {
     )
     val muridOptions = listOf("Semua" to "Semua murid") + murid.map { it.id to it.nama }
     DropdownField("Murid", muridOptions, fMurid, { vm.tagihanFilterMurid.value = it })
-    AppTextField("Cari nomor invoice/nama murid", search, { vm.tagihanSearch.value = it })
+    AppTextField("Cari nomor invoice/nama murid", search, { vm.tagihanSearch.value = it }, clearable = true)
 
     val paidMap = pembayaran.groupBy { it.tagihanId }.mapValues { e -> e.value.sumOf { it.nominal } }
     val filtered = tagihan.filter { t ->

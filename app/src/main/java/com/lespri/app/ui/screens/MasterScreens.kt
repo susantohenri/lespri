@@ -70,7 +70,7 @@ fun MapelScreen(vm: AppViewModel, nav: NavHostController) {
     val filtered = mapel.filter { it.nama.lowercase().contains(search.trim().lowercase()) }
 
     ScreenColumn {
-        AppTextField("Cari mata pelajaran", search, { search = it })
+        AppTextField("Cari mata pelajaran", search, { search = it }, clearable = true)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             AppTextField("Nama mata pelajaran baru", newNama, { newNama = it }, modifier = Modifier.weight(1f))
             Button(onClick = {
@@ -129,7 +129,7 @@ fun JenjangScreen(vm: AppViewModel, nav: NavHostController) {
     val filtered = jenjang.filter { it.nama.lowercase().contains(search.trim().lowercase()) }
 
     ScreenColumn {
-        AppTextField("Cari jenjang", search, { search = it })
+        AppTextField("Cari jenjang", search, { search = it }, clearable = true)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             AppTextField("Nama jenjang baru", newNama, { newNama = it }, modifier = Modifier.weight(1f))
             Button(onClick = {
@@ -187,7 +187,7 @@ fun KelasScreen(vm: AppViewModel, nav: NavHostController) {
     val filtered = kelas.filter { it.nama.lowercase().contains(search.trim().lowercase()) }
 
     ScreenColumn {
-        AppTextField("Cari kelas", search, { search = it })
+        AppTextField("Cari kelas", search, { search = it }, clearable = true)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             AppTextField("Nama kelas baru", newNama, { newNama = it }, modifier = Modifier.weight(1f))
             Button(onClick = {
@@ -428,7 +428,7 @@ fun FaqScreen(vm: AppViewModel) {
     val sections = remember(faqText) { FaqLogic.parseSections(faqText) }
 
     ScreenColumn {
-        AppTextField("Cari di FAQ", search, { search = it; expandedIndex = null })
+        AppTextField("Cari di FAQ", search, { search = it; expandedIndex = null }, clearable = true)
 
         val hits = remember(search, faqText) { if (search.isBlank()) emptyList() else FaqLogic.search(search, faqText, 5) }
 

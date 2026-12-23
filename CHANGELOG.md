@@ -4,6 +4,63 @@ File ini mencatat semua perubahan setelah eksekusi [EXECUTION_PLAN.md](EXECUTION
 
 ## 23 Desember 2026
 
+### Format Jenjang + Kelas dan Default Jam Pemilih Jam
+- Format gabungan jenjang + kelas di seluruh aplikasi menjadi **"SD Kelas 4"** (sebelumnya "SD 4" / "SD, 4"). Fungsi bersama `jenjangKelasLabel` di `ui/Common.kt`: bagian kosong atau `-` dilewati; jika hanya kelas, tampil "Kelas 4".
+- Dipakai di pilihan murid form Jadwal ("Nama (SD Kelas 4)"), baris Murid di detail jadwal, dan subtitle daftar Murid.
+- Pemilih jam dibuka di **16:00** saat field masih kosong (sebelumnya 08:00).
+- File: `ui/Common.kt`, `ui/screens/JadwalScreens.kt`, `ui/screens/MuridScreens.kt`. Dokumen: README bagian 6.7, FAQ 7.2 + `app/src/main/assets/faq.md` (versi 2.7).
+- Verifikasi: `compileDebugKotlin` belum dijalankan (`JAVA_HOME` tidak disetel). Tampilan di perangkat belum dilihat.
+
+### Hapus Teks Pengantar di Form Jadwal
+- Teks "Jadwal adalah pola rutin mingguan: hari + jam. Tidak ada input tanggal." dihapus dari form Tambah/Ubah Jadwal.
+- File: `ui/screens/JadwalScreens.kt`. Dokumen: FAQ + `app/src/main/assets/faq.md` (versi 2.6; teks yang dihapus tidak dikutip di FAQ). CHANGELOG.
+- Verifikasi: `compileDebugKotlin` belum dijalankan (`JAVA_HOME` tidak disetel). Tampilan di perangkat belum dilihat.
+
+### Pemilih Jam di Form Jadwal, Ketersediaan Tutor, dan Presensi
+- Input jam mulai dan jam selesai tidak lagi teks bebas. Ketiga form memakai `TimeField` baru di `ui/Common.kt`: field hanya bisa dibaca, tap membuka dialog pemilih jam Material3 24 jam (`TimeInput`).
+- Di form Jadwal dan form ketersediaan tutor, memilih jam mulai saat jam selesai masih kosong mengisi jam selesai otomatis satu jam setelahnya (tidak dilakukan jika melewati tengah malam). Jam selesai tetap bisa diubah.
+- Jika jam selesai tidak setelah jam mulai, field jam selesai menampilkan pesan **Harus setelah jam mulai**. Form ketersediaan tutor juga menolak simpan dengan snackbar untuk rentang jam tidak valid.
+- File: `ui/Common.kt`, `ui/screens/JadwalScreens.kt`, `ui/screens/TutorScreens.kt`. Dokumen: README bagian 6.7, FAQ 5.3, 7.2, 8.3 + `app/src/main/assets/faq.md` (versi 2.5), TEST_CASES (JDW-04, JDW-26).
+- Verifikasi: `compileDebugKotlin` belum dijalankan (`JAVA_HOME` tidak disetel). Tampilan di perangkat belum dilihat.
+
+### Label Tombol Tambah Mapel Cepat
+- Tombol cepat tambah mata pelajaran di form Jadwal dan form Kompetensi Tutor diganti dari **+ Tambah mata pelajaran** menjadi **Mapel tidak ada di daftar? Tambah**. Label baru menjelaskan bahwa tombol dipakai saat mapel belum ada di daftar.
+- File: `ui/screens/JadwalScreens.kt`, `ui/screens/TutorScreens.kt`. Dokumen: README bagian 3.3 dan 6.4, FAQ 5.2 & 6.3 + `app/src/main/assets/faq.md` (versi 2.4), TEST_CASES (TUT-10, MAP-08).
+- Verifikasi: `compileDebugKotlin` belum dijalankan (`JAVA_HOME` tidak disetel). Tampilan di perangkat belum dilihat.
+
+### Navigasi Tab Dashboard dan Aksi Cepat
+- Bug yang diperbaiki: buka Dashboard → tekan tombol Aksi Cepat (mis. Tambah Murid atau Catat Pembayaran) → pilih tab bawah lain → pilih tab **Dashboard** sebelumnya menampilkan halaman dari Aksi Cepat, bukan Dashboard.
+- Penyebab: `popUpTo(start) { saveState = true }` dan `restoreState = true` juga dipakai untuk tab Dashboard (start destination), sehingga halaman di atas Dashboard ikut tersimpan dan dipulihkan oleh tab Dashboard.
+- Perbaikan: klik tab **Dashboard** memakai `popUpTo(start) { saveState = false }` dan `launchSingleTop = true`; tab lain tidak berubah. Halaman dari Aksi Cepat tetap bisa dibuka lewat tab tujuan atau tombol back.
+- File: `MainActivity.kt`. Dokumen: README bagian 10, FAQ 2.6 + `app/src/main/assets/faq.md` (versi 2.3), TEST_CASES (FND-19).
+- Verifikasi: `compileDebugKotlin` belum dijalankan (`JAVA_HOME` tidak disetel). Uji di perangkat belum dijalankan.
+
+### Import CSV: `deleted_at` Kosong Menjadi `NULL`
+- Perbaikan pada kode yang sudah ada di working tree: nilai `deleted_at` kosong saat import sekarang disimpan sebagai `NULL` (record aktif), bukan string kosong `""`. Sebelumnya record aktif hasil import bisa dianggap soft-deleted dan hilang dari UI.
+- Nilai `deleted_at` yang tidak kosong tetap divalidasi harus tanggal valid; nilai kosong tidak lagi dianggap error. Berlaku untuk murid, tutor, kompetensi_tutor, ketersediaan_tutor, dan jadwal.
+- File: `data/CsvBackup.kt` (`parseDeletedAt`). Dokumen: README bagian 6.12 (validasi import), FAQ 12.3 + `app/src/main/assets/faq.md`, TEST_CASES (IMP-21), `onboarding/PROMPT.md` langkah 2.
+- Verifikasi: `compileDebugKotlin` belum dijalankan (`JAVA_HOME` tidak disetel).
+
+### Onboarding Klien dari Spreadsheet (Dokumen dan Tooling)
+- Tambah `onboarding/PROMPT.md`: panduan agen AI untuk membuat ZIP backup dari spreadsheet klien, termasuk pengecekan blocker import sebelum ZIP final.
+- README bagian 6.12 mendapat bagian **Onboarding klien dari spreadsheet** (alur manual via agen AI, bukan fitur aplikasi); fitur Import Excel (AI) di dalam aplikasi tetap ditunda.
+- `.gitignore` mengabaikan `onboarding/input/*` dan `onboarding/output/*` (kecuali `.gitkeep`) agar data pribadi klien tidak ter-commit.
+- `dummy-full.zip` ditambahkan di root repo sebagai contoh arsip backup lengkap untuk uji import.
+- Tidak ada perubahan perilaku aplikasi. FAQ tidak diubah karena ini bukan fitur aplikasi.
+
+### Navigasi Menu Overflow dan Tab Bawah
+- Menu overflow **⋮** sekarang menavigasi dengan `popUpTo(start) { saveState = false }` dan `launchSingleTop = true`. Halaman overflow tidak lagi ikut tersimpan di state tab bawah.
+- Bug yang diperbaiki: buka Keuangan → ⋮ → pilih menu (mis. Pengaturan) → Murid → Keuangan sebelumnya menampilkan halaman overflow, bukan Keuangan.
+- Tombol back dari halaman overflow kembali ke Dashboard. Item overflow yang ditekan dua kali tidak lagi menumpuk duplikat di back stack.
+- File: `MainActivity.kt`. Dokumen: README bagian 10, FAQ 2.6 + `app/src/main/assets/faq.md`, TEST_CASES (FND-17).
+- Verifikasi: `compileDebugKotlin` belum dijalankan (`JAVA_HOME` tidak disetel). Uji di perangkat belum dijalankan.
+
+### Tombol Hapus pada Filter Teks Bebas
+- `AppTextField` mendapat parameter opsional `clearable`. Jika aktif dan kolom berisi teks, tombol **✕** tampil dan langsung mengosongkan kolom.
+- Filter yang memakai: pencarian nama/telepon (Murid, Tutor), cari nomor invoice/nama murid (Tagihan Murid), cari mata pelajaran, cari jenjang, cari kelas, dan cari di FAQ.
+- File: `ui/Common.kt`, `ui/screens/MuridScreens.kt`, `ui/screens/TutorScreens.kt`, `ui/screens/KeuanganScreens.kt`, `ui/screens/MasterScreens.kt`. Dokumen: README bagian 10, FAQ 2.5 + `app/src/main/assets/faq.md`, TEST_CASES (FND-18).
+- Verifikasi: `compileDebugKotlin` belum dijalankan (`JAVA_HOME` tidak disetel). Tampilan di perangkat belum dilihat.
+
 ### CRUD Jenjang
 - Menu overflow **⋮ → Jenjang**: daftar, cari, tambah, ubah, hapus data jenjang (SD/SMP/SMA dan kustom).
 - Validasi nama wajib dan unik case-insensitive; hapus ditolak bila dirujuk murid (termasuk soft-deleted) atau kompetensi tutor.

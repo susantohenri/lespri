@@ -16,18 +16,26 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimeInput
+import androidx.compose.material3.TimePickerState
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,6 +52,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.lespri.app.domain.Formats
 import java.time.LocalDate
 
 private val LightColors = lightColorScheme(
@@ -106,7 +115,8 @@ fun AppTextField(
     numeric: Boolean = false,
     enabled: Boolean = true,
     modifier: Modifier = Modifier,
-    supportingText: String? = null
+    supportingText: String? = null,
+    clearable: Boolean = false
 ) {
     OutlinedTextField(
         value = value,
@@ -116,7 +126,14 @@ fun AppTextField(
         singleLine = singleLine,
         modifier = modifier.fillMaxWidth().padding(vertical = 4.dp),
         keyboardOptions = if (numeric) KeyboardOptions(keyboardType = KeyboardType.Number) else KeyboardOptions.Default,
-        supportingText = supportingText?.let { { Text(it) } }
+        supportingText = supportingText?.let { { Text(it) } },
+        trailingIcon = if (clearable && value.isNotEmpty() && enabled) {
+            {
+                IconButton(onClick = { onChange("") }) {
+                    Icon(Icons.Default.Close, contentDescription = "Hapus teks")
+                }
+            }
+        } else null
     )
 }
 
@@ -184,6 +201,75 @@ fun DateField(label: String, iso: String, onChange: (String) -> Unit, modifier: 
                 modifier = Modifier.align(Alignment.CenterEnd).padding(end = 4.dp)
             ) { Text("Kosongkan", fontSize = 11.sp) }
         }
+    }
+}
+
+/** Label jenjang + kelas: "SD Kelas 4". Bagian yang kosong atau "-" dilewati; kosong jika keduanya tidak ada. */
+fun jenjangKelasLabel(jenjang: String, kelas: String): String {
+    val j = jenjang.trim().takeIf { it.isNotEmpty() && it != "-" }
+    val k = kelas.trim().takeIf { it.isNotEmpty() }
+    return when {
+        j != null && k != null -> "$j Kelas $k"
+        j != null -> j
+        k != null -> "Kelas $k"
+        else -> ""
+    }
+}
+
+/** Tambah satu jam dari string "HH:mm" 24 jam. Null jika format salah atau lewat tengah malam. */
+fun addOneHour(time: String): String? {
+    val parsed = Formats.parseTime(time) ?: return null
+    val end = parsed.plusHours(1)
+    if (!end.isAfter(parsed)) return null
+    return "%02d:%02d".format(end.hour, end.minute)
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TimeField(
+    label: String,
+    value: String,
+    onChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    required: Boolean = false,
+    error: String? = null
+) {
+    var showPicker by remember { mutableStateOf(false) }
+    Box(modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+        OutlinedTextField(
+            value = Formats.jam(value),
+            onValueChange = {},
+            readOnly = true,
+            enabled = enabled,
+            label = { Text(if (required) "$label *" else label) },
+            placeholder = { Text("Pilih jam") },
+            isError = error != null,
+            supportingText = error?.let { { Text(it) } },
+            modifier = Modifier.fillMaxWidth()
+        )
+        // Lapisan klik di atas field: klik pada area field membuka dialog jam.
+        if (enabled) Box(Modifier.matchParentSize().clickable { showPicker = true })
+    }
+    if (showPicker) {
+        val parsed = Formats.parseTime(value)
+        val state: TimePickerState = rememberTimePickerState(
+            initialHour = parsed?.hour ?: 16,
+            initialMinute = parsed?.minute ?: 0,
+            is24Hour = true
+        )
+        AlertDialog(
+            onDismissRequest = { showPicker = false },
+            title = { Text(label) },
+            text = { TimeInput(state = state) },
+            confirmButton = {
+                TextButton(onClick = {
+                    onChange("%02d:%02d".format(state.hour, state.minute))
+                    showPicker = false
+                }) { Text("OK") }
+            },
+            dismissButton = { TextButton(onClick = { showPicker = false }) { Text("Batal") } }
+        )
     }
 }
 

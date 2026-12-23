@@ -6,7 +6,7 @@
 >
 > **Pemeliharaan:** setiap perubahan pada aplikasi wajib memperbarui dokumen ini pada commit yang sama (naikkan **Versi dokumen** dan **Terakhir diperbarui**).
 
-**Versi dokumen:** 2.1 · **Terakhir diperbarui:** 23 Desember 2026 · **Berlaku untuk:** aplikasi lespri MVP · **Bahasa:** Indonesia
+**Versi dokumen:** 2.7 · **Terakhir diperbarui:** 23 Desember 2026 · **Berlaku untuk:** aplikasi lespri MVP · **Bahasa:** Indonesia
 
 ---
 
@@ -86,6 +86,14 @@ Bisa. Data jenjang **SD, SMP, SMA** sudah tersedia otomatis. Pengelola dapat lan
 
 Tidak ada batas keras di rencana MVP, tetapi perangkat kelas bawah dapat melambat pada ribuan record. Gunakan filter, export CSV, lalu reset setelah backup untuk memulai periode baru.
 
+### 2.5 Bagaimana cara mengosongkan filter teks dengan cepat?
+
+Setiap kolom pencarian atau filter teks bebas punya tombol **✕** di sisi kanan kolom saat berisi teks. Tekan **✕** untuk langsung mengosongkan kata kunci tanpa menghapus huruf satu per satu. Tombol ini ada di pencarian **Murid**, **Tutor**, **Tagihan Murid**, **Mata Pelajaran**, **Jenjang**, **Kelas**, dan **FAQ**. Filter tanggal memakai tombol **Kosongkan**.
+
+### 2.6 Bagaimana perilaku tombol back dan navigasi bawah?
+
+Tab navigasi bawah selalu membuka halaman tab yang ditekan. Tab **Dashboard** selalu membuka Dashboard, termasuk setelah membuka halaman dari **Aksi Cepat** atau menu overflow. Halaman yang dibuka dari menu overflow **⋮** (Mata Pelajaran, Jenjang, Kelas, Pesan WhatsApp, Export-Import Data, Bantuan, Pengaturan) berdiri sendiri dan tidak ikut tersimpan di state tab. Tombol back dari halaman overflow kembali ke **Dashboard**.
+
 ---
 
 ## 3. Dashboard
@@ -152,7 +160,7 @@ Tidak. Jadwal tetap **Nonaktif** dan harus diaktifkan manual selama murid bersta
 
 ### 4.5 Bagaimana cara mencari murid?
 
-Cari berdasarkan nama atau telepon, lalu filter berdasarkan status, jenjang, kelas (dropdown), dan kepemilikan jadwal (**Semua/Sudah punya/Belum punya jadwal**).
+Cari berdasarkan nama atau telepon, lalu filter berdasarkan status, jenjang, kelas (dropdown), dan kepemilikan jadwal (**Semua/Sudah punya/Belum punya jadwal**). Tombol **✕** di kolom cari langsung mengosongkan kata kunci.
 
 ### 4.6 Apa isi halaman detail murid?
 
@@ -188,11 +196,11 @@ Nama, telepon, catatan, domisili, rekening bank, status **Aktif/Nonaktif**, komp
 
 ### 5.2 Bagaimana menambah kompetensi tutor?
 
-Buka detail tutor → **Kompetensi** → pilih mata pelajaran dan jenjang. Jika mapel belum ada, gunakan **+ Tambah mata pelajaran** di pemilih mapel; setelah disimpan, mapel baru langsung terpilih dan isian lain tetap.
+Buka detail tutor → **Kompetensi** → pilih mata pelajaran dan jenjang. Jika mapel belum ada, gunakan **Mapel tidak ada di daftar? Tambah** di pemilih mapel; setelah disimpan, mapel baru langsung terpilih dan isian lain tetap.
 
 ### 5.3 Bagaimana mengatur ketersediaan tutor?
 
-Tambahkan slot rutin mingguan: hari, jam mulai, dan jam selesai. Slot inilah yang dipakai untuk memvalidasi jadwal dan mencocokkan tutor.
+Tambahkan slot rutin mingguan: hari, jam mulai, dan jam selesai. Jam mulai dan jam selesai dipilih lewat pemilih jam 24 jam (bukan ketik teks). Saat jam mulai dipilih dan jam selesai masih kosong, jam selesai terisi otomatis satu jam setelah jam mulai dan tetap dapat diubah. Jika jam selesai tidak setelah jam mulai, field menampilkan pesan. Slot inilah yang dipakai untuk memvalidasi jadwal dan mencocokkan tutor.
 
 ### 5.4 Mengapa tutor tampil disabled saat membuat jadwal?
 
@@ -240,7 +248,7 @@ Mapel yang masih dirujuk jadwal atau kompetensi tutor **tidak dapat dihapus**, b
 
 ### 6.3 Bagaimana menambah mapel tanpa keluar dari form?
 
-Di form Kompetensi Tutor atau form buat/ubah Jadwal, pilih **+ Tambah mata pelajaran**, isi nama, simpan, lalu kembali ke form asal dengan mapel baru sudah terpilih.
+Di form Kompetensi Tutor atau form buat/ubah Jadwal, pilih **Mapel tidak ada di daftar? Tambah**, isi nama, simpan, lalu kembali ke form asal dengan mapel baru sudah terpilih.
 
 ### 6.4 Bagaimana mencegah mapel duplikat?
 
@@ -260,7 +268,7 @@ Satu jadwal adalah **pola rutin mingguan**: satu hari (Senin–Minggu) + jam mul
 
 ### 7.2 Field apa saja yang diisi saat membuat jadwal?
 
-Murid (wajib; hanya murid **Aktif** yang muncul di dropdown), mata pelajaran (wajib), tutor (opsional), hari (wajib), jam mulai dan selesai (wajib), tarif murid per pertemuan (wajib), honor tutor per pertemuan (wajib, boleh 0), lokasi belajar (opsional, default alamat murid), dan catatan.
+Murid (wajib; hanya murid **Aktif** yang muncul di dropdown; pilihan murid menampilkan **Nama (SD Kelas 4)**, dan bagian yang datanya kosong tidak ditampilkan sehingga jika jenjang dan kelas kosong cukup nama), mata pelajaran (wajib), tutor (opsional), hari (wajib), jam mulai dan selesai (wajib; dipilih lewat pemilih jam 24 jam, bukan ketik teks), tarif murid per pertemuan (wajib), honor tutor per pertemuan (wajib, boleh 0), lokasi belajar (opsional, default alamat murid), dan catatan.
 
 ### 7.3 Apakah jadwal boleh tanpa tutor?
 
@@ -336,7 +344,7 @@ Tidak. Hanya untuk sesi yang **terselenggara**. Jika sesi tidak jadi, jangan isi
 
 ### 8.3 Data apa saja yang dicatat di presensi?
 
-Tanggal sesi (otomatis dari kemunculan), jam mulai dan selesai aktual, catatan, serta snapshot murid, mapel, tutor, `tarif_murid`, dan `honor_tutor` yang diambil otomatis dari jadwal.
+Tanggal sesi (otomatis dari kemunculan), jam mulai dan selesai aktual (dipilih lewat pemilih jam 24 jam; jika jam selesai tidak setelah jam mulai, field menampilkan pesan), catatan, serta snapshot murid, mapel, tutor, `tarif_murid`, dan `honor_tutor` yang diambil otomatis dari jadwal.
 
 ### 8.4 Mengapa snapshot penting?
 
@@ -525,7 +533,7 @@ Record **soft-deleted** tetap diekspor karena masih dirujuk record lain; kolom `
 
 ### 12.3 Bagaimana cara restore?
 
-**Export-Import Data → Import**, pilih file backup, tinjau pratinjau, lalu pilih mode. **Restore** mengganti seluruh database setelah konfirmasi dan backup otomatis. **Gabung** menambah data baru serta melewati/memperbarui data dengan ID sama.
+**Export-Import Data → Import**, pilih file backup, tinjau pratinjau, lalu pilih mode. **Restore** mengganti seluruh database setelah konfirmasi dan backup otomatis. **Gabung** menambah data baru serta melewati/memperbarui data dengan ID sama. Nilai `deleted_at` yang kosong pada file backup dianggap record aktif dan disimpan sebagai `NULL`; nilai berisi harus tanggal valid.
 
 ### 12.4 Apakah import aman jika gagal di tengah?
 

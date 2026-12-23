@@ -238,7 +238,7 @@ Menonaktifkan tutor otomatis **melepas (deassign) semua jadwal miliknya**: `tuto
 - Pencarian dan filter berdasarkan mapel, jenjang, dan status. Tidak ada filter domisili pada daftar tutor.
 - Pencocokan tutor: tampilkan tutor yang kompeten, domisili yang cocok, dan memiliki slot kosong.
 - Detail tutor: jadwal mendatang, jadwal cocok diassign, dan riwayat honor. Riwayat jadwal tutor tetap menampilkan jadwal **Nonaktif** sebagai arsip.
-- Pada pemilih mapel di form Kompetensi Tutor dan form buat/ubah Jadwal tersedia aksi **+ Tambah mata pelajaran** untuk membuat mapel baru tanpa keluar dari form. Detail alur ada di bagian 6.4.
+- Pada pemilih mapel di form Kompetensi Tutor dan form buat/ubah Jadwal tersedia aksi **Mapel tidak ada di daftar? Tambah** untuk membuat mapel baru tanpa keluar dari form. Detail alur ada di bagian 6.4.
 - Hapus tutor yang sudah tidak aktif: tanpa relasi di-hard delete; dengan relasi di-soft-delete tanpa menghapus riwayat honor dan jadwal.
 
 ---
@@ -259,7 +259,7 @@ Mata pelajaran tidak menyimpan durasi. Formulir pembuatan jadwal meminta **jam m
 
 **Tambah mapel cepat dari form Kompetensi Tutor atau Jadwal:**
 
-1. Pengguna memilih **+ Tambah mata pelajaran** pada pemilih Mata Pelajaran di form Kompetensi Tutor atau form buat/ubah Jadwal.
+1. Pengguna memilih **Mapel tidak ada di daftar? Tambah** pada pemilih Mata Pelajaran di form Kompetensi Tutor atau form buat/ubah Jadwal.
 2. Aplikasi menampilkan form ringkas berisi **Nama** (wajib). Tidak ada pilihan jenjang maupun status.
 3. Saat pengguna mengetik nama, sistem menampilkan mapel yang sudah ada dengan nama mirip. Jika nama sama persis (tidak peka huruf besar/kecil dan spasi di awal/akhir), mapel yang ada langsung dipilih dan tidak membuat duplikat; jika hanya mirip, pengguna dapat memilih mapel yang ada atau tetap membuat baru.
 4. Setelah disimpan, pengguna kembali ke form asal dengan isian sebelumnya tetap utuh dan mapel baru sudah terpilih. Di form Kompetensi Tutor, pengguna tinggal memilih jenjang lalu menyimpan kompetensi; di form Jadwal, pengguna melanjutkan pengisian jadwal. Jika dibatalkan, isi form asal tetap seperti sebelumnya.
@@ -319,6 +319,9 @@ Kelas adalah data master yang diisi oleh seeder `1`–`12` saat pertama kali apl
 **Data jadwal:**
 
 - **Hari** (Senin s.d. Minggu), jam mulai, dan jam selesai. Tidak ada tanggal, batas mulai, maupun batas akhir pada jadwal.
+- Pilihan murid di form Jadwal menampilkan **Nama (SD Kelas 4)**. Bagian jenjang atau kelas yang kosong tidak ditampilkan; jika keduanya kosong, cukup nama murid. Format **Jenjang Kelas** yang sama dipakai di daftar Murid dan detail jadwal.
+- Jam mulai dan jam selesai diisi lewat pemilih jam 24 jam (bukan teks bebas) di form Jadwal, form ketersediaan tutor, dan form presensi aktual. Jika jam selesai tidak setelah jam mulai, field menampilkan pesan **Harus setelah jam mulai**.
+- Di form Jadwal dan form ketersediaan tutor, saat jam mulai dipilih dan jam selesai masih kosong, jam selesai otomatis diisi satu jam setelah jam mulai (jika tidak melewati tengah malam) dan tetap dapat diubah.
 - Jam selesai harus setelah jam mulai.
 - Murid, mata pelajaran, dan tutor.
 - Tarif yang dibayar murid per pertemuan dan honor yang diberikan tutor per pertemuan.
@@ -612,7 +615,7 @@ Saat dibuka dari Dashboard angka **Tagihan belum lunas**, halaman memakai filter
   - Duplikasi ID.
   - Integritas relasi (misalnya jadwal harus memiliki murid dan mapel yang valid; tutor bila diisi harus valid).
   - Nilai status yang tidak dikenal.
-  - Nilai `deleted_at` yang valid dan konsisten dengan relasi antar record.
+  - Nilai `deleted_at` yang valid dan konsisten dengan relasi antar record. Nilai kosong berarti record aktif dan disimpan sebagai `NULL`; nilai berisi harus tanggal valid.
   - Keunikan `(jadwal_id, tanggal)` pada Presensi serta keunikan relasi Presensi pada detail tagihan dan detail pembayaran honor.
 - Mode import:
   - **Gabung** — tambah data baru, lewati atau perbarui data dengan ID yang sama.
@@ -628,6 +631,16 @@ Saat dibuka dari Dashboard angka **Tagihan belum lunas**, halaman memakai filter
 - Backup otomatis sebelum restore.
 - Peringatan jika file tidak dikenal atau versi tidak cocok.
 - Sanitasi sel CSV yang berpotensi menjadi formula berbahaya.
+
+**Onboarding klien dari spreadsheet (manual via agen AI, bukan fitur aplikasi):**
+
+Fitur import AI di dalam aplikasi masih ditunda. Untuk calon klien yang usahanya sudah berjalan dengan spreadsheet, onboarding dilakukan manual dengan bantuan agen AI di repo ini:
+
+1. Kumpulkan data klien (satu atau beberapa spreadsheet `.xlsx`, `.xls`, `.csv`, atau `.ods`), lalu letakkan di folder `onboarding/input/`.
+2. Dari root repo, minta agen AI: **"bikinin zip onboarding user"** (atau sebut slug klien, mis. **"bikinin zip onboarding user budi"**). Agen membaca [`onboarding/PROMPT.md`](onboarding/PROMPT.md), memeriksa format backup di kode, memetakan spreadsheet ke entitas lespri, lalu membuat ZIP beserta laporan asumsi/peringatan.
+3. Kirim file `onboarding/output/lespri-onboarding-<slug>.zip` ke klien. Klien mengimpor lewat **Export-Import Data → Import → Restore**; sarankan instalasi/perangkat bersih dan backup dulu bila perangkat sudah berisi data.
+
+Folder `onboarding/input/` dan `onboarding/output/` di-ignore oleh git karena berisi data pribadi klien; jangan commit isinya. Prompt onboarding mewajibkan pengecekan blocker `deleted_at` pada import sebelum ZIP final dibuat.
 
 ---
 
@@ -1278,7 +1291,7 @@ Menu overflow (pojok kanan atas)
    └─ Reset data
 ```
 
-**Aturan navigasi:** tombol back mengikuti back stack standar Android dan kembali ke layar sebelumnya tanpa loop; state filter daftar dipertahankan saat pengguna membuka detail lalu kembali selama aplikasi masih berjalan. Tidak ada deep link publik ke layar internal.
+**Aturan navigasi:** tombol back mengikuti back stack standar Android dan kembali ke layar sebelumnya tanpa loop; state filter daftar dipertahankan saat pengguna membuka detail lalu kembali selama aplikasi masih berjalan. Tab navigasi bawah selalu membuka halaman tab yang ditekan. Tab **Dashboard** selalu membuka Dashboard, termasuk setelah membuka halaman dari Aksi Cepat atau menu overflow. Halaman dari menu overflow **⋮** berdiri sendiri: tidak ikut tersimpan di state tab bawah, dan tombol back darinya kembali ke **Dashboard**. Setiap kolom filter teks bebas punya tombol **✕** untuk langsung mengosongkan isinya. Tidak ada deep link publik ke layar internal.
 
 ---
 

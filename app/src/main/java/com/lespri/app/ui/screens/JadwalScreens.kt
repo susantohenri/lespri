@@ -38,6 +38,9 @@ import com.lespri.app.ui.DropdownField
 import com.lespri.app.ui.EmptyNotice
 import com.lespri.app.ui.LabelValue
 import com.lespri.app.ui.RowItem
+import com.lespri.app.ui.TimeField
+import com.lespri.app.ui.addOneHour
+import com.lespri.app.ui.jenjangKelasLabel
 import com.lespri.app.ui.ScreenColumn
 import com.lespri.app.ui.SectionCard
 import java.time.LocalDate
@@ -159,6 +162,7 @@ fun JadwalFormScreen(vm: AppViewModel, nav: NavHostController, id: String?, pref
     var hari by remember(id) { mutableStateOf(existing?.hari?.toString() ?: "") }
     var jamMulai by remember(id) { mutableStateOf(existing?.jamMulai ?: "") }
     var jamSelesai by remember(id) { mutableStateOf(existing?.jamSelesai ?: "") }
+    var jamSelesaiManual by remember(id) { mutableStateOf(existing?.jamSelesai?.isNotBlank() ?: false) }
     var tarif by remember(id) { mutableStateOf(existing?.tarifMurid?.toString() ?: "") }
     var honor by remember(id) { mutableStateOf(existing?.honorTutor?.toString() ?: "") }
     var lokasi by remember(id) { mutableStateOf(existing?.lokasi ?: "") }
@@ -232,9 +236,8 @@ fun JadwalFormScreen(vm: AppViewModel, nav: NavHostController, id: String?, pref
 
     ScreenColumn {
         Text(if (id == null) "Tambah Jadwal" else "Ubah Jadwal", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        Text("Jadwal adalah pola rutin mingguan: hari + jam. Tidak ada input tanggal.", style = MaterialTheme.typography.bodySmall)
         val muridForPick = murid.filter { it.status == "Aktif" || it.id == existing?.muridId }
-        val muridOptions = listOf("" to "Pilih murid") + muridForPick.map { it.id to "${it.nama} (${vm.jenjangName(it.jenjangId)})" }
+        val muridOptions = listOf("" to "Pilih murid") + muridForPick.map { it.id to muridDisplayLabel(it.nama, vm.jenjangName(it.jenjangId), it.kelas) }
         DropdownField("Murid", muridOptions, muridId, { newId ->
             muridId = newId
             val m = murid.find { it.id == newId }
@@ -242,7 +245,7 @@ fun JadwalFormScreen(vm: AppViewModel, nav: NavHostController, id: String?, pref
         }, required = true)
         val mapelOptions = listOf("" to "Pilih mata pelajaran") + mapel.map { it.id to it.nama }
         DropdownField("Mata pelajaran", mapelOptions, mapelId, { mapelId = it }, required = true)
-        OutlinedButton(onClick = { quickAddMapel = !quickAddMapel }) { Text("+ Tambah mata pelajaran") }
+        OutlinedButton(onClick = { quickAddMapel = !quickAddMapel }) { Text("Mapel tidak ada di daftar? Tambah") }
         if (quickAddMapel) {
             AppTextField("Nama mata pelajaran baru", newMapelName, { newMapelName = it }, required = true)
             Button(onClick = {
@@ -254,8 +257,12 @@ fun JadwalFormScreen(vm: AppViewModel, nav: NavHostController, id: String?, pref
         val hariOptions = listOf("" to "Pilih hari") + (1..7).map { it.toString() to Formats.namaHari(it) }
         DropdownField("Hari", hariOptions, hari, { hari = it }, required = true)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            AppTextField("Jam mulai (HH:mm)", jamMulai, { jamMulai = it }, required = true, modifier = Modifier.weight(1f))
-            AppTextField("Jam selesai (HH:mm)", jamSelesai, { jamSelesai = it }, required = true, modifier = Modifier.weight(1f))
+            TimeField("Jam mulai", jamMulai, { newStart ->
+                jamMulai = newStart
+                if (!jamSelesaiManual) addOneHour(newStart)?.let { jamSelesai = it }
+            }, required = true, modifier = Modifier.weight(1f))
+            TimeField("Jam selesai", jamSelesai, { jamSelesai = it; jamSelesaiManual = true }, required = true, modifier = Modifier.weight(1f),
+                error = if (jamMulai.isNotBlank() && jamSelesai.isNotBlank() && !ScheduleLogic.validTimeRange(jamMulai, jamSelesai)) "Harus setelah jam mulai" else null)
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             AppTextField("Tarif murid", tarif, { tarif = it.filter { c -> c.isDigit() } }, required = true, numeric = true, modifier = Modifier.weight(1f), supportingText = Formats.parseRupiah(tarif)?.let { Formats.rupiah(it) })
@@ -352,7 +359,7 @@ fun JadwalDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
         SectionCard("Detail Jadwal") {
             LabelValue("Hari", Formats.namaHari(j.hari))
             LabelValue("Jam", "${Formats.jam(j.jamMulai)}–${Formats.jam(j.jamSelesai)}")
-            LabelValue("Murid", "${m?.nama ?: "-"} (${vm.jenjangName(m?.jenjangId)})")
+            LabelValue("Murid", if (m == null) "-" else muridDisplayLabel(m.nama, vm.jenjangName(m.jenjangId), m.kelas))
             LabelValue("Mata pelajaran", vm.mapelName(j.mapelId))
             LabelValue("Tutor", vm.tutorName(j.tutorId))
             LabelValue("Tarif murid", Formats.rupiah(j.tarifMurid))
@@ -465,8 +472,9 @@ fun PresensiFormScreen(vm: AppViewModel, nav: NavHostController, jadwalId: Strin
             Text("Presensi terkunci karena sudah masuk tagihan atau pembayaran honor. Koreksi sisi tagihan lewat pembayaran koreksi, koreksi sisi honor lewat pembayaran koreksi honor, lalu catat penjelasan di luar aplikasi.",
                 color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
         }
-        AppTextField("Jam mulai aktual (HH:mm)", jamMulai, { jamMulai = it }, enabled = !locked)
-        AppTextField("Jam selesai aktual (HH:mm)", jamSelesai, { jamSelesai = it }, enabled = !locked)
+        TimeField("Jam mulai aktual", jamMulai, { jamMulai = it }, enabled = !locked)
+        TimeField("Jam selesai aktual", jamSelesai, { jamSelesai = it }, enabled = !locked,
+            error = if (jamMulai.isNotBlank() && jamSelesai.isNotBlank() && !ScheduleLogic.validTimeRange(jamMulai, jamSelesai)) "Harus setelah jam mulai" else null)
         AppTextField("Catatan", catatan, { catatan = it }, singleLine = false)
         Spacer(Modifier.height(8.dp))
         if (locked) {
@@ -495,4 +503,10 @@ fun PresensiFormScreen(vm: AppViewModel, nav: NavHostController, jadwalId: Strin
             onDismiss = { confirmDelete = false }
         )
     }
+}
+
+/** Label pilihan murid: "Nama (SD Kelas 4)". Bagian yang datanya kosong tidak ditampilkan; jika jenjang dan kelas kosong, cukup nama. */
+private fun muridDisplayLabel(nama: String, jenjang: String, kelas: String): String {
+    val jk = jenjangKelasLabel(jenjang, kelas)
+    return if (jk.isEmpty()) nama else "$nama ($jk)"
 }

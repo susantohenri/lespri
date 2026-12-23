@@ -7,3 +7,8 @@ local.properties
 .DS_Store
 .obsidian/
 app/schemas/
+# Onboarding klien: spreadsheet & ZIP berisi data pribadi, jangan di-commit
+onboarding/input/*
+!onboarding/input/.gitkeep
+onboarding/output/*
+!onboarding/output/.gitkeep

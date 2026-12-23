@@ -247,6 +247,9 @@ Status dokumen: **backlog QA**. Setiap test case berstatus `TODO` sampai diimple
 | FND-13 | Locale Indonesia | Set locale `id-ID`; buka tanggal/angka. | Nama hari/bulan Indonesia; pemisah ribuan `Rp1.200.000`. | P1 | UI | R-17 |
 | FND-14 | Tidak ada analitik di luar scope | Buka semua layar. | Tidak ada grafik/laporan laba-rugi yang tidak termasuk MVP. | P2 | UI | — |
 | FND-15 | Back stack dan retensi state | Buka detail dari dashboard, tekan back; ubah filter daftar lalu buka detail dan kembali. | Kembali ke layar sebelumnya; tidak ada loop; state filter tidak hilang tanpa alasan; tidak ada deep link publik. | P2 | UI | — |
+| FND-17 | Overflow tidak menimpa tab bawah | Buka Keuangan → overflow ⋮ → pilih satu menu (mis. Pengaturan) → tab Murid → tab Keuangan. Ulangi untuk semua tab bawah dan semua item overflow. | Tab Keuangan menampilkan halaman Keuangan, tab Keuangan tersorot, judul TopAppBar **Keuangan**; halaman overflow tidak ikut tampil. Back dari halaman overflow kembali ke Dashboard. Tekan item overflow yang sama dua kali tidak menumpuk duplikat di back stack. | P0 | UI | — |
+| FND-18 | Tombol ✕ pada filter teks bebas | Isi kata kunci di pencarian Murid, Tutor, Tagihan Murid, Mata Pelajaran, Jenjang, Kelas, dan FAQ; tekan **✕**. | Tombol **✕** hanya tampil saat kolom berisi teks; sekali tekan langsung mengosongkan kolom dan daftar kembali tanpa filter kata kunci; fokus tetap di kolom. | P1 | UI | — |
+| FND-19 | Tab Dashboard setelah Aksi Cepat | Dari Dashboard, tekan tombol Aksi Cepat (mis. Tambah Murid atau Catat Pembayaran); pilih tab bawah lain; pilih tab **Dashboard**. Ulangi untuk semua tombol Aksi Cepat dan semua tab. | Tab Dashboard menampilkan Dashboard, bukan halaman dari Aksi Cepat; tab Dashboard tersorot; judul TopAppBar **Dashboard**. | P0 | UI | — |
 
 ### 4.2 Dashboard
 
@@ -322,7 +325,7 @@ Status dokumen: **backlog QA**. Setiap test case berstatus `TODO` sampai diimple
 | TUT-07 | Bayar honor prefilled | Klik **Bayar Honor** di detail tutor. | Halaman Honor Tutor terbuka dengan tutor sudah terpilih. | P1 | UI | R-08 |
 | TUT-08 | Tambah kompetensi | Tambah baris mapel + jenjang. | Tersimpan; tutor muncul sebagai kandidat untuk mapel/jenjang tersebut. | P0 | Integrasi | R-01 |
 | TUT-09 | Kompetensi duplikat | Tambah mapel+jenjang yang sama dua kali. | Duplikat dicegah/ditolak dengan pesan; data tidak ganda. | P1 | Integrasi | R-19 |
-| TUT-10 | Tambah mapel cepat dari kompetensi | Buka form kompetensi; **+ Tambah mata pelajaran**; isi nama baru. | Kembali ke form kompetensi; tutor dan mapel baru terpilih; isian lain tetap. | P0 | UI | — |
+| TUT-10 | Tambah mapel cepat dari kompetensi | Buka form kompetensi; **Mapel tidak ada di daftar? Tambah**; isi nama baru. | Kembali ke form kompetensi; tutor dan mapel baru terpilih; isian lain tetap. | P0 | UI | — |
 | TUT-11 | Mapel cepat nama sama | Ketik nama mapel yang sudah ada (beda kapital/spasi). | Mapel lama dipilih otomatis; tidak membuat duplikat. | P0 | UI | R-19 |
 | TUT-12 | Batal tambah mapel cepat | Buka quick add; batal. | Kembali ke form asal; isian sebelumnya tidak berubah. | P1 | UI | — |
 | TUT-13 | Ketersediaan valid | Tambah slot Senin 08:00–12:00. | Tersimpan; slot muncul di detail; jam selesai harus > jam mulai. | P0 | UI | R-05 |
@@ -349,7 +352,7 @@ Status dokumen: **backlog QA**. Setiap test case berstatus `TODO` sampai diimple
 | MAP-05 | Hapus mapel tanpa relasi | Mapel baru tanpa jadwal/kompetensi; hapus. | Hard delete permanen. | P0 | Integrasi | R-30 |
 | MAP-06 | Hapus mapel yang dirujuk | Mapel dipakai jadwal/kompetensi; hapus. | Ditolak dengan pesan; mapel tetap ada; tidak ada soft delete. | P0 | Integrasi | R-30 |
 | MAP-07 | Tidak ada `deleted_at` | Periksa model/export mapel. | Mapel tidak memiliki `deleted_at` dan tidak memiliki aksi soft delete. | P0 | Integrasi | R-30 |
-| MAP-08 | Tambah mapel cepat dari jadwal | Buka form jadwal; **+ Tambah mata pelajaran**; simpan. | Kembali ke form jadwal; isian tetap; mapel baru terpilih. | P0 | UI | — |
+| MAP-08 | Tambah mapel cepat dari jadwal | Buka form jadwal; **Mapel tidak ada di daftar? Tambah**; simpan. | Kembali ke form jadwal; isian tetap; mapel baru terpilih. | P0 | UI | — |
 | MAP-09 | Batal tambah mapel dari jadwal | Buka quick add; batal. | Form jadwal tetap seperti sebelumnya. | P1 | UI | — |
 | MAP-10 | Empty state mapel | DS-01; buka Mata Pelajaran. | Empty state spesifik mapel. | P2 | UI | — |
 
@@ -392,7 +395,7 @@ Status dokumen: **backlog QA**. Setiap test case berstatus `TODO` sampai diimple
 | JDW-01 | Daftar, tampilan, dan filter | DS-03; buka Jadwal. | Tampilan harian/mingguan/daftar tersedia dan dihitung dari pola `hari` + jam; filter hari, tutor (termasuk **Belum ada tutor**), murid, mapel, status bekerja; tidak ada filter tanggal tersimpan. | P1 | UI | — |
 | JDW-02 | Buat jadwal pola mingguan | DS-02; isi murid, mapel, hari (mis. Selasa), jam mulai/selesai, tarif, honor; simpan. | Tersimpan status **Aktif**; muncul di agenda sesuai pola hari, daftar, dan detail murid; tidak ada nilai `tanggal` pada record Jadwal. | P0 | E2E | R-04 |
 | JDW-03 | Field Hari tanpa field Tanggal | Buka form Tambah/Ubah Jadwal; periksa kontrol input. | **Hari** berupa pilihan Senin s.d. Minggu; tidak ada field **Tanggal**, tanggal mulai/akhir, frekuensi, jadwal one-off, atau jadwal ad-hoc. Ringkasan jadwal hanya menampilkan pola hari + jam. | P0 | UI | R-05 |
-| JDW-04 | Validasi jam | Isi jam selesai ≤ jam mulai. | Ditolak dengan pesan; tidak tersimpan. | P0 | UI | — |
+| JDW-04 | Validasi jam | Pilih jam selesai ≤ jam mulai. | Field jam selesai menampilkan **Harus setelah jam mulai**; simpan ditolak dengan pesan; tidak tersimpan. | P0 | UI | — |
 | JDW-05 | Tutor opsional | Buat jadwal tanpa tutor. | Tersimpan; detail menampilkan belum ada tutor; dapat diisi kemudian. | P0 | UI | R-01 |
 | JDW-06 | Tutor tidak tersedia disabled | Tutor punya slot Senin 08:00–12:00; buat jadwal pola Selasa 08:00–09:00. | Tutor tampil disabled dengan teks **Tidak tersedia pada waktu ini**; tidak dapat dipilih. | P0 | UI | R-05 |
 | JDW-07 | Hitung ulang saat hari/jam berubah | Pilih tutor tersedia; ubah hari atau jam ke luar slot. | Status tutor berubah menjadi disabled; tidak dapat disimpan. | P0 | UI | R-05 |
@@ -414,6 +417,7 @@ Status dokumen: **backlog QA**. Setiap test case berstatus `TODO` sampai diimple
 | JDW-23 | Kemunculan hari ini sudah lewat seluruhnya | Buat jadwal setelah jam selesai pada hari pola-nya. | Tidak ada pengingat untuk kemunculan hari ini; pekerja dijadwalkan untuk kemunculan minggu berikutnya. | P1 | Integrasi | R-02 |
 | JDW-24 | Reset pengingat saat perubahan | Ubah hari/jam, ganti tutor, nonaktifkan, atau hapus jadwal. | Sistem membatalkan pekerjaan bertag `jadwal:{jadwal_id}` lalu menghitung ulang kemunculan berikutnya; jadwal aktif dengan tutor & nomor valid dijadwalkan ulang. | P0 | Integrasi | R-02 |
 | JDW-25 | Izin notifikasi ditolak | Tolak izin notifikasi; buat jadwal. | Tidak ada notifikasi; Dashboard tetap menyediakan **Kirim pengingat WA**; ada penjelasan izin. | P1 | Manual | R-15 |
+| JDW-26 | Pemilih jam dan isi otomatis | Buka form Tambah Jadwal; pilih jam mulai 15:00 lewat pemilih jam; periksa jam selesai. | Field jam tidak menerima ketikan bebas; jam selesai terisi otomatis 16:00 dan dapat diubah lewat pemilih jam. Jam mulai 23:30 tidak mengisi otomatis jam selesai (lewat tengah malam). | P1 | UI | — |
 | JDW-26 | Zona waktu berubah | Ubah timezone perangkat setelah jadwal dibuat. | Pola hari/jam mengikuti waktu lokal perangkat; nama unik pekerja mencegah dobel/hilang tanpa alasan. | P2 | Manual | R-17 |
 | JDW-27 | Aksi detail jadwal | Buka detail jadwal. | Aksi presensi (setelah kemunculan selesai dan hanya jadwal **Aktif**), ubah jadwal, aktif/nonaktif, ganti tutor tersedia sesuai state; tidak ada aksi batal satu kemunculan; jadwal **Nonaktif** menampilkan tombol presensi disabled. | P1 | UI | — |
 | JDW-28 | Ganti tutor jadwal | Jadwal memiliki Presensi lampau; ganti tutor untuk kemunculan berikutnya. | Tutor baru tersimpan pada Jadwal; Presensi lama tetap memakai snapshot tutor lama; Presensi berikutnya memakai tutor baru; honor mengikuti snapshot masing-masing Presensi. | P0 | Integrasi | R-08 |
@@ -620,6 +624,7 @@ Status dokumen: **backlog QA**. Setiap test case berstatus `TODO` sampai diimple
 | IMP-18 | Idempotensi | Import file yang sama dua kali. | Tidak menggandakan ID/data; hasil sesuai mode. | P0 | Integrasi | R-19 |
 | IMP-19 | Konflik merge | Import data dengan ID sama tetapi isi beda. | Pilihan skip/update jelas; tidak ada overwrite diam-diam. | P1 | UI | R-19 |
 | IMP-20 | Import setelah soft delete | Export setelah soft delete lalu restore. | Record soft-deleted tetap arsip; relasi utuh; tidak muncul lagi di daftar aktif. | P0 | Integrasi | R-20 |
+| IMP-21 | `deleted_at` kosong saat import | Import backup dengan `deleted_at` kosong untuk murid, tutor, kompetensi_tutor, ketersediaan_tutor, dan jadwal; juga baris dengan `deleted_at` berisi tanggal tidak valid. | Record dengan `deleted_at` kosong tersimpan sebagai `NULL`, dianggap aktif, dan tampil di daftar; baris dengan tanggal tidak valid ditolak dengan pesan validasi. | P0 | Integrasi | R-20 |
 
 ### 4.13 Pengaturan, Privacy Policy, dan Reset Data
 
