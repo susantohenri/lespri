@@ -1445,6 +1445,7 @@ util/        format tanggal, format rupiah, validasi, id generator
 - Build berhasil dan terpasang di perangkat low-end (2 GB RAM, Android 10) serta perangkat uji lain; tidak ada open defect S1/S2; sign-off QA dan product owner tercatat.
 - Setiap perubahan pada aplikasi memperbarui [FAQ.md](FAQ.md) pada commit yang sama sehingga jawaban Asisten Lespri selalu sesuai versi aplikasi.
 - Setiap perubahan pada aplikasi meninjau ulang [PAIN_POINTS.md](PAIN_POINTS.md) pada commit yang sama: tambahkan, ubah, atau hapus pain point dan klaim promosi agar daftar tetap sesuai dengan fitur yang berlaku.
+- Setiap perubahan pada aplikasi meninjau ulang [GAP_OPERASIONAL.md](GAP_OPERASIONAL.md) pada commit yang sama: pindahkan atau hapus kasus yang sudah tercover gap dan perbarui status rencananya.
 
 ---
 
@@ -1452,6 +1453,7 @@ util/        format tanggal, format rupiah, validasi, id generator
 
 - [FAQ.md](FAQ.md) — Pusat Bantuan pengguna, dibaca lewat tombol **Buka FAQ** di layar **Asisten Lespri**, dan sumber jawaban fitur **Asisten Lespri**.
 - [PAIN_POINTS.md](PAIN_POINTS.md) — daftar pain point target user yang diselesaikan lespri, bahan konten promosi; setiap perubahan aplikasi wajib meninjau ulang dokumen ini.
+- [GAP_OPERASIONAL.md](GAP_OPERASIONAL.md) — daftar kasus operasional harian bimbel rumahan yang belum tercover aplikasi, lengkap dengan status rencana, workaround sementara, dan peluang solusi.
 - [TEST_CASES.md](TEST_CASES.md) — test case, risiko, dan wayout.
 - [EXECUTION_PLAN.md](EXECUTION_PLAN.md) — rencana eksekusi, ketergantungan task, penanda model AI `[HIGH]`, dan grup paralelisasi.
 - [NEXT_FEATURES.md](NEXT_FEATURES.md) — arsip usulan yang ditunda/tidak dikerjakan saat ini beserta keputusan yang sudah diputuskan.
@@ -1461,6 +1463,8 @@ util/        format tanggal, format rupiah, validasi, id generator
 - [CHANGELOG.md](CHANGELOG.md) — catatan semua perubahan (changes) setelah eksekusi EXECUTION_PLAN.md. AI agent wajib memperbarui file ini untuk setiap perubahan yang dilakukan setelah eksekusi EXECUTION_PLAN.md.
 
 **Pemeliharaan dokumen promosi:** setiap perubahan pada aplikasi (fitur, menu, alur, aturan, teks tombol, atau batasan) wajib meninjau ulang [PAIN_POINTS.md](PAIN_POINTS.md) pada commit yang sama. Tambahkan pain point baru bila ada kemampuan yang menyelesaikan masalah pengguna, ubah pain point yang terdampak, dan hapus pain point atau klaim yang tidak lagi didukung aplikasi. Jangan mencantumkan klaim yang tidak didukung README atau FAQ.
+
+**Pemeliharaan daftar gap:** setiap perubahan pada aplikasi yang menutup, mengubah, atau membuka kasus operasional wajib memperbarui [GAP_OPERASIONAL.md](GAP_OPERASIONAL.md) pada commit yang sama. Pindahkan atau hapus kasus yang sudah tercover, perbarui status rencananya, dan jangan mencatat workaround manual sebagai fitur aplikasi.
 
 ---
 

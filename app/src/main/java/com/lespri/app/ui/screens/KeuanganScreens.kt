@@ -62,7 +62,7 @@ fun KeuanganScreen(vm: AppViewModel, nav: NavHostController) {
     Box(Modifier.fillMaxSize()) {
         ScreenColumn {
             ChipRow(
-                listOf("0" to "Buat Tagihan", "1" to "Tagihan Murid", "2" to "Honor Tutor"),
+                listOf("0" to "Buat Tagihan", "1" to "Lihat Tagihan", "2" to "Bayar Tutor"),
                 tab.toString(),
                 { vm.keuanganTab.value = it.toInt() }
             )

@@ -4,6 +4,12 @@ File ini mencatat semua perubahan setelah eksekusi [EXECUTION_PLAN.md](EXECUTION
 
 ## 24 Desember 2026
 
+### Dokumen Gap Operasional Bimbel Rumahan
+- Tambah `GAP_OPERASIONAL.md`: 25 kasus operasional harian bimbel rumahan yang belum tercover lespri, dikelompokkan per jadwal/sesi, murid/data, penagihan, honor/biaya, serta dokumen/akses. Tiap gap memuat momen lazim, kondisi aplikasi saat ini, dampak, workaround manual, peluang solusi, dan status rencana.
+- Status gap merujuk rencana yang ada (`PLAN_JADWAL_BEBERAPA_HARI.md`, `PLAN_LES_KLASIKAL.md`, `UIUX_REVIEW.md`) atau menandai di luar cakupan MVP/belum ada rencana. Ditambah kandidat di luar 25 kasus harian dan aturan pemeliharaan.
+- README bagian 14 dan 15: tambah aturan pemeliharaan dan tautan `GAP_OPERASIONAL.md`; setiap perubahan aplikasi meninjau ulang dokumen ini pada commit yang sama.
+- Tidak ada perubahan kode aplikasi; FAQ dan test case tidak berubah.
+
 ### Hapus Rekap Honor di Detail Tutor
 - `TutorScreens.kt`: bagian **Rekap Honor** (Total pembayaran honor, Total honor sesi, Selisih bayar honor) dihapus dari detail tutor; tiap pembayaran tetap menampilkan selisih bayar dan info larangan hapus.
 - Dokumen: README (deskripsi riwayat honor tutor).
