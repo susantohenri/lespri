@@ -115,6 +115,15 @@ fun AppRoot(vm: AppViewModel) {
     )
     val topLevel = bottomItems.map { it.route }
     val baseRoute = currentRoute.substringBefore("?").substringBefore("/")
+    // Tab bawah tetap tersorot di layar turunan (detail/form) sesuai bagiannya.
+    val activeTab = when (baseRoute) {
+        "dashboard" -> "dashboard"
+        "murid", "murid_form", "murid_detail" -> "murid"
+        "tutor", "tutor_form", "tutor_detail" -> "tutor"
+        "jadwal", "jadwal_form", "jadwal_detail", "presensi_form" -> "jadwal"
+        "keuangan", "tagihan_detail" -> "keuangan"
+        else -> null
+    }
     val isTop = currentRoute.substringBefore("?") in topLevel
     val title = when (baseRoute) {
         "dashboard" -> "Dashboard"
@@ -183,7 +192,7 @@ fun AppRoot(vm: AppViewModel) {
         bottomBar = {
             NavigationBar {
                 for (item in bottomItems) {
-                    val selected = currentRoute.substringBefore("?") == item.route
+                    val selected = activeTab == item.route
                     NavigationBarItem(
                         selected = selected,
                         onClick = {

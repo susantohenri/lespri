@@ -42,6 +42,7 @@ import com.lespri.app.ui.TimeField
 import com.lespri.app.ui.addOneHour
 import com.lespri.app.ui.RowItem
 import com.lespri.app.ui.ScreenColumn
+import com.lespri.app.ui.ScreenWithFab
 import com.lespri.app.ui.SectionCard
 import com.lespri.app.ui.WaSender
 import java.time.LocalDate
@@ -66,11 +67,8 @@ fun TutorListScreen(vm: AppViewModel, nav: NavHostController) {
             (fJenjang == "Semua" || kompetensi.any { it.tutorId == t.id && it.jenjangId == fJenjang.toIntOrNull() })
     }
 
-    ScreenColumn {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            AppTextField("Cari nama/telepon", search, { vm.tutorSearch.value = it }, modifier = Modifier.weight(1f), clearable = true)
-            Button(onClick = { nav.navigate("tutor_form") }, modifier = Modifier.padding(top = 4.dp)) { Text("Tambah") }
-        }
+    ScreenWithFab("Tambah Tutor", { nav.navigate("tutor_form") }) {
+        AppTextField("Cari nama/telepon", search, { vm.tutorSearch.value = it }, clearable = true)
         Text("Status", style = MaterialTheme.typography.labelMedium)
         ChipRow(listOf("Semua" to "Semua", "Aktif" to "Aktif", "Nonaktif" to "Nonaktif"), fStatus, { vm.tutorFilterStatus.value = it })
         val mapelOptions = listOf("Semua" to "Semua") + mapel.map { it.id to it.nama }
@@ -143,6 +141,8 @@ fun TutorDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
     var assignTarget by remember { mutableStateOf<Pair<com.lespri.app.data.Jadwal, com.lespri.app.domain.MatchResult>?>(null) }
     var koreksiTarget by remember { mutableStateOf<String?>(null) }
     var editKompetensi by remember { mutableStateOf(false) }
+    var confirmDeleteKompetensi by remember { mutableStateOf<String?>(null) }
+    var confirmDeleteKetersediaan by remember { mutableStateOf<String?>(null) }
 
     val t = tutor.find { it.id == id }
     if (t == null) {
@@ -151,7 +151,7 @@ fun TutorDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
     }
     val kompetensi = kompetensiAll.filter { it.tutorId == id }
     val ketersediaan = ketersediaanAll.filter { it.tutorId == id }.sortedWith(compareBy({ it.hari }, { it.jamMulai }))
-    val jadwalTutor = jadwal.filter { it.tutorId == id }
+    val jadwalTutor = jadwal.filter { it.tutorId == id && it.status == "Aktif" }
 
     // Jadwal cocok diassign
     val now = LocalDateTime.now()
@@ -205,7 +205,7 @@ fun TutorDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
                 RowItem(
                     title = "${vm.mapelName(k.mapelId)} · ${vm.jenjangName(k.jenjangId)}",
                     subtitle = "",
-                    trailing = { TextButton(onClick = { vm.deleteKompetensi(k.id) }) { Text("Hapus") } }
+                    trailing = { TextButton(onClick = { confirmDeleteKompetensi = k.id }) { Text("Hapus") } }
                 )
             }
             OutlinedButton(onClick = { showAddKompetensi = true }) { Text("Tambah Kompetensi") }
@@ -216,8 +216,8 @@ fun TutorDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
             for (k in ketersediaan) {
                 RowItem(
                     title = "${Formats.namaHari(k.hari)} ${Formats.jam(k.jamMulai)}–${Formats.jam(k.jamSelesai)}",
-                    subtitle = k.tutorId,
-                    trailing = { TextButton(onClick = { vm.deleteKetersediaan(k.id) }) { Text("Hapus") } }
+                    subtitle = "",
+                    trailing = { TextButton(onClick = { confirmDeleteKetersediaan = k.id }) { Text("Hapus") } }
                 )
             }
             OutlinedButton(onClick = { showAddKetersediaan = true }) { Text("Tambah Ketersediaan") }
@@ -328,6 +328,24 @@ fun TutorDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
             else "Tutor kembali Aktif dan muncul di pemilih tutor serta rekomendasi.",
             onConfirm = { vm.setTutorStatus(t.id, if (t.status == "Aktif") "Nonaktif" else "Aktif") },
             onDismiss = { confirmStatus = false }
+        )
+    }
+    confirmDeleteKompetensi?.let { kId ->
+        ConfirmDialog(
+            title = "Hapus kompetensi?",
+            text = "Kompetensi ini akan dihapus dari tutor. Rekomendasi jadwal akan dihitung ulang.",
+            confirmLabel = "Hapus",
+            onConfirm = { vm.deleteKompetensi(kId) },
+            onDismiss = { confirmDeleteKompetensi = null }
+        )
+    }
+    confirmDeleteKetersediaan?.let { kId ->
+        ConfirmDialog(
+            title = "Hapus ketersediaan?",
+            text = "Slot ketersediaan ini akan dihapus dari tutor. Rekomendasi jadwal akan dihitung ulang.",
+            confirmLabel = "Hapus",
+            onConfirm = { vm.deleteKetersediaan(kId) },
+            onDismiss = { confirmDeleteKetersediaan = null }
         )
     }
     if (confirmDelete) {

@@ -153,7 +153,7 @@ Menu **Keuangan** adalah menu kelima pada navigasi bawah dan berisi tiga submenu
    | **Export Backup** | Ada minimal satu data operasional atau master (murid, tutor, mapel, jadwal, presensi, tagihan, pembayaran tagihan, atau pembayaran honor). | Database benar-benar kosong. |
 
    Pada database kosong, **Aksi Cepat** hanya berisi **Tambah Murid** dan **Tambah Tutor**. Visibilitas tombol dihitung ulang otomatis setelah data berubah (tambah/aktifkan murid, terbitkan tagihan, catat pembayaran, isi presensi, bayar honor, import, reset) tanpa restart. Tombol **Catat Pembayaran** membuka **Keuangan → Tagihan Murid** dengan filter **Status bayar: Belum Lunas**, **Murid: Semua murid**, **Cari kosong**.
-2. **Jadwal hari ini:** daftar jadwal **Aktif** yang hari polanya sama dengan hari ini (jam, murid, **nama tutor**, mapel, status) dengan aksi langsung untuk mengisi presensi setelah sesi berakhir, menonaktifkan jadwal, atau tombol **Kirim pengingat WA**. Jadwal hari ini dihitung dari pola `hari` + jam, bukan dari kolom tanggal. Nama tutor wajib tampil pada setiap baris (misalnya **Belum ada tutor** bila kosong). Tombol ini membuka WhatsApp tutor dengan pesan pengingat siap kirim bila notifikasi otomatis terlewat atau tertutup.
+2. **Jadwal hari ini:** daftar jadwal **Aktif** yang hari polanya sama dengan hari ini (jam, murid, **nama tutor**, mapel, status) dengan aksi langsung untuk mengisi presensi setelah sesi berakhir, tombol **Kirim pengingat WA**, dan aksi **Nonaktifkan** yang dipisah di baris bawah kartu serta meminta konfirmasi lebih dulu. Jadwal hari ini dihitung dari pola `hari` + jam, bukan dari kolom tanggal. Nama tutor wajib tampil pada setiap baris (misalnya **Belum ada tutor** bila kosong). Tombol ini membuka WhatsApp tutor dengan pesan pengingat siap kirim bila notifikasi otomatis terlewat atau tertutup.
 3. **Perlu ditindaklanjuti:** lima angka ringkas yang masing-masing menaut ke halaman kerja dengan **tujuan halaman dan filter yang jelas**. Halaman tujuan menampilkan baris tujuan di bagian atas, chip filter aktif, dan aksi yang dapat mengubah filter tersebut. Membuka tautan dari Dashboard menerapkan filter awal berikut (hanya state tampilan, tidak mengubah data dan tidak disimpan permanen); jumlah baris hasil filter saat tautan dibuka harus sama dengan angka di Dashboard. Aksi apa pun yang menyelesaikan item (terbitkan tagihan, catat pembayaran, bayar honor, atur tutor, buat jadwal) langsung menghitung ulang angka dan daftar.
 
    | Angka di Dashboard | Dihitung dari | Halaman tujuan dan tujuannya | Filter saat dibuka dari Dashboard | Aksi utama |
@@ -161,12 +161,11 @@ Menu **Keuangan** adalah menu kelima pada navigasi bawah dan berisi tiga submenu
    | **Presensi belum ditagih** | Jumlah record `Presensi` yang belum dirujuk `DetailTagihan` | **Keuangan → Buat Tagihan** — menagih sesi terlaksana (record `Presensi`) yang belum masuk tagihan | **Murid: Semua murid** (daftar sesi dikelompokkan per murid), **Status sesi: Belum ditagih** (tetap), **Sejak–Hingga: kosong** (semua tanggal sesi) | Pilih satu murid, centang satu atau beberapa sesi, **Terbitkan Tagihan** |
    | **Tagihan belum lunas** | Total piutang tagihan berstatus **Belum Bayar/Sebagian** (`total_tagihan − total_pembayaran`) | **Keuangan → Tagihan Murid** — menindaklanjuti tagihan terbit yang belum lunas | **Status bayar: Belum Lunas** (gabungan **Belum Bayar** dan **Sebagian**), **Murid: Semua murid**, **Cari: kosong** (nomor invoice/nama murid) | Buka detail tagihan, **Catat Pembayaran** (termasuk cicilan/koreksi), **Kirim tagihan WA**, **Kirim konfirmasi pembayaran WA** |
    | **Honor tutor terutang** | `Σ Presensi.honor_tutor` dari record `Presensi` yang belum dirujuk `DetailPembayaranHonor` | **Keuangan → Honor Tutor** — membayar honor tutor per sesi terlaksana yang belum dibayar | **Status honor: Belum dibayar** (tetap), **Tutor: Semua tutor** (daftar dikelompokkan per tutor), **Tanggal sesi awal–akhir: kosong** (semua tanggal) | Pilih satu tutor, centang satu atau beberapa sesi, **Bayar honor** |
-   | **Jadwal Aktif tanpa tutor** | Jumlah `Jadwal` berstatus **Aktif** dengan tutor kosong | **Jadwal** (tampilan **Daftar**) — mengelola pola jadwal rutin mingguan dan melengkapi tutor pada jadwal aktif | **Status: Aktif**, **Tutor: Belum ada tutor**, **Hari/Murid/Mapel: Semua** | **Atur Tutor** pada baris jadwal |
+   | **Jadwal Aktif tanpa tutor** | Jumlah `Jadwal` berstatus **Aktif** dengan tutor kosong | **Jadwal** — mengelola pola jadwal rutin mingguan dan melengkapi tutor pada jadwal aktif | **Status: Aktif**, **Tutor: Belum ada tutor**, **Hari/Murid/Mapel: Semua** | **Atur Tutor** pada baris jadwal |
    | **Murid Aktif tanpa jadwal** | Jumlah `Murid` berstatus **Aktif** yang belum memiliki record `Jadwal` (status apa pun) yang tidak di-soft-delete | **Murid** (Daftar) — mengelola data murid dan memastikan murid aktif memiliki jadwal | **Status: Aktif**, **Jadwal: Belum punya jadwal**, **Cari: kosong**, **Jenjang/Kelas: Semua** | **Buat Jadwal** pada baris murid (form jadwal terisi murid tersebut) |
 
    Filter awal dari Dashboard dapat diubah atau dihapus pengguna; menghapus filter menampilkan seluruh data halaman (sesuai default halaman tersebut) tanpa mengubah angka di Dashboard sampai pengguna kembali. Tombol kembali mengembalikan Dashboard dengan angka terbaru.
 4. **Peringatan dasar:** setiap peringatan memiliki CTA yang dapat diklik:
-   - Kemunculan terjadwal (dihitung dari pola `hari` + jam) yang sudah lewat lebih dari 3 hari sejak `created_at` jadwal dan belum memiliki presensi pada tanggal kemunculan itu, sementara jadwal masih **Aktif** (belum diisi presensi atau belum dinonaktifkan) → CTA **Lihat jadwal** membuka daftar jadwal terfilter.
    - Backup terakhir lebih dari 7 hari → CTA **Export backup** membuka layar Export-Import Data.
 5. **Kondisi kosong (deteksi otomatis):** teks **Belum ada data?** hanya tampil bila sistem mendeteksi database benar-benar kosong (belum ada data aktif yang tersimpan), bukan sekadar satu daftar kosong. Saat itu Dashboard menampilkan ajakan menambah data pertama (misalnya **Tambah Murid**) di samping pilihan **Import CSV** untuk restore backup.
 
@@ -195,7 +194,7 @@ Form **Tambah Murid** dan **Ubah Murid** tidak menampilkan input status. Murid b
 - Pencarian berdasarkan nama murid atau telepon.
 - Filter berdasarkan status (**Aktif/Nonaktif**), jenjang, kelas (dropdown dari data master), dan kepemilikan jadwal (**Semua/Sudah punya/Belum punya jadwal**; "belum punya jadwal" berarti belum memiliki record Jadwal yang tidak di-soft-delete, status jadwal apa pun).
 - Saat dibuka dari Dashboard angka **Murid Aktif tanpa jadwal**, filter awal adalah **Status: Aktif** dan **Jadwal: Belum punya jadwal**; setiap baris memiliki aksi **Buat Jadwal** yang membuka form jadwal dengan murid sudah terpilih.
-- Tambah, ubah, lihat detail, dan hapus murid.
+- Tambah, ubah, lihat detail, dan hapus murid. Tombol tambah murid berupa tombol bulat **+** di kanan bawah daftar Murid.
 - Hapus murid: jika belum memiliki relasi, data di-hard delete permanen; jika sudah memiliki relasi/transaksi, data di-soft-delete (`deleted_at`) dan disimpan sebagai arsip.
 
 **Halaman detail murid:**
@@ -227,7 +226,7 @@ Menonaktifkan tutor otomatis **melepas (deassign) semua jadwal miliknya**: `tuto
 
 **Halaman detail tutor:**
 
-- Biodata, kompetensi, ketersediaan, jadwal mendatang, dan riwayat honor. Riwayat honor menampilkan pembayaran honor beserta record **koreksi honor**; diakhiri **baris selisih bayar** (`total pembayaran honor setelah koreksi − Σ honor sesi`) sehingga kurang atau lebih bayar terlihat langsung.
+- Biodata, kompetensi, ketersediaan, **Jadwal Mendatang** (hanya jadwal **Aktif**), dan riwayat honor. Menghapus kompetensi dan slot ketersediaan meminta konfirmasi lebih dulu. Riwayat honor menampilkan pembayaran honor beserta record **koreksi honor**; diakhiri **baris selisih bayar** (`total pembayaran honor setelah koreksi − Σ honor sesi`) sehingga kurang atau lebih bayar terlihat langsung.
 - Aksi **Bayar honor** membuka halaman pembayaran honor dengan tutor ini sudah dipilih (prefilled), agar pengelola langsung dapat memfilter rentang tanggal dan memilih sesi yang akan dibayar.
 - Setiap pembayaran honor pada riwayat memiliki aksi **Catat pembayaran koreksi honor** (record koreksi baru; record asli dan detail sesi tetap tersimpan).
 - Tabel **Jadwal cocok diassign**: daftar jadwal mendatang berstatus **Aktif** yang belum memiliki tutor dan lolos kriteria kecocokan. Setiap baris memiliki tombol **Assign** untuk menetapkan tutor pada jadwal tersebut. Tabel ini menyatu di halaman detail tutor; tidak ada layar atau menu terpisah untuk Jadwal Cocok diAssign.
@@ -237,9 +236,10 @@ Menonaktifkan tutor otomatis **melepas (deassign) semua jadwal miliknya**: `tuto
 
 - Pencarian dan filter berdasarkan mapel, jenjang, dan status. Tidak ada filter domisili pada daftar tutor.
 - Pencocokan tutor: tampilkan tutor yang kompeten, domisili yang cocok, dan memiliki slot kosong.
-- Detail tutor: jadwal mendatang, jadwal cocok diassign, dan riwayat honor. Riwayat jadwal tutor tetap menampilkan jadwal **Nonaktif** sebagai arsip.
+- Detail tutor: **Jadwal Mendatang** (hanya jadwal **Aktif**; jadwal **Nonaktif** tidak ditampilkan di sini), jadwal cocok diassign, dan riwayat honor. Jadwal **Nonaktif** tetap tampil di riwayat murid sebagai arsip.
 - Pada pemilih mapel di form Kompetensi Tutor dan form buat/ubah Jadwal tersedia aksi **Mapel tidak ada di daftar? Tambah** untuk membuat mapel baru tanpa keluar dari form. Detail alur ada di bagian 6.4.
 - Hapus tutor yang sudah tidak aktif: tanpa relasi di-hard delete; dengan relasi di-soft-delete tanpa menghapus riwayat honor dan jadwal.
+- Tombol tambah tutor berupa tombol bulat **+** di kanan bawah daftar Tutor.
 
 ---
 
@@ -353,10 +353,11 @@ Kelas adalah data master yang diisi oleh seeder `1`–`12` saat pertama kali apl
 
 **Tampilan:**
 
-- Tampilan default adalah **agenda harian**; pengelola dapat beralih ke tampilan mingguan atau daftar jadwal. Agenda harian menampilkan jadwal **Aktif** yang `hari`-nya sama dengan hari ini; agenda mendatang dihitung dari pola (misalnya horizon 7/30 hari), bukan baris tanggal tersimpan.
+- Halaman Jadwal menampilkan satu daftar semua jadwal (**Aktif** dan **Nonaktif**) yang diurutkan dari hari lalu jam. Tidak ada tombol pilih tampilan Agenda/Mingguan/Daftar.
 - Filter berdasarkan hari, tutor (termasuk pilihan **Belum ada tutor**), murid, mapel, dan status (bukan filter tanggal tersimpan).
-- Saat dibuka dari Dashboard angka **Jadwal Aktif tanpa tutor**, tampilan beralih ke **Daftar** dengan filter awal **Status: Aktif** dan **Tutor: Belum ada tutor**; setiap baris memiliki aksi **Atur Tutor**.
-- Aksi cepat: isi presensi (hanya setelah kemunculan sesi berakhir dan hanya untuk jadwal **Aktif**), ubah jadwal, nonaktifkan/aktifkan jadwal, ganti tutor.
+- Saat dibuka dari Dashboard angka **Jadwal Aktif tanpa tutor**, daftar memakai filter awal **Status: Aktif** dan **Tutor: Belum ada tutor**; setiap baris memiliki aksi **Atur Tutor**.
+- Aksi cepat: isi presensi (hanya setelah kemunculan sesi berakhir dan hanya untuk jadwal **Aktif**), ubah jadwal (termasuk mengganti tutor di form Ubah Jadwal), nonaktifkan/aktifkan jadwal.
+- Tombol tambah jadwal berupa tombol bulat **+** di kanan bawah layar Jadwal.
 - Jadwal **Nonaktif** tidak dapat diisi presensi barunya: tombol isi presensi **disabled** dengan alasan jadwal nonaktif. Jadwal dan Presensi yang sudah ada tetap tampil di riwayat murid dan tutor sebagai arsip, serta tetap dapat dilihat pada detail murid/tutor.
 
 **Pengingat WhatsApp:**
@@ -497,7 +498,7 @@ Karena tutor tidak memiliki akun, pengelola mengisi presensi dan Catatan pertemu
 - Setiap tagihan memiliki tombol **Kirim tagihan WA** yang membuka `wa.me` murid dengan template tagihan yang sudah dirender.
 - Template default: `halo kak, tagihan les {nama_murid} periode {tanggal_awal} sampai {tanggal_akhir} sebesar {total} sudah terbit. Nomor tagihan: {nomor_invoice}. Terima kasih.`
 - Placeholder: `{nama_murid}`, `{nomor_invoice}`, `{tanggal_awal}`, `{tanggal_akhir}`, dan `{total}`.
-- Template diisi seeder, dapat diubah di menu **Pesan WhatsApp**, memiliki pratinjau, info **Placeholder tersedia**, dan tombol **Kembalikan default**.
+- Template diisi seeder, dapat diubah di menu **Pesan WhatsApp**, memiliki pratinjau, info **Placeholder tersedia**, dan tombol **Kembalikan default** (meminta konfirmasi sebelum menimpa suntingan).
 - Aplikasi tidak mengirim pesan otomatis; tombol aktif hanya jika murid memiliki nomor WhatsApp valid.
 
 **Kirim konfirmasi pembayaran WhatsApp:**
@@ -505,7 +506,7 @@ Karena tutor tidak memiliki akun, pengelola mengisi presensi dan Catatan pertemu
 - Setiap record pembayaran pada riwayat pembayaran tagihan memiliki tombol **Kirim konfirmasi pembayaran WA** yang membuka `wa.me` murid dengan template yang sudah dirender.
 - Template default: `halo kak, pembayaran tagihan {nama_murid} nomor {nomor_invoice} sebesar {nominal} sudah kami terima pada {tanggal_bayar}. Sisa tagihan: {sisa_tagihan}. Terima kasih.`
 - Placeholder: `{nama_murid}`, `{nomor_invoice}`, `{nominal}`, `{tanggal_bayar}`, dan `{sisa_tagihan}`.
-- Template diisi seeder, dapat diubah di menu **Pesan WhatsApp**, memiliki pratinjau, info **Placeholder tersedia**, dan tombol **Kembalikan default**.
+- Template diisi seeder, dapat diubah di menu **Pesan WhatsApp**, memiliki pratinjau, info **Placeholder tersedia**, dan tombol **Kembalikan default** (meminta konfirmasi sebelum menimpa suntingan).
 - Aplikasi tidak mengirim pesan otomatis; tombol aktif hanya jika murid memiliki nomor WhatsApp valid. Mengirim konfirmasi tidak mengubah nominal, status tagihan, atau data pembayaran.
 - Jika pembayaran membuat tagihan **Lunas**, `{sisa_tagihan}` bernilai `Rp0`.
 
@@ -521,6 +522,7 @@ Saat dibuka dari Dashboard angka **Tagihan belum lunas**, halaman memakai filter
 
 - Penerbitan tagihan dari **Keuangan → Buat Tagihan** untuk satu murid.
 - Daftar tagihan dengan filter status bayar, murid, dan pencarian nomor invoice/nama murid.
+- Tombol bulat **+** di kanan bawah **Tagihan Murid** membuka tab **Buat Tagihan**.
 - Riwayat pembayaran per murid dan per tagihan.
 - Status bayar otomatis dari record pembayaran (Belum Bayar/Sebagian/Lunas).
 - Pengiriman tagihan dan konfirmasi pembayaran lewat WhatsApp.
@@ -580,7 +582,7 @@ Saat dibuka dari Dashboard angka **Tagihan belum lunas**, halaman memakai filter
 - Template default: `halo kak {nama_tutor}, honor mengajar {jumlah_sesi} sesi periode {tanggal_awal} sampai {tanggal_akhir} sebesar {total} sudah kami bayarkan pada {tanggal_bayar}. Terima kasih.`
 - Placeholder: `{nama_tutor}`, `{jumlah_sesi}`, `{tanggal_awal}`, `{tanggal_akhir}`, `{total}` (total pembayaran honor setelah koreksi), dan `{tanggal_bayar}`.
 - Untuk record koreksi honor, `{jumlah_sesi}`, `{tanggal_awal}`, dan `{tanggal_akhir}` diambil dari pembayaran honor yang dikoreksi; `{total}` memakai total setelah koreksi dan `{tanggal_bayar}` memakai tanggal record koreksi. Untuk record pembayaran asli yang sudah dikoreksi, `{total}` juga memakai total setelah koreksi.
-- Template diisi seeder, dapat diubah di menu **Pesan WhatsApp**, memiliki pratinjau, info **Placeholder tersedia**, dan tombol **Kembalikan default**.
+- Template diisi seeder, dapat diubah di menu **Pesan WhatsApp**, memiliki pratinjau, info **Placeholder tersedia**, dan tombol **Kembalikan default** (meminta konfirmasi sebelum menimpa suntingan).
 - Aplikasi tidak mengirim pesan otomatis; tombol aktif hanya jika tutor memiliki nomor WhatsApp valid. Mengirim konfirmasi tidak mengubah data pembayaran honor maupun koreksinya.
 
 ---
@@ -666,7 +668,7 @@ Layar **Pesan WhatsApp** memuat lima template:
 - Konfirmasi pembayaran murid.
 - Konfirmasi honor tutor.
 
-Setiap template memiliki pratinjau dan tombol **Kembalikan default**. Template disimpan di penyimpanan pengaturan key-value (`pengingat_30_menit_template`, `pengingat_akhir_sesi_template`, `tagihan_template`, `konfirmasi_pembayaran_template`, `pembayaran_honor_template`), diisi seeder, dibaca saat pesan ditampilkan sehingga perubahan berlaku untuk pesan yang belum dikirim, ikut export-import CSV, dan dikembalikan ke default saat Reset Data. Template tidak boleh kosong.
+Setiap template memiliki pratinjau dan tombol **Kembalikan default** (meminta konfirmasi sebelum menimpa suntingan). Template disimpan di penyimpanan pengaturan key-value (`pengingat_30_menit_template`, `pengingat_akhir_sesi_template`, `tagihan_template`, `konfirmasi_pembayaran_template`, `pembayaran_honor_template`), diisi seeder, dibaca saat pesan ditampilkan sehingga perubahan berlaku untuk pesan yang belum dikirim, ikut export-import CSV, dan dikembalikan ke default saat Reset Data. Template tidak boleh kosong.
 
 Halaman **Pesan WhatsApp** menampilkan info **Placeholder tersedia** di dekat field template, berisi daftar placeholder beserta artinya:
 
@@ -971,9 +973,9 @@ ATURAN
 1. Pengelola membuka **⋮ → Bantuan**. Pertama kali, tampil penjelasan singkat (opsional, butuh internet, pertanyaan dikirim ke layanan bantuan otomatis, jangan mengetik data pribadi, sumber jawaban adalah Pusat Bantuan) dan tombol **Mengerti**. Persetujuan disimpan lokal (`tanya_ai_disclosure_accepted`) dan dapat dilihat lagi lewat **Tentang Bantuan**.
 2. Pengelola mengetik pertanyaan (maks. 500 karakter) atau memilih chip pertanyaan populer (mis. “Cara membuat tagihan?”, “Kenapa pengingat tidak muncul?”, “Bagaimana backup data?”), lalu menekan **Kirim**.
 3. Aplikasi mengirim pertanyaan beserta isi FAQ yang sudah diambil ke layanan bantuan. Tampil status **Mencari jawaban…** dan tombol **Batalkan**.
-4. Jawaban tampil ringkas dengan langkah-langkah dan nama menu/tombol yang persis, diakhiri footer **Sumber: Pusat Bantuan lespri** dan tombol **Buka FAQ lengkap**.
+4. Jawaban tampil ringkas dengan langkah-langkah dan nama menu/tombol yang persis, diakhiri footer **Sumber: Pusat Bantuan lespri** dan tombol **Buka FAQ lengkap**. Tombol **Coba lagi** tidak ditampilkan pada jawaban yang berhasil.
 5. Jika jawaban tidak ada di FAQ, layanan mengatakan informasinya belum tersedia dan mengarahkan ke menu terkait — bukan menebak.
-6. Jika offline atau kedua penyedia gagal, aplikasi menawarkan **Coba lagi**, **Cari di FAQ lokal**, dan **Buka FAQ lengkap**; tidak ada layar buntu.
+6. Jika offline atau layanan gagal, aplikasi menawarkan **Coba lagi** (hanya pada kartu kegagalan), **Lihat FAQ** (pencarian lokal memakai pertanyaan yang diketik; nonaktif bila pertanyaan kosong), dan **Buka FAQ lengkap**; tidak ada layar buntu.
 
 **Pencarian FAQ lokal (fallback):**
 
@@ -984,8 +986,8 @@ ATURAN
 
 | Skenario | Perilaku |
 |---|---|
-| Offline | Banner offline; tombol Kirim diganti **Cari di FAQ lokal**; tidak ada request menggantung |
-| kilo.ai timeout/429/5xx | Pesan ramah + **Coba lagi** / **Cari di FAQ lokal** / **Buka FAQ lengkap** |
+| Offline | Banner offline; tombol **Lihat FAQ** melakukan pencarian lokal dari pertanyaan yang diketik (nonaktif bila kosong); tidak ada request menggantung |
+| kilo.ai timeout/429/5xx | Pesan ramah + **Coba lagi** / **Lihat FAQ** / **Buka FAQ lengkap** |
 | Respons bukan teks/JSON rusak | Anggap gagal; tampilkan FAQ lokal |
 | Respons kosong/terlalu panjang | Potong/tolak; tampilkan pesan aman |
 | Prompt terlalu besar/ditolak provider | Kirim ulang versi ringkas (daftar isi + maks. 8 bagian relevan, maks. 16 KB); jika gagal, FAQ lokal |
@@ -1081,7 +1083,7 @@ Aksi Assign:
 3. Sistem memeriksa konflik jadwal tutor, konflik jadwal murid, ketersediaan tutor, dan kelengkapan tarif serta honor pada formulir. Tutor yang tidak tersedia pada hari dan jam tersebut tampil disabled dan tidak dapat dipilih.
 4. Jika terjadi bentrok jadwal, pengelola dapat memilih waktu lain atau memberikan alasan override. Jika tutor terpilih tidak tersedia pada hari/jam mulai/jam selesai tersebut, jadwal tidak dapat disimpan; pengelola harus mengubah hari atau jam, atau memilih tutor lain.
 5. Jadwal tersimpan dengan status **Aktif**.
-6. Jadwal muncul di agenda harian (berdasarkan pola hari), daftar jadwal, dan detail murid; jadwal dengan pola hari ini tampil di Dashboard.
+6. Jadwal muncul di daftar jadwal dan detail murid; jadwal dengan pola hari ini tampil di Dashboard.
 7. Jadwal yang belum memiliki tutor tampil pada tabel **Jadwal cocok diassign** di detail tutor yang memenuhi kriteria bagian 7.2 dan dapat di-assign dari sana.
 8. Sistem menjadwalkan pengingat WhatsApp 30 menit sebelum jam mulai dan saat jam selesai untuk setiap kemunculan mingguan sesuai pola jika tutor dan nomor WhatsApp valid.
 
@@ -1265,10 +1267,9 @@ Bottom Navigation
 ├─ Jadwal
 │  └─ Detail jadwal
 │     ├─ Presensi dan Catatan pertemuan (setelah sesi berakhir; hanya jadwal Aktif)
-│     ├─ Ubah jadwal
+│     ├─ Ubah jadwal (termasuk ganti tutor)
 │     ├─ Aktifkan jadwal
-│     ├─ Nonaktifkan jadwal
-│     └─ Ganti tutor
+│     └─ Nonaktifkan jadwal
 └─ Keuangan
    ├─ Buat Tagihan
    ├─ Tagihan Murid
@@ -1291,7 +1292,7 @@ Menu overflow (pojok kanan atas)
    └─ Reset data
 ```
 
-**Aturan navigasi:** tombol back mengikuti back stack standar Android dan kembali ke layar sebelumnya tanpa loop; state filter daftar dipertahankan saat pengguna membuka detail lalu kembali selama aplikasi masih berjalan. Tab navigasi bawah selalu membuka halaman tab yang ditekan. Tab **Dashboard** selalu membuka Dashboard, termasuk setelah membuka halaman dari Aksi Cepat atau menu overflow. Halaman dari menu overflow **⋮** berdiri sendiri: tidak ikut tersimpan di state tab bawah, dan tombol back darinya kembali ke **Dashboard**. Setiap kolom filter teks bebas punya tombol **✕** untuk langsung mengosongkan isinya. Tidak ada deep link publik ke layar internal.
+**Aturan navigasi:** tombol back mengikuti back stack standar Android dan kembali ke layar sebelumnya tanpa loop; state filter daftar dipertahankan saat pengguna membuka detail lalu kembali selama aplikasi masih berjalan. Tab navigasi bawah selalu membuka halaman tab yang ditekan. Tab bawah tetap tersorot di layar turunan: tab **Murid** untuk daftar/form/detail murid, tab **Tutor** untuk daftar/form/detail tutor, tab **Jadwal** untuk daftar/form/detail jadwal dan form presensi, serta tab **Keuangan** untuk halaman Keuangan dan detail tagihan. Tab **Dashboard** selalu membuka Dashboard, termasuk setelah membuka halaman dari Aksi Cepat atau menu overflow. Halaman dari menu overflow **⋮** berdiri sendiri: tidak ikut tersimpan di state tab bawah, dan tombol back darinya kembali ke **Dashboard**. Setiap kolom filter teks bebas punya tombol **✕** untuk langsung mengosongkan isinya. Tidak ada deep link publik ke layar internal.
 
 ---
 
@@ -1425,17 +1426,24 @@ util/        format tanggal, format rupiah, validasi, id generator
 - Kriteria aksesibilitas dan performa di bagian 13 terpenuhi; aplikasi dioptimalkan untuk ponsel portrait (tablet/landscape tidak termasuk cakupan).
 - Build berhasil dan terpasang di perangkat low-end (2 GB RAM, Android 10) serta perangkat uji lain; tidak ada open defect S1/S2; sign-off QA dan product owner tercatat.
 - Setiap perubahan pada aplikasi memperbarui [FAQ.md](FAQ.md) pada commit yang sama sehingga jawaban Bantuan selalu sesuai versi aplikasi.
+- Setiap perubahan pada aplikasi meninjau ulang [PAIN_POINTS.md](PAIN_POINTS.md) pada commit yang sama: tambahkan, ubah, atau hapus pain point dan klaim promosi agar daftar tetap sesuai dengan fitur yang berlaku.
 
 ---
 
 ## 15. Dokumen Terkait
 
 - [FAQ.md](FAQ.md) — Pusat Bantuan pengguna, dibaca dari layar **Bantuan**, dan sumber jawaban fitur **Bantuan**.
+- [PAIN_POINTS.md](PAIN_POINTS.md) — daftar pain point target user yang diselesaikan lespri, bahan konten promosi; setiap perubahan aplikasi wajib meninjau ulang dokumen ini.
 - [TEST_CASES.md](TEST_CASES.md) — test case, risiko, dan wayout.
 - [EXECUTION_PLAN.md](EXECUTION_PLAN.md) — rencana eksekusi, ketergantungan task, penanda model AI `[HIGH]`, dan grup paralelisasi.
 - [NEXT_FEATURES.md](NEXT_FEATURES.md) — arsip usulan yang ditunda/tidak dikerjakan saat ini beserta keputusan yang sudah diputuskan.
+- [UX_REVIEW.md](UX_REVIEW.md) — review UX per layar dari sudut pandang pengelola bimbel rumahan (15 tutor, 50 murid); laporan saja, belum keputusan implementasi.
+- [UX_FIX_PLAN.md](UX_FIX_PLAN.md) — rencana eksekusi perbaikan UX: gelombang, tugas, file target, kriteria selesai, dan papan status.
+- [CONTOH_PENGGUNAAN_KONTROL.md](CONTOH_PENGGUNAAN_KONTROL.md) — contoh nyata penggunaan tiap tombol, dropdown, dan input di layar aplikasi.
 - [wireframe.html](wireframe.html) — wireframe low-fidelity.
 - [CHANGELOG.md](CHANGELOG.md) — catatan semua perubahan (changes) setelah eksekusi EXECUTION_PLAN.md. AI agent wajib memperbarui file ini untuk setiap perubahan yang dilakukan setelah eksekusi EXECUTION_PLAN.md.
+
+**Pemeliharaan dokumen promosi:** setiap perubahan pada aplikasi (fitur, menu, alur, aturan, teks tombol, atau batasan) wajib meninjau ulang [PAIN_POINTS.md](PAIN_POINTS.md) pada commit yang sama. Tambahkan pain point baru bila ada kemampuan yang menyelesaikan masalah pengguna, ubah pain point yang terdampak, dan hapus pain point atau klaim yang tidak lagi didukung aplikasi. Jangan mencantumkan klaim yang tidak didukung README atau FAQ.
 
 ---
 

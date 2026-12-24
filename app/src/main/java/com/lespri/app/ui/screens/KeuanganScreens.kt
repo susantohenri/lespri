@@ -1,15 +1,21 @@
 package com.lespri.app.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -50,16 +56,28 @@ import java.time.LocalDate
 fun KeuanganScreen(vm: AppViewModel, nav: NavHostController) {
     val tab by vm.keuanganTab.collectAsState()
     val fromDash by vm.fromDashboard.collectAsStateWithLifecycle()
-    ScreenColumn {
-        ChipRow(
-            listOf("0" to "Buat Tagihan", "1" to "Tagihan Murid", "2" to "Honor Tutor"),
-            tab.toString(),
-            { vm.keuanganTab.value = it.toInt() }
-        )
-        when (tab) {
-            0 -> BuatTagihanTab(vm, nav)
-            1 -> TagihanMuridTab(vm, nav)
-            else -> HonorTutorTab(vm, nav)
+    Box(Modifier.fillMaxSize()) {
+        ScreenColumn {
+            ChipRow(
+                listOf("0" to "Buat Tagihan", "1" to "Tagihan Murid", "2" to "Honor Tutor"),
+                tab.toString(),
+                { vm.keuanganTab.value = it.toInt() }
+            )
+            when (tab) {
+                0 -> BuatTagihanTab(vm, nav)
+                1 -> TagihanMuridTab(vm, nav)
+                else -> HonorTutorTab(vm, nav)
+            }
+            if (tab == 1) Spacer(Modifier.height(64.dp))
+        }
+        // Tombol tambah bulat di kanan bawah: buka tab Buat Tagihan dari daftar Tagihan Murid.
+        if (tab == 1) {
+            FloatingActionButton(
+                onClick = { vm.keuanganTab.value = 0 },
+                modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp)
+            ) {
+                Icon(Icons.Default.Add, contentDescription = "Buat tagihan")
+            }
         }
     }
 }

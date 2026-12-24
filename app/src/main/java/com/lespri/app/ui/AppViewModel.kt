@@ -34,7 +34,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.time.LocalDate
 import java.time.LocalDateTime
 
 class AppViewModel(application: Application) : AndroidViewModel(application) {
@@ -72,7 +71,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     var tutorFilterJenjang = MutableStateFlow("Semua")
     var tutorFilterStatus = MutableStateFlow("Semua")
 
-    var jadwalView = MutableStateFlow("Agenda")
     var jadwalFilterHari = MutableStateFlow("Semua")
     var jadwalFilterTutor = MutableStateFlow("Semua")
     var jadwalFilterMurid = MutableStateFlow("Semua")
@@ -172,8 +170,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         @Suppress("UNCHECKED_CAST")
         val listMurid = values[5] as List<Murid>
         @Suppress("UNCHECKED_CAST")
-        val listPresensi = values[6] as List<Presensi>
-        @Suppress("UNCHECKED_CAST")
         val lastBackup = values[8] as Map<String, String>
         val paidByTagihan = payments.groupBy { it.tagihanId }.mapValues { e -> e.value.sumOf { it.nominal } }
         val belumLunas = listTagihan.filter { Billing.statusBayar(it.total, paidByTagihan[it.id] ?: 0) != Billing.STATUS_LUNAS }
@@ -183,30 +179,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val muridDenganJadwal = listJadwal.map { it.muridId }.toSet()
         val muridTanpaJadwal = listMurid.count { it.status == "Aktif" && it.id !in muridDenganJadwal }
 
-        // peringatan: kemunculan lewat > 3 hari sejak created_at, belum ada presensi, jadwal Aktif
         val now = LocalDateTime.now()
-        var missedWarning = false
-        for (j in listJadwal) {
-            if (j.status != "Aktif") continue
-            val created = Formats.parseIsoDateTime(j.createdAt) ?: continue
-            val endTime = Formats.parseTime(j.jamSelesai) ?: continue
-            val presensiTanggal = listPresensi.filter { it.jadwalId == j.id }.map { it.tanggal }.toSet()
-            var d = LocalDate.of(created.year, created.monthValue, created.dayOfMonth)
-            val limit = now.toLocalDate().minusDays(3)
-            var count = 0
-            while (!d.isAfter(limit) && count < 400) {
-                if (d.dayOfWeek.value == j.hari) {
-                    val end = LocalDateTime.of(d, endTime)
-                    if (!end.isAfter(created) && !end.isAfter(now) && d.toString() !in presensiTanggal) {
-                        missedWarning = true
-                        break
-                    }
-                }
-                d = d.plusDays(1)
-                count++
-            }
-            if (missedWarning) break
-        }
         val lastBackupStr = lastBackup[LespriRepository.KEY_LAST_BACKUP].orEmpty()
         val lastBackupDate = if (lastBackupStr.isBlank()) null else Formats.parseIsoDateTime(lastBackupStr)?.toLocalDate()
         val backupWarning = lastBackupDate == null || lastBackupDate.isBefore(now.toLocalDate().minusDays(7))
@@ -217,7 +190,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             honorTerutang = honorTerutang,
             jadwalTanpaTutor = jadwalTanpaTutor,
             muridTanpaJadwal = muridTanpaJadwal,
-            missedWarning = missedWarning,
             backupWarning = backupWarning,
             totalMurid = listMurid.size
         )
@@ -610,7 +582,6 @@ data class DashboardStats(
     val honorTerutang: Int = 0,
     val jadwalTanpaTutor: Int = 0,
     val muridTanpaJadwal: Int = 0,
-    val missedWarning: Boolean = false,
     val backupWarning: Boolean = false,
     val totalMurid: Int = 0
 )

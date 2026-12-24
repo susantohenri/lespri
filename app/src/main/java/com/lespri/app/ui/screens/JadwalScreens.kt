@@ -32,7 +32,6 @@ import com.lespri.app.domain.ScheduleLogic
 import com.lespri.app.domain.TutorOption
 import com.lespri.app.ui.AppTextField
 import com.lespri.app.ui.AppViewModel
-import com.lespri.app.ui.ChipRow
 import com.lespri.app.ui.ConfirmDialog
 import com.lespri.app.ui.DropdownField
 import com.lespri.app.ui.EmptyNotice
@@ -42,6 +41,7 @@ import com.lespri.app.ui.TimeField
 import com.lespri.app.ui.addOneHour
 import com.lespri.app.ui.jenjangKelasLabel
 import com.lespri.app.ui.ScreenColumn
+import com.lespri.app.ui.ScreenWithFab
 import com.lespri.app.ui.SectionCard
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -54,7 +54,6 @@ fun JadwalScreen(vm: AppViewModel, nav: NavHostController) {
     val mapel by vm.mapel.collectAsStateWithLifecycle()
     val presensi by vm.presensi.collectAsStateWithLifecycle()
     val fromDash by vm.fromDashboard.collectAsStateWithLifecycle()
-    val view by vm.jadwalView.collectAsState()
     val fHari by vm.jadwalFilterHari.collectAsState()
     val fTutor by vm.jadwalFilterTutor.collectAsState()
     val fMurid by vm.jadwalFilterMurid.collectAsState()
@@ -77,13 +76,9 @@ fun JadwalScreen(vm: AppViewModel, nav: NavHostController) {
             } &&
             (!fTanpaTutor || j.tutorId == null)
     }
-    val shown = when (view) {
-        "Agenda" -> baseFiltered.filter { it.hari == today && it.status == "Aktif" }
-        "Mingguan" -> baseFiltered.filter { it.status == "Aktif" }
-        else -> baseFiltered
-    }.sortedWith(compareBy({ it.hari }, { it.jamMulai }))
+    val shown = baseFiltered.sortedWith(compareBy({ it.hari }, { it.jamMulai }))
 
-    ScreenColumn {
+    ScreenWithFab("Tambah Jadwal", { nav.navigate("jadwal_form") }) {
         if (fromDash == "jadwal") {
             SectionCard("Tujuan: Jadwal (Daftar)") {
                 Text("Filter awal dari Dashboard: Status Aktif · Tutor Belum ada tutor.")
@@ -98,11 +93,6 @@ fun JadwalScreen(vm: AppViewModel, nav: NavHostController) {
                 }
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-            Text("Tampilan", style = MaterialTheme.typography.labelMedium)
-            Button(onClick = { nav.navigate("jadwal_form") }, modifier = Modifier.weight(1f)) { Text("Tambah Jadwal") }
-        }
-        ChipRow(listOf("Agenda" to "Agenda", "Mingguan" to "Mingguan", "Daftar" to "Daftar"), view, { vm.jadwalView.value = it })
         Text("Filter aktif: Hari $fHari · Tutor ${if (fTutor == "NONE") "Belum ada tutor" else if (fTutor == "Semua") "Semua" else vm.tutorName(fTutor)} · Status $fStatus", style = MaterialTheme.typography.bodySmall)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             val hariOptions = listOf("Semua" to "Semua") + (1..7).map { it.toString() to Formats.namaHari(it) }
@@ -123,9 +113,7 @@ fun JadwalScreen(vm: AppViewModel, nav: NavHostController) {
         DropdownField("Mapel", mapelOptions, fMapel, { vm.jadwalFilterMapel.value = it })
         if (fTanpaTutor) Text("Filter tambahan: hanya jadwal tanpa tutor", style = MaterialTheme.typography.bodySmall)
 
-        if (shown.isEmpty()) EmptyNotice(
-            if (view == "Agenda") "Tidak ada jadwal aktif untuk hari ${Formats.namaHari(today)}." else "Tidak ada jadwal yang cocok."
-        )
+        if (shown.isEmpty()) EmptyNotice("Tidak ada jadwal yang cocok.")
         for (j in shown) {
             val m = murid.find { it.id == j.muridId }
             val ended = ScheduleLogic.occurrenceEnded(j.hari, j.jamSelesai, LocalDate.now(), now)
@@ -137,7 +125,7 @@ fun JadwalScreen(vm: AppViewModel, nav: NavHostController) {
                 trailing = {
                     if (fromDash == "jadwal" || (fTanpaTutor && j.status == "Aktif")) {
                         Button(onClick = { nav.navigate("jadwal_form?id=${j.id}") }) { Text("Atur Tutor") }
-                    } else if (view == "Agenda" && j.status == "Aktif") {
+                    } else if (j.status == "Aktif" && j.hari == today) {
                         Button(
                             onClick = { nav.navigate("presensi_form?jadwalId=${j.id}&tanggal=${LocalDate.now()}") },
                             enabled = ended && !hasPresensiHariIni
@@ -393,10 +381,7 @@ fun JadwalDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
             })
         }
         Spacer(Modifier.height(4.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Button(onClick = { nav.navigate("jadwal_form?id=${j.id}") }, modifier = Modifier.weight(1f)) { Text("Ubah") }
-            OutlinedButton(onClick = { nav.navigate("jadwal_form?id=${j.id}") }, modifier = Modifier.weight(1f)) { Text("Ganti Tutor", maxLines = 1) }
-        }
+        Button(onClick = { nav.navigate("jadwal_form?id=${j.id}") }, modifier = Modifier.fillMaxWidth()) { Text("Ubah") }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             OutlinedButton(onClick = { confirmStatus = true }, modifier = Modifier.weight(1f)) { Text(if (j.status == "Aktif") "Nonaktifkan" else "Aktifkan") }
             OutlinedButton(onClick = { confirmDelete = true }, modifier = Modifier.weight(1f)) { Text("Hapus") }

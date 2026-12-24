@@ -35,6 +35,7 @@ import com.lespri.app.ui.EmptyNotice
 import com.lespri.app.ui.LabelValue
 import com.lespri.app.ui.RowItem
 import com.lespri.app.ui.ScreenColumn
+import com.lespri.app.ui.ScreenWithFab
 import com.lespri.app.ui.SectionCard
 import com.lespri.app.ui.jenjangKelasLabel
 
@@ -65,7 +66,7 @@ fun MuridListScreen(vm: AppViewModel, nav: NavHostController) {
             }
     }
 
-    ScreenColumn {
+    ScreenWithFab("Tambah Murid", { nav.navigate("murid_form") }) {
         if (fromDash == "murid") {
             SectionCard("Tujuan: Murid") {
                 Text("Filter awal dari Dashboard: Status Aktif · Belum punya jadwal.")
@@ -80,10 +81,7 @@ fun MuridListScreen(vm: AppViewModel, nav: NavHostController) {
                 }
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            AppTextField("Cari nama/telepon", search, { vm.muridSearch.value = it }, modifier = Modifier.weight(1f), clearable = true)
-            Button(onClick = { nav.navigate("murid_form") }, modifier = Modifier.padding(top = 4.dp)) { Text("Tambah") }
-        }
+        AppTextField("Cari nama/telepon", search, { vm.muridSearch.value = it }, clearable = true)
         Text("Status", style = MaterialTheme.typography.labelMedium)
         ChipRow(listOf("Semua" to "Semua", "Aktif" to "Aktif", "Nonaktif" to "Nonaktif"), fStatus, { vm.muridFilterStatus.value = it })
         Text("Kepemilikan jadwal", style = MaterialTheme.typography.labelMedium)
@@ -190,11 +188,11 @@ fun MuridDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
                 OutlinedButton(onClick = { confirmDelete = true }) { Text("Hapus") }
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Button(onClick = {
                 if (m.status != "Aktif") vm.showSnack("Murid Nonaktif. Aktifkan murid lebih dulu untuk membuat jadwal.")
                 else nav.navigate("jadwal_form?muridId=${m.id}")
-            }, modifier = Modifier.weight(1f)) { Text("Buat Jadwal", maxLines = 1) }
+            }, modifier = Modifier.fillMaxWidth()) { Text("Buat Jadwal") }
             Button(onClick = {
                 vm.keuanganTab.value = 0
                 vm.buatTagihanFilterMurid.value = m.id
@@ -202,9 +200,8 @@ fun MuridDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
                 vm.buatTagihanSampai.value = ""
                 vm.setFromDashboard(null)
                 nav.navigate("keuangan")
-            }, modifier = Modifier.weight(1f)) { Text("Buat Tagihan", maxLines = 1) }
+            }, modifier = Modifier.fillMaxWidth()) { Text("Buat Tagihan") }
             OutlinedButton(onClick = {
-                vm.jadwalView.value = "Daftar"
                 vm.jadwalFilterMurid.value = m.id
                 vm.jadwalFilterStatus.value = "Semua"
                 vm.jadwalFilterTutor.value = "Semua"
@@ -213,7 +210,7 @@ fun MuridDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
                 vm.jadwalFilterTanpaTutor.value = false
                 vm.setFromDashboard(null)
                 nav.navigate("jadwal")
-            }, modifier = Modifier.weight(1f)) { Text("Atur Tutor", maxLines = 1) }
+            }, modifier = Modifier.fillMaxWidth()) { Text("Atur Tutor") }
         }
 
         SectionCard("Daftar Jadwal") {

@@ -6,7 +6,7 @@
 >
 > **Pemeliharaan:** setiap perubahan pada aplikasi wajib memperbarui dokumen ini pada commit yang sama (naikkan **Versi dokumen** dan **Terakhir diperbarui**).
 
-**Versi dokumen:** 2.7 · **Terakhir diperbarui:** 23 Desember 2026 · **Berlaku untuk:** aplikasi lespri MVP · **Bahasa:** Indonesia
+**Versi dokumen:** 2.11 · **Terakhir diperbarui:** 24 Desember 2026 · **Berlaku untuk:** aplikasi lespri MVP · **Bahasa:** Indonesia
 
 ---
 
@@ -76,7 +76,7 @@ Instal seperti aplikasi Android biasa, lalu buka. Aplikasi langsung menampilkan 
 
 ### 2.2 Bagaimana cara menambah data pertama?
 
-Buka menu sesuai data yang ingin ditambahkan (misalnya **Murid** atau **Tutor**), lalu pilih **Tambah**. Jika sudah punya file backup CSV, gunakan **menu overflow ⋮ → Export-Import Data → Import** untuk restore.
+Buka menu sesuai data yang ingin ditambahkan (misalnya **Murid** atau **Tutor**), lalu tekan tombol bulat **+** di kanan bawah layar. Tombol **+** yang sama ada di daftar **Murid**, **Tutor**, **Jadwal**, dan **Tagihan Murid** (membuka **Buat Tagihan**). Jika sudah punya file backup CSV, gunakan **menu overflow ⋮ → Export-Import Data → Import** untuk restore.
 
 ### 2.3 Apakah saya bisa memakai aplikasi tanpa menyiapkan apa pun?
 
@@ -92,7 +92,7 @@ Setiap kolom pencarian atau filter teks bebas punya tombol **✕** di sisi kanan
 
 ### 2.6 Bagaimana perilaku tombol back dan navigasi bawah?
 
-Tab navigasi bawah selalu membuka halaman tab yang ditekan. Tab **Dashboard** selalu membuka Dashboard, termasuk setelah membuka halaman dari **Aksi Cepat** atau menu overflow. Halaman yang dibuka dari menu overflow **⋮** (Mata Pelajaran, Jenjang, Kelas, Pesan WhatsApp, Export-Import Data, Bantuan, Pengaturan) berdiri sendiri dan tidak ikut tersimpan di state tab. Tombol back dari halaman overflow kembali ke **Dashboard**.
+Tab navigasi bawah selalu membuka halaman tab yang ditekan. Saat Anda membuka detail atau form, tab bagian itu tetap tersorot: **Murid** untuk detail/form murid, **Tutor** untuk detail/form tutor, **Jadwal** untuk detail/form jadwal dan presensi, serta **Keuangan** untuk detail tagihan. Tab **Dashboard** selalu membuka Dashboard, termasuk setelah membuka halaman dari **Aksi Cepat** atau menu overflow. Halaman yang dibuka dari menu overflow **⋮** (Mata Pelajaran, Jenjang, Kelas, Pesan WhatsApp, Export-Import Data, Bantuan, Pengaturan) berdiri sendiri dan tidak ikut tersimpan di state tab. Tombol back dari halaman overflow kembali ke **Dashboard**.
 
 ---
 
@@ -117,24 +117,20 @@ Lima angka ringkas yang masing-masing menaut ke halaman kerja dengan tujuan dan 
 - **Presensi belum ditagih** → **Keuangan → Buat Tagihan** (tujuan: menagih sesi terlaksana yang belum masuk tagihan). Filter awal: **Murid: Semua murid**, **Status sesi: Belum ditagih**, **Sejak–Hingga kosong**.
 - **Tagihan belum lunas** → **Keuangan → Tagihan Murid** (tujuan: menindaklanjuti tagihan terbit yang belum lunas). Filter awal: **Status bayar: Belum Lunas** (Belum Bayar + Sebagian), **Murid: Semua murid**, **Cari kosong**.
 - **Honor tutor terutang** → **Keuangan → Honor Tutor** (tujuan: membayar honor tutor per sesi terlaksana yang belum dibayar). Filter awal: **Status honor: Belum dibayar**, **Tutor: Semua tutor** (daftar dikelompokkan per tutor), **Tanggal sesi awal–akhir kosong**.
-- **Jadwal Aktif tanpa tutor** → halaman **Jadwal** tampilan **Daftar** (tujuan: mengelola pola jadwal rutin mingguan dan melengkapi tutor pada jadwal aktif). Filter awal: **Status: Aktif**, **Tutor: Belum ada tutor**.
+- **Jadwal Aktif tanpa tutor** → halaman **Jadwal** (tujuan: mengelola pola jadwal rutin mingguan dan melengkapi tutor pada jadwal aktif). Filter awal: **Status: Aktif**, **Tutor: Belum ada tutor**.
 - **Murid Aktif tanpa jadwal** → halaman **Murid** (tujuan: mengelola data murid dan memastikan setiap murid aktif punya jadwal). Filter awal: **Status: Aktif**, **Jadwal: Belum punya jadwal**.
 
 Setiap halaman tujuan menampilkan baris tujuan di bagian atas dan aksi penyelesai item: **Terbitkan Tagihan**, **Catat Pembayaran**, **Bayar honor**, **Atur Tutor**, atau **Buat Jadwal**.
 
-### 3.5 Kapan peringatan "jadwal lewat belum ditutup" muncul?
-
-Jika kemunculan terjadwal sudah lewat **lebih dari 3 hari** sejak `created_at` jadwal, belum memiliki Presensi pada tanggal kemunculan itu, dan jadwal masih **Aktif**. Tombol **Lihat Jadwal** membuka daftar jadwal terfilter.
-
-### 3.6 Kapan peringatan backup muncul?
+### 3.5 Kapan peringatan backup muncul?
 
 Jika backup terakhir **lebih dari 7 hari**. Tombol **Export backup** membuka layar Export-Import Data.
 
-### 3.7 Kapan tulisan "Belum ada data?" muncul?
+### 3.6 Kapan tulisan "Belum ada data?" muncul?
 
 Hanya jika sistem mendeteksi database **benar-benar kosong**, bukan karena satu daftar kosong. Saat itu tersedia ajakan menambah data pertama (misalnya **Tambah Murid**) dan pilihan **Import CSV** untuk restore backup.
 
-### 3.8 Mengapa jadwal saya tidak muncul di Dashboard hari ini?
+### 3.7 Mengapa jadwal saya tidak muncul di Dashboard hari ini?
 
 Periksa: status jadwal harus **Aktif**, pola `hari` harus sama dengan hari ini, dan muridnya tidak nonaktif (nonaktif murid membuat semua jadwalnya nonaktif).
 
@@ -196,11 +192,11 @@ Nama, telepon, catatan, domisili, rekening bank, status **Aktif/Nonaktif**, komp
 
 ### 5.2 Bagaimana menambah kompetensi tutor?
 
-Buka detail tutor → **Kompetensi** → pilih mata pelajaran dan jenjang. Jika mapel belum ada, gunakan **Mapel tidak ada di daftar? Tambah** di pemilih mapel; setelah disimpan, mapel baru langsung terpilih dan isian lain tetap.
+Buka detail tutor → **Kompetensi** → pilih mata pelajaran dan jenjang. Jika mapel belum ada, gunakan **Mapel tidak ada di daftar? Tambah** di pemilih mapel; setelah disimpan, mapel baru langsung terpilih dan isian lain tetap. Untuk menghapus kompetensi, tekan **Hapus** lalu konfirmasi; pilih **Batal** bila tidak jadi.
 
 ### 5.3 Bagaimana mengatur ketersediaan tutor?
 
-Tambahkan slot rutin mingguan: hari, jam mulai, dan jam selesai. Jam mulai dan jam selesai dipilih lewat pemilih jam 24 jam (bukan ketik teks). Saat jam mulai dipilih dan jam selesai masih kosong, jam selesai terisi otomatis satu jam setelah jam mulai dan tetap dapat diubah. Jika jam selesai tidak setelah jam mulai, field menampilkan pesan. Slot inilah yang dipakai untuk memvalidasi jadwal dan mencocokkan tutor.
+Tambahkan slot rutin mingguan: hari, jam mulai, dan jam selesai. Jam mulai dan jam selesai dipilih lewat pemilih jam 24 jam (bukan ketik teks). Saat jam mulai dipilih dan jam selesai masih kosong, jam selesai terisi otomatis satu jam setelah jam mulai dan tetap dapat diubah. Jika jam selesai tidak setelah jam mulai, field menampilkan pesan. Slot inilah yang dipakai untuk memvalidasi jadwal dan mencocokkan tutor. Untuk menghapus slot, tekan **Hapus** lalu konfirmasi; pilih **Batal** bila tidak jadi.
 
 ### 5.4 Mengapa tutor tampil disabled saat membuat jadwal?
 
@@ -288,7 +284,7 @@ Cukup **tidak mengisi presensi** pada kemunculan itu. Pengingat tetap muncul ses
 
 ### 7.7 Bagaimana menghentikan les yang sudah selesai?
 
-**Nonaktifkan jadwal**. Ini menyembunyikan pola dari agenda aktif dan menghentikan kemunculan serta pengingat berikutnya, tanpa mengubah status murid dan tanpa menghapus Presensi lampau. Pada jadwal **Nonaktif**, tombol isi presensi **disabled**; jadwal dan Presensi lampau tetap tampil di riwayat murid dan tutor.
+**Nonaktifkan jadwal** (dengan konfirmasi lebih dulu, baik dari Dashboard maupun detail jadwal). Ini menghentikan kemunculan serta pengingat berikutnya dan membuat jadwal hilang dari **Dashboard** (Jadwal Hari Ini), tanpa mengubah status murid dan tanpa menghapus Presensi lampau. Jadwal tetap tampil di halaman **Jadwal** dan dapat dilihat dengan filter **Status: Nonaktif**. Pada jadwal **Nonaktif**, tombol isi presensi **disabled**; jadwal dan Presensi lampau tetap tampil di riwayat murid dan tutor.
 
 ### 7.8 Kapan jadwal tidak bisa diaktifkan?
 
@@ -296,7 +292,7 @@ Saat murid berstatus **Nonaktif**. Aktifkan muridnya lebih dulu.
 
 ### 7.9 Bagaimana mengganti tutor?
 
-Buka detail jadwal → **Ganti tutor**. Tutor yang tidak tersedia pada hari/jam tersebut tampil disabled. Presensi lampau tetap memakai snapshot tutor lama.
+Buka detail jadwal → **Ubah**, lalu pilih tutor baru di form Ubah Jadwal. Tutor yang tidak tersedia pada hari/jam tersebut tampil disabled. Presensi lampau tetap memakai snapshot tutor lama.
 
 ### 7.10 Apakah nama tutor selalu tampil di jadwal hari ini?
 
@@ -496,7 +492,7 @@ Menu overflow **⋮ → Pesan WhatsApp** (item tersendiri, bukan submenu Pengatu
 
 ### 11.2 Apakah template bisa dikembalikan ke default?
 
-Ya. Setiap template punya pratinjau, info **Placeholder tersedia**, dan tombol **Kembalikan default**. Template tidak boleh kosong.
+Ya. Setiap template punya pratinjau, info **Placeholder tersedia**, dan tombol **Kembalikan default**. Tombol itu meminta konfirmasi lebih dulu; pilih **Batal** agar suntingan tetap. Pesan **Template tidak boleh kosong** hanya tampil saat isi template kosong. Template tidak boleh kosong.
 
 ### 11.3 Placeholder apa yang didukung?
 
@@ -637,7 +633,7 @@ Sebaiknya gunakan bahasa Indonesia agar cocok dengan dokumen sumber. Bantuan dia
 
 ### 15.10 Apa yang harus saya lakukan jika Bantuan tidak tersedia?
 
-Di layar **Bantuan**, gunakan pencarian Pusat Bantuan lokal atau tombol **Buka FAQ lengkap**. Layanan tidak menampilkan data pribadi atau mengubah database; untuk masalah mendesak, gunakan panduan di bagian 16.
+Di layar **Bantuan**, gunakan tombol **Lihat FAQ** (mencari di Pusat Bantuan lokal memakai pertanyaan yang diketik; nonaktif bila pertanyaan kosong) atau tombol **Buka FAQ lengkap**. Tombol **Coba lagi** hanya tampil pada kartu kegagalan, bukan pada jawaban yang sudah berhasil. Layanan tidak menampilkan data pribadi atau mengubah database; untuk masalah mendesak, gunakan panduan di bagian 16.
 
 ### 15.11 Di mana FAQ lengkap?
 
@@ -679,7 +675,7 @@ Buka **⋮ → Bantuan**, lalu pilih **Buka FAQ lengkap**. FAQ lengkap tersimpan
 | Export/import/reset ditolak: penyimpanan penuh | Ruang tidak cukup | Aplikasi menampilkan error dan membatalkan operasi; database tidak berubah dan tidak ada file parsial. Kosongkan ruang lalu ulangi aksi; jangan hapus database manual |
 | Tidak bisa mengirim data ke layanan bantuan otomatis (data pribadi) | Data pribadi tidak boleh dikirim | Batalkan pengiriman; gunakan Import CSV lokal atau input manual; simpan backup di lokasi aman dan jangan bagikan tanpa perlindungan |
 | "Belum ada data?" tidak muncul | Database tidak benar-benar kosong | Ini perilaku benar; empty state hanya untuk database kosong |
-| Jadwal tidak tampil di agenda hari ini | Jadwal Nonaktif atau pola hari berbeda | Aktifkan jadwal manual dan cek pola hari; cek daftar jadwal murid |
+| Jadwal tidak tampil di daftar jadwal | Filter Status/Hari/Tutor/Murid/Mapel masih aktif | Hapus filter di halaman Jadwal atau pilih **Semua**; cek status jadwal |
 | Tidak bisa mengaktifkan jadwal | Murid berstatus Nonaktif | Aktifkan murid lebih dulu; setelah itu aktifkan jadwal secara manual (tidak auto-aktif) |
 | Murid nonaktif tidak muncul di pembuatan jadwal | Hanya murid Aktif yang tampil di dropdown | Aktifkan murid lebih dulu; murid nonaktif tidak dapat dibuatkan jadwal baru |
 | Tutor nonaktif membuat jadwal jadi tanpa tutor | Menonaktifkan tutor melepas semua jadwalnya | Jadwal tampil **Belum ada tutor** dan masuk Dashboard **Jadwal Aktif tanpa tutor**; aktifkan tutor atau assign tutor pengganti |

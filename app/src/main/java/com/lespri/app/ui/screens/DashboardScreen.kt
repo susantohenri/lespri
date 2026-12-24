@@ -15,11 +15,15 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -29,6 +33,7 @@ import androidx.navigation.NavHostController
 import com.lespri.app.domain.Formats
 import com.lespri.app.domain.ScheduleLogic
 import com.lespri.app.ui.AppViewModel
+import com.lespri.app.ui.ConfirmDialog
 import com.lespri.app.ui.EmptyNotice
 import com.lespri.app.ui.LabelValue
 import com.lespri.app.ui.RowItem
@@ -52,6 +57,7 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
     val pembayaranHonor by vm.pembayaranHonor.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    var nonaktifTarget by remember { mutableStateOf<String?>(null) }
 
     val isEmptyDb = murid.isEmpty() && tutor.isEmpty() && mapel.isEmpty() && jadwal.isEmpty() && presensi.isEmpty() && tagihan.isEmpty()
 
@@ -137,30 +143,27 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
                         }
                     }
                 )
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    OutlinedButton(
-                        onClick = { vm.setJadwalStatus(j.id, "Nonaktif") },
-                        modifier = Modifier.weight(1f)
-                    ) { Text("Nonaktifkan", maxLines = 1) }
-                    val phone = t?.telepon?.let { Formats.normalizePhone(it) }
-                    OutlinedButton(
-                        onClick = {
-                            scope.launch {
-                                val (link, msg) = vm.reminder30Message(j)
-                                if (link != null) {
-                                    try {
-                                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                                    } catch (e: Exception) {
-                                        vm.showSnack("WhatsApp tidak tersedia. Pesan: $msg")
-                                    }
-                                } else {
-                                    vm.showSnack("Nomor WhatsApp tutor tidak valid atau tutor belum diisi.")
+                val phone = t?.telepon?.let { Formats.normalizePhone(it) }
+                OutlinedButton(
+                    onClick = {
+                        scope.launch {
+                            val (link, msg) = vm.reminder30Message(j)
+                            if (link != null) {
+                                try {
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                                } catch (e: Exception) {
+                                    vm.showSnack("WhatsApp tidak tersedia. Pesan: $msg")
                                 }
+                            } else {
+                                vm.showSnack("Nomor WhatsApp tutor tidak valid atau tutor belum diisi.")
                             }
-                        },
-                        enabled = j.tutorId != null && phone != null,
-                        modifier = Modifier.weight(1f)
-                    ) { Text("Kirim pengingat WA", maxLines = 1) }
+                        }
+                    },
+                    enabled = j.tutorId != null && phone != null,
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("Kirim pengingat WA", maxLines = 1) }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    TextButton(onClick = { nonaktifTarget = j.id }) { Text("Nonaktifkan") }
                 }
             }
             if (todayList.isNotEmpty()) {
@@ -196,7 +199,6 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
                 nav.navigate("keuangan")
             }
             FollowUpRow("Jadwal Aktif tanpa tutor", stats.jadwalTanpaTutor.toString(), "Kelola") {
-                vm.jadwalView.value = "Daftar"
                 vm.jadwalFilterHari.value = "Semua"
                 vm.jadwalFilterTutor.value = "Semua"
                 vm.jadwalFilterMurid.value = "Semua"
@@ -218,40 +220,28 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
         }
 
         // 4. Peringatan dasar dengan CTA
-        if (stats.missedWarning || stats.backupWarning) {
+        if (stats.backupWarning) {
             SectionCard("Peringatan") {
-                if (stats.missedWarning) {
-                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.4f))) {
-                        Column(Modifier.padding(10.dp)) {
-                            Text("Ada kemunculan jadwal yang sudah lewat lebih dari 3 hari dan belum diisi presensi.", fontWeight = FontWeight.SemiBold)
-                            Spacer(Modifier.height(4.dp))
-                            Button(onClick = {
-                                vm.jadwalView.value = "Daftar"
-                                vm.jadwalFilterStatus.value = "Aktif"
-                                vm.jadwalFilterTanpaTutor.value = false
-                                vm.jadwalFilterTutor.value = "Semua"
-                                vm.jadwalFilterHari.value = "Semua"
-                                vm.jadwalFilterMurid.value = "Semua"
-                                vm.jadwalFilterMapel.value = "Semua"
-                                vm.setFromDashboard("warning")
-                                nav.navigate("jadwal")
-                            }) { Text("Lihat jadwal") }
-                        }
-                    }
-                    Spacer(Modifier.height(6.dp))
-                }
-                if (stats.backupWarning) {
-                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.4f))) {
-                        Column(Modifier.padding(10.dp)) {
-                            Text("Backup terakhir lebih dari 7 hari atau belum pernah dibuat.", fontWeight = FontWeight.SemiBold)
-                            Spacer(Modifier.height(4.dp))
-                            Button(onClick = { nav.navigate("csv") }) { Text("Export backup") }
-                        }
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.4f))) {
+                    Column(Modifier.padding(10.dp)) {
+                        Text("Backup terakhir lebih dari 7 hari atau belum pernah dibuat.", fontWeight = FontWeight.SemiBold)
+                        Spacer(Modifier.height(4.dp))
+                        Button(onClick = { nav.navigate("csv") }) { Text("Export backup") }
                     }
                 }
             }
         }
         Spacer(Modifier.height(16.dp))
+    }
+
+    nonaktifTarget?.let { jId ->
+        ConfirmDialog(
+            title = "Nonaktifkan jadwal?",
+            text = "Jadwal nonaktif tidak dapat diisi presensi baru dan pengingatnya dibatalkan. Riwayat tetap tersimpan.",
+            confirmLabel = "Nonaktifkan",
+            onConfirm = { vm.setJadwalStatus(jId, "Nonaktif") },
+            onDismiss = { nonaktifTarget = null }
+        )
     }
 }
 

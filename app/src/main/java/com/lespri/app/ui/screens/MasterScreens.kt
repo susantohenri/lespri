@@ -46,6 +46,7 @@ import com.lespri.app.domain.Formats
 import com.lespri.app.domain.WaTemplates
 import com.lespri.app.ui.AppTextField
 import com.lespri.app.ui.AppViewModel
+import com.lespri.app.ui.ConfirmDialog
 import com.lespri.app.ui.EmptyNotice
 import com.lespri.app.ui.parseMarkdownToAnnotatedString
 import com.lespri.app.ui.LabelValue
@@ -243,9 +244,10 @@ fun WaTemplatesScreen(vm: AppViewModel) {
             var text by remember(def.key, saved) { mutableStateOf(saved) }
             val sample = sampleValues(def.key)
             SectionCard(def.judul) {
+                var confirmRestore by remember { mutableStateOf(false) }
                 AppTextField(
                     "Template", text, { text = it }, required = true, singleLine = false,
-                    supportingText = "Template tidak boleh kosong"
+                    supportingText = if (text.isBlank()) "Template tidak boleh kosong" else null
                 )
                 Text("Pratinjau:", style = MaterialTheme.typography.labelMedium)
                 Text(WaTemplates.render(text.ifBlank { def.default }, sample), style = MaterialTheme.typography.bodyMedium)
@@ -257,7 +259,16 @@ fun WaTemplatesScreen(vm: AppViewModel) {
                 Spacer(Modifier.height(6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Button(onClick = { vm.setTemplate(def.key, text) }) { Text("Simpan") }
-                    OutlinedButton(onClick = { vm.restoreTemplate(def.key) }) { Text("Kembalikan default") }
+                    OutlinedButton(onClick = { confirmRestore = true }) { Text("Kembalikan default") }
+                }
+                if (confirmRestore) {
+                    ConfirmDialog(
+                        title = "Kembalikan template ke default?",
+                        text = "Suntingan template ini akan diganti dengan template bawaan.",
+                        confirmLabel = "Kembalikan",
+                        onConfirm = { vm.restoreTemplate(def.key) },
+                        onDismiss = { confirmRestore = false }
+                    )
                 }
             }
         }
@@ -592,10 +603,8 @@ fun HelpScreen(vm: AppViewModel, nav: NavHostController) {
                 ) { Text("Kirim") }
             }
             OutlinedButton(
-                onClick = {
-                    if (question.isNotBlank()) doLocalSearch(question)
-                    else nav.navigate("faq")
-                }
+                enabled = question.isNotBlank(),
+                onClick = { doLocalSearch(question) }
             ) { Text("Lihat FAQ") }
             if (loading) {
                 OutlinedButton(onClick = { job?.cancel(); loading = false; answer = null }) { Text("Batalkan") }
@@ -617,7 +626,6 @@ fun HelpScreen(vm: AppViewModel, nav: NavHostController) {
                 Spacer(Modifier.height(4.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Button(onClick = { nav.navigate("faq") }) { Text("Buka FAQ lengkap") }
-                    OutlinedButton(onClick = { if (question.isNotBlank()) doAsk(question) }) { Text("Coba lagi") }
                 }
             }
         }
@@ -629,10 +637,8 @@ fun HelpScreen(vm: AppViewModel, nav: NavHostController) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Button(onClick = { if (question.isNotBlank()) doAsk(question) }) { Text("Coba lagi") }
                     OutlinedButton(
-                        onClick = {
-                            if (question.isNotBlank()) doLocalSearch(question)
-                            else nav.navigate("faq")
-                        }
+                        enabled = question.isNotBlank(),
+                        onClick = { doLocalSearch(question) }
                     ) { Text("Lihat FAQ") }
                     OutlinedButton(onClick = { nav.navigate("faq") }) { Text("Buka FAQ lengkap") }
                 }

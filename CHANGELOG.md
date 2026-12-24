@@ -2,7 +2,64 @@
 
 File ini mencatat semua perubahan setelah eksekusi [EXECUTION_PLAN.md](EXECUTION_PLAN.md). AI agent wajib memperbarui file ini untuk setiap perubahan.
 
+## 24 Desember 2026
+
+### Gelombang 0 Perbaikan UX Cepat dan Bug Kecil
+- **G0-1** `TutorScreens.kt`: subtitle ketersediaan tutor tidak lagi menampilkan ID internal; baris hanya menampilkan hari dan jam.
+- **G0-2** `MasterScreens.kt`: pesan **Template tidak boleh kosong** hanya tampil saat isi template kosong.
+- **G0-3** `JadwalScreens.kt`: tombol **Ganti Tutor** di detail jadwal dihapus; hanya ada satu tombol **Ubah** menuju form Ubah Jadwal.
+- **G0-4** `TutorScreens.kt`: seksi **Jadwal Mendatang** hanya menampilkan jadwal **Aktif**.
+- **G0-5** `TutorScreens.kt`: hapus kompetensi dan ketersediaan memakai `ConfirmDialog`.
+- **G0-6** `MasterScreens.kt`: **Kembalikan default** template WA memakai `ConfirmDialog`.
+- **G0-7** `DashboardScreen.kt`: tombol **Nonaktifkan** jadwal hari ini dipindah ke baris bawah kartu (terpisah dari tombol presensi) dan memakai `ConfirmDialog`.
+- **G0-8** `MasterScreens.kt`: tombol **Coba lagi** hanya tampil pada kartu kegagalan Bantuan; tombol **Lihat FAQ** melakukan pencarian lokal dengan pertanyaan yang diketik dan nonaktif bila pertanyaan kosong.
+- Dokumen: README bagian 6.1, 6.3, 6.7, 6.13, 6.16, dan 10; FAQ + `app/src/main/assets/faq.md` (versi 2.11); TEST_CASES (DASH-06, TUT-25, TUT-26, JDW-27, JDW-28, WA-16, WA-17, CHAT-08, CHAT-14); CONTOH_PENGGUNAAN_KONTROL; wireframe; UX_FIX_PLAN papan status.
+- Verifikasi: `compileDebugKotlin` lulus (JDK 21). Tampilan di perangkat belum dilihat.
+
 ## 23 Desember 2026
+
+### Dokumen Pain Point Target User untuk Konten Promosi
+- Tambah `PAIN_POINTS.md`: 23 pain point pengelola les privat/bimbel rumahan yang diselesaikan lespri, dikelompokkan per operasional harian, jadwal/sesi, penagihan, honor/margin, serta data/backup. Tiap item memuat momen, pain point, solusi, bukti/aturan, angle konten, dan batas klaim, plus daftar batasan umum yang tidak boleh diklaim.
+- README bagian 14 dan 15: tambah aturan pemeliharaan agar setiap perubahan aplikasi meninjau ulang `PAIN_POINTS.md` (tambah/ubah/hapus pain point atau klaim) pada commit yang sama, seperti `FAQ.md`.
+- Tidak ada perubahan kode aplikasi; FAQ dan test case tidak berubah.
+
+### Tab Bawah Tersorot di Layar Turunan
+- Tab bawah sebelumnya hanya tersorot bila rute persis sama dengan tab. Di detail/form, tidak ada tab yang tersorot.
+- Sekarang tab tetap tersorot sesuai bagiannya: **Murid** untuk `murid`, `murid_form`, `murid_detail`; **Tutor** untuk `tutor`, `tutor_form`, `tutor_detail`; **Jadwal** untuk `jadwal`, `jadwal_form`, `jadwal_detail`, `presensi_form`; **Keuangan** untuk `keuangan`, `tagihan_detail`. Halaman overflow tetap tidak menandai tab.
+- File: `MainActivity.kt`. Dokumen: README bagian 10; FAQ + `app/src/main/assets/faq.md` (versi 2.10); TEST_CASES (FND-21).
+- Verifikasi: `compileDebugKotlin` belum dijalankan (`JAVA_HOME` tidak disetel). Tampilan di perangkat belum dilihat.
+
+### Hapus Tampilan Agenda/Mingguan/Daftar di Halaman Jadwal
+- Chip pilihan tampilan **Agenda/Mingguan/Daftar** di halaman Jadwal dihapus. Halaman Jadwal kini menampilkan satu daftar semua jadwal (**Aktif** dan **Nonaktif**) urut hari lalu jam, dengan filter yang sama (Hari, Status, Tutor, Murid, Mapel). Tombol **Isi Presensi** pada baris tetap muncul untuk jadwal Aktif yang hari polanya sama dengan hari ini.
+- `jadwalView` dihapus dari `AppViewModel.kt`; penyesuaian di `JadwalScreens.kt`, `DashboardScreen.kt`, `MuridScreens.kt`. Wireframe Jadwal disesuaikan.
+- Dokumen: README bagian 6.1, 6.7, 7; FAQ + `app/src/main/assets/faq.md` (versi 2.9); TEST_CASES (JDW-01, JDW-41, DASH-23).
+- Verifikasi: `compileDebugKotlin` belum dijalankan (`JAVA_HOME` tidak disetel). Tampilan belum dilihat di perangkat.
+
+### Perbaiki Tombol di Detail Murid Terpotong
+- Di detail Murid, tombol **Buat Jadwal**, **Buat Tagihan**, dan **Atur Tutor** yang sebelumnya sejajar tiga kolom dengan `maxLines = 1` sehingga hanya tampil "Buat" kini disusun satu per baris selebar layar dengan label utuh.
+- File: `MuridScreens.kt`. FAQ tidak berubah (label tombol tidak berubah). TEST_CASES: perilaku tombol tidak berubah.
+- Verifikasi: `compileDebugKotlin` belum dijalankan (`JAVA_HOME` tidak disetel). Tampilan di perangkat belum dilihat.
+
+### Dokumen Contoh Penggunaan Tombol, Dropdown, dan Input
+- Tambah `CONTOH_PENGGUNAAN_KONTROL.md`: contoh nyata pemakaian setiap tombol, dropdown, input, dan dialog per layar (Dashboard, Murid, Tutor, Jadwal, Presensi, Keuangan, Master, Bantuan, Pengaturan, Reset).
+- Tautan ditambahkan di README bagian 15. Tidak ada perubahan kode untuk dokumen ini.
+
+### Tombol Tambah Bulat di Kanan Bawah
+- Tombol **Tambah** di kanan atas daftar Murid, daftar Tutor, dan layar Jadwal diganti menjadi tombol bulat **+** (floating action button) di kanan bawah layar. Komponen bersama baru `ScreenWithFab` di `ui/Common.kt`; dipakai `MuridScreens.kt`, `TutorScreens.kt`, `JadwalScreens.kt`.
+- Tab **Tagihan Murid** di Keuangan mendapat tombol bulat **+** di kanan bawah yang membuka tab **Buat Tagihan** (`KeuanganScreens.kt`).
+- `wireframe.html`: tombol **+** pada daftar Murid, Tutor, Jadwal, Tagihan Murid, dan Mata Pelajaran kini bisa diklik dan menuju layar form terkait; ditambah layar wireframe **Tutor - Tambah/Ubah**.
+- Dokumen: README bagian 6.2, 6.3, 6.7, 6.10; FAQ + `app/src/main/assets/faq.md` (versi 2.8); TEST_CASES (FND-20).
+- Verifikasi: `compileDebugKotlin` belum dijalankan (`JAVA_HOME` tidak disetel). Tampilan di perangkat/wireframe di browser belum dilihat.
+
+### Rencana Eksekusi Perbaikan UX
+- Tambah `UX_FIX_PLAN.md`: 34 tugas dalam 6 gelombang (0–5) dari temuan `UX_REVIEW.md`, lengkap dengan file target, kriteria selesai, dokumen yang wajib ikut diubah, ketergantungan, dan papan status. Lima tugas ditandai butuh keputusan produk (status sesi Batal, tagihan massal, rekap bulanan, arsip/pulihkan, PIN).
+- Tautan ditambahkan di README bagian 15. Tidak ada perubahan kode aplikasi; FAQ tidak diubah karena bukan perubahan perilaku aplikasi.
+- Verifikasi: tidak ada build/uji; rencana berbasis telaah kode.
+
+### Dokumen Review UX per Layar
+- Tambah `UX_REVIEW.md`: review UX seluruh layar dari sudut pandang pengelola bimbel rumahan (15 tutor, 50 murid SD–mahasiswa/CPNS), berisi skor per layar, temuan bervolume prioritas, celah operasional, dan urutan perbaikan yang disarankan.
+- Tidak ada perubahan kode aplikasi. Dokumen terkait: README bagian 15 (daftar dokumen). FAQ tidak diubah karena bukan perubahan perilaku aplikasi.
+- Verifikasi: tidak ada build/uji; review berbasis telaah kode karena `JAVA_HOME` tidak disetel.
 
 ### Format Jenjang + Kelas dan Default Jam Pemilih Jam
 - Format gabungan jenjang + kelas di seluruh aplikasi menjadi **"SD Kelas 4"** (sebelumnya "SD 4" / "SD, 4"). Fungsi bersama `jenjangKelasLabel` di `ui/Common.kt`: bagian kosong atau `-` dilewati; jika hanya kelas, tampil "Kelas 4".

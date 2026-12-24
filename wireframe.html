@@ -34,7 +34,7 @@ h1 { font-size: 1.5rem; margin-bottom: 20px; text-align: center; }
 .target-btn { background: #eee; border: 1px solid #999; padding: 6px 10px; border-radius: 4px; font-size: 0.75rem; cursor: pointer; margin: 2px; display: inline-block; }
 .target-btn:hover { background: #ddd; }
 header-bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; border-bottom: 1px solid #999; background: #fff; font-size: 0.85rem; font-weight: bold; flex-shrink: 0; }
-.fab { position: absolute; bottom: 72px; right: 16px; width: 44px; height: 44px; border-radius: 50%; border: 2px solid #333; background: #fff; font-size: 1.5rem; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.fab { position: absolute; bottom: 72px; right: 16px; width: 44px; height: 44px; border-radius: 50%; border: 2px solid #333; background: #fff; font-size: 1.5rem; color: #333; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .overflow { cursor: pointer; }
 /* Dropdown overflow menu (titik tiga kanan atas) */
 .dropdown-overlay {
@@ -124,7 +124,6 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
       <p style="font-size:0.65rem;color:#777;margin:4px 0">Setiap angka menaut ke halaman kerja dengan baris <b>tujuan halaman</b> dan <b>filter awal</b> yang tampil sebagai chip aktif; filter dapat diubah/dihapus, tidak disimpan permanen, dan jumlah baris sama dengan angka di Dashboard.</p>
       <div class="section-title">Peringatan Dasar</div>
       <div class="card">
-        <div class="list-item"><div>Kemunculan jadwal lewat &gt;3 hari (dihitung dari pola), aktif, belum Presensi</div><span class="target-btn" onclick="goto('jadwal')">Lihat Jadwal</span></div>
         <div class="list-item"><div>Backup terakhir &gt;7 hari</div><span class="target-btn" onclick="goto('export-import')">Export Backup</span></div>
       </div>
       <div class="empty">Belum ada data? <br><span class="target-btn" onclick="goto('murid')">Tambah Murid</span> <span class="target-btn" onclick="goto('export-import')">Import CSV</span></div>
@@ -158,7 +157,7 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
       <div class="empty" style="padding:20px 0">Belum ada murid</div>
     </div>
     <div class="navbar"><div class="nav-item">Dashboard</div><div class="nav-item"><div class="nav-dot"></div>Murid</div><div class="nav-item">Tutor</div><div class="nav-item">Jadwal</div><div class="nav-item">Keuangan</div></div>
-    <div class="fab">+</div>
+    <button class="fab" type="button" title="Tambah Murid" aria-label="Tambah Murid" onclick="goto('tambah-murid')">+</button>
   </div>
 </div>
 <!-- ===== DETAIL MURID ===== -->
@@ -193,7 +192,7 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
   </div>
 </div>
 <!-- ===== TAMBAH MURID ===== -->
-<div class="screen-card">
+<div class="screen-card" id="tambah-murid">
   <div class="screen-name">Murid - Tambah/Ubah</div>
   <div class="phone">
     <header-bar><span>Tambah Murid</span><div class="overflow">&#8942;</div></header-bar>
@@ -233,7 +232,7 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
       <div class="empty" style="padding:20px 0">Belum ada tutor</div>
     </div>
     <div class="navbar"><div class="nav-item">Dashboard</div><div class="nav-item">Murid</div><div class="nav-item"><div class="nav-dot"></div>Tutor</div><div class="nav-item">Jadwal</div><div class="nav-item">Keuangan</div></div>
-    <div class="fab">+</div>
+    <button class="fab" type="button" title="Tambah Tutor" aria-label="Tambah Tutor" onclick="goto('tambah-tutor')">+</button>
   </div>
 </div>
 <!-- ===== DETAIL TUTOR ===== -->
@@ -279,18 +278,33 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
     <div class="navbar"><div class="nav-item">Dashboard</div><div class="nav-item">Murid</div><div class="nav-item"><div class="nav-dot"></div>Tutor</div><div class="nav-item">Jadwal</div><div class="nav-item">Keuangan</div></div>
   </div>
 </div>
+<!-- ===== TAMBAH TUTOR ===== -->
+<div class="screen-card" id="tambah-tutor">
+  <div class="screen-name">Tutor - Tambah/Ubah</div>
+  <div class="phone">
+    <header-bar><span>Tambah Tutor</span><div class="overflow">&#8942;</div></header-bar>
+    <div class="phone-screen">
+      <div class="label">Nama *</div><input class="input" placeholder="Nama lengkap tutor">
+      <div class="label">Telepon / WhatsApp</div><input class="input" placeholder="081234567890">
+      <div class="label">Domisili</div><input class="input" placeholder="Kota/kecamatan tempat tinggal">
+      <div class="label">Rekening Bank</div><input class="input" placeholder="Nomor rekening dan nama bank">
+      <div class="label">Catatan</div><input class="input" placeholder="Catatan tambahan">
+      <p style="font-size:0.7rem;color:#666;margin-top:8px">Status tidak diinput di form ini. Tutor baru otomatis Aktif; kompetensi dan ketersediaan ditambah di detail tutor.</p>
+      <div style="margin-top:20px;">
+        <span class="target-btn" style="background:#fff;border:1px solid #333">Batal</span>
+        <span class="target-btn" style="background:#333;color:#fff">Simpan</span>
+      </div>
+    </div>
+    <div class="navbar"><div class="nav-item">Dashboard</div><div class="nav-item">Murid</div><div class="nav-item"><div class="nav-dot"></div>Tutor</div><div class="nav-item">Jadwal</div><div class="nav-item">Keuangan</div></div>
+  </div>
+</div>
 <!-- ===== JADWAL LIST ===== -->
 <div class="screen-card" id="jadwal">
-  <div class="screen-name">Jadwal - Agenda/Daftar</div>
+  <div class="screen-name">Jadwal - Daftar</div>
   <div class="phone">
     <header-bar><span>Jadwal</span><div class="overflow">&#8942;</div></header-bar>
     <div class="phone-screen">
       <div class="card" style="font-size:0.72rem;color:#555"><b>Tujuan halaman:</b> Mengelola pola jadwal rutin mingguan (hari + jam) dan melengkapi tutor pada jadwal <b>Aktif</b>.</div>
-      <div style="display:flex; gap:4px; margin-bottom:8px;">
-        <span class="target-btn" style="width:70px">Harian</span>
-        <span class="target-btn" style="width:70px">Mingguan</span>
-        <span class="target-btn" style="width:70px">Daftar</span>
-      </div>
       <div class="label">Filter</div>
       <div style="display:flex; gap:4px; flex-wrap:wrap;">
         <span class="target-btn" style="width:70px">Hari</span>
@@ -299,14 +313,14 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
         <span class="target-btn" style="width:70px">Mapel</span>
         <span class="target-btn" style="width:70px">Status</span>
       </div>
-      <p style="font-size:0.65rem;color:#777;margin:4px 0 2px">Dari Dashboard: tampilan <b>Daftar</b> dengan filter <b>Status: Aktif</b> + <b>Tutor: Belum ada tutor</b>. Pilihan tutor mencakup Semua tutor, Belum ada tutor, atau satu tutor. Agenda harian, mingguan, dan daftar dihitung dari pola rutin (<b>hari + jam</b>); tidak ada filter tanggal tersimpan.</p>
+      <p style="font-size:0.65rem;color:#777;margin:4px 0 2px">Satu daftar menampilkan semua jadwal Aktif dan Nonaktif urut hari lalu jam, dihitung dari pola rutin (<b>hari + jam</b>); tidak ada tombol pilih tampilan Agenda/Mingguan/Daftar dan tidak ada filter tanggal tersimpan. Dari Dashboard: filter <b>Status: Aktif</b> + <b>Tutor: Belum ada tutor</b>. Pilihan tutor mencakup Semua tutor, Belum ada tutor, atau satu tutor.</p>
       <div class="list-item"><div><b>Senin • 08:00-09:00</b><div style="font-size:0.75rem">Pola mingguan • Andi • Matematika • Pak Budi</div></div><div class="badge">Aktif</div></div>
       <div class="list-item"><div><b>Selasa • 10:00-11:00</b><div style="font-size:0.75rem">Pola mingguan • Siti • Bahasa Inggris • Belum ada tutor</div></div><div class="badge">Aktif</div></div>
       <div class="list-item"><div><b>Rabu • 14:00-15:00</b><div style="font-size:0.75rem">Pola mingguan • Budi • Fisika • Pak Joko</div></div><div class="badge">Nonaktif</div></div>
       <div class="empty" style="padding:20px 0">Belum ada jadwal</div>
     </div>
     <div class="navbar"><div class="nav-item">Dashboard</div><div class="nav-item">Murid</div><div class="nav-item">Tutor</div><div class="nav-item"><div class="nav-dot"></div>Jadwal</div><div class="nav-item">Keuangan</div></div>
-    <div class="fab">+</div>
+    <button class="fab" type="button" title="Tambah Jadwal" aria-label="Tambah Jadwal" onclick="goto('edit-jadwal')">+</button>
   </div>
 </div>
 <!-- ===== DETAIL JADWAL ===== -->
@@ -326,7 +340,6 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
         <span class="target-btn" onclick="goto('presensi')">Isi Presensi</span>
         <span class="target-btn" onclick="goto('edit-jadwal')">Ubah Jadwal</span>
         <span class="target-btn" onclick="goto('jadwal')">Nonaktifkan</span>
-        <span class="target-btn" onclick="goto('jadwal')">Ganti Tutor</span>
         <span class="target-btn" onclick="goto('dashboard')">Kirim Pengingat WA</span>
       </div>
       <div class="section-title">Catatan Pertemuan</div>
@@ -472,6 +485,7 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
       <div class="empty" style="padding:20px 0">Belum ada tagihan</div>
     </div>
     <div class="navbar"><div class="nav-item">Dashboard</div><div class="nav-item">Murid</div><div class="nav-item">Tutor</div><div class="nav-item">Jadwal</div><div class="nav-item"><div class="nav-dot"></div>Keuangan</div></div>
+    <button class="fab" type="button" title="Buat Tagihan" aria-label="Buat Tagihan" onclick="goto('buat-tagihan')">+</button>
   </div>
 </div>
 <!-- ===== DETAIL TAGIHAN ===== -->
@@ -643,11 +657,11 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
       <div class="empty" style="padding:20px 0">Belum ada mata pelajaran</div>
     </div>
     <div class="navbar"><div class="nav-item">Dashboard</div><div class="nav-item">Murid</div><div class="nav-item">Tutor</div><div class="nav-item">Jadwal</div><div class="nav-item">Keuangan</div></div>
-    <div class="fab">+</div>
+    <button class="fab" type="button" title="Tambah Mata Pelajaran" aria-label="Tambah Mata Pelajaran" onclick="goto('tambah-mapel')">+</button>
   </div>
 </div>
 <!-- ===== TAMBAH MATA PELAJARAN ===== -->
-<div class="screen-card">
+<div class="screen-card" id="tambah-mapel">
   <div class="screen-name">Mata Pelajaran - Tambah/Ubah</div>
   <div class="phone">
     <header-bar><span>Tambah Mata Pelajaran</span><div class="overflow">&#8942;</div></header-bar>
