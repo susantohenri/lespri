@@ -76,6 +76,10 @@ object ScheduleLogic {
         return result
     }
 
+    /** Kemunculan terakhir yang sudah berakhir dan tidak sebelum jadwal dibuat. */
+    fun lastEndedOccurrenceSince(hari: Int, jamSelesai: String, createdAt: LocalDateTime, now: LocalDateTime): LocalDate? =
+        endedOccurrences(hari, jamSelesai, createdAt, now, 1).firstOrNull()
+
     /** Kunjungan sesi yang sudah berakhir (dibatasi sejak createdAt). */
     fun endedOccurrences(hari: Int, jamSelesai: String, createdAt: LocalDateTime, now: LocalDateTime, maxCount: Int = 200): List<LocalDate> {
         val end = Formats.parseTime(jamSelesai) ?: return emptyList()
@@ -122,6 +126,16 @@ object ScheduleLogic {
         if (today.dayOfWeek.value != hari) return false
         val end = Formats.parseTime(jamSelesai) ?: return false
         return !LocalDateTime.of(today, end).isAfter(now)
+    }
+
+    /** Apakah kemunculan hari ini untuk jadwal ini sedang berlangsung (mulai <= sekarang < selesai)? */
+    fun occurrenceOngoing(hari: Int, jamMulai: String, jamSelesai: String, today: LocalDate, now: LocalDateTime): Boolean {
+        if (today.dayOfWeek.value != hari) return false
+        val start = Formats.parseTime(jamMulai) ?: return false
+        val end = Formats.parseTime(jamSelesai) ?: return false
+        val startAt = LocalDateTime.of(today, start)
+        val endAt = LocalDateTime.of(today, end)
+        return !now.isBefore(startAt) && now.isBefore(endAt)
     }
 
     /** Kemunculan terakhir yang sudah berakhir untuk tanggal acuan (bisa multi-hari ke belakang). */

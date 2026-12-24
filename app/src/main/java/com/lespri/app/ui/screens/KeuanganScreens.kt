@@ -1,5 +1,6 @@
 package com.lespri.app.ui.screens
 
+import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,6 +15,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -48,6 +50,7 @@ import com.lespri.app.ui.EmptyNotice
 import com.lespri.app.ui.LabelValue
 import com.lespri.app.ui.RowItem
 import com.lespri.app.ui.ScreenColumn
+import com.lespri.app.ui.SearchableDropdownField
 import com.lespri.app.ui.SectionCard
 import com.lespri.app.ui.WaSender
 import java.time.LocalDate
@@ -93,6 +96,7 @@ private fun BuatTagihanTab(vm: AppViewModel, nav: NavHostController) {
     var selected by remember { mutableStateOf(setOf<String>()) }
     var selectedMurid by remember { mutableStateOf<String?>(null) }
     var catatan by remember { mutableStateOf("") }
+    var issued by remember { mutableStateOf<Pair<String, String?>?>(null) }
 
     val filtered = belum.filter { p ->
         (fMurid == "Semua" || p.muridId == fMurid) &&
@@ -123,17 +127,39 @@ private fun BuatTagihanTab(vm: AppViewModel, nav: NavHostController) {
     }
     Text("Filter status sesi: Belum ditagih (tetap)", style = MaterialTheme.typography.bodySmall)
     val muridOptions = listOf("Semua" to "Semua murid") + murid.map { it.id to it.nama }
-    DropdownField("Murid", muridOptions, fMurid, { vm.buatTagihanFilterMurid.value = it; selected = emptySet() })
+    SearchableDropdownField("Murid", muridOptions, fMurid, { vm.buatTagihanFilterMurid.value = it; selected = emptySet() })
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         DateField("Sejak", sejak, { vm.buatTagihanSejak.value = it }, modifier = Modifier.weight(1f))
         DateField("Hingga", sampai, { vm.buatTagihanSampai.value = it }, modifier = Modifier.weight(1f))
+    }
+    if (fMurid != "Semua" || sejak.isNotBlank() || sampai.isNotBlank()) {
+        OutlinedButton(onClick = {
+            vm.buatTagihanFilterMurid.value = "Semua"
+            vm.buatTagihanSejak.value = ""
+            vm.buatTagihanSampai.value = ""
+        }, modifier = Modifier.fillMaxWidth()) { Text("Hapus filter") }
     }
     if (filtered.isEmpty()) {
         EmptyNotice("Belum ada record Presensi (sesi terlaksana) yang siap ditagih untuk murid dan rentang tanggal tersebut. Isi presensi lebih dulu setelah kemunculan sesi berakhir.")
     }
     val grouped = filtered.groupBy { it.muridId }
     for ((mId, items) in grouped) {
+        val groupIds = items.map { it.id }.toSet()
+        val allGroupSelected = groupIds.isNotEmpty() && selected.containsAll(groupIds)
         SectionCard(vm.muridName(mId)) {
+            if (selectedMurid == null || selectedMurid == mId) {
+                FilledTonalButton(onClick = {
+                    if (allGroupSelected) {
+                        selected = selected - groupIds
+                        if (selected.isEmpty()) selectedMurid = null
+                    } else {
+                        selected = selected + groupIds
+                        selectedMurid = mId
+                    }
+                }, modifier = Modifier.fillMaxWidth()) {
+                    Text(if (allGroupSelected) "Kosongkan pilihan" else "Pilih semua")
+                }
+            }
             for (p in items) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = p.id in selected, onCheckedChange = { checked ->
@@ -166,17 +192,58 @@ private fun BuatTagihanTab(vm: AppViewModel, nav: NavHostController) {
             AppTextField("Catatan", catatan, { catatan = it })
             Button(onClick = {
                 val mId = selectedMurid ?: return@Button
-                vm.createTagihan(mId, selected.toList(), catatan) { tagihanId ->
+                val selectedNow = selected
+                val remainingMuridIds = filtered.filter { it.id !in selectedNow }.map { it.muridId }.distinct()
+                val nextMuridId = remainingMuridIds.firstOrNull { it != mId }
+                vm.createTagihan(mId, selectedNow.toList(), catatan) { tagihanId ->
                     selected = emptySet(); selectedMurid = null; catatan = ""
-                    if (tagihanId != null) {
-                        vm.keuanganTab.value = 1
-                        nav.navigate("tagihan_detail/$tagihanId")
-                    }
+                    if (tagihanId != null) issued = tagihanId to nextMuridId
                 }
             }, modifier = Modifier.fillMaxWidth()) { Text("Terbitkan Tagihan") }
         }
     }
     Spacer(Modifier.height(16.dp))
+
+    issued?.let { (tagihanId, nextMuridId) ->
+        AlertDialog(
+            onDismissRequest = {
+                issued = null
+                vm.keuanganTab.value = 1
+                nav.navigate("tagihan_detail/$tagihanId")
+            },
+            title = { Text("Tagihan diterbitkan") },
+            text = {
+                Text(
+                    if (nextMuridId != null) "Tagihan berhasil diterbitkan. Lanjutkan ke murid berikutnya yang masih punya sesi belum ditagih?"
+                    else "Tagihan berhasil diterbitkan. Tidak ada murid lain dengan sesi belum ditagih."
+                )
+            },
+            confirmButton = {
+                if (nextMuridId != null) {
+                    Button(onClick = {
+                        vm.buatTagihanFilterMurid.value = nextMuridId
+                        selected = emptySet(); selectedMurid = null; catatan = ""
+                        issued = null
+                    }) { Text("Lanjut ke murid berikutnya") }
+                } else {
+                    Button(onClick = {
+                        issued = null
+                        vm.keuanganTab.value = 1
+                        nav.navigate("tagihan_detail/$tagihanId")
+                    }) { Text("Selesai") }
+                }
+            },
+            dismissButton = {
+                if (nextMuridId != null) {
+                    TextButton(onClick = {
+                        issued = null
+                        vm.keuanganTab.value = 1
+                        nav.navigate("tagihan_detail/$tagihanId")
+                    }) { Text("Selesai") }
+                }
+            }
+        )
+    }
 }
 
 @Composable
@@ -188,6 +255,8 @@ private fun TagihanMuridTab(vm: AppViewModel, nav: NavHostController) {
     val fStatus by vm.tagihanFilterStatus.collectAsState()
     val fMurid by vm.tagihanFilterMurid.collectAsState()
     val search by vm.tagihanSearch.collectAsState()
+    val settings by vm.settings.collectAsStateWithLifecycle()
+    val context = LocalContext.current
 
     if (fromDash == "tagihan") {
         SectionCard("Tujuan: Keuangan → Tagihan Murid") {
@@ -214,8 +283,15 @@ private fun TagihanMuridTab(vm: AppViewModel, nav: NavHostController) {
         fStatus, { vm.tagihanFilterStatus.value = it }
     )
     val muridOptions = listOf("Semua" to "Semua murid") + murid.map { it.id to it.nama }
-    DropdownField("Murid", muridOptions, fMurid, { vm.tagihanFilterMurid.value = it })
+    SearchableDropdownField("Murid", muridOptions, fMurid, { vm.tagihanFilterMurid.value = it })
     AppTextField("Cari nomor invoice/nama murid", search, { vm.tagihanSearch.value = it }, clearable = true)
+    if (fStatus != Billing.FILTER_SEMUA || fMurid != "Semua" || search.isNotBlank()) {
+        OutlinedButton(onClick = {
+            vm.tagihanFilterStatus.value = Billing.FILTER_SEMUA
+            vm.tagihanFilterMurid.value = "Semua"
+            vm.tagihanSearch.value = ""
+        }, modifier = Modifier.fillMaxWidth()) { Text("Hapus filter") }
+    }
 
     val paidMap = pembayaran.groupBy { it.tagihanId }.mapValues { e -> e.value.sumOf { it.nominal } }
     val filtered = tagihan.filter { t ->
@@ -227,14 +303,44 @@ private fun TagihanMuridTab(vm: AppViewModel, nav: NavHostController) {
     }.sortedByDescending { it.createdAt }
 
     Text("Filter aktif: Status $fStatus · Murid ${if (fMurid == "Semua") "Semua" else vm.muridName(fMurid)}", style = MaterialTheme.typography.bodySmall)
+    if (filtered.isNotEmpty()) {
+        val totalSisa = filtered.sumOf { Billing.sisaTagihan(it.total, paidMap[it.id] ?: 0) }
+        Text(
+            "Total sisa piutang: ${Formats.rupiah(totalSisa)} · ${filtered.size} tagihan",
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.SemiBold
+        )
+    }
     if (filtered.isEmpty()) EmptyNotice("Tidak ada tagihan yang cocok.")
     for (t in filtered) {
         val paid = paidMap[t.id] ?: 0
         val status = Billing.statusBayar(t.total, paid)
+        val m = murid.find { it.id == t.muridId }
+        val phone = m?.telepon.orEmpty()
         RowItem(
             title = "${t.nomor} · ${vm.muridName(t.muridId)} · $status",
             subtitle = "Periode ${Formats.tanggalIndonesia(t.periodeMulai)}–${Formats.tanggalIndonesia(t.periodeAkhir)} · Total ${Formats.rupiah(t.total)} · Sisa ${Formats.rupiah(Billing.sisaTagihan(t.total, paid))}",
-            onClick = { nav.navigate("tagihan_detail/${t.id}") }
+            onClick = { nav.navigate("tagihan_detail/${t.id}") },
+            trailing = if (status != Billing.STATUS_LUNAS) {
+                {
+                    TextButton(
+                        onClick = {
+                            val template = settings[WaTemplates.KEY_TAGIHAN] ?: WaTemplates.DEFAULT_TAGIHAN
+                            val msg = WaTemplates.render(
+                                template,
+                                mapOf(
+                                    "{nama_murid}" to (m?.nama ?: ""), "{nomor_invoice}" to t.nomor,
+                                    "{tanggal_awal}" to Formats.tanggalIndonesia(t.periodeMulai),
+                                    "{tanggal_akhir}" to Formats.tanggalIndonesia(t.periodeAkhir),
+                                    "{total}" to Formats.rupiah(t.total)
+                                )
+                            )
+                            WaSender.open(context, phone, msg) { vm.showSnack(it) }
+                        },
+                        enabled = Formats.normalizePhone(phone) != null
+                    ) { Text("Kirim WA", maxLines = 1) }
+                }
+            } else null
         )
     }
     Spacer(Modifier.height(16.dp))
@@ -278,15 +384,37 @@ private fun HonorTutorTab(vm: AppViewModel, nav: NavHostController) {
     }
     Text("Filter status honor: Belum dibayar (tetap)", style = MaterialTheme.typography.bodySmall)
     val tutorOptions = listOf("Semua" to "Semua tutor") + tutor.map { it.id to it.nama }
-    DropdownField("Tutor", tutorOptions, fTutor, { vm.honorFilterTutor.value = it; selected = emptySet() })
+    SearchableDropdownField("Tutor", tutorOptions, fTutor, { vm.honorFilterTutor.value = it; selected = emptySet() })
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         DateField("Tanggal sesi awal", awal, { vm.honorFilterAwal.value = it }, modifier = Modifier.weight(1f))
         DateField("Tanggal sesi akhir", akhir, { vm.honorFilterAkhir.value = it }, modifier = Modifier.weight(1f))
     }
+    if (fTutor != "Semua" || awal.isNotBlank() || akhir.isNotBlank()) {
+        OutlinedButton(onClick = {
+            vm.honorFilterTutor.value = "Semua"
+            vm.honorFilterAwal.value = ""
+            vm.honorFilterAkhir.value = ""
+        }, modifier = Modifier.fillMaxWidth()) { Text("Hapus filter") }
+    }
     if (filtered.isEmpty()) EmptyNotice("Tidak ada sesi terlaksana yang belum dibayar honor-nya untuk filter ini.")
     val grouped = filtered.groupBy { it.tutorId }
     for ((tId, items) in grouped) {
+        val groupIds = items.map { it.id }.toSet()
+        val allGroupSelected = groupIds.isNotEmpty() && selected.containsAll(groupIds)
         SectionCard(vm.tutorName(tId)) {
+            if (tId != null && (selectedTutor == null || selectedTutor == tId)) {
+                FilledTonalButton(onClick = {
+                    if (allGroupSelected) {
+                        selected = selected - groupIds
+                        if (selected.isEmpty()) selectedTutor = null
+                    } else {
+                        selected = selected + groupIds
+                        selectedTutor = tId
+                    }
+                }, modifier = Modifier.fillMaxWidth()) {
+                    Text(if (allGroupSelected) "Kosongkan pilihan" else "Pilih semua")
+                }
+            }
             for (p in items) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = p.id in selected, onCheckedChange = { checked ->
@@ -424,6 +552,29 @@ fun TagihanDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
         if (Formats.normalizePhone(phone) == null) {
             Text("Nomor WhatsApp murid tidak valid. Aksi WhatsApp dinonaktifkan sampai nomor diperbaiki.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
         }
+        OutlinedButton(
+            onClick = {
+                val shareText = buildString {
+                    appendLine("Tagihan ${t.nomor}")
+                    appendLine("Murid: ${m?.nama ?: "-"}")
+                    appendLine("Periode: ${Formats.tanggalIndonesia(t.periodeMulai)} – ${Formats.tanggalIndonesia(t.periodeAkhir)}")
+                    appendLine("Total: ${Formats.rupiah(t.total)}")
+                    appendLine("Dibayar: ${Formats.rupiah(paid)}")
+                    appendLine("Sisa tagihan: ${Formats.rupiah(sisa)}")
+                    append("Status bayar: $status")
+                }
+                val send = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_TEXT, shareText)
+                }
+                try {
+                    context.startActivity(Intent.createChooser(send, "Bagikan teks tagihan"))
+                } catch (e: Exception) {
+                    vm.showSnack("Tidak ada aplikasi untuk membagikan teks.")
+                }
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) { Text("Bagikan teks tagihan") }
 
         SectionCard("Rincian per Pertemuan") {
             if (details.isEmpty()) EmptyNotice("Tidak ada rincian.")

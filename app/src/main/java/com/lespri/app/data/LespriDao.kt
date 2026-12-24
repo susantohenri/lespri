@@ -407,6 +407,9 @@ interface LespriDao {
     @Query("SELECT COUNT(*) FROM tagihan")
     suspend fun countTagihan(): Int
 
+    @Query("SELECT t.muridId AS muridId, SUM(t.total - COALESCE((SELECT SUM(p.nominal) FROM pembayaran_tagihan p WHERE p.tagihanId = t.id), 0)) AS sisa FROM tagihan t GROUP BY t.muridId")
+    fun observeSisaTagihanMurid(): Flow<List<SisaTagihanMurid>>
+
     @Query("SELECT * FROM tagihan WHERE nomor = :nomor")
     suspend fun getTagihanByNomor(nomor: String): Tagihan?
 

@@ -41,7 +41,8 @@
 | **Kelola** (per baris Perlu Ditindaklanjuti) | Tombol | Angka "Presensi belum ditagih" 12. Tekan **Kelola**. | Keuangan → Buat Tagihan terbuka dengan filter awal dan semua sesi belum ditagih. |
 | **Export backup** (Peringatan) | Tombol | Backup terakhir >7 hari. Tekan **Export backup**. | Layar Export-Import Data terbuka. |
 | **Tambah Murid** / **Import CSV** (kondisi kosong) | Tombol | Baru instal aplikasi. Tekan **Tambah Murid** atau **Import CSV**. | Form murid baru atau layar import terbuka. |
-| **⋮** | Menu overflow | Mau buka Mata Pelajaran/Jenjang/Kelas/Pesan WhatsApp/Export-Import Data/Bantuan/Pengaturan. | Pilih salah satu item menu. |
+| **⋮** | Menu overflow | Mau buka Mata Pelajaran/Jenjang/Kelas/Pesan WhatsApp/Export-Import Data/Pengaturan. | Pilih salah satu item menu. |
+| **Asisten Lespri** (floating button ikon chat) | Floating button | Mau bertanya cara memakai atau mengatasi kendala di aplikasi. Tekan ikon chat di kanan bawah Dashboard. | Layar chat **Asisten Lespri** terbuka dengan greeting dan tombol **Buka FAQ**. Hanya tampil di Dashboard. |
 
 ---
 
@@ -56,7 +57,7 @@
 | Chip **Kepemilikan jadwal** (Semua/Sudah punya/Belum punya) | Tombol chip | Cari murid yang sudah terdaftar tapi belum punya jadwal. Pilih **Belum punya**. | Daftar hanya murid tanpa jadwal. |
 | **Jenjang** | Dropdown | Tampilkan murid SD saja. Pilih `SD`. | Daftar hanya murid jenjang SD. |
 | **Kelas** | Dropdown | Cari murid kelas 4. Pilih `4`. | Daftar hanya murid kelas 4. |
-| **Hapus filter** | Tombol | Kembali lihat semua murid. | Semua filter dari Dashboard dihapus. |
+| **Hapus filter** | Tombol | Kembali lihat semua murid. | Semua filter dan pencarian di halaman itu dihapus (bukan hanya filter dari Dashboard). |
 | **Tutup tujuan** | Tombol | Selesai menindaklanjuti murid tanpa jadwal. | Banner tujuan Dashboard ditutup. |
 | **Buat Jadwal** (di baris murid, saat dibuka dari Dashboard) | Tombol | Andi belum punya jadwal. Tekan **Buat Jadwal**. | Form jadwal terbuka dengan murid Andi sudah terpilih. |
 | Baris murid | Tombol baris | Lihat biodata dan riwayat Andi. | Layar Detail Murid terbuka. |
@@ -82,7 +83,7 @@
 | **Nonaktifkan** / **Aktifkan** | Tombol | Andi cuti sekolah 2 bulan. Tekan **Nonaktifkan**, konfirmasi. | Murid Nonaktif; semua jadwalnya ikut Nonaktif. Setelah cuti selesai, **Aktifkan** murid, lalu aktifkan jadwal manual. |
 | **Hapus** | Tombol | Murid pindah kota. Tekan **Hapus**, konfirmasi. | Tanpa relasi: dihapus permanen. Ada relasi: diarsipkan (soft delete). |
 | **Buat Jadwal** | Tombol | Tambah jadwal les baru untuk Andi. | Form jadwal terbuka dengan murid terpilih. Nonaktif untuk murid Nonaktif. |
-| **Buat Tagihan** | Tombol | Menagih sesi Andi bulan ini. | Keuangan → Buat Tagihan dengan Murid = Andi. |
+| **Buat Tagihan** | Tombol | Menagih sesi Andi bulan ini. | Hanya tampil bila Andi punya sesi belum ditagih; membuka Keuangan → Buat Tagihan dengan Murid = Andi. |
 | **Atur Tutor** | Tombol | Cari tutor untuk jadwal Andi yang belum bertutor. | Halaman Jadwal dengan filter Murid = Andi (semua status). |
 | Baris jadwal / presensi / tagihan | Tombol baris | Tekan baris tagihan untuk melihat rincian. | Layar detail terkait terbuka. |
 
@@ -162,11 +163,11 @@ Halaman Jadwal kini satu daftar untuk semua jadwal (Aktif dan Nonaktif), urut ha
 | **Jam selesai** | TimeField | Les 90 menit: ubah ke `16:30`. | Rentang jam tersimpan; bila tidak setelah jam mulai muncul **Harus setelah jam mulai**. |
 | **Tarif murid** | Input angka (wajib) | Isi `200000`. | Tampil `Rp200.000` di bawah field. |
 | **Honor tutor** | Input angka (wajib, boleh 0) | Isi `150000`. | Tampil `Rp150.000`; margin dihitung Rp50.000. |
-| **Tutor: ...** | Tombol pembuka dialog | Pilih Pak Budi. | Dialog **Pilih Tutor**: tutor tersedia bisa dipilih; tutor tidak tersedia tampil nonaktif dengan alasan; pilihan **Belum ada tutor (kosongkan)** mengosongkan tutor. |
+| **Tutor: ...** | Tombol pembuka dialog | Pilih Pak Budi. | Dialog **Pilih Tutor**: semua tutor tampil, yang cocok paling atas; yang tidak cocok menampilkan alasan pertama (status, kompetensi, ketersediaan, jadwal) dan nonaktif; pilihan **Belum ada tutor (kosongkan)** mengosongkan tutor. |
 | **Lokasi belajar** | Input teks | Les dipindah ke rumah nenek: ubah alamat. | Lokasi khusus jadwal tersimpan; tidak menimpa alamat murid. |
 | **Catatan** | Input teks (banyak baris) | `Bawa modul latihan`. | Catatan jadwal tersimpan. |
 | **Alasan perubahan jadwal** | Input teks (hanya saat Ubah) | Tutor berhalangan pindah jam. | Alasan tercatat saat simpan. |
-| **Simpan** | Tombol | Simpan jadwal. | Bila bentrok, dialog **Jadwal Bentrok** muncul: isi **Alasan override konflik** lalu **Simpan dengan override**, atau **Batal**. Bila tidak bentrok, jadwal tersimpan. |
+| **Simpan** | Tombol | Simpan jadwal. | Bila bentrok, simpan ditolak dengan pesan **Jadwal bentrok dengan jadwal lain pada hari dan jam yang sama. Ubah hari atau jam jadwal.**; tidak ada opsi override. Bila tidak bentrok, jadwal tersimpan. |
 
 ### Detail Jadwal
 
@@ -267,16 +268,16 @@ Tab memakai chip: **Buat Tagihan**, **Tagihan Murid**, **Honor Tutor**.
 | **Gabung** | Tombol | Tambahkan data baru dari backup ke data sekarang. | Import digabung; data dengan ID sama dilewati/diperbarui. |
 | **Restore** | Tombol | Ganti semua data dengan isi backup. | Dialog konfirmasi kedua; setelah setuju, backup otomatis dibuat lalu data diganti. |
 
-### ⋮ → Bantuan dan FAQ
+### Asisten Lespri (floating button Dashboard) dan FAQ
 
 | Kontrol | Jenis | Contoh nyata | Hasil |
 |---|---|---|---|
-| **Tulis pertanyaan...** | Input teks | `Bagaimana cara membuat tagihan?` | Teks siap dikirim; penghitung karakter tampil. |
-| **Kirim** | Tombol | Kirim pertanyaan ke Bantuan. | Jawaban dari Pusat Bantuan tampil; bila teks memuat data pribadi, muncul dialog **Data pribadi terdeteksi** dengan pilihan **Kirim**/ **Batal**. |
-| **Lihat FAQ** | Tombol | Cari jawaban di FAQ lokal. | Bila kolom pertanyaan berisi, mencari di FAQ lokal dengan kata kunci itu; tombol nonaktif bila kolom kosong. |
-| **Batalkan** | Tombol | Hentikan pencarian jawaban. | Proses berhenti. |
-| **Coba lagi** | Tombol | Ulangi pertanyaan saat jawaban gagal. | Hanya tampil pada kartu kegagalan; pertanyaan dikirim ulang. |
-| **Buka FAQ lengkap** | Tombol | Baca Pusat Bantuan offline. | Layar FAQ terbuka. |
+| **Asisten Lespri** | Floating button ikon chat | Mau bertanya cara membuat tagihan atau mengatasi pengingat yang tidak muncul. Tekan ikon chat di kanan bawah Dashboard. | Layar chat **Asisten Lespri** terbuka dengan greeting dan tombol **Buka FAQ**. |
+| **Tulis pertanyaan atau kendala Anda…** | Input teks | `Bagaimana cara membuat tagihan?` | Teks siap dikirim; penghitung karakter tampil. |
+| **Kirim** | Tombol | Kirim pertanyaan ke Asisten Lespri. | Pertanyaan tampil sebagai gelembung kanan; jawaban dari Pusat Bantuan tampil sebagai gelembung kiri; bila teks memuat data pribadi, muncul dialog **Data pribadi terdeteksi** dengan pilihan **Kirim**/ **Batal**. |
+| **Batalkan** | Tombol | Hentikan pencarian jawaban. | Proses berhenti; gelembung loading dihapus. |
+| **Coba lagi** | Tombol | Ulangi pertanyaan saat jawaban gagal. | Hanya tampil pada gelembung bot yang gagal; pertanyaan dikirim ulang. |
+| **Buka FAQ** | Tombol | Baca Pusat Bantuan offline. | Layar FAQ terbuka; tersedia di greeting, jawaban, gelembung gagal, dan area input. |
 | **Cari topik...** (FAQ) | Input teks | Cari `honor`. | Bagian FAQ yang cocok tampil. |
 
 ### ⋮ → Pengaturan dan Reset Data
@@ -291,6 +292,34 @@ Tab memakai chip: **Buat Tagihan**, **Tagihan Murid**, **Honor Tutor**.
 | **Konfirmasi** (ketik `RESET`) | Input teks | Pengelola mengetik `RESET`. | Tombol **Reset Sekarang** aktif hanya bila teks tepat. |
 | **Reset Sekarang** | Tombol | Menghapus semua data. | Data direset; jenjang/kelas bawaan diisi ulang; tombol **Kembali ke Dashboard**. |
 | **Kembali** / **Kembali ke Dashboard** | Tombol | Batalkan atau kembali. | Kembali ke langkah sebelumnya / Dashboard. |
+
+---
+
+## 7. Kontrol Baru Gelombang 1–5 UX (24 Des 2026)
+
+| Layar | Kontrol | Jenis | Contoh nyata | Hasil |
+|---|---|---|---|---|
+| Dashboard | Ikon **Cari** di TopBar | Tombol | Cari "Rina" atau nomor invoice. | Layar Pencarian terbuka; hasil murid/tutor/tagihan/mapel dikelompokkan, maksimal 10 + **Lihat semua**. |
+| Dashboard | Ringkasan & badge sesi | Teks | Hari ini 12 sesi, 3 belum presensi. | Ringkasan "12 sesi · 3 belum presensi"; badge **Sedang berlangsung** / **Terlewat** tampil di baris sesi. |
+| Dashboard | **Sudah diisi** | Tombol | Presensi jadwal hari ini sudah diisi. | Tombol nonaktif; form presensi kedua tidak bisa dibuka dari Dashboard. |
+| Murid | **Filter (N)** | Tombol | Sembunyikan filter agar daftar murid lega. | Filter dilipat; ringkasan filter aktif tetap terlihat; buka lagi dengan **Tutup filter**. |
+| Murid | **Tunggakan** | Teks | Murid punya sisa tagihan Rp300.000. | Nominal merah tampil di bawah subtitle baris murid. |
+| Murid | Cari nama/telepon/wali/mapel | Input teks | Ketik nama wali atau "Matematika". | Daftar menyaring murid yang cocok. |
+| Form Murid | **Nama wali** | Input teks | Isi nama orang tua murid SD. | Tersimpan opsional; tampil di detail; tidak dipakai untuk pengiriman WA. |
+| Detail Murid | **Telepon** / **Kirim WA** | Tombol | Hubungi murid/wali dari biodata. | Telepon membuka pemanggil; Kirim WA membuka WhatsApp murid (nonaktif bila nomor tidak valid); tidak ada tombol **Lihat Jadwal**. |
+| Form Tutor | Dialog **Tambah Kompetensi** | Dialog | Tutor baru disimpan. | Pilih mapel dan jenjang lalu **Simpan**, atau **Lewati**; detail tutor terbuka. |
+| Jadwal | Pemilih **Murid** / **Tutor** | Dropdown | Pilih satu murid dari 50 murid. | Dialog berisi kotak **Cari**; ketik nama untuk menyaring lalu pilih. |
+| Jadwal | **Filter (N)** | Tombol | Sembunyikan filter jadwal. | Filter dilipat dengan ringkasan; filter dari Dashboard tetap diterapkan. |
+| Form Jadwal | **DateField** & **TimeField** | Input | Pilih tanggal 23 Des 2026 dan jam 15:30. | Tanggal tampil "23 Des 2026" (data tetap ISO); field jam menampilkan "Format 24 jam, mis. 15:30". |
+| Keuangan → Buat Tagihan | **Pilih semua** | Tombol | Murid punya 10 sesi belum ditagih. | Semua sesi murid aktif tercentang; tombol berubah **Kosongkan pilihan**; tombol tidak tampil untuk murid lain saat satu murid aktif dipilih. |
+| Keuangan → Buat Tagihan | Dialog **Tagihan diterbitkan** | Dialog | Tagihan satu murid berhasil terbit. | Pilih **Lanjut ke murid berikutnya** (filter Murid pindah) atau **Selesai** (buka detail tagihan). |
+| Keuangan → Tagihan Murid | **Total sisa piutang** | Teks | Filter Belum Lunas aktif. | Total sisa dari hasil filter tampil di atas daftar. |
+| Keuangan → Tagihan Murid | **Kirim WA** | Tombol | Pengingat tagihan untuk baris belum lunas. | WhatsApp murid terbuka dengan template tagihan; nonaktif bila nomor tidak valid. |
+| Keuangan → Honor Tutor | **Pilih semua** | Tombol | Bayar 8 sesi satu tutor. | Semua sesi tutor aktif tercentang; tombol berubah **Kosongkan pilihan**. |
+| Detail Tagihan | **Bagikan teks tagihan** | Tombol | Kirim ringkasan ke aplikasi lain. | Menu bagikan Android terbuka dengan teks tagihan. |
+| Export-Import Data | **Export Backup (ZIP)** / **Gabungkan data (tambahkan/perbarui)** / **Ganti semua data dengan isi backup** | Tombol | Backup atau pulihkan data. | Label ramah pengguna; pratinjau memakai **Data terarsip**, bukan "soft-deleted". |
+| Pengaturan | **Buka Privacy Policy** | Tombol | Buka kebijakan privasi. | Browser terbuka; URL mentah tidak ditampilkan. |
+| Pesan WhatsApp | **Simpan semua** | Tombol | Ubah dua template lalu simpan sekaligus. | Kartu berubah menampilkan **Belum disimpan**; **Simpan semua** menyimpan semua perubahan. |
 
 ---
 

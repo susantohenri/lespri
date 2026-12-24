@@ -116,6 +116,7 @@ fun AppTextField(
     required: Boolean = false,
     singleLine: Boolean = true,
     numeric: Boolean = false,
+    phone: Boolean = false,
     enabled: Boolean = true,
     modifier: Modifier = Modifier,
     supportingText: String? = null,
@@ -128,7 +129,11 @@ fun AppTextField(
         label = { Text(if (required) "$label *" else label) },
         singleLine = singleLine,
         modifier = modifier.fillMaxWidth().padding(vertical = 4.dp),
-        keyboardOptions = if (numeric) KeyboardOptions(keyboardType = KeyboardType.Number) else KeyboardOptions.Default,
+        keyboardOptions = when {
+            numeric -> KeyboardOptions(keyboardType = KeyboardType.Number)
+            phone -> KeyboardOptions(keyboardType = KeyboardType.Phone)
+            else -> KeyboardOptions.Default
+        },
         supportingText = supportingText?.let { { Text(it) } },
         trailingIcon = if (clearable && value.isNotEmpty() && enabled) {
             {
@@ -177,6 +182,69 @@ fun DropdownField(
 }
 
 @Composable
+fun SearchableDropdownField(
+    label: String,
+    options: List<Pair<String, String>>,
+    selectedId: String,
+    onSelect: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    required: Boolean = false
+) {
+    var open by remember { mutableStateOf(false) }
+    val selectedLabel = options.find { it.first == selectedId }?.second ?: options.firstOrNull()?.second ?: "-"
+    Box(modifier = modifier.fillMaxWidth()) {
+        OutlinedTextField(
+            value = selectedLabel,
+            onValueChange = {},
+            readOnly = true,
+            enabled = enabled,
+            label = { Text(if (required) "$label *" else label) },
+            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).clickable(enabled = enabled) { open = true },
+            trailingIcon = { Text("▼", fontSize = 12.sp) }
+        )
+        if (enabled) {
+            Box(Modifier.matchParentSize().clickable { open = true })
+        }
+    }
+    if (open) {
+        var query by remember { mutableStateOf("") }
+        val filtered = options.filter { it.second.contains(query.trim(), ignoreCase = true) }
+        AlertDialog(
+            onDismissRequest = { open = false },
+            title = { Text(if (required) "$label *" else label) },
+            text = {
+                Column {
+                    OutlinedTextField(
+                        value = query,
+                        onValueChange = { query = it },
+                        label = { Text("Cari") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Column(Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState())) {
+                        if (filtered.isEmpty()) Text("Tidak ditemukan.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        filtered.forEach { (id, text) ->
+                            TextButton(
+                                onClick = {
+                                    open = false
+                                    onSelect(id)
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text((if (id == selectedId) "✓ " else "") + text, modifier = Modifier.fillMaxWidth())
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { open = false }) { Text("Tutup") } }
+        )
+    }
+}
+
+@Composable
 fun DateField(label: String, iso: String, onChange: (String) -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val openPicker = {
@@ -189,7 +257,7 @@ fun DateField(label: String, iso: String, onChange: (String) -> Unit, modifier: 
     }
     Box(modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         OutlinedTextField(
-            value = if (iso.isBlank()) "" else iso,
+            value = if (iso.isBlank()) "" else Formats.tanggalIndonesia(iso),
             onValueChange = {},
             readOnly = true,
             label = { Text(label) },
@@ -248,7 +316,7 @@ fun TimeField(
             label = { Text(if (required) "$label *" else label) },
             placeholder = { Text("Pilih jam") },
             isError = error != null,
-            supportingText = error?.let { { Text(it) } },
+            supportingText = { Text(error ?: "Format 24 jam, mis. 15:30") },
             modifier = Modifier.fillMaxWidth()
         )
         // Lapisan klik di atas field: klik pada area field membuka dialog jam.
@@ -318,7 +386,13 @@ fun ChipRow(items: List<Pair<String, String>>, selected: String, onSelect: (Stri
 }
 
 @Composable
-fun RowItem(title: String, subtitle: String, onClick: (() -> Unit)? = null, trailing: (@Composable () -> Unit)? = null) {
+fun RowItem(
+    title: String,
+    subtitle: String,
+    onClick: (() -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null,
+    subtitleExtra: (@Composable () -> Unit)? = null
+) {
     Card(
         modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp).then(if (onClick != null) Modifier.clickable { onClick() } else Modifier),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
@@ -327,6 +401,7 @@ fun RowItem(title: String, subtitle: String, onClick: (() -> Unit)? = null, trai
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
                 if (subtitle.isNotBlank()) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (subtitleExtra != null) subtitleExtra()
             }
             if (trailing != null) trailing()
         }

@@ -220,7 +220,8 @@ class LespriRepository(
     // ---------- Murid ----------
     suspend fun saveMurid(
         id: String?, nama: String, jenjangId: Int?, kelas: String,
-        alamat: String, telepon: String, catatan: String
+        alamat: String, telepon: String, catatan: String,
+        namaWali: String = ""
     ): RepoResult<Murid> {
         val clean = nama.trim()
         if (clean.isEmpty()) return RepoResult.Err("Nama murid wajib diisi.")
@@ -231,7 +232,8 @@ class LespriRepository(
                     val item = Murid(
                         id = newId, nama = clean, jenjangId = jenjangId, kelas = kelas.trim(),
                         alamat = alamat.trim(), telepon = telepon.trim(), catatan = catatan.trim(),
-                        status = "Aktif", createdAt = nowIso()
+                        status = "Aktif", createdAt = nowIso(),
+                        namaWali = namaWali.trim()
                     )
                     dao.insertMurid(item)
                     RepoResult.Ok(item)
@@ -239,7 +241,8 @@ class LespriRepository(
                     val existing = dao.getMurid(id) ?: return@withTransaction RepoResult.Err("Murid tidak ditemukan.")
                     val updated = existing.copy(
                         nama = clean, jenjangId = jenjangId, kelas = kelas.trim(),
-                        alamat = alamat.trim(), telepon = telepon.trim(), catatan = catatan.trim()
+                        alamat = alamat.trim(), telepon = telepon.trim(), catatan = catatan.trim(),
+                        namaWali = namaWali.trim()
                     )
                     dao.updateMurid(updated)
                     RepoResult.Ok(updated)
@@ -276,7 +279,7 @@ class LespriRepository(
                     val jadwalList = dao.getJadwal().filter { it.muridId == id }
                     dao.softDeleteMurid(id, nowIso())
                     jadwalList.forEach { reminderGateway?.cancelForJadwal(it.id) }
-                    RepoResult.Ok("Murid diarsipkan (soft delete) karena memiliki relasi data.")
+                    RepoResult.Ok("Murid diarsipkan karena memiliki relasi data.")
                 } else {
                     dao.hardDeleteMurid(id)
                     RepoResult.Ok("Murid dihapus permanen.")
@@ -345,7 +348,7 @@ class LespriRepository(
                     dao.softDeleteTutor(id, nowIso())
                     dao.deassignTutor(id)
                     jadwalList.forEach { reminderGateway?.cancelForJadwal(it.id) }
-                    RepoResult.Ok("Tutor diarsipkan (soft delete) karena memiliki relasi data.")
+                    RepoResult.Ok("Tutor diarsipkan karena memiliki relasi data.")
                 } else {
                     dao.hardDeleteTutor(id)
                     RepoResult.Ok("Tutor dihapus permanen.")
@@ -434,6 +437,15 @@ class LespriRepository(
                     errors.add("Tutor tidak tersedia pada waktu jadwal. Ubah waktu jadwal atau pilih tutor lain.")
                     tutorUnavailable = true
                 }
+                if (mapel != null && murid != null) {
+                    val jenjangId = murid.jenjangId
+                    val kompeten = jenjangId != null && dao.getKompetensiByTutor(input.tutorId).any {
+                        it.mapelId == input.mapelId && it.jenjangId == jenjangId
+                    }
+                    if (!kompeten) {
+                        errors.add("Tutor tidak berkompetensi untuk mapel dan jenjang murid ini.")
+                    }
+                }
             }
         }
         val others = dao.getJadwal().map { toJadwalInfo(it) }
@@ -446,16 +458,47 @@ class LespriRepository(
         return JadwalValidation(errors, conflicts, tutorUnavailable, conflicts.isNotEmpty())
     }
 
-    suspend fun getTutorOptionsFor(hari: Int, jamMulai: String, jamSelesai: String): List<TutorOption> {
-        val tutors = dao.getTutorAll().filter { it.status == "Aktif" }
+    suspend fun getTutorOptionsFor(
+        hari: Int, jamMulai: String, jamSelesai: String,
+        mapelId: String = "", jenjangId: Int? = null, jadwalId: String? = null
+    ): List<TutorOption> {
+        val tutors = dao.getTutorAll()
         val slots = dao.getKetersediaanAktif().map { SlotInfo(it.tutorId, it.hari, it.jamMulai, it.jamSelesai) }
-        return tutors.map { t ->
-            val ok = ScheduleLogic.tutorAvailable(slots, t.id, hari, jamMulai, jamSelesai)
-            TutorOption(t.id, t.nama, ok, if (ok) "" else "Tidak tersedia pada waktu ini")
+        val kompetensi = dao.getKompetensiAktif()
+        val jadwalLain = dao.getJadwal().map { toJadwalInfo(it) }.filter { it.id != jadwalId && it.status == "Aktif" }
+        fun rank(alasan: String): Int = when {
+            alasan.isEmpty() -> 0
+            alasan == "Tutor nonaktif" -> 1
+            alasan.startsWith("Pilih mata pelajaran") || alasan.startsWith("Jenjang murid") || alasan.startsWith("Tidak berkompetensi") -> 2
+            alasan.startsWith("Tidak tersedia") -> 3
+            else -> 4
         }
+        return tutors.map { t ->
+            val aktif = t.status == "Aktif"
+            val available = ScheduleLogic.tutorAvailable(slots, t.id, hari, jamMulai, jamSelesai)
+            val punyaKompetensi = when {
+                mapelId.isBlank() -> null
+                jenjangId == null -> null
+                else -> kompetensi.any { it.tutorId == t.id && it.mapelId == mapelId && it.jenjangId == jenjangId }
+            }
+            val bentrok = jadwalLain.any { other ->
+                other.tutorId == t.id && other.hari == hari &&
+                    ScheduleLogic.overlaps(jamMulai, jamSelesai, other.jamMulai, other.jamSelesai)
+            }
+            val alasan = when {
+                !aktif -> "Tutor nonaktif"
+                mapelId.isBlank() -> "Pilih mata pelajaran terlebih dahulu"
+                jenjangId == null -> "Jenjang murid belum diisi"
+                punyaKompetensi == false -> "Tidak berkompetensi pada mapel/jenjang ini"
+                !available -> "Tidak tersedia pada waktu ini"
+                bentrok -> "Bentrok jadwal lain pada waktu ini"
+                else -> ""
+            }
+            TutorOption(tutorId = t.id, nama = t.nama, tersedia = alasan.isEmpty(), alasan = alasan)
+        }.sortedWith(compareBy({ rank(it.alasan) }, { it.nama }))
     }
 
-    suspend fun saveJadwal(input: JadwalInput, overrideReason: String? = null): RepoResult<String> {
+    suspend fun saveJadwal(input: JadwalInput): RepoResult<String> {
         val validation = checkJadwal(input)
         val blocking = validation.errors.filterNot {
             it.startsWith("Tutor tidak tersedia pada waktu jadwal")
@@ -464,24 +507,20 @@ class LespriRepository(
         if (validation.tutorUnavailable) {
             return RepoResult.Err("Tutor tidak tersedia pada waktu jadwal. Ubah waktu jadwal atau pilih tutor lain.")
         }
-        if (validation.hasConflict && overrideReason.isNullOrBlank()) {
-            return RepoResult.Err("Jadwal bentrok dengan jadwal lain. Isi alasan override konflik untuk melanjutkan.")
+        if (validation.hasConflict) {
+            return RepoResult.Err("Jadwal bentrok dengan jadwal lain pada hari dan jam yang sama. Ubah hari atau jam jadwal.")
         }
         return try {
             val id = db.withTransaction {
                 val jadwalId: String
                 if (input.id == null) {
                     jadwalId = nextId("JDW")
-                    val cleanReason = overrideReason?.trim().orEmpty()
-                    val catatan = if (cleanReason.isNotEmpty()) {
-                        listOf(input.catatan.trim(), "Override konflik: $cleanReason").filter { it.isNotBlank() }.joinToString("\n")
-                    } else input.catatan.trim()
                     dao.insertJadwal(
                         Jadwal(
                             id = jadwalId, tutorId = input.tutorId, muridId = input.muridId, mapelId = input.mapelId,
                             hari = input.hari, jamMulai = input.jamMulai, jamSelesai = input.jamSelesai,
                             tarifMurid = input.tarifMurid, honorTutor = input.honorTutor, lokasi = input.lokasi.trim(),
-                            status = "Aktif", catatan = catatan, createdAt = nowIso()
+                            status = "Aktif", catatan = input.catatan.trim(), createdAt = nowIso()
                         )
                     )
                 } else {
@@ -549,7 +588,7 @@ class LespriRepository(
             db.withTransaction {
                 if (hasPresensi) {
                     dao.softDeleteJadwal(jadwalId, nowIso())
-                    RepoResult.Ok("Jadwal diarsipkan (soft delete) karena memiliki presensi.")
+                    RepoResult.Ok("Jadwal diarsipkan karena memiliki presensi.")
                 } else {
                     dao.hardDeleteJadwal(jadwalId)
                     RepoResult.Ok("Jadwal dihapus permanen.")
@@ -589,6 +628,10 @@ class LespriRepository(
                     val endDateTime = LocalDateTime.of(date, end)
                     if (endDateTime.isAfter(now)) {
                         return@withTransaction RepoResult.Err("Presensi hanya dapat diisi setelah sesi berakhir.")
+                    }
+                    val createdAt = Formats.parseIsoDateTime(jadwal.createdAt)
+                    if (createdAt != null && endDateTime.isBefore(createdAt)) {
+                        return@withTransaction RepoResult.Err("Presensi tidak dapat diisi untuk sesi sebelum jadwal dibuat.")
                     }
                     if (dao.countPresensiByJadwalTanggal(jadwalId, tanggal) > 0) {
                         return@withTransaction RepoResult.Err("Presensi untuk jadwal dan tanggal tersebut sudah ada.")

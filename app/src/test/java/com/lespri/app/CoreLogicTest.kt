@@ -135,6 +135,15 @@ class CoreLogicTest {
         assertEquals(monday.minusWeeks(1), ScheduleLogic.lastEndedOccurrence(1, "16:30", LocalDateTime.of(monday, java.time.LocalTime.of(10, 0))))
     }
 
+    @Test fun lastEndedOccurrenceSinceCreation() {
+        // Jadwal Jumat dibuat Kamis 24 Des 2026 → Jumat 18 Des belum ada, belum ada sesi berakhir.
+        val now = LocalDateTime.of(2026, 12, 24, 10, 0)
+        assertNull(ScheduleLogic.lastEndedOccurrenceSince(5, "17:00", now, now))
+        // Jadwal dibuat sebelum Jumat 18 Des → Jumat 18 Des valid.
+        val created = LocalDateTime.of(2026, 12, 1, 10, 0)
+        assertEquals(LocalDate.of(2026, 12, 18), ScheduleLogic.lastEndedOccurrenceSince(5, "17:00", created, now))
+    }
+
     // ---------- EP-33 Pencocokan Tutor ----------
     private fun tutorInput(
         aktif: Boolean = true,

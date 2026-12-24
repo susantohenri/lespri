@@ -31,7 +31,8 @@ data class Murid(
     val catatan: String = "",
     val status: String = "Aktif",
     val createdAt: String,
-    val deletedAt: String? = null
+    val deletedAt: String? = null,
+    val namaWali: String = ""
 )
 
 @Entity(tableName = "tutor", indices = [Index("nama")])
@@ -227,4 +228,9 @@ data class PembayaranHonorKoreksi(
 data class Pengaturan(
     @PrimaryKey val key: String,
     val value: String
+)
+
+data class SisaTagihanMurid(
+    val muridId: String,
+    val sisa: Int
 )

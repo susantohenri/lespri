@@ -27,7 +27,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.lespri.app.domain.Formats
 import com.lespri.app.domain.JadwalInput
-import com.lespri.app.domain.JadwalValidation
 import com.lespri.app.domain.ScheduleLogic
 import com.lespri.app.domain.TutorOption
 import com.lespri.app.ui.AppTextField
@@ -42,6 +41,7 @@ import com.lespri.app.ui.addOneHour
 import com.lespri.app.ui.jenjangKelasLabel
 import com.lespri.app.ui.ScreenColumn
 import com.lespri.app.ui.ScreenWithFab
+import com.lespri.app.ui.SearchableDropdownField
 import com.lespri.app.ui.SectionCard
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -60,6 +60,8 @@ fun JadwalScreen(vm: AppViewModel, nav: NavHostController) {
     val fMapel by vm.jadwalFilterMapel.collectAsState()
     val fStatus by vm.jadwalFilterStatus.collectAsState()
     val fTanpaTutor by vm.jadwalFilterTanpaTutor.collectAsState()
+    var showFilter by remember { mutableStateOf(false) }
+    val activeFilterCount = listOf(fHari != "Semua", fStatus != "Semua", fTutor != "Semua", fMurid != "Semua", fMapel != "Semua", fTanpaTutor).count { it }
 
     val today = LocalDate.now().dayOfWeek.value
     val now = LocalDateTime.now()
@@ -93,25 +95,44 @@ fun JadwalScreen(vm: AppViewModel, nav: NavHostController) {
                 }
             }
         }
-        Text("Filter aktif: Hari $fHari · Tutor ${if (fTutor == "NONE") "Belum ada tutor" else if (fTutor == "Semua") "Semua" else vm.tutorName(fTutor)} · Status $fStatus", style = MaterialTheme.typography.bodySmall)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            val hariOptions = listOf("Semua" to "Semua") + (1..7).map { it.toString() to Formats.namaHari(it) }
-            DropdownField("Hari", hariOptions, fHari, { vm.jadwalFilterHari.value = it }, modifier = Modifier.weight(1f))
-            val statusOptions = listOf("Semua" to "Semua", "Aktif" to "Aktif", "Nonaktif" to "Nonaktif")
-            DropdownField("Status", statusOptions, fStatus, { vm.jadwalFilterStatus.value = it }, modifier = Modifier.weight(1f))
+        val filterSummary = "Filter aktif: Hari $fHari · Tutor ${if (fTutor == "NONE") "Belum ada tutor" else if (fTutor == "Semua") "Semua" else vm.tutorName(fTutor)} · Status $fStatus"
+        Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            OutlinedButton(onClick = { showFilter = !showFilter }) { Text(if (showFilter) "Tutup filter" else "Filter ($activeFilterCount)") }
+            if (!showFilter && activeFilterCount > 0) {
+                Text(filterSummary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(start = 8.dp))
+            }
         }
-        val tutorOptions = listOf("Semua" to "Semua", "NONE" to "Belum ada tutor") + tutor.map { it.id to it.nama }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            DropdownField("Tutor", tutorOptions, fTutor, { id ->
-                vm.jadwalFilterTutor.value = id
+        if (activeFilterCount > 0) {
+            OutlinedButton(onClick = {
+                vm.jadwalFilterHari.value = "Semua"
+                vm.jadwalFilterStatus.value = "Semua"
+                vm.jadwalFilterTutor.value = "Semua"
+                vm.jadwalFilterMurid.value = "Semua"
+                vm.jadwalFilterMapel.value = "Semua"
                 vm.jadwalFilterTanpaTutor.value = false
-            }, modifier = Modifier.weight(1f))
-            val muridOptions = listOf("Semua" to "Semua") + murid.map { it.id to it.nama }
-            DropdownField("Murid", muridOptions, fMurid, { vm.jadwalFilterMurid.value = it }, modifier = Modifier.weight(1f))
+            }, modifier = Modifier.fillMaxWidth()) { Text("Hapus filter") }
         }
-        val mapelOptions = listOf("Semua" to "Semua") + mapel.map { it.id to it.nama }
-        DropdownField("Mapel", mapelOptions, fMapel, { vm.jadwalFilterMapel.value = it })
-        if (fTanpaTutor) Text("Filter tambahan: hanya jadwal tanpa tutor", style = MaterialTheme.typography.bodySmall)
+        if (showFilter) {
+            Text(filterSummary, style = MaterialTheme.typography.bodySmall)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                val hariOptions = listOf("Semua" to "Semua") + (1..7).map { it.toString() to Formats.namaHari(it) }
+                DropdownField("Hari", hariOptions, fHari, { vm.jadwalFilterHari.value = it }, modifier = Modifier.weight(1f))
+                val statusOptions = listOf("Semua" to "Semua", "Aktif" to "Aktif", "Nonaktif" to "Nonaktif")
+                DropdownField("Status", statusOptions, fStatus, { vm.jadwalFilterStatus.value = it }, modifier = Modifier.weight(1f))
+            }
+            val tutorOptions = listOf("Semua" to "Semua", "NONE" to "Belum ada tutor") + tutor.map { it.id to it.nama }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                SearchableDropdownField("Tutor", tutorOptions, fTutor, { id ->
+                    vm.jadwalFilterTutor.value = id
+                    vm.jadwalFilterTanpaTutor.value = false
+                }, modifier = Modifier.weight(1f))
+                val muridOptions = listOf("Semua" to "Semua") + murid.map { it.id to it.nama }
+                SearchableDropdownField("Murid", muridOptions, fMurid, { vm.jadwalFilterMurid.value = it }, modifier = Modifier.weight(1f))
+            }
+            val mapelOptions = listOf("Semua" to "Semua") + mapel.map { it.id to it.nama }
+            SearchableDropdownField("Mapel", mapelOptions, fMapel, { vm.jadwalFilterMapel.value = it })
+            if (fTanpaTutor) Text("Filter tambahan: hanya jadwal tanpa tutor", style = MaterialTheme.typography.bodySmall)
+        }
 
         if (shown.isEmpty()) EmptyNotice("Tidak ada jadwal yang cocok.")
         for (j in shown) {
@@ -160,16 +181,15 @@ fun JadwalFormScreen(vm: AppViewModel, nav: NavHostController, id: String?, pref
     var alasanPerubahan by remember(id) { mutableStateOf("") }
     var showTutorPicker by remember { mutableStateOf(false) }
     var tutorOptions by remember { mutableStateOf<List<TutorOption>>(emptyList()) }
-    var conflictValidation by remember { mutableStateOf<JadwalValidation?>(null) }
-    var overrideReason by remember { mutableStateOf("") }
     var quickAddMapel by remember { mutableStateOf(false) }
     var newMapelName by remember { mutableStateOf("") }
     var lokasiEdited by remember { mutableStateOf(existing?.lokasi?.isNotBlank() ?: false) }
 
-    LaunchedEffect(hari, jamMulai, jamSelesai) {
+    LaunchedEffect(hari, jamMulai, jamSelesai, mapelId, muridId, id) {
         val h = hari.toIntOrNull()
         if (h != null && ScheduleLogic.validTimeRange(jamMulai, jamSelesai)) {
-            vm.getTutorOptions(h, jamMulai, jamSelesai) { options ->
+            val jenjangId = murid.find { it.id == muridId }?.jenjangId
+            vm.getTutorOptions(h, jamMulai, jamSelesai, mapelId, jenjangId, id) { options ->
                 tutorOptions = options
                 if (tutorId.isNotBlank()) {
                     val opt = options.find { it.tutorId == tutorId }
@@ -200,7 +220,7 @@ fun JadwalFormScreen(vm: AppViewModel, nav: NavHostController, id: String?, pref
         )
     }
 
-    fun submit(input: JadwalInput, override: String?) {
+    fun submit(input: JadwalInput) {
         vm.checkJadwal(input) { validation ->
             val blocking = validation.errors.filterNot { it.startsWith("Tutor tidak tersedia pada waktu jadwal") }
             if (blocking.isNotEmpty()) { vm.showSnack(blocking.first()); return@checkJadwal }
@@ -208,12 +228,13 @@ fun JadwalFormScreen(vm: AppViewModel, nav: NavHostController, id: String?, pref
                 vm.showSnack("Tutor tidak tersedia pada waktu jadwal. Ubah waktu jadwal atau pilih tutor lain.")
                 return@checkJadwal
             }
-            if (validation.hasConflict && override.isNullOrBlank()) {
-                conflictValidation = validation
+            if (validation.hasConflict) {
+                val detail = validation.conflicts.firstOrNull()
+                val info = if (detail == null) "" else " (${Formats.namaHari(detail.hari)} ${Formats.jam(detail.jamMulai)}–${Formats.jam(detail.jamSelesai)}, murid ${vm.muridName(detail.muridId)}, tutor ${vm.tutorName(detail.tutorId)})"
+                vm.showSnack("Jadwal bentrok dengan jadwal lain pada hari dan jam yang sama$info. Ubah hari atau jam jadwal.")
                 return@checkJadwal
             }
-            vm.saveJadwal(input, override) { savedId ->
-                conflictValidation = null
+            vm.saveJadwal(input) { savedId ->
                 if (savedId != null) {
                     if (id == null) nav.navigate("jadwal_detail/$savedId") { popUpTo("jadwal_form") { inclusive = true } }
                     else nav.popBackStack()
@@ -226,13 +247,13 @@ fun JadwalFormScreen(vm: AppViewModel, nav: NavHostController, id: String?, pref
         Text(if (id == null) "Tambah Jadwal" else "Ubah Jadwal", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         val muridForPick = murid.filter { it.status == "Aktif" || it.id == existing?.muridId }
         val muridOptions = listOf("" to "Pilih murid") + muridForPick.map { it.id to muridDisplayLabel(it.nama, vm.jenjangName(it.jenjangId), it.kelas) }
-        DropdownField("Murid", muridOptions, muridId, { newId ->
+        SearchableDropdownField("Murid", muridOptions, muridId, { newId ->
             muridId = newId
             val m = murid.find { it.id == newId }
             if (!lokasiEdited && m != null) lokasi = m.alamat
         }, required = true)
         val mapelOptions = listOf("" to "Pilih mata pelajaran") + mapel.map { it.id to it.nama }
-        DropdownField("Mata pelajaran", mapelOptions, mapelId, { mapelId = it }, required = true)
+        SearchableDropdownField("Mata pelajaran", mapelOptions, mapelId, { mapelId = it }, required = true)
         OutlinedButton(onClick = { quickAddMapel = !quickAddMapel }) { Text("Mapel tidak ada di daftar? Tambah") }
         if (quickAddMapel) {
             AppTextField("Nama mata pelajaran baru", newMapelName, { newMapelName = it }, required = true)
@@ -263,7 +284,7 @@ fun JadwalFormScreen(vm: AppViewModel, nav: NavHostController, id: String?, pref
         Spacer(Modifier.height(8.dp))
         Button(onClick = {
             val input = buildInput() ?: return@Button
-            submit(input, null)
+            submit(input)
         }, modifier = Modifier.fillMaxWidth()) { Text("Simpan") }
         Spacer(Modifier.height(16.dp))
     }
@@ -286,7 +307,7 @@ fun JadwalFormScreen(vm: AppViewModel, nav: NavHostController, id: String?, pref
                             },
                             enabled = opt.tersedia
                         ) {
-                            Text(opt.nama + (if (!opt.tersedia) " — ${opt.alasan}" else "") + (if (selected) " ✓" else ""))
+                            Text(opt.nama + (if (opt.alasan.isNotBlank()) " — ${opt.alasan}" else "") + (if (selected) " ✓" else ""))
                         }
                     }
                 }
@@ -295,30 +316,6 @@ fun JadwalFormScreen(vm: AppViewModel, nav: NavHostController, id: String?, pref
         )
     }
 
-    conflictValidation?.let { validation ->
-        AlertDialog(
-            onDismissRequest = { conflictValidation = null },
-            title = { Text("Jadwal Bentrok") },
-            text = {
-                Column {
-                    Text("Jadwal bentrok dengan jadwal lain pada hari dan jam yang sama. Konflik dapat di-override dengan alasan tercatat untuk kondisi darurat.")
-                    Spacer(Modifier.height(4.dp))
-                    for (c in validation.conflicts) {
-                        Text("- ${Formats.namaHari(c.hari)} ${Formats.jam(c.jamMulai)}–${Formats.jam(c.jamSelesai)} (murid ${vm.muridName(c.muridId)}, tutor ${vm.tutorName(c.tutorId)})", style = MaterialTheme.typography.bodySmall)
-                    }
-                    AppTextField("Alasan override konflik", overrideReason, { overrideReason = it }, required = true)
-                }
-            },
-            confirmButton = {
-                Button(onClick = {
-                    if (overrideReason.isBlank()) { vm.showSnack("Alasan override konflik wajib diisi."); return@Button }
-                    val input = buildInput() ?: return@Button
-                    submit(input, overrideReason)
-                }) { Text("Simpan dengan override") }
-            },
-            dismissButton = { TextButton(onClick = { conflictValidation = null }) { Text("Batal") } }
-        )
-    }
 }
 
 @Composable
@@ -337,7 +334,8 @@ fun JadwalDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
     val m = murid.find { it.id == j.muridId }
     val t = tutor.find { it.id == j.tutorId }
     val now = LocalDateTime.now()
-    val lastEnded = ScheduleLogic.lastEndedOccurrence(j.hari, j.jamSelesai, now)
+    val createdAt = Formats.parseIsoDateTime(j.createdAt)
+    val lastEnded = if (createdAt == null) null else ScheduleLogic.lastEndedOccurrenceSince(j.hari, j.jamSelesai, createdAt, now)
     val presensiJadwal = presensi.filter { it.jadwalId == id }.sortedByDescending { it.tanggal }
     val hasPresensiLast = lastEnded != null && presensiJadwal.any { it.tanggal == lastEnded.toString() }
     val phone = t?.telepon?.let { Formats.normalizePhone(it) }
@@ -364,7 +362,9 @@ fun JadwalDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
                 color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
         } else if (j.status == "Aktif") {
             val plans = ScheduleLogic.nextReminders(j.hari, j.jamMulai, j.jamSelesai, now)
-            Text("Pengingat berikutnya: " + plans.joinToString("; ") { "${if (it.type == "rem30") "30 menit sebelum" else "saat selesai"} ${Formats.tanggalIndonesia(it.tanggal.toString())}" }, style = MaterialTheme.typography.bodySmall)
+            Text("Pengingat berikutnya: " + plans.joinToString("; ") {
+                "${if (it.type == "rem30") "30 menit sebelum" else "saat selesai"} ${Formats.tanggalIndonesia(it.tanggal.toString())} ${Formats.jam("%02d:%02d".format(it.waktu.hour, it.waktu.minute))}"
+            }, style = MaterialTheme.typography.bodySmall)
         }
 
         Spacer(Modifier.height(4.dp))
@@ -412,7 +412,7 @@ fun JadwalDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
     if (confirmDelete) {
         ConfirmDialog(
             title = "Hapus jadwal?",
-            text = "Jadwal tanpa presensi dihapus permanen. Jadwal berpresensi diarsipkan (soft delete). Seluruh pengingat dibatalkan.",
+            text = "Jadwal tanpa presensi dihapus permanen. Jadwal berpresensi diarsipkan. Seluruh pengingat dibatalkan.",
             confirmLabel = "Hapus",
             onConfirm = { vm.deleteJadwal(j.id) { nav.popBackStack() } },
             onDismiss = { confirmDelete = false }
@@ -436,7 +436,10 @@ fun PresensiFormScreen(vm: AppViewModel, nav: NavHostController, jadwalId: Strin
         return
     }
     val m = murid.find { it.id == j.muridId }
-    val tanggal = existing?.tanggal ?: tanggalArg ?: ScheduleLogic.lastEndedOccurrence(j.hari, j.jamSelesai, LocalDateTime.now())?.toString().orEmpty()
+    val nowForTanggal = LocalDateTime.now()
+    val tanggal = existing?.tanggal ?: tanggalArg ?: (Formats.parseIsoDateTime(j.createdAt)?.let {
+        ScheduleLogic.lastEndedOccurrenceSince(j.hari, j.jamSelesai, it, nowForTanggal)
+    }?.toString().orEmpty())
     var jamMulai by remember { mutableStateOf(existing?.jamMulaiAktual ?: j.jamMulai) }
     var jamSelesai by remember { mutableStateOf(existing?.jamSelesaiAktual ?: j.jamSelesai) }
     var catatan by remember { mutableStateOf(existing?.catatan ?: "") }

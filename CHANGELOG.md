@@ -4,6 +4,89 @@ File ini mencatat semua perubahan setelah eksekusi [EXECUTION_PLAN.md](EXECUTION
 
 ## 24 Desember 2026
 
+### Hapus Rekap Honor di Detail Tutor
+- `TutorScreens.kt`: bagian **Rekap Honor** (Total pembayaran honor, Total honor sesi, Selisih bayar honor) dihapus dari detail tutor; tiap pembayaran tetap menampilkan selisih bayar dan info larangan hapus.
+- Dokumen: README (deskripsi riwayat honor tutor).
+- Verifikasi: `compileDebugKotlin` lulus (JDK 21). Tampilan belum dicek di perangkat.
+
+### Tombol Konfirmasi Honor dan Pemisah Section di Detail Tutor
+- `TutorScreens.kt`: tombol **Kirim konfirmasi honor WA** dan **Kirim konfirmasi honor WA (koreksi)** memakai `FilledTonalButton` (berlatar warna) dan lebar penuh; **Catat pembayaran koreksi honor** juga lebar penuh.
+- `TutorScreens.kt`: pemisah (`HorizontalDivider`) dan jarak ditambahkan antara daftar pembayaran, informasi larangan hapus, dan **Rekap Honor**.
+- Verifikasi: `compileDebugKotlin` lulus (JDK 21). Tampilan belum dicek di perangkat.
+
+### PAIN_POINTS: Langkah di Aplikasi per Pain Point
+- `PAIN_POINTS.md` (versi 1.1): setiap PP-01…PP-23 mendapat bagian **Langkah di aplikasi** berisi langkah berurutan mulai dari navigasi menu (tab bawah, menu overflow ⋮, Dashboard, tombol aksi).
+
+### Perubahan UX Lanjutan (24 Des)
+- **Bentrok jadwal tidak dapat di-override**: dialog **Jadwal Bentrok** dan alasan override dihapus; `saveJadwal` menolak bentrok dengan pesan **Jadwal bentrok dengan jadwal lain pada hari dan jam yang sama. Ubah hari atau jam jadwal.** (`LespriRepository.kt`, `AppViewModel.kt`, `JadwalScreens.kt`, `TutorScreens.kt`).
+- **Pengingat berikutnya** di detail jadwal menampilkan tanggal, jam, dan menit (`JadwalScreens.kt`).
+- **Tombol Hapus filter** ditambahkan pada semua halaman berfilter: Murid, Tutor, Jadwal, Tagihan Murid, Buat Tagihan, Honor Tutor (`MuridScreens.kt`, `TutorScreens.kt`, `JadwalScreens.kt`, `KeuanganScreens.kt`).
+- **Tombol Lihat Jadwal** di detail murid dihapus (`MuridScreens.kt`).
+- Rencana baru: `PLAN_JADWAL_BEBERAPA_HARI.md` (jadwal beberapa hari sekaligus) dan `PLAN_LES_KLASIKAL.md` (1 tutor, 1 mapel, 1 waktu, beberapa murid).
+- Dokumen: README, FAQ + `app/src/main/assets/faq.md` (versi 2.19, identik), TEST_CASES (MUR-09, MUR-10, JDW-10…12, 6.4), CONTOH_PENGGUNAAN_KONTROL, PAIN_POINTS.
+- Verifikasi: `compileDebugKotlin` dan `testDebugUnitTest` lulus (JDK 21). Uji di perangkat belum dilakukan.
+
+### Presensi Tidak Ditawarkan Sebelum Jadwal Dibuat
+- `ScheduleLogic.kt`: helper `lastEndedOccurrenceSince` (kemunculan berakhir sejak `createdAt`).
+- `JadwalScreens.kt`: detail jadwal dan default tanggal form presensi memakai kemunculan setelah `createdAt`, sehingga jadwal baru tidak menawarkan sesi sebelum dibuat.
+- `LespriRepository.kt` (`savePresensi`): simpan presensi untuk tanggal sebelum jadwal dibuat ditolak dengan pesan **Presensi tidak dapat diisi untuk sesi sebelum jadwal dibuat.**
+- `CoreLogicTest.kt`: tes `lastEndedOccurrenceSinceCreation`.
+- Dokumen: README, FAQ + `app/src/main/assets/faq.md` (versi 2.18, identik), TEST_CASES (PRE-02b).
+- Verifikasi: `compileDebugKotlin` dan `testDebugUnitTest` lulus (JDK 21). Uji di perangkat belum dilakukan.
+
+### Tutor Tidak Cocok Tidak Dapat Dipilih
+- `JadwalScreens.kt`: tombol tutor hanya aktif bila tutor cocok (semua syarat lolos); yang tidak cocok tampil nonaktif dengan alasan.
+- `LespriRepository.kt` (`checkJadwal`): simpan jadwal dengan tutor yang tidak berkompetensi untuk mapel dan jenjang murid ditolak (**Tutor tidak berkompetensi untuk mapel dan jenjang murid ini.**).
+- Dokumen: README, FAQ + `app/src/main/assets/faq.md` (versi 2.17, identik), TEST_CASES (ketentuan 23, TUT-16b, JDW-06), CONTOH_PENGGUNAAN_KONTROL.
+- Verifikasi: `compileDebugKotlin` lulus (JDK 21). Uji di perangkat belum dilakukan.
+
+### Urutan dan Alasan Kecocokan di Pilihan Tutor
+- `LespriRepository.kt` (`getTutorOptionsFor`), `AppViewModel.kt` (`getTutorOptions`), `RepoModels.kt` (`TutorOption.bisaDipilih`), `JadwalScreens.kt`: semua tutor tampil; yang cocok di atas; yang tidak cocok menampilkan satu alasan pertama sesuai urutan status, kompetensi, ketersediaan, jadwal. Tutor nonaktif atau tidak tersedia tetap disabled; hitung ulang saat hari, jam, murid, atau mapel berubah.
+- Dokumen: README, FAQ + `app/src/main/assets/faq.md` (versi 2.16, identik), TEST_CASES (ketentuan 23, TUT-16, JDW-06), CONTOH_PENGGUNAAN_KONTROL, PAIN_POINTS.
+- Verifikasi: `compileDebugKotlin` lulus (JDK 21). Uji di perangkat belum dilakukan.
+
+### Tombol Buat Tagihan di Detail Murid
+- `MuridScreens.kt`: tombol **Buat Tagihan** hanya tampil bila ada Presensi murid yang belum ditagih (cek `presensiBelumDitagih`).
+- Dokumen: README, FAQ + `app/src/main/assets/faq.md` (versi 2.15, identik), TEST_CASES (MUR-09), CONTOH_PENGGUNAAN_KONTROL.
+- Verifikasi: `compileDebugKotlin` lulus (JDK 21). Uji di perangkat belum dilakukan.
+
+### Hapus Telepon Wali dari Murid
+- Field **Telepon wali** dihapus dari form, detail, pencarian murid, dan pencarian global; **Nama wali** tetap ada.
+- `Entities.kt` (`Murid`), `AppDatabase.kt` (versi 4 + `MIGRATION_3_4` membuat ulang tabel `murid` tanpa `teleponWali`), `LespriRepository.kt`, `AppViewModel.kt`, `CsvBackup.kt` (export tanpa `telepon_wali`; backup lama tetap bisa diimpor dan kolom itu diabaikan), `MuridScreens.kt`, `SearchScreen.kt`.
+- Dokumen: README, FAQ + `app/src/main/assets/faq.md` (versi 2.14, identik), TEST_CASES (MUR-01, MUR-20, MUR-21, EXP-10), CONTOH_PENGGUNAAN_KONTROL.
+- Verifikasi: `compileDebugKotlin` lulus (JDK 21). Uji migrasi dan tampilan di perangkat belum dilakukan.
+
+### Keyboard Telepon pada Kolom Telepon/WhatsApp
+- `Common.kt` (`AppTextField`): parameter opsional `phone` memakai `KeyboardType.Phone`; tetap default bila tidak diisi.
+- Kolom **Telepon/WhatsApp** (`MuridScreens.kt`) serta **Telepon** tutor (`TutorScreens.kt`) memakai `phone = true`.
+- Verifikasi: `compileDebugKotlin` lulus (JDK 21). Uji di perangkat belum dilakukan.
+
+### Asisten Lespri Chatbot dan Floating Button Dashboard
+- **Navigasi** `MainActivity.kt`: item **Bantuan** dihapus dari menu overflow `⋮`; floating button ikon chat **Asisten Lespri** ditambahkan di kanan bawah Dashboard (hanya tampil di Dashboard); judul layar `help` menjadi **Asisten Lespri**.
+- **Chat** `MasterScreens.kt` (`HelpScreen`): tampilan percakapan gelembung kiri (bot) dan kanan (pengguna); greeting awal **Halo! Saya Asisten Lespri...** dengan tombol **Buka FAQ**; input bawah + **Kirim**; status **Mencari jawaban…**; tombol **Batalkan**; footer **Sumber: Pusat Bantuan lespri**; gelembung gagal dengan **Coba lagi** dan **Buka FAQ**; pesan offline dengan **Buka FAQ**; konfirmasi data pribadi tetap ada; riwayat hilang saat layar ditutup.
+- **Prompt** `Faq.kt`: identitas Asisten Lespri yang membantu mengatasi masalah saat memakai aplikasi; teks penolakan aman disesuaikan.
+- **Dokumen**: README bagian 1, 3, 5, 6.13, 6.16, 10, 11, 13, 14, 15; FAQ + `app/src/main/assets/faq.md` (versi 2.13, kedua file identik); TEST_CASES (CHAT-01…14, WA-10, SET-01, R-11, R-33); CONTOH_PENGGUNAAN_KONTROL; PAIN_POINTS (PP-22, PP-23); wireframe; `BANTUAN_CHATBOT_PLAN.md` dihapus setelah dieksekusi.
+- Verifikasi: `compileDebugKotlin` lulus (JDK 21); `testDebugUnitTest` lulus. Uji manual di perangkat belum dilakukan.
+
+### Gelombang 1–5 Perbaikan UX (dikerjakan sebagian)
+- **G1-1, G1-2** `DashboardScreen.kt`, `ScheduleLogic.kt`: tombol presensi menjadi **Sudah diisi** dan nonaktif bila presensi hari ini sudah ada; ringkasan "N sesi · M belum presensi"; badge **Sedang berlangsung** (helper `occurrenceOngoing`) dan **Terlewat**.
+- **G2-1, G2-3** `KeuanganScreens.kt`: tombol **Pilih semua** / **Kosongkan pilihan** per kelompok murid di Buat Tagihan; dialog setelah terbit dengan **Lanjut ke murid berikutnya** dan **Selesai**.
+- **G2-2** `KeuanganScreens.kt`: tombol **Pilih semua** / **Kosongkan pilihan** per kelompok tutor di Honor Tutor.
+- **G2-4** `KeuanganScreens.kt`: total sisa piutang di atas daftar Tagihan Murid; tombol **Kirim WA** per baris belum lunas (aktif bila nomor valid).
+- **G3-1, G3-2** `Common.kt` (`SearchableDropdownField`), `JadwalScreens.kt`, `KeuanganScreens.kt`: pemilih dengan kotak cari dipakai di filter/form Jadwal, Buat Tagihan, Tagihan Murid, dan Honor Tutor.
+- **G3-3** `MainActivity.kt`, `SearchScreen.kt` (baru): ikon cari di TopBar Dashboard; layar **Pencarian** untuk murid, tutor, nomor invoice, dan mapel dengan batas 10 hasil + **Lihat semua**; hasil menaut ke detail atau Jadwal terfilter mapel.
+- **G4-1** `Entities.kt`, `AppDatabase.kt` (versi 3 + `MIGRATION_2_3`), `LespriDao.kt`, `LespriRepository.kt`, `CsvBackup.kt`, `AppViewModel.kt`, `MuridScreens.kt`: field opsional `namaWali`/`teleponWali`; CSV kolom `nama_wali`/`telepon_wali` (backup lama tetap bisa diimpor); tombol **Telepon** dan **Kirim WA** di detail murid.
+- **G3-4** `MuridScreens.kt`: pencarian murid mencakup nama/telepon wali dan nama mapel jadwal.
+- **G4-4** `TutorScreens.kt`, `MuridScreens.kt`, `MasterScreens.kt`: dialog **Tambah Kompetensi** setelah tambah tutor; catatan contoh nama bebas di layar Kelas dan form Murid.
+- **G4-5** `MuridScreens.kt`, `MasterScreens.kt`, `KeuanganScreens.kt`, `LespriRepository.kt`, `JadwalScreens.kt`, `TutorScreens.kt`, `FAQ.md` + `app/src/main/assets/faq.md`: label **Lihat Jadwal**; label Export-Import ramah (**Export Backup (ZIP)**, **Gabungkan data (tambahkan/perbarui)**, **Ganti semua data dengan isi backup**, **Data terarsip**); FAQ tanpa daftar dokumen internal pengembang; tombol **Buka Privacy Policy** tanpa URL mentah; tombol **Bagikan teks tagihan**.
+- **G5-1** `MuridScreens.kt`, `TutorScreens.kt`, `JadwalScreens.kt`: filter dilipat di balik tombol **Filter (N)** dengan ringkasan filter aktif tetap terlihat.
+- **G5-2** `Common.kt`: `DateField` menampilkan tanggal Indonesia (data tetap ISO); `TimeField` menampilkan contoh **Format 24 jam, mis. 15:30**.
+- **G5-4** `LespriDao.kt`, `Entities.kt`, `AppViewModel.kt`, `MuridScreens.kt`, `Common.kt`: query ringkas `observeSisaTagihanMurid`; nominal **Tunggakan** merah di baris murid.
+- **G5-6** `MasterScreens.kt`: penanda **Belum disimpan** dan tombol **Simpan semua** di Pesan WhatsApp.
+- Belum dikerjakan: G1-4, G1-5, G5-3, G5-5, G5-7. Menunggu keputusan produk: G1-3, G2-5, G4-2, G4-3, G5-8.
+- Dokumen: README bagian 6.1, 6.2, 6.3, 6.6, 6.9, 6.10, 6.11, 6.12, 6.13, 6.16, 9, 10, 15; FAQ + `app/src/main/assets/faq.md` (versi 2.12, kedua file identik); TEST_CASES (DASH-33/34, MUR-20/21/22, TUT-27, KLS-13, JDW-42/43/44, INV-22/23, PAY-29/30, HON-36, WA-24, EXP-09/10, SET-16, FND-22/23); CONTOH_PENGGUNAAN_KONTROL bagian 7; UIUX_REVIEW (digabung dengan UX_REVIEW, status diperbarui, `UX_REVIEW.md` dihapus; file `UX_FIX_PLAN.md` diubah nama menjadi `UIUX_REVIEW.md`); BANTUAN_CHATBOT_PLAN.md (rencana baru; nama bot **Asisten Lespri** dan draft greeting diperbarui; file rencana dihapus setelah dieksekusi); `PAIN_POINTS.md` belum ditinjau ulang.
+- Verifikasi: `compileDebugKotlin` lulus (JDK 21). Uji manual di perangkat belum dilakukan.
+
 ### Gelombang 0 Perbaikan UX Cepat dan Bug Kecil
 - **G0-1** `TutorScreens.kt`: subtitle ketersediaan tutor tidak lagi menampilkan ID internal; baris hanya menampilkan hari dan jam.
 - **G0-2** `MasterScreens.kt`: pesan **Template tidak boleh kosong** hanya tampil saat isi template kosong.
@@ -13,7 +96,7 @@ File ini mencatat semua perubahan setelah eksekusi [EXECUTION_PLAN.md](EXECUTION
 - **G0-6** `MasterScreens.kt`: **Kembalikan default** template WA memakai `ConfirmDialog`.
 - **G0-7** `DashboardScreen.kt`: tombol **Nonaktifkan** jadwal hari ini dipindah ke baris bawah kartu (terpisah dari tombol presensi) dan memakai `ConfirmDialog`.
 - **G0-8** `MasterScreens.kt`: tombol **Coba lagi** hanya tampil pada kartu kegagalan Bantuan; tombol **Lihat FAQ** melakukan pencarian lokal dengan pertanyaan yang diketik dan nonaktif bila pertanyaan kosong.
-- Dokumen: README bagian 6.1, 6.3, 6.7, 6.13, 6.16, dan 10; FAQ + `app/src/main/assets/faq.md` (versi 2.11); TEST_CASES (DASH-06, TUT-25, TUT-26, JDW-27, JDW-28, WA-16, WA-17, CHAT-08, CHAT-14); CONTOH_PENGGUNAAN_KONTROL; wireframe; UX_FIX_PLAN papan status.
+- Dokumen: README bagian 6.1, 6.3, 6.7, 6.13, 6.16, dan 10; FAQ + `app/src/main/assets/faq.md` (versi 2.11); TEST_CASES (DASH-06, TUT-25, TUT-26, JDW-27, JDW-28, WA-16, WA-17, CHAT-08, CHAT-14); CONTOH_PENGGUNAAN_KONTROL; wireframe; UIUX_REVIEW papan status.
 - Verifikasi: `compileDebugKotlin` lulus (JDK 21). Tampilan di perangkat belum dilihat.
 
 ## 23 Desember 2026
@@ -52,7 +135,7 @@ File ini mencatat semua perubahan setelah eksekusi [EXECUTION_PLAN.md](EXECUTION
 - Verifikasi: `compileDebugKotlin` belum dijalankan (`JAVA_HOME` tidak disetel). Tampilan di perangkat/wireframe di browser belum dilihat.
 
 ### Rencana Eksekusi Perbaikan UX
-- Tambah `UX_FIX_PLAN.md`: 34 tugas dalam 6 gelombang (0–5) dari temuan `UX_REVIEW.md`, lengkap dengan file target, kriteria selesai, dokumen yang wajib ikut diubah, ketergantungan, dan papan status. Lima tugas ditandai butuh keputusan produk (status sesi Batal, tagihan massal, rekap bulanan, arsip/pulihkan, PIN).
+- Tambah `UIUX_REVIEW.md` (dulu bernama `UX_FIX_PLAN.md`): 34 tugas dalam 6 gelombang (0–5) dari temuan `UX_REVIEW.md`, lengkap dengan file target, kriteria selesai, dokumen yang wajib ikut diubah, ketergantungan, dan papan status. Lima tugas ditandai butuh keputusan produk (status sesi Batal, tagihan massal, rekap bulanan, arsip/pulihkan, PIN).
 - Tautan ditambahkan di README bagian 15. Tidak ada perubahan kode aplikasi; FAQ tidak diubah karena bukan perubahan perilaku aplikasi.
 - Verifikasi: tidak ada build/uji; rencana berbasis telaah kode.
 

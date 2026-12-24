@@ -61,8 +61,8 @@ class CsvBackup(db: AppDatabase) {
         return try {
             val csvBytes = LinkedHashMap<String, String>()
             csvBytes[FILE_MURID] = buildCsv(
-                listOf("id", "nama", "jenjang_id", "kelas", "alamat", "telepon", "catatan", "status", "created_at", "deleted_at"),
-                dao.getAllMuridAny().map { listOf(it.id, it.nama, it.jenjangId?.toString() ?: "", it.kelas, it.alamat, it.telepon, it.catatan, it.status, it.createdAt, it.deletedAt ?: "") }
+                listOf("id", "nama", "jenjang_id", "kelas", "alamat", "telepon", "catatan", "status", "created_at", "deleted_at", "nama_wali"),
+                dao.getAllMuridAny().map { listOf(it.id, it.nama, it.jenjangId?.toString() ?: "", it.kelas, it.alamat, it.telepon, it.catatan, it.status, it.createdAt, it.deletedAt ?: "", it.namaWali) }
             )
             csvBytes[FILE_TUTOR] = buildCsv(
                 listOf("id", "nama", "telepon", "catatan", "domisili", "rekening", "status", "created_at", "deleted_at"),
@@ -329,7 +329,7 @@ class CsvBackup(db: AppDatabase) {
                 if (deletedRaw.isNotBlank() && deleted == null) errors.add("Murid $id: deleted_at tidak valid")
                 val created = parseDate(r["created_at"].orEmpty())
                 if (created == null) errors.add("Murid $id: created_at tidak valid")
-                muridList.add(Murid(id, nama, r["jenjang_id"]?.toIntOrNull(), cleanCell(r["kelas"].orEmpty()), cleanCell(r["alamat"].orEmpty()), cleanCell(r["telepon"].orEmpty()), cleanCell(r["catatan"].orEmpty()), status, created ?: "", deleted))
+                muridList.add(Murid(id, nama, r["jenjang_id"]?.toIntOrNull(), cleanCell(r["kelas"].orEmpty()), cleanCell(r["alamat"].orEmpty()), cleanCell(r["telepon"].orEmpty()), cleanCell(r["catatan"].orEmpty()), status, created ?: "", deleted, cleanCell(r["nama_wali"].orEmpty())))
             }
             val tutorList = mutableListOf<Tutor>()
             val tutorIds = mutableSetOf<String>()

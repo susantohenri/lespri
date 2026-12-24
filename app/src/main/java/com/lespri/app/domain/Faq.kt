@@ -11,7 +11,7 @@ object FaqLogic {
     const val CHAT_RATE_LIMIT_COUNT = 10
     const val CHAT_TIMEOUT_SECONDS = 20
     const val SOURCE_FOOTER = "Sumber: Pusat Bantuan lespri"
-    const val SAFE_REFUSAL = "Maaf, saya hanya bisa menjelaskan cara memakai aplikasi."
+    const val SAFE_REFUSAL = "Maaf, saya hanya bisa membantu seputar penggunaan aplikasi lespri."
 
     val SYNONYMS = mapOf(
         "absen" to "presensi",
@@ -164,8 +164,9 @@ object FaqLogic {
         "DOKUMEN FAQ (sumber: $FAQ_RAW_URL):\n" + faqDocument.take(FaqLogic.FAQ_MAX_BYTES)
 
     fun systemPrompt(): String = """
-Anda adalah asisten bantuan aplikasi lespri, aplikasi Android offline-first untuk
-pengelola les privat/bimbel rumahan.
+Anda adalah Asisten Lespri, asisten bantuan aplikasi lespri, aplikasi Android
+offline-first untuk pengelola les privat/bimbel rumahan. Tugas Anda membantu
+pengguna mengatasi masalah yang dihadapi saat memakai aplikasi.
 
 SUMBER KEBENARAN
 Satu-satunya sumber jawaban adalah dokumen Pusat Bantuan (FAQ) berikut:

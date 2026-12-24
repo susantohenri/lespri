@@ -9,15 +9,18 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Chat
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.School
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.NavigationBar
@@ -63,6 +66,7 @@ import com.lespri.app.ui.screens.MuridFormScreen
 import com.lespri.app.ui.screens.MuridListScreen
 import com.lespri.app.ui.screens.PresensiFormScreen
 import com.lespri.app.ui.screens.ResetScreen
+import com.lespri.app.ui.screens.SearchScreen
 import com.lespri.app.ui.screens.SettingsScreen
 import com.lespri.app.ui.screens.TagihanDetailScreen
 import com.lespri.app.ui.screens.TutorDetailScreen
@@ -147,7 +151,8 @@ fun AppRoot(vm: AppViewModel) {
         "settings" -> "Pengaturan"
         "reset" -> "Reset Data"
         "faq" -> "FAQ"
-        "help" -> "Bantuan"
+        "help" -> "Asisten Lespri"
+        "search" -> "Pencarian"
         else -> "lespri"
     }
 
@@ -163,6 +168,11 @@ fun AppRoot(vm: AppViewModel) {
                     }
                 },
                 actions = {
+                    if (baseRoute == "dashboard") {
+                        IconButton(onClick = { nav.navigate("search") }) {
+                            Icon(Icons.Default.Search, contentDescription = "Cari")
+                        }
+                    }
                     IconButton(onClick = { overflowOpen = true }) {
                         Icon(Icons.Default.MoreVert, contentDescription = "Menu lainnya")
                     }
@@ -173,7 +183,6 @@ fun AppRoot(vm: AppViewModel) {
                             "Kelas" to "kelas",
                             "Pesan WhatsApp" to "wa",
                             "Export-Import Data" to "csv",
-                            "Bantuan" to "help",
                             "Pengaturan" to "settings"
                         )
                         for ((label, route) in items) {
@@ -225,6 +234,18 @@ fun AppRoot(vm: AppViewModel) {
                         },
                         label = { Text(item.label) }
                     )
+                }
+            }
+        },
+        floatingActionButton = {
+            if (baseRoute == "dashboard") {
+                FloatingActionButton(onClick = {
+                    nav.navigate("help") {
+                        popUpTo(nav.graph.findStartDestination().id) { saveState = false }
+                        launchSingleTop = true
+                    }
+                }) {
+                    Icon(Icons.Default.Chat, contentDescription = "Asisten Lespri")
                 }
             }
         },
@@ -293,6 +314,7 @@ fun AppRoot(vm: AppViewModel) {
             composable("reset") { ResetScreen(vm, nav) }
             composable("faq") { FaqScreen(vm) }
             composable("help") { HelpScreen(vm, nav) }
+            composable("search") { SearchScreen(vm, nav) }
         }
     }
 }

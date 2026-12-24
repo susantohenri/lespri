@@ -101,6 +101,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val presensiBelumDitagih: StateFlow<List<Presensi>> = dao.observePresensiBelumDitagih().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val presensiBelumDibayarHonor: StateFlow<List<Presensi>> = dao.observePresensiBelumDibayarHonor().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val tagihan: StateFlow<List<Tagihan>> = dao.observeTagihan().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val sisaTagihanMurid: StateFlow<List<com.lespri.app.data.SisaTagihanMurid>> = dao.observeSisaTagihanMurid().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val detailTagihan = dao.observeDetailTagihan().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val pembayaranTagihan: StateFlow<List<PembayaranTagihan>> = dao.observePembayaranTagihan().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val pembayaranHonor: StateFlow<List<PembayaranHonor>> = dao.observePembayaranHonor().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -265,9 +266,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun saveMurid(id: String?, nama: String, jenjangId: Int?, kelas: String, alamat: String, telepon: String, catatan: String, onDone: (String?) -> Unit) {
+    fun saveMurid(id: String?, nama: String, jenjangId: Int?, kelas: String, alamat: String, telepon: String, catatan: String, namaWali: String, onDone: (String?) -> Unit) {
         launchAction {
-            val res = repo.saveMurid(id, nama, jenjangId, kelas, alamat, telepon, catatan)
+            val res = repo.saveMurid(id, nama, jenjangId, kelas, alamat, telepon, catatan, namaWali)
             if (res is RepoResult.Ok) { showSnack("Murid disimpan."); onDone(res.data.id) } else handle(res)
         }
     }
@@ -326,15 +327,19 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { onResult(repo.checkJadwal(input)) }
     }
 
-    fun getTutorOptions(hari: Int, jamMulai: String, jamSelesai: String, onResult: (List<TutorOption>) -> Unit) {
-        viewModelScope.launch { onResult(repo.getTutorOptionsFor(hari, jamMulai, jamSelesai)) }
+    fun getTutorOptions(
+        hari: Int, jamMulai: String, jamSelesai: String,
+        mapelId: String = "", jenjangId: Int? = null, jadwalId: String? = null,
+        onResult: (List<TutorOption>) -> Unit
+    ) {
+        viewModelScope.launch { onResult(repo.getTutorOptionsFor(hari, jamMulai, jamSelesai, mapelId, jenjangId, jadwalId)) }
     }
 
     suspend fun isPresensiLocked(presensiId: String): Boolean = repo.isPresensiLocked(presensiId)
 
-    fun saveJadwal(input: JadwalInput, overrideReason: String?, onDone: (String?) -> Unit) {
+    fun saveJadwal(input: JadwalInput, onDone: (String?) -> Unit) {
         launchAction {
-            val res = repo.saveJadwal(input, overrideReason)
+            val res = repo.saveJadwal(input)
             if (res is RepoResult.Ok) { showSnack("Jadwal disimpan."); onDone(res.data) } else handle(res)
         }
     }

@@ -120,26 +120,49 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
 
         // 2. Jadwal hari ini
         val today = LocalDate.now()
+        val todayKey = today.toString()
+        val now = LocalDateTime.now()
         val todayList = jadwal.filter { it.hari == today.dayOfWeek.value && it.status == "Aktif" }
             .sortedBy { it.jamMulai }
+        val belumPresensiCount = todayList.count { j -> presensi.none { it.jadwalId == j.id && it.tanggal == todayKey } }
         SectionCard("Jadwal Hari Ini (${Formats.namaHari(today.dayOfWeek.value)})") {
+            Text(
+                "${todayList.size} sesi · $belumPresensiCount belum presensi",
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold
+            )
+            Spacer(Modifier.height(4.dp))
             if (todayList.isEmpty()) EmptyNotice("Tidak ada jadwal aktif untuk hari ini.")
             for (j in todayList) {
-                val now = LocalDateTime.now()
                 val ended = ScheduleLogic.occurrenceEnded(j.hari, j.jamSelesai, today, now)
+                val ongoing = ScheduleLogic.occurrenceOngoing(j.hari, j.jamMulai, j.jamSelesai, today, now)
+                val hasPresensiHariIni = presensi.any { it.jadwalId == j.id && it.tanggal == todayKey }
+                val badge = when {
+                    ongoing -> "Sedang berlangsung"
+                    ended && !hasPresensiHariIni -> "Terlewat"
+                    else -> null
+                }
                 val m = murid.find { it.id == j.muridId }
                 val t = tutor.find { it.id == j.tutorId }
                 RowItem(
                     title = "${Formats.jam(j.jamMulai)}–${Formats.jam(j.jamSelesai)} · ${m?.nama ?: "-"}",
                     subtitle = "${vm.mapelName(j.mapelId)} · Tutor: ${vm.tutorName(j.tutorId)} · ${j.status}",
                     trailing = {
-                        Column {
+                        Column(horizontalAlignment = androidx.compose.ui.Alignment.End) {
+                            if (badge != null) {
+                                Text(
+                                    badge,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = if (badge == "Terlewat") MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+                                )
+                            }
                             Button(
                                 onClick = {
                                     nav.navigate("presensi_form?jadwalId=${j.id}&tanggal=$today")
                                 },
-                                enabled = ended && j.status == "Aktif"
-                            ) { Text(if (ended) "Isi Presensi" else "Belum selesai", maxLines = 1) }
+                                enabled = ended && j.status == "Aktif" && !hasPresensiHariIni
+                            ) { Text(if (hasPresensiHariIni) "Sudah diisi" else if (ended) "Isi Presensi" else "Belum selesai", maxLines = 1) }
                         }
                     }
                 )
