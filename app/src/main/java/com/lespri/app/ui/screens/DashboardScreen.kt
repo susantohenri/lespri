@@ -28,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -38,6 +39,7 @@ import androidx.navigation.NavHostController
 import com.lespri.app.domain.Formats
 import com.lespri.app.domain.ScheduleLogic
 import com.lespri.app.ui.AppViewModel
+import com.lespri.app.ui.AccordionCard
 import com.lespri.app.ui.ConfirmDialog
 import com.lespri.app.ui.EmptyNotice
 import com.lespri.app.ui.InfoNote
@@ -65,6 +67,11 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var nonaktifTarget by remember { mutableStateOf<String?>(null) }
+    var openSection by rememberSaveable { mutableStateOf(0) }
+
+    fun toggleSection(index: Int) {
+        openSection = if (openSection == index) -1 else index
+    }
 
     val isEmptyDb = murid.isEmpty() && tutor.isEmpty() && mapel.isEmpty() && jadwal.isEmpty() && presensi.isEmpty() && tagihan.isEmpty()
 
@@ -98,10 +105,27 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
         if (adaData) add("Export Backup" to { nav.navigate("csv") })
     }
 
+    val tindakanCount = listOf(
+        stats.presensiBelumDitagih,
+        stats.tagihanBelumLunasCount,
+        stats.jadwalTanpaTutor,
+        stats.muridTanpaJadwal
+    ).count { it > 0 } + if (stats.honorTerutang != 0) 1 else 0
+    val tindakanSummary = if (tindakanCount == 0) {
+        "Tidak ada yang perlu ditindaklanjuti"
+    } else {
+        "$tindakanCount butuh tindakan"
+    }
+
     ScreenColumn {
-        // 1. Aksi Cepat (paling atas)
+        // 1. Aksi Cepat (paling atas, terbuka secara default sebagai accordion pertama)
         if (quickActions.isNotEmpty()) {
-            SectionCard("Aksi Cepat") {
+            AccordionCard(
+                title = "Aksi Cepat",
+                summary = "${quickActions.size} aksi tersedia",
+                expanded = openSection == 0,
+                onToggle = { toggleSection(0) }
+            ) {
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     quickActions.forEach { (label, action) ->
                         OutlinedButton(onClick = action, modifier = Modifier.fillMaxWidth()) { Text(label) }
@@ -134,13 +158,12 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
             val eligible = ScheduleLogic.occurrenceEndedSinceCreation(j.hari, j.jamSelesai, createdAt, today, now)
             eligible && !presensi.any { it.jadwalId == j.id && it.tanggal == todayKey }
         }
-        SectionCard("Jadwal Hari Ini (${Formats.namaHari(today.dayOfWeek.value)})") {
-            Text(
-                "${todayList.size} sesi · $belumPresensiCount belum presensi",
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold
-            )
-            Spacer(Modifier.height(4.dp))
+        AccordionCard(
+            title = "Jadwal Hari Ini (${Formats.namaHari(today.dayOfWeek.value)})",
+            summary = "${todayList.size} sesi · $belumPresensiCount belum presensi",
+            expanded = openSection == 1,
+            onToggle = { toggleSection(1) }
+        ) {
             if (todayList.isEmpty()) EmptyNotice("Tidak ada jadwal aktif untuk hari ini.")
             for (j in todayList) {
                 val createdAt = Formats.parseIsoDateTime(j.createdAt)
@@ -213,7 +236,12 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
         }
 
         // 3. Perlu ditindaklanjuti
-        SectionCard("Perlu Ditindaklanjuti") {
+        AccordionCard(
+            title = "Perlu Ditindaklanjuti",
+            summary = tindakanSummary,
+            expanded = openSection == 2,
+            onToggle = { toggleSection(2) }
+        ) {
             FollowUpRow("Presensi belum ditagih", stats.presensiBelumDitagih.toString(), "Kelola") {
                 vm.keuanganTab.value = 0
                 vm.buatTagihanFilterMurid.value = "Semua"
@@ -261,7 +289,12 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
 
         // 4. Peringatan dasar dengan CTA
         if (stats.backupWarning) {
-            SectionCard("Peringatan") {
+            AccordionCard(
+                title = "Peringatan",
+                summary = "Perlu backup",
+                expanded = openSection == 3,
+                onToggle = { toggleSection(3) }
+            ) {
                 Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.4f))) {
                     Column(Modifier.padding(10.dp)) {
                         Text("Backup terakhir lebih dari 7 hari atau belum pernah dibuat.", fontWeight = FontWeight.SemiBold)

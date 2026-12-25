@@ -141,7 +141,9 @@ Menu **Keuangan** adalah menu kelima pada navigasi bawah dan berisi tiga submenu
 
 **Isi Dashboard MVP (urutan dari atas):**
 
-1. **Aksi cepat (paling atas):** buat jadwal, tambah murid, tambah tutor, catat pembayaran, bayar honor tutor, export backup. Hanya tombol yang relevan dengan kondisi data saat ini yang ditampilkan, dengan urutan tetap seperti di atas. Tombol yang disembunyikan tidak ditampilkan lalu berakhir di layar kosong.
+Setiap bagian utama Dashboard berupa kartu **accordion** yang dapat dibuka dan ditutup dengan mengetuk headernya. Hanya satu bagian yang terbuka pada satu waktu; saat tertutup, header tetap menampilkan judul dan ringkasan singkat sehingga outline seluruh bagian terlihat sejak awal. Saat Dashboard pertama dibuka, bagian yang terbuka default adalah **Aksi Cepat** (bagian paling atas), sedangkan bagian lain tampil tertutup.
+
+1. **Aksi cepat (paling atas, accordion pertama, terbuka default):** buat jadwal, tambah murid, tambah tutor, catat pembayaran, bayar honor tutor, export backup. Hanya tombol yang relevan dengan kondisi data saat ini yang ditampilkan, dengan urutan tetap seperti di atas. Tombol yang disembunyikan tidak ditampilkan lalu berakhir di layar kosong.
 
    | Tombol | Tampil bila | Sembunyi bila |
    |---|---|---|
@@ -1479,8 +1481,12 @@ util/        format tanggal, format rupiah, validasi, id generator
 ## 15. Dokumen Terkait
 
 - [FAQ.md](FAQ.md) — Pusat Bantuan pengguna, dibaca lewat tombol **Buka FAQ** di layar **Asisten Lespri**, dan sumber jawaban fitur **Asisten Lespri**.
-- [PAIN_POINTS.md](PAIN_POINTS.md) — daftar pain point target user yang diselesaikan lespri, bahan konten promosi; setiap perubahan aplikasi wajib meninjau ulang dokumen ini.
+- [PAIN_POINTS.md](PAIN_POINTS.md) — daftar pain point target user yang diselesaikan lespri, bahan konten promosi; setiap pain point memuat langkah di aplikasi dan halaman/layar yang perlu di-screenshot; setiap perubahan aplikasi wajib meninjau ulang dokumen ini.
+- [PANDUAN_PITCHING_CALON_KLIEN.md](PANDUAN_PITCHING_CALON_KLIEN.md) — panduan praktis pitching ke calon klien: sapaan awal, jalur obrolan per target pasar, pertanyaan discovery, skenario demo, penanganan objection, dan batasan klaim fitur.
 - [GAP_OPERASIONAL.md](GAP_OPERASIONAL.md) — daftar kasus operasional harian bimbel rumahan yang belum tercover aplikasi, lengkap dengan status rencana, workaround sementara, dan peluang solusi.
+- [PLAN_EKSEKUSI_GAP05.md](PLAN_EKSEKUSI_GAP05.md) — rencana eksekusi GAP-05 (pindah/batal satu pertemuan dan libur): pengecualian per tanggal, sesi pengganti, pengingat, migrasi database, dan backup CSV; belum dieksekusi dan menunggu persetujuan cakupan MVP.
+- [PLAN_EKSEKUSI_GAP06.md](PLAN_EKSEKUSI_GAP06.md) — rencana eksekusi GAP-06 (status kehadiran izin/sakit/alpa): tabel ketidakhadiran, eksklusivitas dengan presensi, dampak tagihan/honor, migrasi database, dan backup CSV; belum dieksekusi dan menunggu keputusan produk.
+- [PLAN_EKSEKUSI_GAP10.md](PLAN_EKSEKUSI_GAP10.md) — rencana eksekusi GAP-10 (cuti/pause sementara murid): status Cuti, tanggal kembali, penanganan jadwal, pengingat, migrasi database, dan backup CSV; belum dieksekusi.
 - [TEST_CASES.md](TEST_CASES.md) — test case, risiko, dan wayout.
 - [EXECUTION_PLAN.md](EXECUTION_PLAN.md) — rencana eksekusi, ketergantungan task, penanda model AI `[HIGH]`, dan grup paralelisasi.
 - [NEXT_FEATURES.md](NEXT_FEATURES.md) — arsip usulan yang ditunda/tidak dikerjakan saat ini beserta keputusan yang sudah diputuskan.

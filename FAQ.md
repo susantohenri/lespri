@@ -6,7 +6,7 @@
 >
 > **Pemeliharaan:** setiap perubahan pada aplikasi wajib memperbarui dokumen ini pada commit yang sama (naikkan **Versi dokumen** dan **Terakhir diperbarui**).
 
-**Versi dokumen:** 2.23 · **Terakhir diperbarui:** 25 Desember 2026 · **Berlaku untuk:** aplikasi lespri MVP · **Bahasa:** Indonesia
+**Versi dokumen:** 2.24 · **Terakhir diperbarui:** 25 Desember 2026 · **Berlaku untuk:** aplikasi lespri MVP · **Bahasa:** Indonesia
 
 ---
 
@@ -99,7 +99,7 @@ Tab navigasi bawah selalu membuka halaman tab yang ditekan. Saat Anda membuka de
 
 ### 3.1 Apa isi Dashboard?
 
-Dashboard adalah daftar kerja, bukan layar analitik. Urutannya: **Aksi Cepat**, **Jadwal Hari Ini**, **Perlu Ditindaklanjuti**, lalu **Peringatan Dasar** dengan tombol aksi.
+Dashboard adalah daftar kerja, bukan layar analitik. Urutannya: **Aksi Cepat**, **Jadwal Hari Ini**, **Perlu Ditindaklanjuti**, lalu **Peringatan Dasar** dengan tombol aksi. Keempat bagian itu berupa kartu **accordion** yang bisa dibuka/ditutup dengan mengetuk header; hanya satu yang terbuka pada satu waktu dan ringkasan tiap bagian tetap tampil di header saat tertutup sehingga outline Dashboard terlihat sejak awal. Saat dibuka, **Aksi Cepat** (paling atas) otomatis terbuka; bagian lain tertutup.
 
 ### 3.2 Apa saja Aksi Cepat di Dashboard?
 

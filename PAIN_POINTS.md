@@ -6,7 +6,7 @@
 >
 > **Pemeliharaan:** setiap perubahan pada aplikasi (fitur, menu, alur, aturan, teks tombol, atau batasan) wajib meninjau ulang dokumen ini pada commit yang sama. Tambahkan pain point baru bila ada kemampuan baru yang menyelesaikan masalah pengguna, ubah pain point yang terdampak, dan hapus pain point atau klaim yang sudah tidak sesuai.
 >
-> **Versi dokumen:** 1.1 · **Terakhir diperbarui:** 24 Desember 2026 · **Berlaku untuk:** aplikasi lespri MVP
+> **Versi dokumen:** 1.3 · **Terakhir diperbarui:** 25 Desember 2026 · **Berlaku untuk:** aplikasi lespri MVP
 
 ---
 
@@ -33,7 +33,8 @@
 4. Kutip **Bukti atau aturan** secukupnya sebagai alasan percaya, bukan sekadar klaim.
 5. Gunakan **Langkah di aplikasi** sebagai panduan demo atau langkah nyata di perangkat, mulai dari navigasi menu.
 6. Tutup dengan **Angle konten** dan ajakan mencoba alur terkait.
-7. Baca **Batas klaim** sebelum publikasi. Jangan menambah janji yang tidak ada di README/FAQ.
+7. Gunakan **Halaman yang perlu di-screenshot** sebagai daftar layar dan state yang diambil untuk konten; ambil state yang disebut (mis. filter aktif, dialog, badge, atau banner) agar klaim terlihat di layar.
+8. Baca **Batas klaim** sebelum publikasi. Jangan menambah janji yang tidak ada di README/FAQ.
 
 ---
 
@@ -75,11 +76,12 @@
 
 - **Momen:** Pagi atau sore sibuk; pengelola harus mengecek jadwal, buku catatan, spreadsheet, dan chat untuk mengetahui apa yang belum beres.
 - **Pain point:** "Data ada di banyak tempat. Saya tidak tahu hari ini harus mengerjakan apa dulu."
-- **Solusi lespri:** Dashboard aksi menampilkan **Aksi Cepat**, **Jadwal hari ini**, angka **Perlu ditindaklanjuti** (presensi belum ditagih, tagihan belum lunas, honor tutor terutang, jadwal aktif tanpa tutor, murid aktif tanpa jadwal), serta peringatan dasar.
-- **Langkah di aplikasi:** 1) Buka aplikasi dan pilih tab **Dashboard**. 2) Lihat **Perlu ditindaklanjuti**; tekan **Kelola** pada baris yang ingin dibereskan (mis. **Presensi belum ditagih**, **Tagihan belum lunas**, **Honor tutor terutang**, **Jadwal Aktif tanpa tutor**, **Murid Aktif tanpa jadwal**). 3) Halaman tujuan terbuka dengan filter awal dan banner tujuan; selesaikan aksi di halaman itu. 4) Kembali ke **Dashboard** untuk melihat angka terbaru. Untuk data kosong, gunakan **Aksi Cepat** (mis. **Tambah Murid**, **Tambah Tutor**, **Import CSV**, **Export Backup**).
-- **Bukti atau aturan:** Setiap angka menaut ke halaman kerja dengan filter awal yang sesuai, dan aksi di halaman tersebut menghitung ulang angka Dashboard. Tombol Aksi Cepat hanya tampil bila kondisinya relevan.
+- **Solusi lespri:** Dashboard aksi menampilkan **Aksi Cepat**, **Jadwal hari ini**, angka **Perlu ditindaklanjuti** (presensi belum ditagih, tagihan belum lunas, honor tutor terutang, jadwal aktif tanpa tutor, murid aktif tanpa jadwal), serta peringatan dasar. Semua bagian berupa accordion dengan ringkasan di header sehingga outline Dashboard terlihat sejak awal; **Aksi Cepat** (paling atas) terbuka default.
+- **Langkah di aplikasi:** 1) Buka aplikasi dan pilih tab **Dashboard**; **Aksi Cepat** terbuka sementara **Jadwal Hari Ini**, **Perlu Ditindaklanjuti**, dan **Peringatan** tampil sebagai outline accordion. 2) Ketuk header **Perlu ditindaklanjuti** untuk membukanya (bagian lain otomatis menutup), lalu tekan **Kelola** pada baris yang ingin dibereskan (mis. **Presensi belum ditagih**, **Tagihan belum lunas**, **Honor tutor terutang**, **Jadwal Aktif tanpa tutor**, **Murid Aktif tanpa jadwal**). 3) Halaman tujuan terbuka dengan filter awal dan banner tujuan; selesaikan aksi di halaman itu. 4) Kembali ke **Dashboard** untuk melihat angka terbaru. Untuk data kosong, gunakan **Aksi Cepat** (mis. **Tambah Murid**, **Tambah Tutor**, **Import CSV**, **Export Backup**).
+- **Bukti atau aturan:** Setiap angka menaut ke halaman kerja dengan filter awal yang sesuai, dan aksi di halaman tersebut menghitung ulang angka Dashboard. Tombol Aksi Cepat hanya tampil bila kondisinya relevan. Dashboard memakai accordion eksklusif (hanya satu bagian terbuka) dengan **Aksi Cepat** sebagai accordion pertama yang terbuka default; header tertutup tetap menampilkan ringkasan.
 - **Angle konten:** "Buka satu aplikasi, langsung tahu apa yang harus dibereskan hari ini."
 - **Batas klaim:** Dashboard adalah layar aksi, bukan laporan analitik. Tidak menampilkan grafik omzet, arus kas, atau laba-rugi bulanan.
+- **Halaman yang perlu di-screenshot:** **Dashboard** penuh dari atas (accordion **Aksi Cepat** terbuka dengan tombolnya, serta header tertutup **Jadwal Hari Ini**, **Perlu Ditindaklanjuti**, dan **Peringatan** dengan ringkasan masing-masing); salah satu bagian terbuka selain Aksi Cepat untuk memperlihatkan perilaku accordion; salah satu halaman tujuan dari tombol **Kelola**, mis. **Keuangan → Tagihan Murid** dengan banner **Tujuan: Keuangan → Tagihan Murid** dan filter awal **Belum Lunas**; opsional **Dashboard** kondisi database kosong dengan kartu **Belum ada data?**.
 
 #### PP-02 — Sesi sudah lewat tetapi belum ditutup atau dicatat
 
@@ -90,6 +92,7 @@
 - **Bukti atau aturan:** Presensi hanya dapat diisi setelah jam selesai sesi terlewati dan hanya untuk jadwal Aktif. Jadwal Nonaktif tidak dapat diisi presensi baru.
 - **Angle konten:** "Jangan biarkan sesi terlaksana hilang dari catatan."
 - **Batas klaim:** Tidak ada status batal atau tidak hadir. Sesi yang tidak terselenggara cukup tidak diisi presensi, bukan dibatalkan di aplikasi.
+- **Halaman yang perlu di-screenshot:** **Dashboard** → **Jadwal Hari Ini** dengan badge **Terlewat** dan tombol **Isi Presensi** (serta badge **Sedang berlangsung** bila ada); form **Isi Presensi** dengan **Snapshot Sesi (otomatis dari Jadwal)** terisi; dialog **Nonaktifkan jadwal?** dari tombol **Nonaktifkan**; detail jadwal dengan tombol **Isi Presensi [tanggal]** dan bagian **Presensi dan Catatan Pertemuan**.
 
 #### PP-03 — Jadwal bentrok dan tutor tidak tersedia
 
@@ -100,6 +103,7 @@
 - **Bukti atau aturan:** Tutor wajib memiliki slot ketersediaan yang mencakup hari dan jam jadwal. Perubahan hari/jam yang membuat tutor tidak lagi tersedia ditolak dengan pesan yang jelas. Konflik jadwal dan ketidakcocokan ketersediaan sama-sama tidak dapat di-override; simpan ditolak dan pengelola harus mengubah waktu, memilih tutor lain, atau menonaktifkan salah satu jadwal.
 - **Angle konten:** "Ketahui bentrok jadwal sebelum jadwal disimpan."
 - **Batas klaim:** Jadwal adalah pola rutin mingguan (hari + jam), bukan kalender satu tanggal atau jadwal ad-hoc. Konflik jadwal tidak dapat di-override secara diam-diam.
+- **Halaman yang perlu di-screenshot:** form **Tambah Jadwal**/**Ubah Jadwal** dengan field wajib dan chip hari; dialog **Pilih Tutor** yang menampilkan tutor cocok di atas serta tutor nonaktif lengkap dengan alasannya; pesan penolakan simpan berupa snackbar bentrok/tutor tidak tersedia atau **AlertBanner** **"Jadwal belum disimpan"** pada form batch; detail jadwal setelah jadwal tersimpan.
 
 #### PP-04 — Cari tutor pengganti lambat
 
@@ -110,6 +114,7 @@
 - **Bukti atau aturan:** Jadwal hanya masuk tabel bila tutor aktif, kompetensinya cocok dengan mapel dan jenjang murid, slot ketersediaan mencakup jam jadwal, tidak bentrok dengan jadwal tutor lain, dan jadwal aktif tanpa tutor. Skor dasar 100 ditambah 20 bila domisili tutor cocok secara teks dengan alamat/lokasi. Syarat diperiksa ulang saat Assign.
 - **Angle konten:** "Cari tutor pengganti dari ponsel, bukan dari ingatan."
 - **Batas klaim:** Kecocokan domisili memakai kemiripan teks, bukan peta atau radius jarak. Assign mengisi tutor pada jadwal; bukan membuat jadwal pengganti satu kali.
+- **Halaman yang perlu di-screenshot:** detail tutor dengan kartu **Kompetensi**, **Ketersediaan**, dan **Jadwal Cocok diassign** (menampilkan alasan, **Skor**, tanggal berikutnya, tombol **Assign**); dialog **Assign tutor?**; dialog **Tambah Kompetensi**/**Tambah Ketersediaan**; **Dashboard** → **Jadwal Aktif tanpa tutor** → **Kelola** yang membuka tab **Jadwal** dengan banner **Filter awal dari Dashboard** dan tombol **Atur Tutor**.
 
 #### PP-05 — Tutor lupa jadwal atau lupa lapor absen
 
@@ -120,6 +125,7 @@
 - **Bukti atau aturan:** Pengingat dijadwalkan dengan WorkManager one-shot bernama unik sehingga tidak ganda saat aplikasi dibuka ulang, reboot, atau jadwal diubah. Template pesan dapat diatur di menu **Pesan WhatsApp**.
 - **Angle konten:** "Tutor dapat pengingat; pengelola tidak perlu chat satu per satu."
 - **Batas klaim:** Aplikasi tidak mengirim WhatsApp otomatis; pengelola menekan aksi Chat tutor lalu mengirim dari WhatsApp. Notifikasi membutuhkan izin notifikasi Android dan dapat tertunda oleh penghemat daya atau tidak muncul bila aplikasi di-force-stop.
+- **Halaman yang perlu di-screenshot:** notifikasi Android pengingat lokal (isi pesan dan aksi **Chat tutor**); **Dashboard** → **Jadwal Hari Ini** dengan tombol **Kirim pengingat WA**; detail jadwal bagian **Pengingat berikutnya** atau banner **Pengingat WhatsApp tidak dijadwalkan: ...** untuk tutor/nomor tidak valid; menu **⋮** → **Pesan WhatsApp** dengan template **Pengingat 30 menit sebelum sesi** dan **Pengingat saat sesi selesai** beserta **Pratinjau**.
 
 ### B. Jadwal, Perubahan, dan Sesi
 
@@ -132,16 +138,18 @@
 - **Bukti atau aturan:** Tagihan dan honor dihitung dari snapshot Presensi, bukan nilai jadwal saat ini. Perubahan jadwal setelah presensi tersimpan hanya memengaruhi kemunculan berikutnya.
 - **Angle konten:** "Naikkan tarif bulan depan tanpa mengacaukan tagihan bulan lalu."
 - **Batas klaim:** Snapshot tidak dapat diubah lewat form koreksi presensi. Jika snapshot salah karena jadwal salah, hapus Presensi selama belum dirujuk transaksi, perbaiki jadwal, lalu isi ulang.
+- **Halaman yang perlu di-screenshot:** form **Ubah Jadwal** dengan **Tarif murid**/**Honor tutor** yang sudah diubah; form **Isi Presensi** dengan **Snapshot Sesi (otomatis dari Jadwal)**; detail jadwal bagian **Presensi dan Catatan Pertemuan** yang menampilkan tarif/honor snapshot lama; opsional **Detail Tagihan** dan detail tutor bagian **Riwayat Honor** yang memakai nilai snapshot lama.
 
 #### PP-07 — Salah input presensi
 
 - **Momen:** Salah mengetik jam aktual atau catatan pertemuan setelah presensi disimpan.
 - **Pain point:** "Salah catat presensi, tetapi sudah terlanjur tersimpan."
 - **Solusi lespri:** Presensi yang belum masuk tagihan dan belum dibayar honor dapat diubah (jam aktual dan catatan) atau dihapus lalu diisi ulang. Setelah masuk tagihan atau pembayaran honor, Presensi terkunci.
-- **Langkah di aplikasi:** 1) Buka tab **Jadwal** → pilih jadwal → bagian **Presensi dan Catatan Pertemuan**. 2) Ketuk baris presensi yang salah → ubah jam aktual atau **Catatan** → **Simpan Perubahan**. 3) Bila perlu hapus lalu isi ulang: di form yang sama tekan **Hapus Presensi** → konfirmasi; kembali ke detail jadwal → **Isi Presensi** → **Simpan Presensi**. 4) Jika sudah terkunci, koreksi lewat **Keuangan** → **Tagihan Murid** → buka tagihan → **Catat pembayaran koreksi**, atau tab **Tutor** → buka tutor → riwayat honor → **Catat pembayaran koreksi honor**.
-- **Bukti atau aturan:** Hapus Presensi adalah koreksi salah input, bukan pembatalan sesi. Koreksi keuangan setelah Presensi terkunci dilakukan lewat **pembayaran koreksi** (tagihan) atau **pembayaran koreksi honor**.
+- **Langkah di aplikasi:** 1) Buka tab **Jadwal** → pilih jadwal → bagian **Presensi dan Catatan Pertemuan**. 2) Ketuk baris presensi yang salah → ubah jam aktual atau **Catatan** → **Simpan Perubahan**. 3) Bila perlu hapus lalu isi ulang: di form yang sama tekan **Hapus Presensi** → konfirmasi; kembali ke detail jadwal → **Isi Presensi** → **Simpan Presensi**. 4) Jika sudah terkunci, koreksi sisi tagihan lewat **Keuangan** → **Tagihan Murid** → buka tagihan → **Catat Pembayaran** dengan nominal negatif, atau koreksi sisi honor lewat tab **Tutor** → buka tutor → riwayat honor → **Catat pembayaran koreksi honor**.
+- **Bukti atau aturan:** Hapus Presensi adalah koreksi salah input, bukan pembatalan sesi. Koreksi keuangan setelah Presensi terkunci dilakukan lewat **pembayaran koreksi** (tagihan, berupa **Catat Pembayaran** bernominal negatif) atau **pembayaran koreksi honor**.
 - **Angle konten:** "Salah catat masih bisa dibetulkan sebelum masuk transaksi; setelah masuk, jejaknya terkunci."
 - **Batas klaim:** Presensi yang sudah dirujuk tagihan atau honor tidak dapat diubah atau dihapus. Tidak ada status batal atau tidak hadir.
+- **Halaman yang perlu di-screenshot:** detail jadwal bagian **Presensi dan Catatan Pertemuan**; form presensi yang bisa diubah dengan tombol **Simpan Perubahan** dan **Hapus Presensi**; dialog **Hapus presensi?**; form presensi terkunci dengan banner **Presensi terkunci karena sudah masuk tagihan atau pembayaran honor...** dan teks **Data tidak dapat diubah.**; untuk koreksi setelah terkunci: **Detail Tagihan** dengan dialog **Catat Pembayaran** bernominal negatif, dan detail tutor bagian **Riwayat Honor** dengan **Catat pembayaran koreksi honor**.
 
 #### PP-08 — Sesi libur, ujian sekolah, atau tidak terselenggara
 
@@ -152,6 +160,7 @@
 - **Bukti atau aturan:** Aplikasi tidak memakai pembatalan per tanggal atau jadwal pengganti ad-hoc. Untuk menghentikan pola seterusnya, nonaktifkan jadwal atau ubah jadwal.
 - **Angle konten:** "Libur seminggu? Biarkan kosong, minggu depan jadwal tetap jalan."
 - **Batas klaim:** Tidak ada fitur pindah jadwal untuk satu sesi atau jadwal pengganti satu kali. Pengingat pada tanggal libur tetap muncul karena dihitung dari pola mingguan.
+- **Halaman yang perlu di-screenshot:** detail jadwal status **Aktif** dengan bagian **Presensi dan Catatan Pertemuan** kosong (**Belum ada presensi untuk jadwal ini.**); dialog **Nonaktifkan jadwal?**; detail jadwal status **Nonaktif** dengan tombol **Aktifkan**; **Keuangan → Buat Tagihan** yang hanya menampilkan sesi berpresensi (sesi libur tidak muncul).
 
 #### PP-09 — Murid berhenti les
 
@@ -162,6 +171,7 @@
 - **Bukti atau aturan:** Saat murid diaktifkan kembali, jadwal tidak otomatis aktif; jadwal dapat diaktifkan manual selama murid Aktif. Status murid diubah lewat aksi eksplisit, bukan field status di form.
 - **Angle konten:** "Murid berhenti, agenda langsung bersih tanpa menghapus riwayat."
 - **Batas klaim:** Tidak ada pemindahan otomatis ke tutor lain dan jadwal tidak otomatis aktif kembali saat murid diaktifkan.
+- **Halaman yang perlu di-screenshot:** detail murid **Aktif** dengan tombol **Nonaktifkan**; dialog **Nonaktifkan murid?**; detail murid status **Nonaktif** dengan tombol **Aktifkan** dan daftar jadwal berstatus **Nonaktif**; tab **Murid** dengan filter **Status: Nonaktif**; detail jadwal murid dengan tombol **Aktifkan**.
 
 #### PP-10 — Tutor berhenti atau nonaktif
 
@@ -172,6 +182,7 @@
 - **Bukti atau aturan:** Jadwal yang dilepas tampil sebagai **Belum ada tutor** dan dihitung di Dashboard pada angka **Jadwal Aktif tanpa tutor**. Riwayat jadwal dan honor tutor tetap tersimpan.
 - **Angle konten:** "Tutor resign? Semua jadwalnya langsung dilepas, riwayatnya tetap aman."
 - **Batas klaim:** Aplikasi tidak memilih tutor pengganti otomatis; pengelola tetap memilih tutor. Perubahan tutor pada jadwal berlaku untuk kemunculan berikutnya, bukan mengubah Presensi lampau.
+- **Halaman yang perlu di-screenshot:** detail tutor **Aktif** dengan tombol **Nonaktifkan**; dialog **Nonaktifkan tutor?**; detail tutor **Nonaktif** dengan **Jadwal Cocok diassign** berisi **"Tutor Nonaktif tidak memiliki rekomendasi."** dan **Riwayat Honor** tetap tampil; **Dashboard** → **Jadwal Aktif tanpa tutor** → **Kelola** yang membuka tab **Jadwal** dengan banner filter dan tombol **Atur Tutor**; detail jadwal dengan tutor **Belum ada tutor** dan banner pengingat tidak dijadwalkan.
 
 ### C. Penagihan dan Pembayaran Murid
 
@@ -184,6 +195,7 @@
 - **Bukti atau aturan:** Total tagihan dihitung dari snapshot tarif pada Presensi terpilih; periode tagihan, nomor invoice, dan `created_at` dibuat otomatis. Satu Presensi hanya dapat masuk ke satu tagihan, dan sesi yang sudah ditagih hilang dari daftar Buat Tagihan.
 - **Angle konten:** "Tagih dari sesi yang benar-benar terlaksana, bukan dari ingatan."
 - **Batas klaim:** Tidak ada tagihan manual, paket prabayar, diskon, jatuh tempo, atau penyesuaian. Satu tagihan hanya untuk satu murid.
+- **Halaman yang perlu di-screenshot:** **Keuangan → Buat Tagihan** dengan filter **Murid**/**Sejak**/**Hingga**, sesi belum ditagih tercentang, dan kartu **Ringkasan Tagihan**; dialog **Tagihan diterbitkan** (tombol **Lanjut ke murid berikutnya**/**Selesai**); **Dashboard** → **Presensi belum ditagih** → **Kelola** yang membuka **Buat Tagihan** dengan banner **Tujuan: Keuangan → Buat Tagihan**; kondisi daftar kosong setelah sesi ditagih.
 
 #### PP-12 — Tidak tahu siapa yang menunggak
 
@@ -194,6 +206,7 @@
 - **Bukti atau aturan:** Status bayar dihitung otomatis dari record pembayaran. Membuka angka Dashboard membawa filter **Belum Lunas**, **Semua murid**, dan pencarian kosong sehingga jumlah baris sesuai dengan angka Dashboard.
 - **Angle konten:** "Buka Dashboard, langsung tahu total piutang dan siapa yang perlu diingatkan."
 - **Batas klaim:** Bukan laporan aging piutang atau laporan laba-rugi. Tidak ada jatuh tempo atau pengiriman pengingat otomatis.
+- **Halaman yang perlu di-screenshot:** **Dashboard** bagian **Perlu Ditindaklanjuti** baris **Tagihan belum lunas**; **Keuangan → Tagihan Murid** dengan chip **Belum Lunas** aktif, **Ringkasan Piutang** berisi **Total sisa piutang** dan **Jumlah tagihan**, serta tombol **Kirim WA**; filter **Belum Bayar**/**Sebagian**/**Lunas** atau pencarian **Cari nomor invoice/nama murid**; **Detail Tagihan** dengan **Riwayat Pembayaran** dan **Ringkasan Pembayaran**.
 
 #### PP-13 — Orang tua membayar bertahap atau cicilan
 
@@ -204,16 +217,18 @@
 - **Bukti atau aturan:** Form pembayaran terisi otomatis dengan sisa tagihan. Kurang bayar membuat status tetap **Sebagian** dan sisa tagihan tetap ada; pembayaran yang menutup total membuat status **Lunas** dan sisa `Rp0`. Tanggal pembayaran bebas dan tidak mengubah status.
 - **Angle konten:** "Terima DP, cicilan, dan pelunasan di satu tagihan yang sama."
 - **Batas klaim:** Tidak ada payment gateway, rekonsiliasi bank otomatis, atau metode pembayaran. Pembayaran dicatat manual. Kelebihan bayar tidak dapat dikembalikan lewat aplikasi.
+- **Halaman yang perlu di-screenshot:** **Detail Tagihan** status **Sebagian** dengan **Riwayat Pembayaran**; dialog **Catat Pembayaran** yang sudah terisi default sisa tagihan; **Detail Tagihan** setelah pembayaran sebagian (status **Sebagian**, **Sisa tagihan**, dan **Ringkasan Pembayaran**); **Detail Tagihan** status **Lunas** dengan sisa `Rp0`; daftar **Tagihan Murid** dengan chip **Sebagian** dan **Lunas**.
 
 #### PP-14 — Salah input pembayaran dan takut riwayat hilang
 
 - **Momen:** Salah mengetik nominal pembayaran atau perlu memperbaiki catatan pembayaran yang sudah dikirim ke orang tua.
 - **Pain point:** "Salah input nominal, tetapi takut menghapus bukti pembayaran."
-- **Solusi lespri:** Pembayaran yang sudah tercatat tidak dapat dihapus. Salah input dikoreksi lewat **Catat pembayaran koreksi** sebagai record baru; total pembayaran, sisa tagihan, status, dan selisih bayar dihitung ulang.
-- **Langkah di aplikasi:** 1) Buka tab **Keuangan** → **Tagihan Murid** → ketuk tagihan terkait. 2) Gulir ke daftar pembayaran → tekan **Catat pembayaran koreksi**. 3) Isi **Nominal** koreksi (boleh negatif untuk membatalkan kelebihan), **Tanggal**, dan **Catatan** → **Simpan**. 4) Periksa kembali status, sisa, dan selisih bayar; record asli tetap ada.
-- **Bukti atau aturan:** Record asli dan riwayat tetap tersimpan. Jika nominal lebih besar dari sisa tagihan, aplikasi menampilkan peringatan kelebihan bayar sebelum pembayaran disimpan. Detail tagihan menampilkan tombol koreksi dan penjelasan alasan larangan hapus.
+- **Solusi lespri:** Pembayaran yang sudah tercatat tidak dapat dihapus. Salah input dikoreksi lewat tombol **Catat Pembayaran** dengan nominal negatif sebagai record baru; total pembayaran, sisa tagihan, status, dan selisih bayar dihitung ulang.
+- **Langkah di aplikasi:** 1) Buka tab **Keuangan** → **Tagihan Murid** → ketuk tagihan terkait. 2) Gulir ke daftar pembayaran → tekan **Catat Pembayaran**. 3) Isi **Nominal (boleh negatif)** untuk koreksi, **Tanggal pembayaran**, dan **Catatan (opsional)** → **Simpan**. 4) Periksa kembali status, sisa, dan selisih bayar; record asli tetap ada.
+- **Bukti atau aturan:** Record asli dan riwayat tetap tersimpan. Jika nominal lebih besar dari sisa tagihan, aplikasi menampilkan peringatan kelebihan bayar sebelum pembayaran disimpan. Detail tagihan menampilkan tombol **Catat Pembayaran**, teks bantuan larangan hapus, dan **Ringkasan Pembayaran** dengan **Selisih bayar**.
 - **Angle konten:** "Koreksi salah input tanpa menghapus jejak uang."
-- **Batas klaim:** Koreksi hanya untuk salah input, bukan membatalkan kelebihan bayar yang sudah dikonfirmasi. Kelebihan bayar bersifat final dan diselesaikan manual di luar aplikasi.
+- **Batas klaim:** Koreksi dicatat sebagai record baru (nominal boleh negatif/positif), bukan membatalkan kelebihan bayar yang sudah dikonfirmasi. Kelebihan bayar bersifat final dan diselesaikan manual di luar aplikasi.
+- **Halaman yang perlu di-screenshot:** **Detail Tagihan** dengan **Riwayat Pembayaran** dan catatan audit larangan hapus; dialog **Catat Pembayaran** dengan label **Nominal (boleh negatif)** terisi nominal koreksi negatif; peringatan kelebihan bayar beserta checkbox **Saya memahami kelebihan bersifat final.**; **Detail Tagihan** setelah koreksi yang menampilkan record asli dan record negatif di **Riwayat Pembayaran** serta **Selisih bayar**.
 
 #### PP-15 — Mengetik ulang pesan tagihan dan konfirmasi pembayaran
 
@@ -224,6 +239,7 @@
 - **Bukti atau aturan:** Template memuat placeholder nama murid, nomor invoice, periode/tanggal, total/nominal, tanggal bayar, dan sisa tagihan. Tombol hanya aktif bila nomor WhatsApp murid valid.
 - **Angle konten:** "Tinggal tekan kirim, pesan tagihan dan konfirmasi sudah rapi."
 - **Batas klaim:** Aplikasi tidak mengirim pesan otomatis dan tidak melakukan broadcast massal. Pengelola tetap mengirim dari WhatsApp. Nomor tidak valid menonaktifkan tombol.
+- **Halaman yang perlu di-screenshot:** menu **⋮** → **Pesan WhatsApp** dengan kartu template **Tagihan** dan **Konfirmasi pembayaran murid** (field **Template**, **Pratinjau**, **Placeholder tersedia**, tombol **Simpan**/**Kembalikan default**); **Detail Tagihan** dengan tombol **Kirim tagihan WA** dan tombol per record **Kirim konfirmasi pembayaran WA**; **Tagihan Murid** dengan tombol **Kirim WA**; banner **Nomor WhatsApp murid tidak valid. Aksi WhatsApp dinonaktifkan sampai nomor diperbaiki.** dengan tombol nonaktif; opsional layar compose WhatsApp setelah tautan `wa.me` terbuka (di luar aplikasi).
 
 ### D. Honor Tutor dan Margin
 
@@ -236,6 +252,7 @@
 - **Bukti atau aturan:** Satu Presensi hanya boleh masuk ke satu pembayaran honor. Sesi yang sudah dibayar hilang dari daftar belum dibayar dan muncul di riwayat honor tutor. Honor dihitung dari snapshot Presensi.
 - **Angle konten:** "Bayar honor per sesi, bukan tebak-tebakan rekap."
 - **Batas klaim:** Tidak ada rekap payroll, bonus, potongan, atau penguncian periode. Pembayaran honor dicatat manual, bukan transfer otomatis.
+- **Halaman yang perlu di-screenshot:** **Keuangan → Honor Tutor** dengan filter **Tutor**/**Tanggal sesi awal**/**Tanggal sesi akhir**, daftar sesi per tutor tercentang, dan kartu **Ringkasan Pembayaran Honor** dengan tombol **Bayar honor**; dialog **Bayar Honor** berisi **Tutor**, **Rekening**, dan total sesi terpilih; detail tutor bagian **Riwayat Honor** setelah dibayar; **Dashboard** → **Honor tutor terutang** → **Kelola** dengan banner **Tujuan: Keuangan → Honor Tutor**; tampilan kosong **"Tidak ada sesi terlaksana yang belum dibayar honor-nya untuk filter ini."** setelah lunas.
 
 #### PP-17 — Sengketa honor saat tutor pengganti mengajar
 
@@ -246,6 +263,7 @@
 - **Bukti atau aturan:** Presensi lampau, tagihan, dan honor yang sudah tercatat tidak berubah saat tutor jadwal diganti. Riwayat honor tutor menampilkan sesi yang menjadi dasar pembayaran.
 - **Angle konten:** "Siapa yang benar-benar mengajar, dia yang tercatat dapat honor."
 - **Batas klaim:** Tutor tidak memiliki akun dan tidak mengisi presensi sendiri. Pengelola harus mencatat Presensi dengan tutor yang benar. Tidak ada jadwal pengganti satu kali.
+- **Halaman yang perlu di-screenshot:** form **Ubah Jadwal** setelah tutor diganti; detail jadwal dengan tutor baru dan bagian **Presensi dan Catatan Pertemuan** yang masih menampilkan snapshot tutor lama; form **Isi Presensi** dengan **Snapshot Sesi (otomatis dari Jadwal)**; **Keuangan → Honor Tutor** yang mengelompokkan sesi di bawah tutor snapshot; detail tutor pengganti bagian **Riwayat Honor**.
 
 #### PP-18 — Honor Rp0, kurang/lebih bayar, dan salah input honor
 
@@ -256,16 +274,18 @@
 - **Bukti atau aturan:** Koreksi tidak menambah atau menghapus detail sesi, sehingga sesi yang sudah dibayar tidak kembali ke daftar belum dibayar. Total pembayaran dan selisih bayar honor dihitung ulang. Kelebihan bayar memunculkan konfirmasi peringatan.
 - **Angle konten:** "Honor Rp0 tetap tercatat beres; salah nominal dikoreksi dengan jejak."
 - **Batas klaim:** Pembayaran honor dan koreksinya tidak dapat dihapus. Kelebihan bayar honor final dan tidak dapat dikembalikan lewat aplikasi. Tidak ada metode pembayaran atau nomor referensi bank.
+- **Halaman yang perlu di-screenshot:** **Keuangan → Honor Tutor** dengan sesi honor `Rp0` tercentang dan tombol **Bayar honor**; dialog **Bayar Honor** dengan **Nominal** `0`; detail tutor **Riwayat Honor** yang menampilkan pembayaran dan **Selisih**; dialog **Catat pembayaran koreksi honor** dengan **Pembayaran asli**, field **Nominal koreksi (boleh negatif)**, **Tanggal koreksi**, dan **Catatan alasan**; dialog **Bayar Honor** dengan peringatan kelebihan dan checkbox **Saya memahami kelebihan bersifat final.**; baris **Kirim WA koreksi** setelah koreksi.
 
 #### PP-19 — Tutor menanyakan konfirmasi honor
 
 - **Momen:** Tutor meminta kepastian bahwa honor sudah dibayarkan, termasuk setelah ada koreksi.
 - **Pain point:** "Setiap tutor tanya bukti honor, saya harus menjelaskan ulang jumlah dan periodenya."
-- **Solusi lespri:** Setiap pembayaran honor dan record koreksi honor memiliki tombol **Kirim konfirmasi honor WA** yang membuka WhatsApp tutor dengan template terisi.
-- **Langkah di aplikasi:** 1) Buka tab **Tutor** → ketuk tutor yang bersangkutan. 2) Di bagian riwayat honor, pilih baris pembayaran → tekan **Kirim konfirmasi honor WA** (untuk record koreksi: **Kirim konfirmasi honor WA (koreksi)**). 3) WhatsApp terbuka dengan pesan terisi; pilih kontak lalu kirim manual. 4) Ubah template lewat menu **⋮** → **Pesan WhatsApp** → template **Konfirmasi honor tutor** → **Simpan**.
+- **Solusi lespri:** Setiap pembayaran honor memiliki tombol **Kirim konfirmasi honor WA** dan setiap record koreksi honor memiliki tombol **Kirim WA koreksi** yang membuka WhatsApp tutor dengan template terisi.
+- **Langkah di aplikasi:** 1) Buka tab **Tutor** → ketuk tutor yang bersangkutan. 2) Di bagian riwayat honor, pilih baris pembayaran → tekan **Kirim konfirmasi honor WA** (untuk record koreksi: tekan **Kirim WA koreksi** di baris koreksi). 3) WhatsApp terbuka dengan pesan terisi; pilih kontak lalu kirim manual. 4) Ubah template lewat menu **⋮** → **Pesan WhatsApp** → template **Konfirmasi honor tutor** → **Simpan**.
 - **Bukti atau aturan:** Placeholder mencakup nama tutor, jumlah sesi, periode, total setelah koreksi, dan tanggal bayar. Template dapat diubah di menu **Pesan WhatsApp**.
 - **Angle konten:** "Konfirmasi honor siap kirim, transparan sampai total setelah koreksi."
 - **Batas klaim:** Aplikasi tidak mengirim otomatis dan tidak mengubah data pembayaran saat tombol dipakai. Tidak ada pengiriman massal.
+- **Halaman yang perlu di-screenshot:** detail tutor bagian **Riwayat Honor** dengan tombol **Kirim konfirmasi honor WA** dan tombol **Kirim WA koreksi** pada baris koreksi; baris koreksi **Koreksi [tanggal]: [nominal] — [catatan]**; menu **⋮** → **Pesan WhatsApp** kartu **Konfirmasi honor tutor** dengan **Pratinjau**; teks peringatan **Nomor WhatsApp tutor tidak valid...** bila nomor tidak valid.
 
 #### PP-20 — Margin per pertemuan tidak terlihat
 
@@ -276,6 +296,7 @@
 - **Bukti atau aturan:** Nilai margin mengikuti tarif dan honor pada jadwal. Tagihan dan honor historis tetap memakai snapshot Presensi masing-masing.
 - **Angle konten:** "Tahu margin tiap pertemuan tanpa buka spreadsheet."
 - **Batas klaim:** Hanya ringkasan margin per pertemuan di detail jadwal. Bukan laporan laba-rugi, arus kas, grafik, atau rekap margin bulanan.
+- **Halaman yang perlu di-screenshot:** detail jadwal kartu **Detail Jadwal** yang menyorot baris **Tarif murid**, **Honor tutor**, dan **Margin per pertemuan**; form **Tambah Jadwal**/**Ubah Jadwal** dengan field **Tarif murid** dan **Honor tutor** terisi.
 
 ### E. Data, Backup, dan Kepercayaan
 
@@ -288,6 +309,7 @@
 - **Bukti atau aturan:** Export mencakup master data, jadwal, presensi, tagihan, pembayaran, honor, koreksi honor, dan pengaturan. Import memvalidasi struktur, versi, duplikasi ID, relasi, serta nilai `deleted_at`; Restore membuat backup otomatis sebelum mengganti database dan berjalan dalam transaksi. Sebelum operasi, aplikasi memeriksa ruang penyimpanan.
 - **Angle konten:** "Data di HP, cadangannya tetap di tangan Anda."
 - **Batas klaim:** Backup tidak otomatis ke cloud dan tidak sinkron antarperangkat. Pengelola harus menyimpan file backup di lokasi aman. Peringatan 7 hari hanya pengingat, bukan backup otomatis terjadwal.
+- **Halaman yang perlu di-screenshot:** menu **⋮** → **Export-Import Data** dengan kartu **Export CSV** (tombol **Export Backup (ZIP)**, **Bagikan Backup**) dan kartu **Import CSV** (tombol **Pilih File Backup**); **Dashboard** bagian **Peringatan** berisi **"Backup terakhir lebih dari 7 hari atau belum pernah dibuat."** dan tombol **Export backup**; dialog **Pratinjau Import** (bagian **Ringkasan data**, **Potensi masalah**, **Penjelasan mode**, tombol **Gabungkan data (tambahkan/perbarui)** dan **Ganti semua data dengan isi backup**); dialog **Ganti semua data dengan isi backup?**; dialog **Import Berhasil**/**Import Gagal**; opsional pemilih lokasi file sistem saat menyimpan ZIP.
 
 #### PP-22 — Tidak selalu online dan data sensitif tidak boleh keluar
 
@@ -298,16 +320,18 @@
 - **Bukti atau aturan:** Tidak ada server atau sinkronisasi cloud. Data murid, tutor, keuangan, dan backup tidak dikirim otomatis. Hanya fitur **Asisten Lespri** opsional yang membutuhkan internet.
 - **Angle konten:** "Tetap jalan walau internet mati; data inti tetap di perangkat."
 - **Batas klaim:** Jangan mengklaim enkripsi atau keamanan mutlak. File backup CSV berisi data pribadi dan harus dijaga. Asisten Lespri mengirim teks pertanyaan dan dokumen FAQ publik setelah pengguna menekan **Kirim**. Aplikasi dipakai pada satu perangkat, tanpa multi-pengguna atau sinkronisasi.
+- **Halaman yang perlu di-screenshot:** **Dashboard** dan tab **Murid**/**Tutor**/**Jadwal**/**Keuangan** dalam kondisi normal tanpa layar login; **Detail Murid** dengan tombol **Kirim WA** (atau **Detail Tagihan** dengan **Kirim tagihan WA**) yang hanya membuka `wa.me`; layar **Asisten Lespri** saat offline dengan gelembung **"Anda sedang offline..."**, tombol **Kirim** nonaktif, dan **Buka FAQ**; layar **FAQ** dengan **Cari di FAQ** dan hasil pencarian tanpa internet; opsional tangkapan layar status bar mode pesawat sebagai konteks.
 
 #### PP-23 — Bingung atau tertahan saat memakai aplikasi
 
 - **Momen:** Di tengah pekerjaan, pengelola lupa langkah membuat tagihan, backup, atau penyebab pengingat tidak muncul, atau menemui kendala lain saat memakai aplikasi.
 - **Pain point:** "Saya butuh bantuan cepat untuk mengatasi kendala ini tanpa keluar aplikasi atau membaca manual panjang."
 - **Solusi lespri:** Floating button ikon chat **Asisten Lespri** di kanan bawah Dashboard membuka chatbot opsional yang membantu mengatasi masalah saat memakai aplikasi. Jawaban bersumber dari Pusat Bantuan. Saat offline atau layanan gagal, tombol **Buka FAQ** di chat membuka Pusat Bantuan lokal tanpa internet.
-- **Langkah di aplikasi:** 1) Buka tab **Dashboard** → tekan floating button ikon chat **Asisten Lespri** di kanan bawah. 2) Ketik pertanyaan atau kendala di kolom **Tulis pertanyaan atau kendala Anda…** → tekan **Kirim** (tekan **Batalkan** untuk menghentikan). 3) Baca jawaban; tekan **Coba lagi** bila muncul gelembung gagal. 4) Tekan **Buka FAQ** untuk membaca Pusat Bantuan lokal, atau ketik di **Cari di FAQ** tanpa internet.
+- **Langkah di aplikasi:** 1) Buka tab **Dashboard** → tekan floating button ikon chat **Asisten Lespri** di kanan bawah. 2) Ketik pertanyaan atau kondisi data di kolom **Tulis pertanyaan atau kondisi data yang ingin dicek…** → tekan **Kirim** (tekan **Batalkan** untuk menghentikan). 3) Baca jawaban; tekan **Coba lagi** bila muncul gelembung gagal. 4) Tekan **Buka FAQ** untuk membaca Pusat Bantuan lokal, atau ketik di **Cari di FAQ** tanpa internet.
 - **Bukti atau aturan:** Asisten Lespri bersifat read-only: tidak dapat mengubah data atau mengirim WhatsApp, dan tidak menyimpan riwayat pertanyaan. Jawaban hanya berasal dari FAQ; pertanyaan di luar FAQ diarahkan dengan jujur. Pencarian FAQ lokal tidak mengirim data apa pun.
 - **Angle konten:** "Asisten Lespri siap membantu mengatasi kendala Anda di dalam aplikasi; FAQ tetap bisa dibaca saat offline."
 - **Batas klaim:** Tanya jawab otomatis membutuhkan internet. Asisten Lespri bukan asisten operasional yang bisa membaca data perangkat, bukan kanal tiket, dan tidak menjawab fitur di luar FAQ.
+- **Halaman yang perlu di-screenshot:** **Dashboard** dengan floating button ikon chat **Asisten Lespri** di kanan bawah; layar **Asisten Lespri** greeting awal + kolom **Tulis pertanyaan atau kondisi data yang ingin dicek…** + **Kirim**/**Buka FAQ**; gelembung status **Mencari jawaban…** dengan tombol **Batalkan**; jawaban berhasil dengan footer **Sumber: Pusat Bantuan lespri** atau **Sumber: data lespri & Pusat Bantuan lespri** dan tombol **Buka FAQ**; gelembung gagal dengan **Coba lagi**/**Buka FAQ**; dialog **Data pribadi terdeteksi**; layar **FAQ** dengan hasil pencarian dan kondisi **"Tidak ada hasil di Pusat Bantuan."**
 
 ---
 

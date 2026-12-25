@@ -257,7 +257,7 @@ Status dokumen: **backlog QA**. Setiap test case berstatus `TODO` sampai diimple
 
 | ID | Skenario | Langkah/Data | Expected | P | Tipe | Risiko |
 |---|---|---|---|---|---|---|
-| DASH-01 | Urutan Aksi Cepat | Buka Dashboard dengan data. | **Aksi Cepat** tampil paling atas, di atas **Jadwal Hari Ini**; hanya tombol yang relevan dengan kondisi data yang tampil, dengan urutan **Buat Jadwal → Tambah Murid → Tambah Tutor → Catat Pembayaran → Bayar Honor Tutor → Export Backup**. | P0 | UI | — |
+| DASH-01 | Urutan Aksi Cepat | Buka Dashboard dengan data. | **Aksi Cepat** tampil paling atas, di atas **Jadwal Hari Ini**, dan merupakan accordion pertama yang terbuka secara default; hanya tombol yang relevan dengan kondisi data yang tampil, dengan urutan **Buat Jadwal → Tambah Murid → Tambah Tutor → Catat Pembayaran → Bayar Honor Tutor → Export Backup**. | P0 | UI | — |
 | DASH-02 | Isi Jadwal Hari Ini | DS-02; buka Dashboard. | Setiap baris menampilkan jam, murid, **nama tutor**, mapel, dan status; jadwal berasal dari pola `hari` + jam, bukan kolom tanggal. | P0 | UI | R-02 |
 | DASH-03 | Hanya jadwal pola hari ini | Buat jadwal pola hari lain, hari ini, dan besok; nonaktifkan satu jadwal pola hari ini. | Hanya jadwal **Aktif** yang `hari`-nya sama dengan hari ini yang tampil; jadwal nonaktif tidak tampil sebagai aktif. | P0 | UI | — |
 | DASH-04 | Aksi presensi sebelum sesi berakhir | Jadwal hari ini belum selesai. | Aksi isi presensi tidak tersedia/disabled dengan alasan; tidak bisa membuka form presensi. | P0 | UI | R-03 |
@@ -290,6 +290,7 @@ Status dokumen: **backlog QA**. Setiap test case berstatus `TODO` sampai diimple
 | DASH-32 | Tata letak tombol ganjil | Kondisi yang menyisakan 3 tombol (mis. **Buat Jadwal**, **Tambah Murid**, **Tambah Tutor**). | Baris terakhir berisi satu tombol selebar setengah baris (tidak melebar penuh); tombol lain tetap rapi dua per baris. | P2 | UI | — |
 | DASH-33 | Presensi ganda dari Dashboard | Jadwal hari ini sudah lewat jam selesai; isi presensi dari Dashboard, lalu kembali ke Dashboard. | Tombol berubah menjadi **Sudah diisi** dan nonaktif; form presensi kedua tidak dapat dibuka dari Dashboard. | P0 | UI | R-03 |
 | DASH-34 | Ringkasan dan badge sesi hari ini | Ada sesi hari ini yang sedang berlangsung, sudah berakhir tanpa presensi, dan sudah berpresensi. | Di bawah judul tampil ringkasan "N sesi · M belum presensi" sesuai data; sesi berjalan berbadge **Sedang berlangsung**, sesi lewat tanpa presensi berbadge **Terlewat**, sesi terisi berlabel **Sudah diisi**. | P1 | UI | — |
+| DASH-35 | Accordion Dashboard dan default Aksi Cepat | Buka Dashboard dengan data (termasuk peringatan backup >7 hari). | Bagian **Aksi Cepat**, **Jadwal Hari Ini**, **Perlu Ditindaklanjuti**, dan **Peringatan** tampil sebagai kartu accordion berheader (judul + ringkasan + indikator buka/tutup). Saat pertama dibuka hanya **Aksi Cepat** yang terbuka; bagian lain tertutup. Mengetuk header bagian lain membukanya dan menutup bagian sebelumnya; mengetuk header yang terbuka menutupnya sehingga semua bagian tertutup. Tidak pernah ada dua bagian terbuka bersamaan. | P0 | UI | — |
 
 ### 4.3 Murid
 

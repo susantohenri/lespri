@@ -4,6 +4,43 @@ File ini mencatat semua perubahan setelah eksekusi [EXECUTION_PLAN.md](EXECUTION
 
 ## 25 Desember 2026
 
+### Dashboard Accordion dengan Aksi Cepat Terbuka Default
+- `DashboardScreen.kt`: **Aksi Cepat** kini memakai `AccordionCard` dan menjadi accordion pertama (indeks 0) yang terbuka secara default; **Jadwal Hari Ini** (1), **Perlu Ditindaklanjuti** (2), dan **Peringatan** (3) digeser agar tetap accordion eksklusif — hanya satu bagian terbuka dan header tertutup menampilkan ringkasan. Kartu **Belum ada data?** tetap tampil seperti semula saat database kosong.
+- Dokumen: README 6.1 menjelaskan accordion Dashboard dan default **Aksi Cepat** terbuka; FAQ + `app/src/main/assets/faq.md` (versi 2.24, identik) menambahkan penjelasan accordion; `PAIN_POINTS.md` (versi 1.3) memperbarui PP-01; `TEST_CASES.md` memperbarui DASH-01 dan menambah DASH-35. `GAP_OPERASIONAL` ditinjau: tidak ada gap operasional yang berubah karena ini hanya perubahan tata letak UI.
+- Verifikasi: `./gradlew :app:compileDebugKotlin :app:testDebugUnitTest` lulus (BUILD SUCCESSFUL, 1 menit 8 detik; hanya peringatan deprecated ikon lama di `MainActivity.kt`); uji manual tampilan accordion di perangkat belum dilakukan.
+
+### Daftar Halaman Screenshot per Pain Point
+- `PAIN_POINTS.md` (versi 1.2, 25 Desember 2026): tambah bagian **Halaman yang perlu di-screenshot** pada PP-01…PP-23 berisi halaman/layar, state yang perlu diambil (filter, banner, dialog, badge, notifikasi), dan nama menu/tombol persis untuk kebutuhan konten. Bagian **Cara Memakai Daftar Ini** diperbarui dengan panduan memakai daftar screenshot.
+- Rapikan rujukan UI agar sesuai aplikasi: koreksi pembayaran tagihan memakai **Catat Pembayaran** dengan nominal negatif (bukan tombol terpisah) pada PP-07/PP-14, tombol koreksi honor **Kirim WA koreksi** pada PP-19, dan placeholder chat **Asisten Lespri** pada PP-23.
+- README bagian 15: perbarui deskripsi `PAIN_POINTS.md`.
+- Tidak ada perubahan kode aplikasi.
+
+### Panduan Pitching ke Calon Klien
+- Tambah `PANDUAN_PITCHING_CALON_KLIEN.md`: panduan internal pitching untuk pemilik/operator lespri, berisi inti pitch 30 detik, formula 5 langkah, aturan dan etika kontak, senjata pain → fitur, kumpulan greeting per channel/konteks (referral, cold WA, IG/TikTok DM, email, admin/koordinator, tutor dengan tim, telepon), lima target pasar dengan opsi jalur obrolan, cabang balasan umum, daftar pertanyaan kualifikasi/discovery/demo/penutup/disqualifikasi, alur demo 5–10 menit, follow-up, dan penanganan objection.
+- Dokumen menegaskan batasan klaim: hanya menjual fitur yang ada di README/FAQ; fitur yang belum ada (multi-user/cloud, auto-send WA, batal/pindah sesi, izin/sakit/alpa, cuti, klasikal, paket kuota, laporan lengkap/PDF, import Excel otomatis) tidak boleh dijanjikan.
+- README bagian 15: tambah tautan `PANDUAN_PITCHING_CALON_KLIEN.md`.
+- Tidak ada perubahan kode aplikasi.
+
+### Rencana Eksekusi GAP-05 dan GAP-06
+- Tambah `PLAN_EKSEKUSI_GAP05.md`: rencana eksekusi GAP-05 (pindah/batal satu pertemuan dan libur) dalam gelombang A–E, mencakup tabel `PengecualianSesi` per `jadwalId + tanggal`, jenis **Libur/Batal/Pindah**, sesi pengganti sekali jalan, pencegahan dan penjadwalan ulang pengingat WorkManager, validasi Presensi/Ketidakhadiran, migrasi database, backup CSV `pengecualian_sesi.csv`, unit test, matriks uji manual, dan dokumentasi.
+- Tambah `PLAN_EKSEKUSI_GAP06.md`: rencana eksekusi GAP-06 (status kehadiran izin/sakit/alpa) dalam gelombang A–E, mencakup tabel `Ketidakhadiran`, eksklusivitas satu status per kemunculan, integrasi Dashboard/Agenda/Detail Jadwal/Detail Murid/Form Kehadiran, aturan tagihan dan honor hanya dari Presensi, migrasi database, backup CSV `ketidakhadiran.csv`, unit test, matriks uji manual, dan dokumentasi.
+- Keputusan produk yang masih perlu disetujui dicatat di bagian 2 masing-masing rencana; GAP-05 juga menunggu persetujuan membuka cakupan MVP. Tidak ada perubahan kode aplikasi; kedua rencana belum dieksekusi.
+- `GAP_OPERASIONAL1.md` (versi 1.3, 25 Desember 2026): status GAP-06 menjadi **Rencana tersedia — belum dieksekusi** dengan tautan ke `PLAN_EKSEKUSI_GAP06.md` (tetap P1 setelah rencana GAP-02); status GAP-05 menjadi **Rencana tersedia — belum dieksekusi (menunggu persetujuan cakupan MVP)** dengan tautan ke `PLAN_EKSEKUSI_GAP05.md` dan dipindahkan ke awal band P2 sesuai aturan urutan kesiapan rencana.
+- README bagian 15: tambah tautan `PLAN_EKSEKUSI_GAP05.md` dan `PLAN_EKSEKUSI_GAP06.md`.
+
+### Rencana Eksekusi GAP-10 — Cuti/Pause Sementara Murid
+- Tambah `PLAN_EKSEKUSI_GAP10.md`: rencana eksekusi GAP-10 dalam gelombang A–E, mencakup status murid **Cuti** dan tanggal kembali, penonaktifan sementara jadwal Aktif dengan penanda `nonaktifKarenaCuti`, reaktivasi hanya jadwal terdampak cuti, pengingat cuti berakhir di Dashboard dan notifikasi lokal, migrasi database `4 → 5`, backup CSV skema 5 dengan kompatibilitas backup lama, integrasi Asisten Lespri, unit test, matriks uji manual, dan dokumentasi.
+- Keputusan produk yang masih perlu disetujui dicatat di bagian 2 rencana: cuti mulai saat aksi dijalankan, tanggal kembali wajib setelah hari ini dan dapat diubah selama cuti, transisi Cuti ke Nonaktif membersihkan data cuti, serta reaktivasi tetap lewat aksi pengguna (tidak otomatis oleh worker).
+- `GAP_OPERASIONAL1.md` (versi 1.2, 25 Desember 2026): status GAP-10 menjadi **Rencana tersedia — belum dieksekusi** dengan tautan ke `PLAN_EKSEKUSI_GAP10.md`; GAP-10 dipindahkan ke awal band P3 agar sesuai aturan urutan kesiapan rencana.
+- README bagian 15: tambah tautan `PLAN_EKSEKUSI_GAP10.md`.
+- Tidak ada perubahan kode aplikasi; rencana belum dieksekusi.
+
+### Urutkan GAP_OPERASIONAL1 Berdasarkan Prioritas & Dampak
+- `GAP_OPERASIONAL1.md` (versi 1.1, 25 Desember 2026): tambah legenda **Prioritas** (P1–P4/Selesai) dan kriteria urutan (dampak harian → status kesiapan rencana → risiko data/keuangan → ID).
+- Indeks dan detail gap diurutkan ulang secara global: **P1** (5) GAP-02, 06, 20, 24, 09; **P2** (6) GAP-03, 05, 12, 14, 15, 19; **P3** (7) GAP-11, 22, 07, 08, 10, 18, 21; **P4** (6) GAP-04, 13, 16, 17, 23, 25; **Selesai** (1) GAP-01 di bagian akhir.
+- Tambah baris **Kategori** pada tiap detail agar kategori tetap terlihat setelah pengelompokan ulang; perbaiki tautan rencana sumber ke `PLAN_LES_KLASIKAL1.md` dan `PLAN_JADWAL_BEBERAPA_HARI1.md`.
+- Tidak ada perubahan status/kasus gap maupun kode aplikasi.
+
 ### Eksekusi Jadwal Beberapa Hari Sekaligus (Opsi B)
 - **A1** `RepoModels.kt`: tipe `JadwalDayValidation`, `JadwalBatchValidation`, `JadwalBatchResult`, `JadwalBatchSaveOutcome`. `Formatters.namaHariList`; `ScheduleLogic.uniqueValidDays`, `findBatchConflicts`, `unavailableDaysForTutor`.
 - **A2** `LespriRepository.kt`: validasi satu input diekstrak ke `validateJadwalInput` (aturan/pesan `checkJadwal` lama tidak berubah); tambah `checkJadwalBatch`, `saveJadwalBatch` (all-or-nothing dalam satu transaksi, `created_at` sama, pengingat per record dengan try/catch), dan `getTutorOptionsForDays` (tutor harus lolos semua hari; alasan menyebut hari).
