@@ -35,7 +35,7 @@
 | **Catat Pembayaran** (Aksi Cepat) | Tombol | Orang tua Andi transfer cicilan Rp100.000. Tekan **Catat Pembayaran**. | Keuangan → Tagihan Murid terbuka dengan filter **Belum Lunas**. Hanya tampil bila ada tagihan belum lunas. |
 | **Bayar Honor Tutor** (Aksi Cepat) | Tombol | Akhir pekan, Bu Rina membayar honor Pak Budi. Tekan **Bayar Honor Tutor**. | Keuangan → Honor Tutor dengan filter semua tutor belum dibayar. Hanya tampil bila ada honor terutang. |
 | **Export Backup** (Aksi Cepat) | Tombol | Sebelum reset/ganti HP. Tekan **Export Backup**. | Layar Export-Import Data terbuka. Hanya tampil bila ada data. |
-| **Isi Presensi** (Jadwal Hari Ini) | Tombol | Les Andi jam 15:00–16:00 sudah selesai. Tekan **Isi Presensi**. | Form presensi terbuka dengan snapshot sesi. Sebelum jam selesai, tombol **Belum selesai** (nonaktif). |
+| **Isi Presensi** (Jadwal Hari Ini) | Tombol | Les Andi jam 15:00–16:00 sudah selesai. Tekan **Isi Presensi**. | Form presensi terbuka dengan snapshot sesi. Sebelum jam mulai, tombol **Belum dimulai**; selama sesi berjalan **Belum selesai** (keduanya nonaktif). |
 | **Nonaktifkan** (Jadwal Hari Ini) | Tombol | Andi berhenti les mulai bulan depan. Tekan **Nonaktifkan**, lalu konfirmasi. | Dialog konfirmasi muncul; **Batal** tidak mengubah apa pun; setelah konfirmasi status jadwal jadi **Nonaktif**, jadwal hilang dari Jadwal Hari Ini, pengingat dibatalkan. |
 | **Kirim pengingat WA** (Jadwal Hari Ini) | Tombol | Pengingat otomatis tidak muncul. Tekan **Kirim pengingat WA**. | WhatsApp tutor terbuka dengan pesan pengingat siap kirim. Nonaktif bila tutor kosong/nomor tidak valid. |
 | **Kelola** (per baris Perlu Ditindaklanjuti) | Tombol | Angka "Presensi belum ditagih" 12. Tekan **Kelola**. | Keuangan → Buat Tagihan terbuka dengan filter awal dan semua sesi belum ditagih. |
@@ -147,7 +147,7 @@ Halaman Jadwal kini satu daftar untuk semua jadwal (Aktif dan Nonaktif), urut ha
 | **Mapel** | Dropdown | Lihat jadwal Matematika. | Daftar hanya jadwal Matematika. |
 | **Hapus filter** / **Tutup tujuan** | Tombol | Bersihkan filter dari Dashboard. | Filter direset / banner tujuan ditutup. |
 | **Atur Tutor** (di baris) | Tombol | Jadwal Selasa belum ada tutor. Tekan **Atur Tutor**. | Form ubah jadwal terbuka. |
-| **Isi Presensi** / **Sudah diisi** / **Belum selesai** | Tombol | Jadwal aktif hari ini. Setelah sesi selesai, tekan **Isi Presensi**. | Form presensi terbuka. Bila sudah diisi, tombol **Sudah diisi** nonaktif. |
+| **Isi Presensi** / **Sudah diisi** / **Belum selesai** / **Belum dimulai** | Tombol | Jadwal aktif hari ini. Setelah sesi selesai, tekan **Isi Presensi**. | Form presensi terbuka. Bila sudah diisi, tombol **Sudah diisi** nonaktif; bila sesi belum dimulai, tombol **Belum dimulai**; selama berjalan **Belum selesai** (keduanya nonaktif). Di halaman daftar jadwal, baris hari ini yang juga butuh **Atur Tutor** menampilkan kedua tombol. |
 | Baris jadwal | Tombol baris | Lihat margin dan detail jadwal. | Layar Detail Jadwal terbuka. |
 | **+** | Floating button | Tambah jadwal baru. | Form Tambah Jadwal terbuka. |
 
@@ -158,22 +158,22 @@ Halaman Jadwal kini satu daftar untuk semua jadwal (Aktif dan Nonaktif), urut ha
 | **Murid** | Dropdown (wajib) | Pilih `Andi Saputra (SD Kelas 4)`. | Lokasi belajar otomatis terisi alamat Andi. |
 | **Mata pelajaran** | Dropdown (wajib) | Pilih `Matematika`. | Mapel jadwal terisi. |
 | **Mapel tidak ada di daftar? Tambah** | Tombol | Mapel baru belum ada. Tekan, isi **Nama mata pelajaran baru**, tekan **Simpan mapel**. | Mapel baru dibuat dan terpilih; isian form lain tidak hilang. |
-| **Hari** | Dropdown (wajib) | Pilih `Senin`. | Hari pola rutin mingguan dipilih. |
+| **Hari** | Chip multi-pilih (wajib, form **Tambah**) / Dropdown satu hari (form **Ubah**) | Les Senin, Rabu, Jumat: ketuk chip `Senin`, `Rabu`, `Jumat`. | Tiga hari terpilih (teks bantuan **Boleh pilih lebih dari satu hari**); satu kali **Simpan** membuat tiga jadwal, satu per hari. Di form **Ubah** hanya satu hari yang dapat dipilih. |
 | **Jam mulai** | TimeField | Pilih `15:00`. | **Jam selesai** otomatis `16:00`. |
 | **Jam selesai** | TimeField | Les 90 menit: ubah ke `16:30`. | Rentang jam tersimpan; bila tidak setelah jam mulai muncul **Harus setelah jam mulai**. |
 | **Tarif murid** | Input angka (wajib) | Isi `200000`. | Tampil `Rp200.000` di bawah field. |
 | **Honor tutor** | Input angka (wajib, boleh 0) | Isi `150000`. | Tampil `Rp150.000`; margin dihitung Rp50.000. |
-| **Tutor: ...** | Tombol pembuka dialog | Pilih Pak Budi. | Dialog **Pilih Tutor**: semua tutor tampil, yang cocok paling atas; yang tidak cocok menampilkan alasan pertama (status, kompetensi, ketersediaan, jadwal) dan nonaktif; pilihan **Belum ada tutor (kosongkan)** mengosongkan tutor. |
+| **Tutor: ...** | Tombol pembuka dialog | Pilih Pak Budi. | Dialog **Pilih Tutor**: semua tutor tampil, yang cocok paling atas; yang tidak cocok menampilkan alasan pertama (status, kompetensi, ketersediaan, jadwal) dan nonaktif; pilihan **Belum ada tutor (kosongkan)** mengosongkan tutor. Bila beberapa hari terpilih, ketersediaan dicek untuk semua hari dan alasan menyebut hari yang gagal (mis. **Tidak tersedia pada Jumat**). |
 | **Lokasi belajar** | Input teks | Les dipindah ke rumah nenek: ubah alamat. | Lokasi khusus jadwal tersimpan; tidak menimpa alamat murid. |
 | **Catatan** | Input teks (banyak baris) | `Bawa modul latihan`. | Catatan jadwal tersimpan. |
 | **Alasan perubahan jadwal** | Input teks (hanya saat Ubah) | Tutor berhalangan pindah jam. | Alasan tercatat saat simpan. |
-| **Simpan** | Tombol | Simpan jadwal. | Bila bentrok, simpan ditolak dengan pesan **Jadwal bentrok dengan jadwal lain pada hari dan jam yang sama. Ubah hari atau jam jadwal.**; tidak ada opsi override. Bila tidak bentrok, jadwal tersimpan. |
+| **Simpan** | Tombol | Simpan jadwal. | Bila bentrok, simpan ditolak dengan pesan **Jadwal bentrok dengan jadwal lain pada hari dan jam yang sama. Ubah hari atau jam jadwal.**; tidak ada opsi override. Bila tidak bentrok, jadwal tersimpan. Beberapa hari: satu hari gagal → seluruh batch ditolak, banner **Jadwal belum disimpan** berisi baris per hari (mis. **Rabu: Jadwal bentrok ...**); semua valid → satu jadwal per hari dan daftar **Jadwal** dengan snackbar **3 jadwal disimpan (Senin, Rabu, Jumat).**. Satu jadwal tetap satu hari; tombol **Simpan** nonaktif selama proses. |
 
 ### Detail Jadwal
 
 | Kontrol | Jenis | Contoh nyata | Hasil |
 |---|---|---|---|
-| **Isi Presensi ...** | Tombol | Sesi terakhir sudah lewat. | Form presensi terbuka untuk kemunculan terakhir. Nonaktif bila jadwal Nonaktif, sesi belum berakhir, atau presensi sudah ada. |
+| **Isi Presensi ...** | Tombol | Sesi terakhir sudah lewat. | Form presensi terbuka untuk kemunculan terakhir. Tombol hanya tampil bila bisa diisi (Aktif, ada sesi berakhir, belum ada presensi); jika tidak, tersembunyi. |
 | **Ubah** | Tombol | Ganti jam atau tarif. | Form Ubah Jadwal terbuka. |
 | **Nonaktifkan** / **Aktifkan** | Tombol | Hentikan pola les sementara. Konfirmasi. | Status jadwal berubah; pengingat dijadwalkan ulang atau dibatalkan. |
 | **Hapus** | Tombol | Jadwal tidak dipakai lagi. Konfirmasi. | Tanpa presensi: permanen; ada presensi: diarsipkan. |
@@ -221,10 +221,10 @@ Tab memakai chip: **Buat Tagihan**, **Tagihan Murid**, **Honor Tutor**.
 
 | Kontrol | Jenis | Contoh nyata | Hasil |
 |---|---|---|---|
-| **Catat Pembayaran** | Tombol | Orang tua bayar Rp250.000. | Dialog: **Nominal** (otomatis sisa), **Tanggal pembayaran**, **Catatan**, **Simpan**. Nominal > sisa memunculkan peringatan dan wajib centang **Saya memahami kelebihan bersifat final.** |
+| **Catat Pembayaran** | Tombol | Orang tua bayar Rp250.000. | Dialog: **Nominal (boleh negatif)** (otomatis sisa), **Tanggal pembayaran**, **Catatan (opsional)**, **Simpan**. Nominal > sisa memunculkan peringatan dan wajib centang **Saya memahami kelebihan bersifat final.** |
 | **Kirim tagihan WA** | Tombol | Kirim tagihan ke orang tua Andi. | WhatsApp terbuka dengan template tagihan. Nonaktif bila nomor tidak valid. |
 | **Kirim konfirmasi pembayaran WA** (di tiap baris pembayaran) | Tombol teks | Kirim bukti terima pembayaran. | WhatsApp terbuka dengan konfirmasi dan sisa tagihan. |
-| **Catat pembayaran koreksi** | Tombol | Salah ketik nominal pembayaran. | Dialog: **Nominal koreksi (boleh negatif)**, **Tanggal koreksi**, **Catatan alasan**, **Simpan**. Record asli tetap. |
+| **Nominal negatif** (di dialog **Catat Pembayaran**) | Input angka | Salah ketik nominal; tulis `-50000`. | Tersimpan sebagai record koreksi baru; catatan opsional dan alasan tidak diperiksa; record asli tetap; status dan sisa dihitung ulang. Nominal `0` ditolak. |
 | **Simpan** / **Batal** (di dialog) | Tombol | Simpan atau batalkan pembayaran. | Tersimpan / dialog ditutup tanpa perubahan. |
 
 ### Honor Tutor
@@ -272,9 +272,13 @@ Tab memakai chip: **Buat Tagihan**, **Tagihan Murid**, **Honor Tutor**.
 
 | Kontrol | Jenis | Contoh nyata | Hasil |
 |---|---|---|---|
-| **Asisten Lespri** | Floating button ikon chat | Mau bertanya cara membuat tagihan atau mengatasi pengingat yang tidak muncul. Tekan ikon chat di kanan bawah Dashboard. | Layar chat **Asisten Lespri** terbuka dengan greeting dan tombol **Buka FAQ**. |
-| **Tulis pertanyaan atau kendala Anda…** | Input teks | `Bagaimana cara membuat tagihan?` | Teks siap dikirim; penghitung karakter tampil. |
-| **Kirim** | Tombol | Kirim pertanyaan ke Asisten Lespri. | Pertanyaan tampil sebagai gelembung kanan; jawaban dari Pusat Bantuan tampil sebagai gelembung kiri; bila teks memuat data pribadi, muncul dialog **Data pribadi terdeteksi** dengan pilihan **Kirim**/ **Batal**. |
+| **Asisten Lespri** | Floating button ikon chat | Mau bertanya cara membuat tagihan, mengatasi pengingat yang tidak muncul, atau memeriksa kondisi data. Tekan ikon chat di kanan bawah Dashboard. | Layar chat **Asisten Lespri** terbuka dengan greeting dan tombol **Buka FAQ**. |
+| **Pertanyaan kondisi data** | Pertanyaan | `Total tagihan belum lunas bulan ini berapa?` | Jawaban angka/status sama dengan Dashboard/Keuangan untuk periode bulan berjalan; periode disebut; footer **Sumber: data lespri & Pusat Bantuan lespri**. |
+| **Pertanyaan aksi** | Pertanyaan | `Hapus tagihan Ani` | Asisten menolak sopan dan mengarahkan ke menu terkait; data tidak berubah; tidak ada klaim aksi. |
+| **Nama ambigu** | Pertanyaan | Dua murid bernama "Andi"; tanya `tagihan Andi`. | Asisten meminta klarifikasi dan menampilkan kandidat tanpa detail keuangan/jadwal; tidak menebak. |
+| **Pertanyaan cara** | Pertanyaan | `Cara backup data` | Jawaban FAQ-only dengan footer **Sumber: Pusat Bantuan lespri**; tidak ada konteks data. |
+| **Tulis pertanyaan atau kondisi data yang ingin dicek…** | Input teks | `Bagaimana cara membuat tagihan?` atau `Berapa total tagihan belum lunas bulan ini?` | Teks siap dikirim; penghitung karakter tampil. |
+| **Kirim** | Tombol | Kirim pertanyaan ke Asisten Lespri. | Pertanyaan tampil sebagai gelembung kanan; jawaban dari Pusat Bantuan dan/atau ringkasan kondisi data lokal tampil sebagai gelembung kiri; bila teks memuat data pribadi, muncul dialog **Data pribadi terdeteksi** dengan pilihan **Kirim**/ **Batal**. |
 | **Batalkan** | Tombol | Hentikan pencarian jawaban. | Proses berhenti; gelembung loading dihapus. |
 | **Coba lagi** | Tombol | Ulangi pertanyaan saat jawaban gagal. | Hanya tampil pada gelembung bot yang gagal; pertanyaan dikirim ulang. |
 | **Buka FAQ** | Tombol | Baca Pusat Bantuan offline. | Layar FAQ terbuka; tersedia di greeting, jawaban, gelembung gagal, dan area input. |

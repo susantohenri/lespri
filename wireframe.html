@@ -361,16 +361,16 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
       <div style="display:flex; gap:4px; flex-wrap:wrap;">
         <span class="target-btn" style="background:#333;color:#fff;border-color:#333">Senin</span>
         <span class="target-btn">Selasa</span>
-        <span class="target-btn">Rabu</span>
+        <span class="target-btn" style="background:#333;color:#fff;border-color:#333">Rabu</span>
         <span class="target-btn">Kamis</span>
-        <span class="target-btn">Jumat</span>
+        <span class="target-btn" style="background:#333;color:#fff;border-color:#333">Jumat</span>
         <span class="target-btn">Sabtu</span>
         <span class="target-btn">Minggu</span>
       </div>
-      <div style="font-size:0.7rem;color:#666;margin-top:4px">Terpilih: <b>Senin</b>. Jadwal adalah pola rutin mingguan (hari + jam). Tidak ada field Tanggal, tanggal mulai/akhir, frekuensi, atau jadwal one-off/ad-hoc; tanggal sesi dicatat otomatis di Presensi.</div>
+      <div style="font-size:0.7rem;color:#666;margin-top:4px">Terpilih: <b>Senin, Rabu, Jumat</b>. Form <b>Tambah Jadwal</b>: boleh pilih lebih dari satu hari; satu kali <b>Simpan</b> membuat satu jadwal per hari terpilih. Form <b>Ubah Jadwal</b> hanya satu hari. Bila satu hari bentrok/tutor tidak tersedia, seluruh batch <b>tidak disimpan</b> dan pesan menyebut harinya. Jadwal adalah pola rutin mingguan (hari + jam). Tidak ada field Tanggal, tanggal mulai/akhir, frekuensi, atau jadwal one-off/ad-hoc; tanggal sesi dicatat otomatis di Presensi.</div>
       <div class="label">Jam Mulai *</div><input class="input" type="time">
       <div class="label">Jam Selesai *</div><input class="input" type="time">
-      <div class="label">Tutor</div><select class="input"><option>Pilih tutor (opsional)</option><option>Pak Budi</option><option class="btn-disabled">Pak Budi - Tidak tersedia pada waktu ini</option></select>
+      <div class="label">Tutor</div><select class="input"><option>Pilih tutor (opsional)</option><option>Pak Budi</option><option class="btn-disabled">Pak Budi - Tidak tersedia pada Jumat</option></select>
       <div class="label">Tarif dibayar Murid per Pertemuan *</div><input class="input" placeholder="Rp">
       <div class="label">Honor Tutor per Pertemuan *</div><input class="input" placeholder="Rp">
       <div class="label">Lokasi Belajar (teks bebas)</div><input class="input" value="Jl. Merdeka No. 10, RT 02/05, Kelurahan Sentral">
@@ -451,14 +451,13 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
       <div class="section-title">Presensi Terlaksana Belum Ditagih</div>
       <div class="list-item"><div><div style="font-weight:bold">Senin 15 Juni</div><div style="font-size:0.75rem">Matematika • Pak Budi • Rp 200.000</div></div><input type="checkbox" class="checkbox"></div>
       <div class="list-item"><div><div style="font-weight:bold">Rabu 17 Juni</div><div style="font-size:0.75rem">Fisika • Pak Joko • Rp 250.000</div></div><input type="checkbox" class="checkbox"></div>
-      <div style="font-weight:bold;margin-top:12px">Subtotal: Rp 450.000</div>
-      <div style="font-weight:bold">Total Tagihan: Rp 450.000</div>
+      <div style="font-weight:bold;margin-top:12px">Total Tagihan: Rp 450.000</div>
       <div class="label">Catatan</div><input class="input" placeholder="Catatan tagihan (opsional)">
       <div style="margin-top:20px;">
         <span class="target-btn" style="background:#fff;border:1px solid #333">Batal</span>
         <span class="target-btn" style="background:#333;color:#fff">Terbitkan Tagihan</span>
       </div>
-      <p style="font-size:0.7rem;color:#666;margin-top:8px">Hanya record Presensi (sesi terselenggara) yang dapat ditagihkan; filter memakai `Presensi.tanggal`. Satu Presensi hanya masuk satu tagihan; kemunculan berbeda pada jadwal yang sama ditagih terpisah. Subtotal memakai snapshot tarif murid pada Presensi.</p>
+      <p style="font-size:0.7rem;color:#666;margin-top:8px">Hanya record Presensi (sesi terselenggara) yang dapat ditagihkan; filter memakai `Presensi.tanggal`. Satu Presensi hanya masuk satu tagihan; kemunculan berbeda pada jadwal yang sama ditagih terpisah. Total memakai snapshot tarif murid pada Presensi.</p>
     </div>
     <div class="navbar"><div class="nav-item">Dashboard</div><div class="nav-item">Murid</div><div class="nav-item">Tutor</div><div class="nav-item">Jadwal</div><div class="nav-item"><div class="nav-dot"></div>Keuangan</div></div>
   </div>
@@ -508,11 +507,10 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
       <div class="list-item"><div><b>Selisih bayar</b></div><div style="color:#b00">&minus;Rp 250.000 (kurang bayar)</div></div>
       <div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap;">
         <span class="target-btn" onclick="goto('pembayaran-tagihan')">Catat Pembayaran</span>
-        <span class="target-btn" onclick="goto('pembayaran-koreksi')">Catat Pembayaran Koreksi</span>
         <span class="target-btn">Kirim Tagihan WA</span>
         <span class="target-btn">Kirim Konfirmasi Pembayaran WA</span>
       </div>
-      <p style="font-size:0.7rem;color:#666;margin-top:8px">Pembayaran yang sudah tercatat tidak dapat dihapus: menjaga jejak audit, akuntabilitas setelah konfirmasi dikirim, dan status turunan tetap akurat. Salah input? Catat <b>pembayaran koreksi</b> sebagai record baru; record asli tetap tersimpan dan sisa dihitung ulang.</p>
+      <p style="font-size:0.7rem;color:#666;margin-top:8px">Pembayaran yang sudah tercatat tidak dapat dihapus: menjaga jejak audit, akuntabilitas setelah konfirmasi dikirim, dan status turunan tetap akurat. Salah input? Catat <b>pembayaran koreksi</b> sebagai record baru lewat <b>Catat Pembayaran</b> dengan nominal negatif; record asli tetap tersimpan dan sisa dihitung ulang.</p>
     </div>
     <div class="navbar"><div class="nav-item">Dashboard</div><div class="nav-item">Murid</div><div class="nav-item">Tutor</div><div class="nav-item">Jadwal</div><div class="nav-item"><div class="nav-dot"></div>Keuangan</div></div>
   </div>
@@ -527,41 +525,18 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
         <div style="font-weight:bold">INV-2026-0001 • Andi Saputra</div>
         <div style="font-size:0.75rem;color:#666">Sisa tagihan: Rp 250.000</div>
       </div>
-      <div class="label">Nominal *</div><input class="input" value="250000">
-      <p style="font-size:0.68rem;color:#666;margin:4px 0">Terisi otomatis sebesar sisa tagihan (jumlah yang seharusnya dibayar). Boleh diubah lebih kecil (kurang bayar) atau lebih besar (lebih bayar).</p>
+      <div class="label">Nominal (boleh negatif) *</div><input class="input" value="250000">
+      <p style="font-size:0.68rem;color:#666;margin:4px 0">Terisi otomatis sebesar sisa tagihan (jumlah yang seharusnya dibayar). Boleh diubah lebih kecil (kurang bayar), lebih besar (lebih bayar), atau negatif untuk koreksi. Nominal 0 ditolak.</p>
       <div class="card" style="font-size:0.72rem;color:#8a4b00;background:#fff8e6;border:1px solid #e0b84c">Jika nominal lebih besar dari sisa tagihan, muncul konfirmasi peringatan: kelebihan tercatat sebagai selisih bayar positif dan tidak dapat dikoreksi atau dikembalikan lewat aplikasi.</div>
       <div class="label">Tanggal Pembayaran</div><input class="input" type="date">
       <div class="label">Catatan</div><input class="input" placeholder="Catatan pembayaran (opsional)">
-      <p style="font-size:0.7rem;color:#666;margin-top:8px">Pembayaran cicilan didukung. Pembayaran yang sudah tercatat tidak dapat dihapus agar jejak audit, konfirmasi yang mungkin sudah dikirim, dan status turunan tetap akurat. Salah input? Tutup form ini, lalu pilih <b>Catat Pembayaran Koreksi</b> di detail tagihan; record asli tetap dan sisa dihitung ulang.</p>
+      <p style="font-size:0.7rem;color:#666;margin-top:8px">Pembayaran cicilan dan koreksi didukung lewat satu form. Nominal negatif dicatat sebagai record koreksi; catatan opsional dan alasan tidak diperiksa. Pembayaran yang sudah tercatat tidak dapat dihapus agar jejak audit, konfirmasi yang mungkin sudah dikirim, dan status turunan tetap akurat.</p>
       <div style="margin-top:20px;">
         <span class="target-btn" style="background:#fff;border:1px solid #333">Batal</span>
         <span class="target-btn" style="background:#333;color:#fff">Simpan Pembayaran</span>
       </div>
     </div>
     <div class="navbar"><div class="nav-item">Dashboard</div><div class="nav-item">Murid</div><div class="nav-item">Tutor</div><div class="nav-item">Jadwal</div><div class="nav-item"><div class="nav-dot"></div>Keuangan</div></div>
-  </div>
-</div>
-<!-- ===== PEMBAYARAN KOREKSI ===== -->
-<div class="screen-card" id="pembayaran-koreksi">
-  <div class="screen-name">Tagihan - Catat Pembayaran Koreksi</div>
-  <div class="phone">
-    <header-bar><span>Pembayaran Koreksi</span><div class="overflow">&#8942;</div></header-bar>
-    <div class="phone-screen">
-      <div class="card">
-        <div style="font-weight:bold">INV-2026-0001 • Andi Saputra</div>
-        <div style="font-size:0.75rem;color:#666">Total tagihan Rp 450.000 • Sudah tercatat Rp 200.000 • Sisa Rp 250.000</div>
-      </div>
-      <div class="card" style="font-size:0.72rem;color:#555">Record asli tetap tersimpan. Koreksi dicatat sebagai record baru; status dan sisa dihitung ulang dari seluruh record.</div>
-      <div class="label">Nominal Koreksi *</div><input class="input" placeholder="Rp">
-      <div class="label">Tanggal</div><input class="input" type="date">
-      <div class="label">Catatan Alasan</div><input class="input" placeholder="Contoh: koreksi salah input nominal">
-      <p style="font-size:0.7rem;color:#666;margin-top:8px">Wayout salah input pembayaran. Tidak ada aksi hapus pembayaran.</p>
-      <div style="margin-top:20px;">
-        <span class="target-btn" style="background:#fff;border:1px solid #333">Batal</span>
-        <span class="target-btn" style="background:#333;color:#fff">Simpan Koreksi</span>
-      </div>
-    </div>
-    <div class="navbar"><div class="nav-item">Dashboard</div><div class="nav-item">Murid</div><div class="nav-item">Tutor</div><div class="nav-item">Jadwal</div><div class="nav-item">Keuangan</div></div>
   </div>
 </div>
 <!-- ===== HONOR TUTOR ===== -->
@@ -698,7 +673,7 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
     <header-bar><span>Asisten Lespri</span><div class="overflow">&#8942;</div></header-bar>
     <div class="phone-screen">
       <div class="chat-row"><div class="chat-bubble chat-reply">
-        <b>Halo! Saya Asisten Lespri.</b> Saya siap membantu mengatasi masalah yang Anda hadapi saat memakai aplikasi. Tanyakan kendala Anda, atau buka FAQ untuk melihat semua topik.<br>
+        <b>Halo! Saya Asisten Lespri.</b> Saya bisa membantu mengatasi masalah aplikasi dan menjawab kondisi data di perangkat, seperti murid yang belum punya jadwal atau tagihan belum lunas. Tanyakan kendala atau kondisi data yang ingin dicek, atau buka FAQ.<br>
         <span class="target-btn" onclick="goto('faq')">Buka FAQ</span>
       </div></div>
       <div class="section-title">Percakapan</div>
@@ -712,14 +687,14 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
         <span class="chat-source">Sumber: Pusat Bantuan lespri</span>
       </div></div>
       <div class="chat-input-row">
-        <input class="input" placeholder="Tulis pertanyaan atau kendala Anda…">
+        <input class="input" placeholder="Tulis pertanyaan atau kondisi data yang ingin dicek…">
         <span class="target-btn" style="background:#333;color:#fff;margin:0">Kirim</span>
       </div>
       <div class="chat-actions">
         <span class="target-btn">Batalkan</span>
         <span class="target-btn" onclick="goto('faq')">Buka FAQ</span>
       </div>
-      <p style="font-size:0.65rem;color:#888;margin-top:8px">Read-only: tidak membaca atau mengubah data, tidak mengirim WhatsApp. Riwayat tidak disimpan setelah layar ditutup. Maks. 10 pertanyaan per 10 menit.</p>
+      <p style="font-size:0.65rem;color:#888;margin-top:8px">Read-only: dapat membaca ringkasan kondisi data untuk topik whitelist, tidak mengubah data, dan tidak mengirim WhatsApp. Riwayat tidak disimpan setelah layar ditutup. Maks. 10 pertanyaan per 10 menit.</p>
     </div>
     <div class="navbar"><div class="nav-item">Dashboard</div><div class="nav-item">Murid</div><div class="nav-item">Tutor</div><div class="nav-item">Jadwal</div><div class="nav-item">Keuangan</div></div>
   </div>

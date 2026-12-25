@@ -4,6 +4,10 @@ import android.content.Context
 import androidx.room.withTransaction
 import com.lespri.app.domain.Billing
 import com.lespri.app.domain.Formats
+import com.lespri.app.domain.JadwalBatchResult
+import com.lespri.app.domain.JadwalBatchSaveOutcome
+import com.lespri.app.domain.JadwalBatchValidation
+import com.lespri.app.domain.JadwalDayValidation
 import com.lespri.app.domain.JadwalInfo
 import com.lespri.app.domain.JadwalInput
 import com.lespri.app.domain.JadwalValidation
@@ -406,6 +410,12 @@ class LespriRepository(
         JadwalInfo(j.id, j.tutorId, j.muridId, j.hari, j.jamMulai, j.jamSelesai, j.status)
 
     suspend fun checkJadwal(input: JadwalInput): JadwalValidation {
+        val others = dao.getJadwal().map { toJadwalInfo(it) }
+        return validateJadwalInput(input, others)
+    }
+
+    /** Validasi satu input terhadap daftar jadwal lain; aturan dan pesan sama dengan checkJadwal lama. */
+    private suspend fun validateJadwalInput(input: JadwalInput, others: List<JadwalInfo>): JadwalValidation {
         val errors = mutableListOf<String>()
         if (input.muridId.isBlank()) errors.add("Murid wajib dipilih.")
         if (input.mapelId.isBlank()) errors.add("Mata pelajaran wajib dipilih.")
@@ -448,7 +458,6 @@ class LespriRepository(
                 }
             }
         }
-        val others = dao.getJadwal().map { toJadwalInfo(it) }
         val conflicts = if (errors.isEmpty()) {
             ScheduleLogic.findConflicts(
                 JadwalInfo(input.id ?: "NEW", input.tutorId, input.muridId, input.hari, input.jamMulai, input.jamSelesai, "Aktif"),
@@ -456,6 +465,92 @@ class LespriRepository(
             )
         } else emptyList()
         return JadwalValidation(errors, conflicts, tutorUnavailable, conflicts.isNotEmpty())
+    }
+
+    /** Cek bentuk input batch: tidak kosong, tanpa id, tanpa hari duplikat. */
+    private fun batchShapeErrors(inputs: List<JadwalInput>): JadwalBatchValidation? {
+        if (inputs.isEmpty()) {
+            return JadwalBatchValidation(listOf(JadwalDayValidation(0, listOf("Hari wajib dipilih."))))
+        }
+        if (inputs.any { it.id != null }) {
+            return JadwalBatchValidation(inputs.map { JadwalDayValidation(it.hari, listOf("Batch hanya untuk jadwal baru.")) })
+        }
+        val dup = inputs.groupBy { it.hari }.filterValues { it.size > 1 }.keys
+        if (dup.isNotEmpty()) {
+            return JadwalBatchValidation(inputs.map {
+                JadwalDayValidation(it.hari, if (it.hari in dup) listOf("Hari tidak boleh duplikat dalam satu batch.") else emptyList())
+            })
+        }
+        return null
+    }
+
+    /** Validasi per hari untuk batch Tambah Jadwal. Semua masalah dikumpulkan, tidak berhenti di hari pertama. */
+    suspend fun checkJadwalBatch(inputs: List<JadwalInput>): JadwalBatchValidation {
+        batchShapeErrors(inputs)?.let { return it }
+        val stored = dao.getJadwal().map { toJadwalInfo(it) }
+        val candidates = mutableListOf<JadwalInfo>()
+        val days = mutableListOf<JadwalDayValidation>()
+        for (input in inputs.sortedBy { it.hari }) {
+            val v = validateJadwalInput(input, stored + candidates)
+            days.add(JadwalDayValidation(input.hari, v.errors, v.conflicts, v.tutorUnavailable, v.hasConflict))
+            candidates.add(JadwalInfo("NEW-${input.hari}", input.tutorId, input.muridId, input.hari, input.jamMulai, input.jamSelesai, "Aktif"))
+        }
+        return JadwalBatchValidation(days)
+    }
+
+    /** Simpan satu record per hari terpilih secara all-or-nothing dalam satu transaksi. */
+    suspend fun saveJadwalBatch(inputs: List<JadwalInput>): JadwalBatchSaveOutcome {
+        batchShapeErrors(inputs)?.let { return JadwalBatchSaveOutcome.Invalid(it) }
+        return try {
+            val outcome = db.withTransaction {
+                val sorted = inputs.sortedBy { it.hari }
+                val stored = dao.getJadwal().map { toJadwalInfo(it) }
+                val candidates = mutableListOf<JadwalInfo>()
+                val days = mutableListOf<JadwalDayValidation>()
+                for (input in sorted) {
+                    val v = validateJadwalInput(input, stored + candidates)
+                    days.add(JadwalDayValidation(input.hari, v.errors, v.conflicts, v.tutorUnavailable, v.hasConflict))
+                    candidates.add(JadwalInfo("NEW-${input.hari}", input.tutorId, input.muridId, input.hari, input.jamMulai, input.jamSelesai, "Aktif"))
+                }
+                val validation = JadwalBatchValidation(days)
+                if (!validation.isValid) {
+                    JadwalBatchSaveOutcome.Invalid(validation)
+                } else {
+                    val createdAt = nowIso()
+                    val ids = mutableListOf<String>()
+                    val hari = mutableListOf<Int>()
+                    for (input in sorted) {
+                        val jadwalId = nextId("JDW")
+                        dao.insertJadwal(
+                            Jadwal(
+                                id = jadwalId, tutorId = input.tutorId, muridId = input.muridId, mapelId = input.mapelId,
+                                hari = input.hari, jamMulai = input.jamMulai, jamSelesai = input.jamSelesai,
+                                tarifMurid = input.tarifMurid, honorTutor = input.honorTutor, lokasi = input.lokasi.trim(),
+                                status = "Aktif", catatan = input.catatan.trim(), createdAt = createdAt
+                            )
+                        )
+                        ids.add(jadwalId)
+                        hari.add(input.hari)
+                    }
+                    JadwalBatchSaveOutcome.Ok(JadwalBatchResult(ids, hari))
+                }
+            }
+            if (outcome is JadwalBatchSaveOutcome.Ok) {
+                for (jadwalId in outcome.result.ids) {
+                    try {
+                        val saved = dao.getJadwalById(jadwalId)
+                        if (saved != null && saved.status == "Aktif" && saved.tutorId != null) {
+                            reminderGateway?.rescheduleForJadwal(saved)
+                        }
+                    } catch (e: Exception) {
+                        // Pengingat satu jadwal gagal tidak membatalkan data yang sudah tersimpan.
+                    }
+                }
+            }
+            outcome
+        } catch (e: Exception) {
+            JadwalBatchSaveOutcome.Err("Gagal menyimpan jadwal: ${e.message ?: "kesalahan database"}")
+        }
     }
 
     suspend fun getTutorOptionsFor(
@@ -492,6 +587,53 @@ class LespriRepository(
                 punyaKompetensi == false -> "Tidak berkompetensi pada mapel/jenjang ini"
                 !available -> "Tidak tersedia pada waktu ini"
                 bentrok -> "Bentrok jadwal lain pada waktu ini"
+                else -> ""
+            }
+            TutorOption(tutorId = t.id, nama = t.nama, tersedia = alasan.isEmpty(), alasan = alasan)
+        }.sortedWith(compareBy({ rank(it.alasan) }, { it.nama }))
+    }
+
+    /** Opsi tutor untuk semua hari terpilih; tutor lolos hanya bila tersedia dan tidak bentrok di semua hari. */
+    suspend fun getTutorOptionsForDays(
+        days: List<Int>, jamMulai: String, jamSelesai: String,
+        mapelId: String = "", jenjangId: Int? = null, jadwalId: String? = null
+    ): List<TutorOption> {
+        val dayList = ScheduleLogic.uniqueValidDays(days)
+        if (dayList.isEmpty() || !ScheduleLogic.validTimeRange(jamMulai, jamSelesai)) return emptyList()
+        val tutors = dao.getTutorAll()
+        val slots = dao.getKetersediaanAktif().map { SlotInfo(it.tutorId, it.hari, it.jamMulai, it.jamSelesai) }
+        val kompetensi = dao.getKompetensiAktif()
+        val jadwalLain = dao.getJadwal().map { toJadwalInfo(it) }.filter { it.id != jadwalId && it.status == "Aktif" }
+        fun rank(alasan: String): Int = when {
+            alasan.isEmpty() -> 0
+            alasan == "Tutor nonaktif" -> 1
+            alasan.startsWith("Pilih mata pelajaran") || alasan.startsWith("Jenjang murid") || alasan.startsWith("Tidak berkompetensi") -> 2
+            alasan.startsWith("Tidak tersedia") -> 3
+            else -> 4
+        }
+        return tutors.map { t ->
+            val aktif = t.status == "Aktif"
+            val unavailable = ScheduleLogic.unavailableDaysForTutor(slots, t.id, dayList, jamMulai, jamSelesai)
+            val punyaKompetensi = when {
+                mapelId.isBlank() -> null
+                jenjangId == null -> null
+                else -> kompetensi.any { it.tutorId == t.id && it.mapelId == mapelId && it.jenjangId == jenjangId }
+            }
+            val bentrokDays = dayList.filter { d ->
+                jadwalLain.any { other ->
+                    other.tutorId == t.id && other.hari == d &&
+                        ScheduleLogic.overlaps(jamMulai, jamSelesai, other.jamMulai, other.jamSelesai)
+                }
+            }
+            val alasan = when {
+                !aktif -> "Tutor nonaktif"
+                mapelId.isBlank() -> "Pilih mata pelajaran terlebih dahulu"
+                jenjangId == null -> "Jenjang murid belum diisi"
+                punyaKompetensi == false -> "Tidak berkompetensi pada mapel/jenjang ini"
+                unavailable.isNotEmpty() -> if (dayList.size == 1) "Tidak tersedia pada waktu ini"
+                    else "Tidak tersedia pada ${Formats.namaHari(unavailable.first())}"
+                bentrokDays.isNotEmpty() -> if (dayList.size == 1) "Bentrok jadwal lain pada waktu ini"
+                    else "Bentrok jadwal lain pada ${Formats.namaHari(bentrokDays.first())}"
                 else -> ""
             }
             TutorOption(tutorId = t.id, nama = t.nama, tersedia = alasan.isEmpty(), alasan = alasan)
@@ -730,10 +872,9 @@ class LespriRepository(
     }
 
     suspend fun addPembayaranTagihan(
-        tagihanId: String, nominal: Int, tanggal: String, catatan: String, koreksi: Boolean = false
+        tagihanId: String, nominal: Int, tanggal: String, catatan: String
     ): RepoResult<PembayaranTagihan> {
-        if (!koreksi && nominal <= 0) return RepoResult.Err("Nominal pembayaran harus lebih dari 0.")
-        if (koreksi && nominal == 0) return RepoResult.Err("Nominal koreksi tidak boleh 0.")
+        if (nominal == 0) return RepoResult.Err("Nominal pembayaran tidak boleh 0.")
         if (tanggal.isBlank()) return RepoResult.Err("Tanggal pembayaran wajib diisi.")
         return try {
             db.withTransaction {

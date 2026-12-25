@@ -54,6 +54,28 @@ object ScheduleLogic {
         }
     }
 
+    /** Hari unik yang valid (1..7), urut naik. */
+    fun uniqueValidDays(days: List<Int>): List<Int> = days.filter { it in 1..7 }.distinct().sorted()
+
+    /**
+     * Konflik untuk tiap kandidat batch terhadap jadwal tersimpan dan kandidat sebelumnya.
+     * Bentrok hanya bila hari sama dan jam tumpang tindih (aturan findConflicts).
+     */
+    fun findBatchConflicts(newItems: List<JadwalInfo>, others: List<JadwalInfo>): Map<String, List<JadwalInfo>> {
+        val result = mutableMapOf<String, List<JadwalInfo>>()
+        val seen = others.toMutableList()
+        for (item in newItems) {
+            result[item.id] = findConflicts(item, seen)
+            seen.add(item)
+        }
+        return result
+    }
+
+    /** Hari (urut naik) yang tidak lolos ketersediaan tutor. */
+    fun unavailableDaysForTutor(
+        slots: List<SlotInfo>, tutorId: String, days: List<Int>, jamMulai: String, jamSelesai: String
+    ): List<Int> = uniqueValidDays(days).filterNot { tutorAvailable(slots, tutorId, it, jamMulai, jamSelesai) }
+
     /** Kemunculan berikutnya: tanggal pada hari yang sama dengan waktu mulai belum lewat (atau termasuk hari ini). */
     fun nextOccurrence(hari: Int, now: LocalDateTime, inclusiveToday: Boolean = true): LocalDate {
         val target = DayOfWeek.of(hari.coerceIn(1, 7))
@@ -76,9 +98,19 @@ object ScheduleLogic {
         return result
     }
 
-    /** Kemunculan terakhir yang sudah berakhir dan tidak sebelum jadwal dibuat. */
-    fun lastEndedOccurrenceSince(hari: Int, jamSelesai: String, createdAt: LocalDateTime, now: LocalDateTime): LocalDate? =
-        endedOccurrences(hari, jamSelesai, createdAt, now, 1).firstOrNull()
+    /**
+     * Kemunculan terakhir yang sudah berakhir dan tidak sebelum jadwal dibuat.
+     * createdAt null = data lama tanpa timestamp → tidak ada batas bawah (semua masa lalu sah),
+     * konsisten dengan validasi repository yang hanya menolak bila createdAt ada dan sesi sebelum itu.
+     */
+    fun lastEndedOccurrenceSince(
+        hari: Int,
+        jamSelesai: String,
+        createdAt: LocalDateTime?,
+        now: LocalDateTime
+    ): LocalDate? =
+        if (createdAt == null) lastEndedOccurrence(hari, jamSelesai, now)
+        else endedOccurrences(hari, jamSelesai, createdAt, now, 1).firstOrNull()
 
     /** Kunjungan sesi yang sudah berakhir (dibatasi sejak createdAt). */
     fun endedOccurrences(hari: Int, jamSelesai: String, createdAt: LocalDateTime, now: LocalDateTime, maxCount: Int = 200): List<LocalDate> {
@@ -136,6 +168,41 @@ object ScheduleLogic {
         val startAt = LocalDateTime.of(today, start)
         val endAt = LocalDateTime.of(today, end)
         return !now.isBefore(startAt) && now.isBefore(endAt)
+    }
+
+    /** Apakah kemunculan hari ini sudah berakhir dan jam selesainya tidak sebelum jadwal dibuat? */
+    fun occurrenceEndedSinceCreation(
+        hari: Int,
+        jamSelesai: String,
+        createdAt: LocalDateTime?,
+        today: LocalDate,
+        now: LocalDateTime
+    ): Boolean = occurrenceEnded(hari, jamSelesai, today, now) &&
+        occurrenceTodayAfterCreation(hari, jamSelesai, createdAt, today)
+
+    /**
+     * Apakah kemunculan hari ini (jam selesainya) tidak sebelum jadwal dibuat?
+     * Dipakai untuk tampilan sebelum sesi berakhir (label Belum dimulai/Belum selesai).
+     * createdAt null = data lama tanpa timestamp → dianggap valid, konsisten dengan validasi
+     * repository yang hanya menolak bila createdAt ada dan sesi sebelum itu.
+     */
+    fun occurrenceTodayAfterCreation(
+        hari: Int,
+        jamSelesai: String,
+        createdAt: LocalDateTime?,
+        today: LocalDate
+    ): Boolean {
+        if (today.dayOfWeek.value != hari) return false
+        val end = Formats.parseTime(jamSelesai) ?: return false
+        if (createdAt == null) return true
+        return !LocalDateTime.of(today, end).isBefore(createdAt)
+    }
+
+    /** Apakah kemunculan hari ini untuk jadwal ini sudah mulai (sekarang >= jam mulai)? */
+    fun occurrenceStarted(hari: Int, jamMulai: String, today: LocalDate, now: LocalDateTime): Boolean {
+        if (today.dayOfWeek.value != hari) return false
+        val start = Formats.parseTime(jamMulai) ?: return false
+        return !now.isBefore(LocalDateTime.of(today, start))
     }
 
     /** Kemunculan terakhir yang sudah berakhir untuk tanggal acuan (bisa multi-hari ke belakang). */

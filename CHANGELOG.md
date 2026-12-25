@@ -2,7 +2,100 @@
 
 File ini mencatat semua perubahan setelah eksekusi [EXECUTION_PLAN.md](EXECUTION_PLAN.md). AI agent wajib memperbarui file ini untuk setiap perubahan.
 
+## 25 Desember 2026
+
+### Eksekusi Jadwal Beberapa Hari Sekaligus (Opsi B)
+- **A1** `RepoModels.kt`: tipe `JadwalDayValidation`, `JadwalBatchValidation`, `JadwalBatchResult`, `JadwalBatchSaveOutcome`. `Formatters.namaHariList`; `ScheduleLogic.uniqueValidDays`, `findBatchConflicts`, `unavailableDaysForTutor`.
+- **A2** `LespriRepository.kt`: validasi satu input diekstrak ke `validateJadwalInput` (aturan/pesan `checkJadwal` lama tidak berubah); tambah `checkJadwalBatch`, `saveJadwalBatch` (all-or-nothing dalam satu transaksi, `created_at` sama, pengingat per record dengan try/catch), dan `getTutorOptionsForDays` (tutor harus lolos semua hari; alasan menyebut hari).
+- **A3** `AppViewModel.kt`: `saveJadwalBatch` (callback selalu dipanggil sekali) dan `getTutorOptionsForDays`. API lama tidak berubah.
+- **B1-B4** `JadwalScreens.kt`: form **Tambah Jadwal** memakai tujuh `FilterChip` hari (bantuan "Boleh pilih lebih dari satu hari"); form **Ubah** tetap satu DropdownField. Opsi tutor dimuat untuk semua hari terpilih (dengan info "Ketersediaan dicek untuk: ..."). Submit batch memakai `AlertBanner` error per hari ("Jadwal belum disimpan"), tombol **Simpan** nonaktif selama proses. Satu hari -> detail + "Jadwal disimpan."; banyak hari -> daftar Jadwal + "N jadwal disimpan (Senin, Rabu, Jumat).".
+- **C1** `CoreLogicTest.kt`: `namaHariListUniqueSorted`, `uniqueValidDaysSorted`, `batchConflictsOnlyOnSameDay`, `unavailableDaysForTutorBatch`.
+- **C2** Verifikasi: `./gradlew :app:compileDebugKotlin` dan `:app:testDebugUnitTest` lulus (exit 0; 35 tes di CoreLogicTest). `AppDatabase.VERSION` tetap 4; tidak ada perubahan entitas/DAO/CsvBackup untuk fitur ini. Uji manual 12 skenario di perangkat/emulator 360 dp **belum dilakukan**.
+- **D1/D2** README (6.7, 6.15, 7.3, 14), FAQ + `app/src/main/assets/faq.md` (versi 2.23, identik; 7.1/7.2/7.4/7.9 + pertanyaan baru 7.18), wireframe (chip Senin/Rabu/Jumat, catatan batch), TEST_CASES (JDW-03/06/07, JDW-45–JDW-54, R-04/R-05), KASUS_NYATA (form Tambah/Ubah Jadwal), GAP-01. PAIN_POINTS ditinjau: tidak ada pain point berulang-input jadwal, jadi tidak diubah.
+- **Opsi A** (tombol salin jadwal) tidak dikerjakan.
+
+### Eksekusi Asisten Lespri Baca Data (Read-Only)
+
+- Implementasi **kondisi data read-only**: `HelpModels`, `HelpReadOnlyDao` (hanya `SELECT`, tanpa perubahan skema/`AppDatabase.VERSION`), `HelpDataReader`, `HelpQueryPlanner`, `HelpContextBuilder`, penyambungan `HelpService`/`KiloAiProvider`/`FaqLogic`/`AppViewModel`, dan wiring di `HelpScreen`.
+- Batas: whitelist topik, maksimal 10 baris/topik, 4.096 byte UTF-8, timeout 500 ms; FAQ-only fallback saat gagal/timeout/terlalu besar; satu retry FAQ-only bila percobaan dengan konteks data gagal; rate limit tetap 10 pertanyaan/10 menit.
+- Data: nomor HP, alamat, rekening, nama wali, email, catatan/lokasi, database penuh, riwayat transaksi, dan template WhatsApp tidak dikirim; nama tanpa penyebutan memakai alias; nama ambigu meminta klarifikasi; angka dihitung di perangkat dengan `Billing`/`ScheduleLogic`/`Formats`.
+- Prompt/validator: system prompt dua sumber (FAQ + kondisi data yang data tidak tepercaya), penolakan klaim aksi, footer dinamis **Sumber: Pusat Bantuan lespri** atau **Sumber: data lespri & Pusat Bantuan lespri**.
+- Verifikasi: `./gradlew clean :app:compileDebugKotlin :app:testDebugUnitTest` lulus (57 tes: 35 CoreLogic + 20 HelpLogic + 2 HelpReadOnlyGuard); `./gradlew :app:compileDebugAndroidTestKotlin` lulus; `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.lespri.app.HelpReadOnlyIntegrationTest` lulus (6 skenario konteks, checksum/baris tabel, field sensitif, batas 4 KB/10 baris).
+- Dokumen: README 6.16 dan bagian privasi/arahan diperbarui; FAQ.md dan aset `faq.md` versi 2.23; TEST_CASES CHAT-02/05/09/11 diperbarui dan CHAT-15…CHAT-23 ditambahkan; KASUS_NYATA dan wireframe diperbarui; rencana `PLAN_KILO_BACA_DB1.md` dan `PLAN_EKSEKUSI_KILO_BACA_DB1.md` dihapus setelah selesai.
+- **Keterbatasan:** uji manual UI 12 skenario di perangkat belum dilakukan; verifikasi otomatis unit/instrumentasi di atas lulus. Pratinjau UI/chat otomatis tidak dijalankan.
+
+### Koreksi Pembayaran Tagihan Bernilai Negatif Tanpa Syarat Alasan
+- **Perilaku:** nominal pembayaran tagihan boleh negatif (dan positif) tanpa memeriksa alasan; hanya nominal `0` yang ditolak. Catatan tetap opsional dan bukan syarat simpan.
+- **`LespriRepository.addPembayaranTagihan`:** parameter `koreksi` dihapus; dua validasi diganti satu (`nominal == 0` -> "Nominal pembayaran tidak boleh 0.").
+- **`AppViewModel.addPembayaranTagihan`:** parameter `koreksi` dihapus; pesan snackbar tunggal "Pembayaran dicatat.".
+- **`KeuanganScreens.kt` (Detail Tagihan):** dialog **Catat Pembayaran Koreksi** dan tombolnya dihapus; dialog **Catat Pembayaran** kini memakai `Formats.parseSignedRupiah`, label **Nominal (boleh negatif)**, dan catatan opsional. Teks bantuan audit diperbarui. Peringatan lebih bayar tidak berubah.
+- **Dampak:** record negatif tanpa pembayaran sebelumnya membuat **Dibayar** negatif dan status tetap **Belum Bayar**; nilai ditampilkan apa adanya. Tidak ada kolom baru dan tidak ada migrasi database.
+- **Dokumen:** README, FAQ + `app/src/main/assets/faq.md` (versi 2.22, identik), TEST_CASES (PAY-12, PAY-30-PAY-33, E2E-07), KASUS_NYATA, wireframe (layar koreksi digabung ke Catat Pembayaran), UIUX_REVIEW, dan `onboarding/PROMPT.md`.
+- **Uji:** `CoreLogicTest` menambah `billingWithNegativePayment` dan `signedRupiahParsing`. Verifikasi: `./gradlew :app:compileDebugKotlin :app:testDebugUnitTest`; tampilan belum dicek di perangkat.
+
+### Rencana Eksekusi Asisten Lespri Baca Data (Read-Only)
+- Tambah `PLAN_EKSEKUSI_KILO_BACA_DB1.md`: rencana eksekusi `PLAN_KILO_BACA_DB1.md` dalam gelombang A–D, mencakup `HelpModels`, `HelpReadOnlyDao` (hanya `SELECT`), `HelpDataReader`, `HelpQueryPlanner`, `HelpContextBuilder`, perluasan provider `HelpAiProvider` dengan `dataContext`, system prompt + validator klaim aksi + footer dinamis, integrasi `HelpService` + wiring `AppViewModel`/`HelpScreen`, unit test, test instrumentasi read-only DB (checksum + jumlah baris), dan pembaruan README/FAQ/TEST_CASES/KASUS_NYATA/Privacy Policy/CHANGELOG.
+- Dilengkapi keputusan desain (batas 4 KB/10 baris/timeout 500 ms, masking alias, jendela tanggal, retry fallback FAQ-only), matriks 12 skenario uji manual, dan kriteria selesai keseluruhan.
+- README bagian 15: tambah tautan `PLAN_EKSEKUSI_KILO_BACA_DB1.md`.
+- Tidak ada perubahan kode aplikasi; rencana belum dieksekusi.
+
+### Eksekusi Perapian Section Info
+- **K1/K2** `Common.kt`: komponen bersama `InfoNote` (varian `Neutral`/`Info`/`Warning`/`Error`, ikon + slot aksi), `SummaryBlock`, `SectionLabel`, `AlertBanner`, dan `ReminderCard`. Komponen lama tidak diubah.
+- **B1/B2** `KeuanganScreens.kt`: ringkasan pembayaran di Detail Tagihan memakai `SummaryBlock`; catatan audit + **Catat pembayaran koreksi** dibungkus `InfoNote` bergaya peringatan dengan ikon kunci.
+- **B3** `MuridScreens.kt`: ringkasan tagihan Detail Murid memakai `SummaryBlock`.
+- **S1** `DashboardScreen.kt`: catatan pengingat WA di **Jadwal Hari Ini** memakai `InfoNote`, `HorizontalDivider` dihapus.
+- **S2** `JadwalScreens.kt`: **Pengingat berikutnya** memakai `ReminderCard` (satu baris per pengingat), tanpa garis atas-bawah.
+- **S3** `TutorScreens.kt`: catatan audit Riwayat Honor memakai `InfoNote` peringatan, `HorizontalDivider` dihapus.
+- **B4** `JadwalScreens.kt`: catatan snapshot Form Presensi memakai `InfoNote` netral (hanya presensi baru).
+- **B5** `JadwalScreens.kt`: teks kecil di bawah **Hapus Presensi** dihapus; penjelasan koreksi/bukan pembatalan dipindah ke dialog konfirmasi.
+- **B6/B7/B8** `MasterScreens.kt`: catatan Export CSV jadi `InfoNote` peringatan + detail format yang bisa dilipat (**Lihat detail format**); catatan Import CSV jadi `InfoNote`; dialog Pratinjau Import dibagi dengan `SectionLabel` (**Ringkasan data**, **Potensi masalah**, **Penjelasan mode**) dan kontennya bisa digulir.
+- **L1/L2/L3**: error pengingat WA, error nomor WA tagihan, dan info presensi terkunci memakai `AlertBanner`.
+- **L4/L5** `KeuanganScreens.kt`: label filter status memakai `SectionLabel`; filter aktif dan total sisa piutang memakai `InfoNote` + `SummaryBlock`.
+- **L8** `MasterScreens.kt`, `MuridScreens.kt`: teks bantuan nama Kelas/Murid memakai `InfoNote` netral.
+- **L6 tidak dikerjakan**: ringkasan filter aktif menjadi chip hapus-satu-per-satu butuh keputusan produk dan kasus uji baru.
+- Verifikasi: `./gradlew :app:compileDebugKotlin :app:testDebugUnitTest` lulus (exit 0). Tampilan 360 dp belum dicek di perangkat.
+
+### FAQ: Tombol Isi Presensi Tidak Muncul
+- FAQ 8.1 diperjelas: bila syarat presensi belum terpenuhi, tombol **disembunyikan**, bukan hanya nonaktif.
+- FAQ 8.11 baru: empat alasan tombol isi presensi tidak muncul (jadwal Nonaktif, sesi belum berakhir, presensi sudah diisi, jadwal dibuat setelah sesi berakhir), plus syarat aktif tombol **Simpan Presensi** saat jam tidak valid.
+- Baris troubleshooting diperbarui: "Tombol isi presensi tidak muncul atau nonaktif" dengan langkah perbaikannya.
+- Dokumen: FAQ + `app/src/main/assets/faq.md` (versi 2.20, kedua file identik).
+- Verifikasi: tidak ada perubahan kode; kedua file FAQ dicek identik dengan `diff`.
+
+### Eksekusi Perbaikan Tampilan Tombol (B1–B17)
+- **B0** `Common.kt`: komponen `DangerButton` dan `DangerOutlinedButton`, plus parameter `destructive` pada `ConfirmDialog` (warna error untuk tombol konfirmasi; default netral).
+- **B1/B2** `KeuanganScreens.kt`: Detail Tagihan memakai satu aksi utama **Catat Pembayaran** lebar penuh; **Kirim tagihan WA**, **Bagikan teks tagihan**, dan **Catat pembayaran koreksi** jadi aksi sekunder lebar penuh satu per baris; label tidak lagi `maxLines = 1`.
+- **B3/B17** `DashboardScreen.kt`: Aksi Cepat jadi satu tombol lebar penuh per baris; **Kelola** di kartu tindak lanjut memakai ikon panah dan tinggi minimal 48 dp.
+- **B4/B5/B6/B7/B8/B9/B10/B15** `MasterScreens.kt`: tombol export/bagikan backup vertikal lebar penuh; area aksi Asisten Lespri bertumpuk (**Kirim** utama, **Buka FAQ** `TextButton`, **Batalkan** baris sendiri saat loading); **Ganti semua data dengan isi backup** dan dialog konfirmasinya bergaya error; dialog hapus Mapel/Jenjang/Kelas bergaya error; **Hapus** baris master bergaya error; **Reset Sekarang** bergaya error; field + **Tambah** master data jadi kolom lebar penuh.
+- **B11** `JadwalScreens.kt`: **Hapus** jadwal dan **Hapus Presensi** bergaya error; dialog hapus presensi memakai `destructive = true`.
+- **B12/B13/B14** `MuridScreens.kt`, `TutorScreens.kt`: **Ubah** lebar penuh lalu status + **Hapus** satu baris; aksi WA koreksi honor jadi `TextButton` ringkas per koreksi; **Bayar honor** tetap hanya tampil bila ada honor terutang.
+- **B16** `Common.kt`: tombol teks **Kosongkan** di `DateField` diganti ikon ✕ 48 dp di sisi kanan field; klik area lain field tetap membuka pemilih tanggal.
+- FAQ: kalimat filter tanggal diperbarui (ikon ✕, bukan tombol **Kosongkan**); versi 2.21, kedua file FAQ identik.
+- Verifikasi: `./gradlew :app:compileDebugKotlin :app:testDebugUnitTest` lulus (exit 0). Tampilan 360 dp belum dicek di perangkat.
+
 ## 24 Desember 2026
+
+### Halaman Daftar Jadwal: Label Belum Dimulai/Belum Selesai
+- Daftar Jadwal kini menampilkan tombol presensi dengan label **Belum dimulai** (belum jam mulai), **Belum selesai** (sesi berjalan), **Isi Presensi**, dan **Sudah diisi** untuk jadwal Aktif hari ini, termasuk saat masuk dari tujuan Dashboard atau filter tanpa tutor; baris yang juga perlu **Atur Tutor** menampilkan kedua tombol.
+- Dokumen: KASUS_NYATA, TEST_CASES (PRE-02c).
+- Verifikasi: `compileDebugKotlin` dan `testDebugUnitTest` lulus. Tampilan belum dicek di perangkat.
+
+### Detail Jadwal: Tombol Presensi Tersembunyi dan Pembatas Info Pengingat
+- Detail Jadwal: tombol aksi presensi hanya ditampilkan bila bisa diisi — jadwal Aktif, ada sesi yang berakhir, dan belum ada presensi untuk sesi terakhir. Sebelumnya tombol tetap tampil nonaktif untuk **Belum ada sesi berakhir**, jadwal Nonaktif, atau presensi sudah ada.
+- Info **Pengingat berikutnya** dibungkus `HorizontalDivider` di atas dan bawah (jarak 6 dp) agar lebih mudah terlihat.
+- Dokumen: KASUS_NYATA, TEST_CASES (PRE-02d).
+- Verifikasi: `compileDebugKotlin` dan `testDebugUnitTest` lulus. Tampilan belum dicek di perangkat.
+
+### Label Tombol Presensi dan Pembatas Bagian Dashboard
+- Dashboard dan daftar **Jadwal Hari Ini** membedakan label tombol presensi: **Belum dimulai** (belum jam mulai), **Belum selesai** (sesi berjalan), **Isi Presensi** (sesi selesai, belum ada presensi), dan **Sudah diisi** (presensi tersimpan); hanya **Isi Presensi** yang aktif dan membuka form.
+- `ScheduleLogic.occurrenceStarted` baru; label dipakai di `DashboardScreen.kt` dan `JadwalScreens.kt`; tes `occurrenceStarted` ditambahkan.
+- Dashboard: tambah `HorizontalDivider` antara baris jadwal terakhir dan catatan informatif bagian **Jadwal Hari Ini**.
+- Dokumen: FAQ + `app/src/main/assets/faq.md`, KASUS_NYATA, TEST_CASES (PRE-02c).
+- Verifikasi: `testDebugUnitTest` (CoreLogicTest) lulus. Tampilan belum dicek di perangkat.
+
+### Rename Dokumen Contoh Penggunaan
+- Dokumen contoh penggunaan tombol, dropdown, dan input diganti nama menjadi `KASUS_NYATA.md`; isi dan tabel kontrol tidak berubah.
+- Semua tautan dan referensi diperbarui (README bagian 15, rencana, dan riwayat CHANGELOG).
 
 ### Dokumen Gap Operasional Bimbel Rumahan
 - Tambah `GAP_OPERASIONAL.md`: 25 kasus operasional harian bimbel rumahan yang belum tercover lespri, dikelompokkan per jadwal/sesi, murid/data, penagihan, honor/biaya, serta dokumen/akses. Tiap gap memuat momen lazim, kondisi aplikasi saat ini, dampak, workaround manual, peluang solusi, dan status rencana.
@@ -29,7 +122,7 @@ File ini mencatat semua perubahan setelah eksekusi [EXECUTION_PLAN.md](EXECUTION
 - **Tombol Hapus filter** ditambahkan pada semua halaman berfilter: Murid, Tutor, Jadwal, Tagihan Murid, Buat Tagihan, Honor Tutor (`MuridScreens.kt`, `TutorScreens.kt`, `JadwalScreens.kt`, `KeuanganScreens.kt`).
 - **Tombol Lihat Jadwal** di detail murid dihapus (`MuridScreens.kt`).
 - Rencana baru: `PLAN_JADWAL_BEBERAPA_HARI.md` (jadwal beberapa hari sekaligus) dan `PLAN_LES_KLASIKAL.md` (1 tutor, 1 mapel, 1 waktu, beberapa murid).
-- Dokumen: README, FAQ + `app/src/main/assets/faq.md` (versi 2.19, identik), TEST_CASES (MUR-09, MUR-10, JDW-10…12, 6.4), CONTOH_PENGGUNAAN_KONTROL, PAIN_POINTS.
+- Dokumen: README, FAQ + `app/src/main/assets/faq.md` (versi 2.19, identik), TEST_CASES (MUR-09, MUR-10, JDW-10…12, 6.4), KASUS_NYATA, PAIN_POINTS.
 - Verifikasi: `compileDebugKotlin` dan `testDebugUnitTest` lulus (JDK 21). Uji di perangkat belum dilakukan.
 
 ### Presensi Tidak Ditawarkan Sebelum Jadwal Dibuat
@@ -43,23 +136,23 @@ File ini mencatat semua perubahan setelah eksekusi [EXECUTION_PLAN.md](EXECUTION
 ### Tutor Tidak Cocok Tidak Dapat Dipilih
 - `JadwalScreens.kt`: tombol tutor hanya aktif bila tutor cocok (semua syarat lolos); yang tidak cocok tampil nonaktif dengan alasan.
 - `LespriRepository.kt` (`checkJadwal`): simpan jadwal dengan tutor yang tidak berkompetensi untuk mapel dan jenjang murid ditolak (**Tutor tidak berkompetensi untuk mapel dan jenjang murid ini.**).
-- Dokumen: README, FAQ + `app/src/main/assets/faq.md` (versi 2.17, identik), TEST_CASES (ketentuan 23, TUT-16b, JDW-06), CONTOH_PENGGUNAAN_KONTROL.
+- Dokumen: README, FAQ + `app/src/main/assets/faq.md` (versi 2.17, identik), TEST_CASES (ketentuan 23, TUT-16b, JDW-06), KASUS_NYATA.
 - Verifikasi: `compileDebugKotlin` lulus (JDK 21). Uji di perangkat belum dilakukan.
 
 ### Urutan dan Alasan Kecocokan di Pilihan Tutor
 - `LespriRepository.kt` (`getTutorOptionsFor`), `AppViewModel.kt` (`getTutorOptions`), `RepoModels.kt` (`TutorOption.bisaDipilih`), `JadwalScreens.kt`: semua tutor tampil; yang cocok di atas; yang tidak cocok menampilkan satu alasan pertama sesuai urutan status, kompetensi, ketersediaan, jadwal. Tutor nonaktif atau tidak tersedia tetap disabled; hitung ulang saat hari, jam, murid, atau mapel berubah.
-- Dokumen: README, FAQ + `app/src/main/assets/faq.md` (versi 2.16, identik), TEST_CASES (ketentuan 23, TUT-16, JDW-06), CONTOH_PENGGUNAAN_KONTROL, PAIN_POINTS.
+- Dokumen: README, FAQ + `app/src/main/assets/faq.md` (versi 2.16, identik), TEST_CASES (ketentuan 23, TUT-16, JDW-06), KASUS_NYATA, PAIN_POINTS.
 - Verifikasi: `compileDebugKotlin` lulus (JDK 21). Uji di perangkat belum dilakukan.
 
 ### Tombol Buat Tagihan di Detail Murid
 - `MuridScreens.kt`: tombol **Buat Tagihan** hanya tampil bila ada Presensi murid yang belum ditagih (cek `presensiBelumDitagih`).
-- Dokumen: README, FAQ + `app/src/main/assets/faq.md` (versi 2.15, identik), TEST_CASES (MUR-09), CONTOH_PENGGUNAAN_KONTROL.
+- Dokumen: README, FAQ + `app/src/main/assets/faq.md` (versi 2.15, identik), TEST_CASES (MUR-09), KASUS_NYATA.
 - Verifikasi: `compileDebugKotlin` lulus (JDK 21). Uji di perangkat belum dilakukan.
 
 ### Hapus Telepon Wali dari Murid
 - Field **Telepon wali** dihapus dari form, detail, pencarian murid, dan pencarian global; **Nama wali** tetap ada.
 - `Entities.kt` (`Murid`), `AppDatabase.kt` (versi 4 + `MIGRATION_3_4` membuat ulang tabel `murid` tanpa `teleponWali`), `LespriRepository.kt`, `AppViewModel.kt`, `CsvBackup.kt` (export tanpa `telepon_wali`; backup lama tetap bisa diimpor dan kolom itu diabaikan), `MuridScreens.kt`, `SearchScreen.kt`.
-- Dokumen: README, FAQ + `app/src/main/assets/faq.md` (versi 2.14, identik), TEST_CASES (MUR-01, MUR-20, MUR-21, EXP-10), CONTOH_PENGGUNAAN_KONTROL.
+- Dokumen: README, FAQ + `app/src/main/assets/faq.md` (versi 2.14, identik), TEST_CASES (MUR-01, MUR-20, MUR-21, EXP-10), KASUS_NYATA.
 - Verifikasi: `compileDebugKotlin` lulus (JDK 21). Uji migrasi dan tampilan di perangkat belum dilakukan.
 
 ### Keyboard Telepon pada Kolom Telepon/WhatsApp
@@ -71,7 +164,7 @@ File ini mencatat semua perubahan setelah eksekusi [EXECUTION_PLAN.md](EXECUTION
 - **Navigasi** `MainActivity.kt`: item **Bantuan** dihapus dari menu overflow `⋮`; floating button ikon chat **Asisten Lespri** ditambahkan di kanan bawah Dashboard (hanya tampil di Dashboard); judul layar `help` menjadi **Asisten Lespri**.
 - **Chat** `MasterScreens.kt` (`HelpScreen`): tampilan percakapan gelembung kiri (bot) dan kanan (pengguna); greeting awal **Halo! Saya Asisten Lespri...** dengan tombol **Buka FAQ**; input bawah + **Kirim**; status **Mencari jawaban…**; tombol **Batalkan**; footer **Sumber: Pusat Bantuan lespri**; gelembung gagal dengan **Coba lagi** dan **Buka FAQ**; pesan offline dengan **Buka FAQ**; konfirmasi data pribadi tetap ada; riwayat hilang saat layar ditutup.
 - **Prompt** `Faq.kt`: identitas Asisten Lespri yang membantu mengatasi masalah saat memakai aplikasi; teks penolakan aman disesuaikan.
-- **Dokumen**: README bagian 1, 3, 5, 6.13, 6.16, 10, 11, 13, 14, 15; FAQ + `app/src/main/assets/faq.md` (versi 2.13, kedua file identik); TEST_CASES (CHAT-01…14, WA-10, SET-01, R-11, R-33); CONTOH_PENGGUNAAN_KONTROL; PAIN_POINTS (PP-22, PP-23); wireframe; `BANTUAN_CHATBOT_PLAN.md` dihapus setelah dieksekusi.
+- **Dokumen**: README bagian 1, 3, 5, 6.13, 6.16, 10, 11, 13, 14, 15; FAQ + `app/src/main/assets/faq.md` (versi 2.13, kedua file identik); TEST_CASES (CHAT-01…14, WA-10, SET-01, R-11, R-33); KASUS_NYATA; PAIN_POINTS (PP-22, PP-23); wireframe; `BANTUAN_CHATBOT_PLAN.md` dihapus setelah dieksekusi.
 - Verifikasi: `compileDebugKotlin` lulus (JDK 21); `testDebugUnitTest` lulus. Uji manual di perangkat belum dilakukan.
 
 ### Gelombang 1–5 Perbaikan UX (dikerjakan sebagian)
@@ -90,7 +183,7 @@ File ini mencatat semua perubahan setelah eksekusi [EXECUTION_PLAN.md](EXECUTION
 - **G5-4** `LespriDao.kt`, `Entities.kt`, `AppViewModel.kt`, `MuridScreens.kt`, `Common.kt`: query ringkas `observeSisaTagihanMurid`; nominal **Tunggakan** merah di baris murid.
 - **G5-6** `MasterScreens.kt`: penanda **Belum disimpan** dan tombol **Simpan semua** di Pesan WhatsApp.
 - Belum dikerjakan: G1-4, G1-5, G5-3, G5-5, G5-7. Menunggu keputusan produk: G1-3, G2-5, G4-2, G4-3, G5-8.
-- Dokumen: README bagian 6.1, 6.2, 6.3, 6.6, 6.9, 6.10, 6.11, 6.12, 6.13, 6.16, 9, 10, 15; FAQ + `app/src/main/assets/faq.md` (versi 2.12, kedua file identik); TEST_CASES (DASH-33/34, MUR-20/21/22, TUT-27, KLS-13, JDW-42/43/44, INV-22/23, PAY-29/30, HON-36, WA-24, EXP-09/10, SET-16, FND-22/23); CONTOH_PENGGUNAAN_KONTROL bagian 7; UIUX_REVIEW (digabung dengan UX_REVIEW, status diperbarui, `UX_REVIEW.md` dihapus; file `UX_FIX_PLAN.md` diubah nama menjadi `UIUX_REVIEW.md`); BANTUAN_CHATBOT_PLAN.md (rencana baru; nama bot **Asisten Lespri** dan draft greeting diperbarui; file rencana dihapus setelah dieksekusi); `PAIN_POINTS.md` belum ditinjau ulang.
+- Dokumen: README bagian 6.1, 6.2, 6.3, 6.6, 6.9, 6.10, 6.11, 6.12, 6.13, 6.16, 9, 10, 15; FAQ + `app/src/main/assets/faq.md` (versi 2.12, kedua file identik); TEST_CASES (DASH-33/34, MUR-20/21/22, TUT-27, KLS-13, JDW-42/43/44, INV-22/23, PAY-29/30, HON-36, WA-24, EXP-09/10, SET-16, FND-22/23); KASUS_NYATA bagian 7; UIUX_REVIEW (digabung dengan UX_REVIEW, status diperbarui, `UX_REVIEW.md` dihapus; file `UX_FIX_PLAN.md` diubah nama menjadi `UIUX_REVIEW.md`); BANTUAN_CHATBOT_PLAN.md (rencana baru; nama bot **Asisten Lespri** dan draft greeting diperbarui; file rencana dihapus setelah dieksekusi); `PAIN_POINTS.md` belum ditinjau ulang.
 - Verifikasi: `compileDebugKotlin` lulus (JDK 21). Uji manual di perangkat belum dilakukan.
 
 ### Gelombang 0 Perbaikan UX Cepat dan Bug Kecil
@@ -102,7 +195,7 @@ File ini mencatat semua perubahan setelah eksekusi [EXECUTION_PLAN.md](EXECUTION
 - **G0-6** `MasterScreens.kt`: **Kembalikan default** template WA memakai `ConfirmDialog`.
 - **G0-7** `DashboardScreen.kt`: tombol **Nonaktifkan** jadwal hari ini dipindah ke baris bawah kartu (terpisah dari tombol presensi) dan memakai `ConfirmDialog`.
 - **G0-8** `MasterScreens.kt`: tombol **Coba lagi** hanya tampil pada kartu kegagalan Bantuan; tombol **Lihat FAQ** melakukan pencarian lokal dengan pertanyaan yang diketik dan nonaktif bila pertanyaan kosong.
-- Dokumen: README bagian 6.1, 6.3, 6.7, 6.13, 6.16, dan 10; FAQ + `app/src/main/assets/faq.md` (versi 2.11); TEST_CASES (DASH-06, TUT-25, TUT-26, JDW-27, JDW-28, WA-16, WA-17, CHAT-08, CHAT-14); CONTOH_PENGGUNAAN_KONTROL; wireframe; UIUX_REVIEW papan status.
+- Dokumen: README bagian 6.1, 6.3, 6.7, 6.13, 6.16, dan 10; FAQ + `app/src/main/assets/faq.md` (versi 2.11); TEST_CASES (DASH-06, TUT-25, TUT-26, JDW-27, JDW-28, WA-16, WA-17, CHAT-08, CHAT-14); KASUS_NYATA; wireframe; UIUX_REVIEW papan status.
 - Verifikasi: `compileDebugKotlin` lulus (JDK 21). Tampilan di perangkat belum dilihat.
 
 ## 23 Desember 2026
@@ -130,7 +223,7 @@ File ini mencatat semua perubahan setelah eksekusi [EXECUTION_PLAN.md](EXECUTION
 - Verifikasi: `compileDebugKotlin` belum dijalankan (`JAVA_HOME` tidak disetel). Tampilan di perangkat belum dilihat.
 
 ### Dokumen Contoh Penggunaan Tombol, Dropdown, dan Input
-- Tambah `CONTOH_PENGGUNAAN_KONTROL.md`: contoh nyata pemakaian setiap tombol, dropdown, input, dan dialog per layar (Dashboard, Murid, Tutor, Jadwal, Presensi, Keuangan, Master, Bantuan, Pengaturan, Reset).
+- Tambah `KASUS_NYATA.md`: contoh nyata pemakaian setiap tombol, dropdown, input, dan dialog per layar (Dashboard, Murid, Tutor, Jadwal, Presensi, Keuangan, Master, Bantuan, Pengaturan, Reset).
 - Tautan ditambahkan di README bagian 15. Tidak ada perubahan kode untuk dokumen ini.
 
 ### Tombol Tambah Bulat di Kanan Bawah

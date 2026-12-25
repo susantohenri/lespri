@@ -53,12 +53,17 @@ import com.lespri.app.domain.WaTemplates
 import com.lespri.app.ui.AppTextField
 import com.lespri.app.ui.AppViewModel
 import com.lespri.app.ui.ConfirmDialog
+import com.lespri.app.ui.DangerButton
+import com.lespri.app.ui.DangerOutlinedButton
 import com.lespri.app.ui.EmptyNotice
+import com.lespri.app.ui.InfoNote
+import com.lespri.app.ui.InfoTone
 import com.lespri.app.ui.parseMarkdownToAnnotatedString
 import com.lespri.app.ui.LabelValue
 import com.lespri.app.ui.RowItem
 import com.lespri.app.ui.ScreenColumn
 import com.lespri.app.ui.SectionCard
+import com.lespri.app.ui.SectionLabel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -68,8 +73,8 @@ import kotlinx.coroutines.withContext
 @Composable
 fun MapelScreen(vm: AppViewModel, nav: NavHostController) {
     val mapel by vm.mapel.collectAsStateWithLifecycle()
-    val jadwal by vm.jadwal.collectAsStateWithLifecycle()
-    val kompetensi by vm.kompetensiAll.collectAsStateWithLifecycle()
+    val jadwalAny by vm.jadwalAny.collectAsStateWithLifecycle()
+    val kompetensiAny by vm.kompetensiAny.collectAsStateWithLifecycle()
     var search by remember { mutableStateOf("") }
     var newNama by remember { mutableStateOf("") }
     var editTarget by remember { mutableStateOf<com.lespri.app.data.MataPelajaran?>(null) }
@@ -78,23 +83,31 @@ fun MapelScreen(vm: AppViewModel, nav: NavHostController) {
 
     ScreenColumn {
         AppTextField("Cari mata pelajaran", search, { search = it }, clearable = true)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            AppTextField("Nama mata pelajaran baru", newNama, { newNama = it }, modifier = Modifier.weight(1f))
-            Button(onClick = {
-                vm.saveMapel(null, newNama) { if (it != null) newNama = "" }
-            }, modifier = Modifier.padding(top = 4.dp)) { Text("Tambah") }
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            AppTextField("Nama mata pelajaran baru", newNama, { newNama = it }, modifier = Modifier.fillMaxWidth())
+            Button(
+                onClick = {
+                    vm.saveMapel(null, newNama) { if (it != null) newNama = "" }
+                },
+                enabled = newNama.trim().isNotEmpty(),
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Tambah") }
         }
         if (filtered.isEmpty()) EmptyNotice("Belum ada mata pelajaran.")
         for (m in filtered) {
-            val refJadwal = jadwal.count { it.mapelId == m.id }
-            val refKomp = kompetensi.count { it.mapelId == m.id }
+            val refJadwal = jadwalAny.count { it.mapelId == m.id }
+            val refKomp = kompetensiAny.count { it.mapelId == m.id }
             RowItem(
                 title = m.nama,
                 subtitle = "Dirujuk $refJadwal jadwal · $refKomp kompetensi",
                 trailing = {
                     Row {
                         TextButton(onClick = { editTarget = m }) { Text("Ubah") }
-                        TextButton(onClick = { deleteTarget = m }) { Text("Hapus") }
+                        DangerOutlinedButton(
+                            text = "Hapus",
+                            onClick = { deleteTarget = m },
+                            enabled = refJadwal == 0 && refKomp == 0
+                        )
                     }
                 }
             )
@@ -108,7 +121,7 @@ fun MapelScreen(vm: AppViewModel, nav: NavHostController) {
             onDismissRequest = { editTarget = null },
             title = { Text("Ubah Mata Pelajaran") },
             text = { AppTextField("Nama", nama, { nama = it }, required = true) },
-            confirmButton = { Button(onClick = { vm.saveMapel(m.id, nama) { editTarget = null } }) { Text("Simpan") } },
+            confirmButton = { Button(onClick = { vm.saveMapel(m.id, nama) { editTarget = null } }, enabled = nama.trim().isNotEmpty()) { Text("Simpan") } },
             dismissButton = { TextButton(onClick = { editTarget = null }) { Text("Batal") } }
         )
     }
@@ -117,7 +130,7 @@ fun MapelScreen(vm: AppViewModel, nav: NavHostController) {
             onDismissRequest = { deleteTarget = null },
             title = { Text("Hapus mata pelajaran?") },
             text = { Text("Mapel tanpa relasi dihapus permanen. Mapel yang masih dirujuk jadwal atau kompetensi tidak dapat dihapus.") },
-            confirmButton = { Button(onClick = { vm.deleteMapel(m.id) { deleteTarget = null } }) { Text("Hapus") } },
+            confirmButton = { DangerButton("Hapus", onClick = { vm.deleteMapel(m.id) { deleteTarget = null } }) },
             dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text("Batal") } }
         )
     }
@@ -127,8 +140,8 @@ fun MapelScreen(vm: AppViewModel, nav: NavHostController) {
 @Composable
 fun JenjangScreen(vm: AppViewModel, nav: NavHostController) {
     val jenjang by vm.jenjang.collectAsStateWithLifecycle()
-    val murid by vm.murid.collectAsStateWithLifecycle()
-    val kompetensi by vm.kompetensiAll.collectAsStateWithLifecycle()
+    val muridAny by vm.muridAny.collectAsStateWithLifecycle()
+    val kompetensiAny by vm.kompetensiAny.collectAsStateWithLifecycle()
     var search by remember { mutableStateOf("") }
     var newNama by remember { mutableStateOf("") }
     var editTarget by remember { mutableStateOf<com.lespri.app.data.Jenjang?>(null) }
@@ -137,23 +150,31 @@ fun JenjangScreen(vm: AppViewModel, nav: NavHostController) {
 
     ScreenColumn {
         AppTextField("Cari jenjang", search, { search = it }, clearable = true)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            AppTextField("Nama jenjang baru", newNama, { newNama = it }, modifier = Modifier.weight(1f))
-            Button(onClick = {
-                vm.saveJenjang(null, newNama) { if (it != null) newNama = "" }
-            }, modifier = Modifier.padding(top = 4.dp)) { Text("Tambah") }
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            AppTextField("Nama jenjang baru", newNama, { newNama = it }, modifier = Modifier.fillMaxWidth())
+            Button(
+                onClick = {
+                    vm.saveJenjang(null, newNama) { if (it != null) newNama = "" }
+                },
+                enabled = newNama.trim().isNotEmpty(),
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Tambah") }
         }
         if (filtered.isEmpty()) EmptyNotice("Belum ada jenjang.")
         for (j in filtered) {
-            val refMurid = murid.count { it.jenjangId == j.id }
-            val refKomp = kompetensi.count { it.jenjangId == j.id }
+            val refMurid = muridAny.count { it.jenjangId == j.id }
+            val refKomp = kompetensiAny.count { it.jenjangId == j.id }
             RowItem(
                 title = j.nama,
                 subtitle = "Dirujuk $refMurid murid · $refKomp kompetensi",
                 trailing = {
                     Row {
                         TextButton(onClick = { editTarget = j }) { Text("Ubah") }
-                        TextButton(onClick = { deleteTarget = j }) { Text("Hapus") }
+                        DangerOutlinedButton(
+                            text = "Hapus",
+                            onClick = { deleteTarget = j },
+                            enabled = refMurid == 0 && refKomp == 0
+                        )
                     }
                 }
             )
@@ -167,7 +188,7 @@ fun JenjangScreen(vm: AppViewModel, nav: NavHostController) {
             onDismissRequest = { editTarget = null },
             title = { Text("Ubah Jenjang") },
             text = { AppTextField("Nama", nama, { nama = it }, required = true) },
-            confirmButton = { Button(onClick = { vm.saveJenjang(j.id, nama) { editTarget = null } }) { Text("Simpan") } },
+            confirmButton = { Button(onClick = { vm.saveJenjang(j.id, nama) { editTarget = null } }, enabled = nama.trim().isNotEmpty()) { Text("Simpan") } },
             dismissButton = { TextButton(onClick = { editTarget = null }) { Text("Batal") } }
         )
     }
@@ -176,7 +197,7 @@ fun JenjangScreen(vm: AppViewModel, nav: NavHostController) {
             onDismissRequest = { deleteTarget = null },
             title = { Text("Hapus jenjang?") },
             text = { Text("Jenjang tanpa relasi dihapus permanen. Jenjang yang masih dirujuk murid atau kompetensi tutor tidak dapat dihapus.") },
-            confirmButton = { Button(onClick = { vm.deleteJenjang(j.id) { deleteTarget = null } }) { Text("Hapus") } },
+            confirmButton = { DangerButton("Hapus", onClick = { vm.deleteJenjang(j.id) { deleteTarget = null } }) },
             dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text("Batal") } }
         )
     }
@@ -186,7 +207,7 @@ fun JenjangScreen(vm: AppViewModel, nav: NavHostController) {
 @Composable
 fun KelasScreen(vm: AppViewModel, nav: NavHostController) {
     val kelas by vm.kelas.collectAsStateWithLifecycle()
-    val murid by vm.murid.collectAsStateWithLifecycle()
+    val muridAny by vm.muridAny.collectAsStateWithLifecycle()
     var search by remember { mutableStateOf("") }
     var newNama by remember { mutableStateOf("") }
     var editTarget by remember { mutableStateOf<com.lespri.app.data.Kelas?>(null) }
@@ -195,23 +216,31 @@ fun KelasScreen(vm: AppViewModel, nav: NavHostController) {
 
     ScreenColumn {
         AppTextField("Cari kelas", search, { search = it }, clearable = true)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            AppTextField("Nama kelas baru", newNama, { newNama = it }, modifier = Modifier.weight(1f))
-            Button(onClick = {
-                vm.saveKelas(null, newNama) { if (it != null) newNama = "" }
-            }, modifier = Modifier.padding(top = 4.dp)) { Text("Tambah") }
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            AppTextField("Nama kelas baru", newNama, { newNama = it }, modifier = Modifier.fillMaxWidth())
+            Button(
+                onClick = {
+                    vm.saveKelas(null, newNama) { if (it != null) newNama = "" }
+                },
+                enabled = newNama.trim().isNotEmpty(),
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Tambah") }
         }
-        Text("Nama bebas, mis. 4A, Mahasiswa, IELTS, CPNS", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        InfoNote("Nama bebas, mis. 4A, Mahasiswa, IELTS, CPNS", tone = InfoTone.Neutral)
         if (filtered.isEmpty()) EmptyNotice("Belum ada kelas.")
         for (k in filtered) {
-            val refMurid = murid.count { it.kelas.trim().equals(k.nama.trim(), ignoreCase = true) }
+            val refMurid = muridAny.count { it.kelas.trim().equals(k.nama.trim(), ignoreCase = true) }
             RowItem(
                 title = k.nama,
                 subtitle = "Dipakai $refMurid murid",
                 trailing = {
                     Row {
                         TextButton(onClick = { editTarget = k }) { Text("Ubah") }
-                        TextButton(onClick = { deleteTarget = k }) { Text("Hapus") }
+                        DangerOutlinedButton(
+                            text = "Hapus",
+                            onClick = { deleteTarget = k },
+                            enabled = refMurid == 0
+                        )
                     }
                 }
             )
@@ -225,7 +254,7 @@ fun KelasScreen(vm: AppViewModel, nav: NavHostController) {
             onDismissRequest = { editTarget = null },
             title = { Text("Ubah Kelas") },
             text = { AppTextField("Nama", nama, { nama = it }, required = true) },
-            confirmButton = { Button(onClick = { vm.saveKelas(k.id, nama) { editTarget = null } }) { Text("Simpan") } },
+            confirmButton = { Button(onClick = { vm.saveKelas(k.id, nama) { editTarget = null } }, enabled = nama.trim().isNotEmpty()) { Text("Simpan") } },
             dismissButton = { TextButton(onClick = { editTarget = null }) { Text("Batal") } }
         )
     }
@@ -234,7 +263,7 @@ fun KelasScreen(vm: AppViewModel, nav: NavHostController) {
             onDismissRequest = { deleteTarget = null },
             title = { Text("Hapus kelas?") },
             text = { Text("Kelas tanpa relasi dihapus permanen. Kelas yang masih dipakai murid (termasuk murid nonaktif) tidak dapat dihapus.") },
-            confirmButton = { Button(onClick = { vm.deleteKelas(k.id) { deleteTarget = null } }) { Text("Hapus") } },
+            confirmButton = { DangerButton("Hapus", onClick = { vm.deleteKelas(k.id) { deleteTarget = null } }) },
             dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text("Batal") } }
         )
     }
@@ -250,6 +279,7 @@ fun WaTemplatesScreen(vm: AppViewModel) {
         val draft = drafts[key]
         draft != null && draft != savedByKey[key]
     }
+    val hasBlankChangedDraft = changedKeys.any { drafts[it].orEmpty().isBlank() }
     ScreenColumn {
         Text("Pesan WhatsApp", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         if (changedKeys.isNotEmpty()) {
@@ -268,7 +298,7 @@ fun WaTemplatesScreen(vm: AppViewModel) {
                     }
                 }
             },
-            enabled = changedKeys.isNotEmpty(),
+            enabled = changedKeys.isNotEmpty() && !hasBlankChangedDraft,
             modifier = Modifier.fillMaxWidth()
         ) { Text("Simpan semua") }
         for (def in WaTemplates.all) {
@@ -299,7 +329,7 @@ fun WaTemplatesScreen(vm: AppViewModel) {
                         if (text.isBlank()) { vm.showSnack("Template tidak boleh kosong."); return@Button }
                         vm.setTemplate(def.key, text)
                         drafts.remove(def.key)
-                    }) { Text("Simpan") }
+                    }, enabled = text.isNotBlank() && changed) { Text("Simpan") }
                     OutlinedButton(onClick = { confirmRestore = true }) { Text("Kembalikan default") }
                 }
                 if (confirmRestore) {
@@ -345,6 +375,7 @@ fun ExportImportScreen(vm: AppViewModel) {
     var previewIssues by remember { mutableStateOf<List<String>>(emptyList()) }
     var report by remember { mutableStateOf<ImportReport?>(null) }
     var showRestoreConfirm by remember { mutableStateOf(false) }
+    var showFormatDetail by remember { mutableStateOf(false) }
     val lastBackup = settings[com.lespri.app.data.LespriRepository.KEY_LAST_BACKUP].orEmpty()
 
     val createLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
@@ -368,10 +399,21 @@ fun ExportImportScreen(vm: AppViewModel) {
         Text("Export-Import Data", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         SectionCard("Export CSV") {
             LabelValue("Backup terakhir", if (lastBackup.isBlank()) "Belum pernah" else Formats.tanggalIndonesiaPanjang(lastBackup))
-            Text("Backup berisi arsip ZIP dengan satu CSV per entitas (termasuk data terarsip), metadata versi skema/aplikasi, waktu, jumlah baris, dan checksum. File backup mengandung data pribadi; simpan di lokasi aman.", style = MaterialTheme.typography.bodySmall)
-            Text("Sanitasi formula CSV aktif. Format UTF-8, pemisah koma, tanggal ISO 8601, Rupiah integer.", style = MaterialTheme.typography.bodySmall)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Button(onClick = { createLauncher.launch("lespri_backup_${vm.repo.todayIso()}.zip") }) { Text("Export Backup (ZIP)") }
+            Spacer(Modifier.height(6.dp))
+            InfoNote(
+                "Backup berisi arsip ZIP dengan satu CSV per entitas (termasuk data terarsip), metadata versi skema/aplikasi, waktu, jumlah baris, dan checksum. File backup mengandung data pribadi; simpan di lokasi aman.",
+                tone = InfoTone.Warning
+            )
+            Spacer(Modifier.height(6.dp))
+            TextButton(onClick = { showFormatDetail = !showFormatDetail }, modifier = Modifier.fillMaxWidth()) {
+                Text(if (showFormatDetail) "Sembunyikan detail format" else "Lihat detail format")
+            }
+            if (showFormatDetail) {
+                InfoNote("Sanitasi formula CSV aktif. Format UTF-8, pemisah koma, tanggal ISO 8601, Rupiah integer.", tone = InfoTone.Info)
+                Spacer(Modifier.height(6.dp))
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Button(onClick = { createLauncher.launch("lespri_backup_${vm.repo.todayIso()}.zip") }, modifier = Modifier.fillMaxWidth()) { Text("Export Backup (ZIP)") }
                 OutlinedButton(onClick = {
                     vm.shareBackup { uri ->
                         if (uri != null) {
@@ -387,11 +429,12 @@ fun ExportImportScreen(vm: AppViewModel) {
                             }
                         }
                     }
-                }) { Text("Bagikan Backup") }
+                }, modifier = Modifier.fillMaxWidth()) { Text("Bagikan Backup") }
             }
         }
         SectionCard("Import CSV") {
-            Text("Pilih file backup ZIP. Sistem menampilkan pratinjau (jumlah data, versi, potensi masalah) sebelum import. Import berjalan dalam satu transaksi; jika gagal database tidak berubah.", style = MaterialTheme.typography.bodySmall)
+            InfoNote("Pilih file backup ZIP. Sistem menampilkan pratinjau (jumlah data, versi, potensi masalah) sebelum import. Import berjalan dalam satu transaksi; jika gagal database tidak berubah.", tone = InfoTone.Info)
+            Spacer(Modifier.height(6.dp))
             Button(onClick = { openLauncher.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) }) { Text("Pilih File Backup") }
         }
         Spacer(Modifier.height(16.dp))
@@ -402,19 +445,22 @@ fun ExportImportScreen(vm: AppViewModel) {
             onDismissRequest = { preview = null; pendingBytes = null },
             title = { Text("Pratinjau Import") },
             text = {
-                Column {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    SectionLabel("Ringkasan data")
                     LabelValue("Versi skema", p.schemaVersion.toString())
                     LabelValue("Versi aplikasi", p.appVersion)
                     LabelValue("Waktu export", Formats.tanggalIndonesiaPanjang(p.exportedAt))
                     LabelValue("Data terarsip", p.softDeleted.toString())
                     for ((k, v) in p.counts) Text("$k: $v baris", style = MaterialTheme.typography.bodySmall)
                     if (previewIssues.isNotEmpty()) {
-                        Spacer(Modifier.height(4.dp))
-                        Text("Potensi masalah:", color = MaterialTheme.colorScheme.error)
-                        for (i in previewIssues) Text("- $i", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                        SectionLabel("Potensi masalah")
+                        InfoNote(
+                            text = previewIssues.joinToString("\n") { "- $it" },
+                            tone = InfoTone.Error
+                        )
                     }
-                    Spacer(Modifier.height(6.dp))
-                    Text("Gabungkan data: tambah/perbarui data dengan ID sama. Ganti semua data: seluruh database diganti setelah konfirmasi dan backup otomatis.", style = MaterialTheme.typography.bodySmall)
+                    SectionLabel("Penjelasan mode")
+                    InfoNote("Gabungkan data: tambah/perbarui data dengan ID sama. Ganti semua data: seluruh database diganti setelah konfirmasi dan backup otomatis.", tone = InfoTone.Neutral)
                 }
             },
             confirmButton = {
@@ -423,8 +469,13 @@ fun ExportImportScreen(vm: AppViewModel) {
                         val bytes = pendingBytes
                         preview = null
                         if (bytes != null) vm.runImport(bytes, restore = false) { r -> report = r }
-                    }, modifier = Modifier.fillMaxWidth()) { Text("Gabungkan data (tambahkan/perbarui)") }
-                    Button(onClick = { showRestoreConfirm = true }, modifier = Modifier.fillMaxWidth()) { Text("Ganti semua data dengan isi backup") }
+                    }, enabled = previewIssues.isEmpty(), modifier = Modifier.fillMaxWidth()) { Text("Gabungkan data (tambahkan/perbarui)") }
+                    DangerOutlinedButton(
+                        text = "Ganti semua data dengan isi backup",
+                        onClick = { showRestoreConfirm = true },
+                        enabled = previewIssues.isEmpty(),
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
             },
             dismissButton = { TextButton(onClick = { preview = null; pendingBytes = null }) { Text("Batal") } }
@@ -437,13 +488,16 @@ fun ExportImportScreen(vm: AppViewModel) {
             title = { Text("Ganti semua data dengan isi backup?") },
             text = { Text("Semua data saat ini akan diganti dengan isi backup. Backup otomatis dibuat terlebih dahulu. Lanjutkan?") },
             confirmButton = {
-                Button(onClick = {
-                    showRestoreConfirm = false
-                    preview = null
-                    val bytes = pendingBytes
-                    pendingBytes = null
-                    if (bytes != null) vm.runImport(bytes, restore = true) { r -> report = r }
-                }) { Text("Ganti semua data") }
+                DangerButton(
+                    text = "Ganti semua data",
+                    onClick = {
+                        showRestoreConfirm = false
+                        preview = null
+                        val bytes = pendingBytes
+                        pendingBytes = null
+                        if (bytes != null) vm.runImport(bytes, restore = true) { r -> report = r }
+                    }
+                )
             },
             dismissButton = { TextButton(onClick = { showRestoreConfirm = false }) { Text("Batal") } }
         )
@@ -587,12 +641,13 @@ private data class ChatMessage(
     val loading: Boolean = false,
     val failed: Boolean = false,
     val footer: Boolean = false,
+    val usedDataContext: Boolean = false,
     val showFaqButton: Boolean = false,
     val retryQuestion: String? = null
 )
 
 private const val HELP_GREETING =
-    "Halo! Saya Asisten Lespri. Saya siap membantu mengatasi masalah yang Anda hadapi saat memakai aplikasi. Tanyakan kendala Anda, atau buka FAQ untuk melihat semua topik."
+    "Halo! Saya Asisten Lespri. Saya bisa membantu mengatasi masalah aplikasi dan menjawab kondisi data di perangkat, seperti murid yang belum punya jadwal atau tagihan belum lunas. Tanyakan kendala atau kondisi data yang ingin dicek, atau buka FAQ."
 
 @Composable
 fun HelpScreen(vm: AppViewModel, nav: NavHostController) {
@@ -633,8 +688,14 @@ fun HelpScreen(vm: AppViewModel, nav: NavHostController) {
             val result = vm.helpService.ask(trimmed)
             loading = false
             val stillOnline = isOnline(context)
-            messages[botIndex] = if (result != null) {
-                ChatMessage(ChatRole.Bot, result, footer = true, showFaqButton = true)
+            messages[botIndex] = if (result.text != null) {
+                ChatMessage(
+                    ChatRole.Bot,
+                    result.text,
+                    footer = true,
+                    usedDataContext = result.usedDataContext,
+                    showFaqButton = true
+                )
             } else {
                 val errorText = if (!stillOnline)
                     "Anda sedang offline. Layanan tidak tersedia saat ini; buka FAQ untuk mencari di Pusat Bantuan lokal."
@@ -681,13 +742,13 @@ fun HelpScreen(vm: AppViewModel, nav: NavHostController) {
                 .padding(12.dp)
         ) {
             AppTextField(
-                "Tulis pertanyaan atau kendala Anda…",
+                "Tulis pertanyaan atau kondisi data yang ingin dicek…",
                 question,
                 { if (it.length <= FaqLogic.CHAT_MAX_QUESTION_CHARS) question = it },
                 singleLine = false,
                 supportingText = "${question.length}/${FaqLogic.CHAT_MAX_QUESTION_CHARS}"
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Button(
                     enabled = question.isNotBlank() && !loading && online && !vm.helpService.isRateLimited(),
                     onClick = {
@@ -695,11 +756,12 @@ fun HelpScreen(vm: AppViewModel, nav: NavHostController) {
                         question = ""
                         if (FaqLogic.containsPersonalData(q)) askPersonalConfirm = q
                         else doAsk(q)
-                    }
+                    },
+                    modifier = Modifier.fillMaxWidth()
                 ) { Text("Kirim") }
-                OutlinedButton(onClick = { nav.navigate("faq") }) { Text("Buka FAQ") }
+                TextButton(onClick = { nav.navigate("faq") }, modifier = Modifier.fillMaxWidth()) { Text("Buka FAQ") }
                 if (loading) {
-                    OutlinedButton(onClick = { job?.cancel(); loading = false; messages.removeAll { it.loading } }) { Text("Batalkan") }
+                    OutlinedButton(onClick = { job?.cancel(); loading = false; messages.removeAll { it.loading } }, modifier = Modifier.fillMaxWidth()) { Text("Batalkan") }
                 }
             }
         }
@@ -741,7 +803,8 @@ private fun ChatBubble(msg: ChatMessage, onFaq: () -> Unit, onRetry: () -> Unit)
                     Text(parseMarkdownToAnnotatedString(msg.text), style = MaterialTheme.typography.bodyMedium)
                     if (msg.footer) {
                         Spacer(Modifier.height(4.dp))
-                        Text(FaqLogic.SOURCE_FOOTER, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
+                        val footerText = if (msg.usedDataContext) FaqLogic.DATA_SOURCE_FOOTER else FaqLogic.SOURCE_FOOTER
+                        Text(footerText, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
                     }
                     if (msg.failed) {
                         Spacer(Modifier.height(4.dp))
@@ -854,12 +917,16 @@ fun ResetScreen(vm: AppViewModel, nav: NavHostController) {
                 AppTextField("Konfirmasi", confirmText, { confirmText = it })
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     OutlinedButton(onClick = { step = 1 }) { Text("Kembali") }
-                    Button(enabled = confirmText.trim() == "RESET", onClick = {
-                        vm.resetData {
-                            done = true
-                            step = 4
+                    DangerButton(
+                        text = "Reset Sekarang",
+                        enabled = confirmText.trim() == "RESET",
+                        onClick = {
+                            vm.resetData {
+                                done = true
+                                step = 4
+                            }
                         }
-                    }) { Text("Reset Sekarang") }
+                    )
                 }
             }
         }

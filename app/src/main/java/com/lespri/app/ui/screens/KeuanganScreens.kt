@@ -10,8 +10,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
@@ -41,17 +44,22 @@ import com.lespri.app.data.Tagihan
 import com.lespri.app.domain.Billing
 import com.lespri.app.domain.Formats
 import com.lespri.app.domain.WaTemplates
+import com.lespri.app.ui.AlertBanner
 import com.lespri.app.ui.AppTextField
 import com.lespri.app.ui.AppViewModel
 import com.lespri.app.ui.ChipRow
 import com.lespri.app.ui.DateField
 import com.lespri.app.ui.DropdownField
 import com.lespri.app.ui.EmptyNotice
+import com.lespri.app.ui.InfoNote
+import com.lespri.app.ui.InfoTone
 import com.lespri.app.ui.LabelValue
 import com.lespri.app.ui.RowItem
 import com.lespri.app.ui.ScreenColumn
 import com.lespri.app.ui.SearchableDropdownField
 import com.lespri.app.ui.SectionCard
+import com.lespri.app.ui.SectionLabel
+import com.lespri.app.ui.SummaryBlock
 import com.lespri.app.ui.WaSender
 import java.time.LocalDate
 
@@ -109,7 +117,7 @@ private fun BuatTagihanTab(vm: AppViewModel, nav: NavHostController) {
     selected = selected.filter { it in visibleIds }.toSet()
     if (selected.isEmpty()) selectedMurid = null
     val selectedList = filtered.filter { it.id in selected }
-    val subtotal = selectedList.sumOf { it.tarifMurid }
+    val total = selectedList.sumOf { it.tarifMurid }
     val periode = Billing.periodeTagihan(selectedList.map { it.tanggal })
 
     if (fromDash == "presensi") {
@@ -125,7 +133,7 @@ private fun BuatTagihanTab(vm: AppViewModel, nav: NavHostController) {
             }
         }
     }
-    Text("Filter status sesi: Belum ditagih (tetap)", style = MaterialTheme.typography.bodySmall)
+    SectionLabel("Filter status sesi: Belum ditagih (tetap)")
     val muridOptions = listOf("Semua" to "Semua murid") + murid.map { it.id to it.nama }
     SearchableDropdownField("Murid", muridOptions, fMurid, { vm.buatTagihanFilterMurid.value = it; selected = emptySet() })
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -187,8 +195,7 @@ private fun BuatTagihanTab(vm: AppViewModel, nav: NavHostController) {
             LabelValue("Murid", vm.muridName(selectedMurid))
             LabelValue("Jumlah sesi", selectedList.size.toString())
             if (periode != null) LabelValue("Periode", "${Formats.tanggalIndonesia(periode.first)} – ${Formats.tanggalIndonesia(periode.second)}")
-            LabelValue("Subtotal", Formats.rupiah(subtotal))
-            LabelValue("Total", Formats.rupiah(subtotal))
+            LabelValue("Total", Formats.rupiah(total))
             AppTextField("Catatan", catatan, { catatan = it })
             Button(onClick = {
                 val mId = selectedMurid ?: return@Button
@@ -302,14 +309,16 @@ private fun TagihanMuridTab(vm: AppViewModel, nav: NavHostController) {
             (search.isBlank() || t.nomor.lowercase().contains(search.trim().lowercase()) || vm.muridName(t.muridId).lowercase().contains(search.trim().lowercase()))
     }.sortedByDescending { it.createdAt }
 
-    Text("Filter aktif: Status $fStatus · Murid ${if (fMurid == "Semua") "Semua" else vm.muridName(fMurid)}", style = MaterialTheme.typography.bodySmall)
+    InfoNote(
+        "Filter aktif: Status $fStatus · Murid ${if (fMurid == "Semua") "Semua" else vm.muridName(fMurid)}",
+        tone = InfoTone.Neutral
+    )
     if (filtered.isNotEmpty()) {
         val totalSisa = filtered.sumOf { Billing.sisaTagihan(it.total, paidMap[it.id] ?: 0) }
-        Text(
-            "Total sisa piutang: ${Formats.rupiah(totalSisa)} · ${filtered.size} tagihan",
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.SemiBold
-        )
+        SummaryBlock(title = "Ringkasan Piutang") {
+            LabelValue("Total sisa piutang", Formats.rupiah(totalSisa))
+            LabelValue("Jumlah tagihan", "${filtered.size} tagihan")
+        }
     }
     if (filtered.isEmpty()) EmptyNotice("Tidak ada tagihan yang cocok.")
     for (t in filtered) {
@@ -382,7 +391,7 @@ private fun HonorTutorTab(vm: AppViewModel, nav: NavHostController) {
             }
         }
     }
-    Text("Filter status honor: Belum dibayar (tetap)", style = MaterialTheme.typography.bodySmall)
+    SectionLabel("Filter status honor: Belum dibayar (tetap)")
     val tutorOptions = listOf("Semua" to "Semua tutor") + tutor.map { it.id to it.nama }
     SearchableDropdownField("Tutor", tutorOptions, fTutor, { vm.honorFilterTutor.value = it; selected = emptySet() })
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -499,7 +508,6 @@ fun TagihanDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
     val settings by vm.settings.collectAsStateWithLifecycle()
 
     var showPay by remember { mutableStateOf(false) }
-    var showKoreksi by remember { mutableStateOf(false) }
 
     val t = tagihan.find { it.id == id }
     if (t == null) {
@@ -515,13 +523,15 @@ fun TagihanDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
     val sisa = Billing.sisaTagihan(t.total, paid)
     val selisih = Billing.selisihBayar(t.total, paid)
     val phone = m?.telepon.orEmpty()
+    // Tagihan Lunas: aksi pembayaran baru tidak diperlukan, tetapi koreksi dan share tetap tersedia.
+    val canPay = status != Billing.STATUS_LUNAS
+    val phoneValid = Formats.normalizePhone(phone) != null
 
     ScreenColumn {
         SectionCard("Tagihan ${t.nomor}") {
             LabelValue("Murid", m?.nama ?: "-")
             LabelValue("Periode", "${Formats.tanggalIndonesia(t.periodeMulai)} – ${Formats.tanggalIndonesia(t.periodeAkhir)}")
             LabelValue("Tanggal tagihan", Formats.tanggalIndonesia(t.createdAt))
-            LabelValue("Subtotal", Formats.rupiah(t.subtotal))
             LabelValue("Total", Formats.rupiah(t.total))
             LabelValue("Dibayar", Formats.rupiah(paid))
             LabelValue("Sisa tagihan", Formats.rupiah(sisa))
@@ -529,28 +539,34 @@ fun TagihanDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
             LabelValue("Catatan", t.catatan)
         }
 
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Button(onClick = { showPay = true }, modifier = Modifier.weight(1f)) { Text("Catat Pembayaran", maxLines = 1) }
-            OutlinedButton(
-                onClick = {
-                    val template = settings[WaTemplates.KEY_TAGIHAN] ?: WaTemplates.DEFAULT_TAGIHAN
-                    val msg = WaTemplates.render(
-                        template,
-                        mapOf(
-                            "{nama_murid}" to (m?.nama ?: ""), "{nomor_invoice}" to t.nomor,
-                            "{tanggal_awal}" to Formats.tanggalIndonesia(t.periodeMulai),
-                            "{tanggal_akhir}" to Formats.tanggalIndonesia(t.periodeAkhir),
-                            "{total}" to Formats.rupiah(t.total)
+        if (canPay) {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Button(onClick = { showPay = true }, modifier = Modifier.fillMaxWidth()) { Text("Catat Pembayaran") }
+                OutlinedButton(
+                    onClick = {
+                        val template = settings[WaTemplates.KEY_TAGIHAN] ?: WaTemplates.DEFAULT_TAGIHAN
+                        val msg = WaTemplates.render(
+                            template,
+                            mapOf(
+                                "{nama_murid}" to (m?.nama ?: ""), "{nomor_invoice}" to t.nomor,
+                                "{tanggal_awal}" to Formats.tanggalIndonesia(t.periodeMulai),
+                                "{tanggal_akhir}" to Formats.tanggalIndonesia(t.periodeAkhir),
+                                "{total}" to Formats.rupiah(t.total)
+                            )
                         )
-                    )
-                    WaSender.open(context, phone, msg) { vm.showSnack(it) }
-                },
-                enabled = Formats.normalizePhone(phone) != null,
-                modifier = Modifier.weight(1f)
-            ) { Text("Kirim tagihan WA", maxLines = 1) }
-        }
-        if (Formats.normalizePhone(phone) == null) {
-            Text("Nomor WhatsApp murid tidak valid. Aksi WhatsApp dinonaktifkan sampai nomor diperbaiki.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                        WaSender.open(context, phone, msg) { vm.showSnack(it) }
+                    },
+                    enabled = phoneValid,
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("Kirim tagihan WA") }
+            }
+            if (!phoneValid) {
+                Spacer(Modifier.height(6.dp))
+                AlertBanner(
+                    text = "Nomor WhatsApp murid tidak valid. Aksi WhatsApp dinonaktifkan sampai nomor diperbaiki.",
+                    tone = InfoTone.Error
+                )
+            }
         }
         OutlinedButton(
             onClick = {
@@ -594,11 +610,14 @@ fun TagihanDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
             for (pay in payments) {
                 cumulative += pay.nominal
                 val sisaSetelah = Billing.sisaTagihan(t.total, cumulative)
-                RowItem(
-                    title = "${Formats.tanggalIndonesia(pay.tanggal)} · ${Formats.rupiah(pay.nominal)}",
-                    subtitle = "Catatan: ${pay.catatan.ifBlank { "-" }} · Sisa setelah pembayaran: ${Formats.rupiah(sisaSetelah)}",
-                    trailing = {
-                        TextButton(onClick = {
+                Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                    RowItem(
+                        title = "${Formats.tanggalIndonesia(pay.tanggal)} · ${Formats.rupiah(pay.nominal)}",
+                        subtitle = "Catatan: ${pay.catatan.ifBlank { "-" }} · Sisa setelah pembayaran: ${Formats.rupiah(sisaSetelah)}"
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    OutlinedButton(
+                        onClick = {
                             val template = settings[WaTemplates.KEY_KONFIRMASI_BAYAR] ?: WaTemplates.DEFAULT_KONFIRMASI_BAYAR
                             val msg = WaTemplates.render(
                                 template,
@@ -610,19 +629,29 @@ fun TagihanDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
                                 )
                             )
                             WaSender.open(context, phone, msg) { vm.showSnack(it) }
-                        }, enabled = Formats.normalizePhone(phone) != null) { Text("Kirim konfirmasi pembayaran WA", maxLines = 2) }
+                        },
+                        enabled = Formats.normalizePhone(phone) != null,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text("Kirim konfirmasi pembayaran WA")
                     }
-                )
+                }
             }
             if (payments.isNotEmpty()) {
-                Spacer(Modifier.height(4.dp))
-                LabelValue("Total pembayaran", Formats.rupiah(paid))
-                LabelValue("Total tagihan", Formats.rupiah(t.total))
-                LabelValue("Selisih bayar", Formats.rupiah(selisih))
+                SummaryBlock(title = "Ringkasan Pembayaran") {
+                    LabelValue("Total pembayaran", Formats.rupiah(paid))
+                    LabelValue("Total tagihan", Formats.rupiah(t.total))
+                    LabelValue("Selisih bayar", Formats.rupiah(selisih))
+                }
+                Spacer(Modifier.height(8.dp))
+                InfoNote(
+                    text = "Pembayaran yang sudah tercatat tidak dapat dihapus untuk menjaga jejak audit dan akuntabilitas. Koreksi dicatat sebagai record baru lewat Catat Pembayaran dengan nominal negatif; record asli tetap tersimpan dan catatan bersifat opsional.",
+                    tone = InfoTone.Warning,
+                    icon = Icons.Default.Lock
+                )
             }
-            Spacer(Modifier.height(6.dp))
-            Text("Pembayaran yang sudah tercatat tidak dapat dihapus untuk menjaga jejak audit dan akuntabilitas. Salah input dikoreksi lewat Catat pembayaran koreksi (record baru; record asli tetap tersimpan).", style = MaterialTheme.typography.bodySmall)
-            OutlinedButton(onClick = { showKoreksi = true }) { Text("Catat pembayaran koreksi") }
         }
         Spacer(Modifier.height(16.dp))
     }
@@ -632,7 +661,7 @@ fun TagihanDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
         var tanggal by remember { mutableStateOf(LocalDate.now().toString()) }
         var catatan by remember { mutableStateOf("") }
         var confirmOver by remember { mutableStateOf(false) }
-        val nominal = Formats.parseRupiah(nominalText)
+        val nominal = Formats.parseSignedRupiah(nominalText)
         val isOver = nominal != null && nominal > sisa
         AlertDialog(
             onDismissRequest = { showPay = false },
@@ -640,9 +669,10 @@ fun TagihanDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
             text = {
                 Column {
                     Text("Sisa tagihan: ${Formats.rupiah(sisa)}")
-                    AppTextField("Nominal", nominalText, { nominalText = it.filter { c -> c.isDigit() } }, required = true, numeric = true)
+                    AppTextField("Nominal (boleh negatif)", nominalText, { nominalText = it }, required = true)
                     DateField("Tanggal pembayaran", tanggal, { tanggal = it })
-                    AppTextField("Catatan", catatan, { catatan = it })
+                    AppTextField("Catatan (opsional)", catatan, { catatan = it })
+                    Text("Nominal negatif dicatat sebagai record koreksi; catatan alasan tidak wajib.", style = MaterialTheme.typography.bodySmall)
                     if (isOver) {
                         Text("Nominal lebih besar dari sisa tagihan. Kelebihan tercatat sebagai selisih bayar positif dan tidak dapat dikoreksi atau dikembalikan lewat aplikasi.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -650,41 +680,15 @@ fun TagihanDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
                             Text("Saya memahami kelebihan bersifat final.", style = MaterialTheme.typography.bodySmall)
                         }
                     }
-                    if (nominal == null || nominal <= 0) Text("Nominal harus lebih dari 0.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    if (nominal == null || nominal == 0) Text("Nominal tidak boleh kosong atau 0.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 }
             },
             confirmButton = {
-                Button(enabled = nominal != null && nominal > 0 && (!isOver || confirmOver), onClick = {
-                    vm.addPembayaranTagihan(t.id, nominal ?: 0, tanggal, catatan, koreksi = false) { showPay = false }
+                Button(enabled = nominal != null && nominal != 0 && (!isOver || confirmOver), onClick = {
+                    vm.addPembayaranTagihan(t.id, nominal ?: 0, tanggal, catatan) { showPay = false }
                 }) { Text("Simpan") }
             },
             dismissButton = { TextButton(onClick = { showPay = false }) { Text("Batal") } }
-        )
-    }
-
-    if (showKoreksi) {
-        var nominalText by remember { mutableStateOf("") }
-        var tanggal by remember { mutableStateOf(LocalDate.now().toString()) }
-        var catatan by remember { mutableStateOf("") }
-        AlertDialog(
-            onDismissRequest = { showKoreksi = false },
-            title = { Text("Catat Pembayaran Koreksi") },
-            text = {
-                Column {
-                    AppTextField("Nominal koreksi (boleh negatif)", nominalText, { nominalText = it }, required = true)
-                    DateField("Tanggal koreksi", tanggal, { tanggal = it })
-                    AppTextField("Catatan alasan", catatan, { catatan = it })
-                    Text("Record asli tetap tersimpan; total pembayaran, sisa, dan status dihitung ulang dari seluruh record.", style = MaterialTheme.typography.bodySmall)
-                }
-            },
-            confirmButton = {
-                Button(onClick = {
-                    val nominal = Formats.parseSignedRupiah(nominalText)
-                    if (nominal == null || nominal == 0) { vm.showSnack("Nominal koreksi tidak valid."); return@Button }
-                    vm.addPembayaranTagihan(t.id, nominal, tanggal, catatan, koreksi = true) { showKoreksi = false }
-                }) { Text("Simpan") }
-            },
-            dismissButton = { TextButton(onClick = { showKoreksi = false }) { Text("Batal") } }
         )
     }
 }

@@ -32,6 +32,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 abstract class AppDatabase : RoomDatabase() {
     abstract fun dao(): LespriDao
 
+    /** DAO baca-baca untuk Asisten Lespri. Tidak mengubah skema atau versi database. */
+    abstract fun helpReadOnlyDao(): HelpReadOnlyDao
+
     companion object {
         const val VERSION = 4
         const val NAME = "lespri.db"

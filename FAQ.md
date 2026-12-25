@@ -1,12 +1,12 @@
 # Pusat Bantuan lespri (FAQ)
 
-> Dokumen ini adalah **satu-satunya sumber jawaban** untuk **Asisten Lespri** (fitur Bantuan) di aplikasi lespri. Jika sebuah pertanyaan tidak terjawab di sini, Asisten Lespri harus mengatakan bahwa informasinya belum tersedia di Pusat Bantuan — bukan mengarang fitur atau aturan baru.
+> Dokumen ini adalah **satu-satunya sumber jawaban** untuk **Asisten Lespri** (fitur Bantuan) di aplikasi lespri untuk cara memakai, menu, aturan, dan troubleshooting. Untuk pertanyaan kondisi data, Asisten Lespri juga dapat memakai ringkasan data lokal read-only untuk topik whitelist. Jika sebuah pertanyaan tidak terjawab di sini atau tidak ada datanya di konteks, Asisten Lespri harus mengatakan bahwa informasinya belum tersedia di Pusat Bantuan — bukan mengarang fitur atau aturan baru.
 >
 > Dokumen ini menjelaskan **cara memakai aplikasi**, bukan spesifikasi teknis. Acuan produk utama tetap [README.md](README.md). Jika ada perbedaan, README.md yang berlaku.
 >
 > **Pemeliharaan:** setiap perubahan pada aplikasi wajib memperbarui dokumen ini pada commit yang sama (naikkan **Versi dokumen** dan **Terakhir diperbarui**).
 
-**Versi dokumen:** 2.19 · **Terakhir diperbarui:** 24 Desember 2026 · **Berlaku untuk:** aplikasi lespri MVP · **Bahasa:** Indonesia
+**Versi dokumen:** 2.23 · **Terakhir diperbarui:** 25 Desember 2026 · **Berlaku untuk:** aplikasi lespri MVP · **Bahasa:** Indonesia
 
 ---
 
@@ -87,7 +87,7 @@ Tidak ada batas keras di rencana MVP, tetapi perangkat kelas bawah dapat melamba
 
 ### 2.5 Bagaimana cara mengosongkan filter teks dengan cepat?
 
-Setiap kolom pencarian atau filter teks bebas punya tombol **✕** di sisi kanan kolom saat berisi teks. Tekan **✕** untuk langsung mengosongkan kata kunci tanpa menghapus huruf satu per satu. Tombol ini ada di pencarian **Murid**, **Tutor**, **Tagihan Murid**, **Mata Pelajaran**, **Jenjang**, **Kelas**, dan **FAQ**. Setiap halaman yang memiliki filter (Murid, Tutor, Jadwal, Tagihan Murid, Buat Tagihan, Honor Tutor) juga punya tombol **Hapus filter** untuk mengembalikan semua filter dan pencarian ke tampilan awal. Filter tanggal juga memakai tombol **Kosongkan**.
+Setiap kolom pencarian atau filter teks bebas punya tombol **✕** di sisi kanan kolom saat berisi teks. Tekan **✕** untuk langsung mengosongkan kata kunci tanpa menghapus huruf satu per satu. Tombol ini ada di pencarian **Murid**, **Tutor**, **Tagihan Murid**, **Mata Pelajaran**, **Jenjang**, **Kelas**, dan **FAQ**. Setiap halaman yang memiliki filter (Murid, Tutor, Jadwal, Tagihan Murid, Buat Tagihan, Honor Tutor) juga punya tombol **Hapus filter** untuk mengembalikan semua filter dan pencarian ke tampilan awal. Filter tanggal dan field tanggal juga punya ikon **✕** di sisi kanan field saat tanggal sudah terisi; ketuk ikon itu untuk mengosongkan tanggal tanpa membuka pemilih tanggal.
 
 ### 2.6 Bagaimana perilaku tombol back dan navigasi bawah?
 
@@ -129,7 +129,7 @@ Setiap halaman tujuan menampilkan baris tujuan di bagian atas dan aksi penyelesa
 
 ### 3.9 Bagaimana tombol presensi di Dashboard bekerja?
 
-Tombol **Isi Presensi** aktif setelah sesi hari ini berakhir. Bila presensi untuk jadwal dan tanggal hari ini sudah tersimpan, tombol berubah menjadi **Sudah diisi** dan nonaktif sehingga form presensi kedua tidak bisa dibuka dari Dashboard.
+Tombol presensi memakai status: **Belum dimulai** (belum jam mulai), **Belum selesai** (sesi berjalan), dan **Isi Presensi** (sesi sudah berakhir dan belum ada presensi hari ini); hanya **Isi Presensi** yang aktif dan membuka form. Bila presensi untuk jadwal dan tanggal hari ini sudah tersimpan, tombol berubah menjadi **Sudah diisi** dan nonaktif sehingga form presensi kedua tidak bisa dibuka dari Dashboard.
 
 ### 3.5 Kapan peringatan backup muncul?
 
@@ -269,11 +269,11 @@ Tidak. Tarif murid dan honor tutor diisi langsung saat membuat atau mengubah **j
 
 ### 7.1 Apa bentuk data jadwal?
 
-Satu jadwal adalah **pola rutin mingguan**: satu hari (Senin–Minggu) + jam mulai + jam selesai. Tidak ada input tanggal, tanggal mulai/akhir, frekuensi, jadwal satu kali (*one-off*), atau jadwal ad-hoc.
+Satu jadwal adalah **pola rutin mingguan**: satu hari (Senin–Minggu) + jam mulai + jam selesai. Tidak ada input tanggal, tanggal mulai/akhir, frekuensi, jadwal satu kali (*one-off*), atau jadwal ad-hoc. Meskipun begitu, form **Tambah Jadwal** dapat memilih beberapa hari sekaligus dan membuat satu jadwal per hari. Lihat 7.18.
 
 ### 7.2 Field apa saja yang diisi saat membuat jadwal?
 
-Murid (wajib; hanya murid **Aktif** yang muncul di dropdown; pilihan murid menampilkan **Nama (SD Kelas 4)**, dan bagian yang datanya kosong tidak ditampilkan sehingga jika jenjang dan kelas kosong cukup nama), mata pelajaran (wajib), tutor (opsional), hari (wajib), jam mulai dan selesai (wajib; dipilih lewat pemilih jam 24 jam, bukan ketik teks), tarif murid per pertemuan (wajib), honor tutor per pertemuan (wajib, boleh 0), lokasi belajar (opsional, default alamat murid), dan catatan.
+Murid (wajib; hanya murid **Aktif** yang muncul di dropdown; pilihan murid menampilkan **Nama (SD Kelas 4)**, dan bagian yang datanya kosong tidak ditampilkan sehingga jika jenjang dan kelas kosong cukup nama), mata pelajaran (wajib), tutor (opsional), hari (wajib; di form **Tambah Jadwal** boleh pilih beberapa hari sekaligus), jam mulai dan selesai (wajib; dipilih lewat pemilih jam 24 jam, bukan ketik teks), tarif murid per pertemuan (wajib), honor tutor per pertemuan (wajib, boleh 0), lokasi belajar (opsional, default alamat murid), dan catatan.
 
 ### 7.3 Apakah jadwal boleh tanpa tutor?
 
@@ -281,7 +281,7 @@ Boleh. Tutor dapat dikosongkan dan diisi kemudian lewat **Assign** atau **Ganti 
 
 ### 7.4 Apa yang terjadi jika tutor/murid punya jadwal bentrok?
 
-Sistem memblokir simpan. Konflik jadwal tidak dapat di-override; ubah hari/jam jadwal, pilih tutor lain, atau nonaktifkan salah satu jadwal.
+Sistem memblokir simpan. Konflik jadwal tidak dapat di-override; ubah hari/jam jadwal, pilih tutor lain, atau nonaktifkan salah satu jadwal. Bila Anda membuat beberapa hari sekaligus, satu hari yang bentrok membatalkan seluruh batch: tidak ada jadwal yang tersimpan dan pesan menyebut nama harinya.
 
 ### 7.5 Apa arti "mengubah jadwal = reschedule"?
 
@@ -293,7 +293,7 @@ Cukup **tidak mengisi presensi** pada kemunculan itu. Pengingat tetap muncul ses
 
 ### 7.7 Bagaimana menghentikan les yang sudah selesai?
 
-**Nonaktifkan jadwal** (dengan konfirmasi lebih dulu, baik dari Dashboard maupun detail jadwal). Ini menghentikan kemunculan serta pengingat berikutnya dan membuat jadwal hilang dari **Dashboard** (Jadwal Hari Ini), tanpa mengubah status murid dan tanpa menghapus Presensi lampau. Jadwal tetap tampil di halaman **Jadwal** dan dapat dilihat dengan filter **Status: Nonaktif**. Pada jadwal **Nonaktif**, tombol isi presensi **disabled**; jadwal dan Presensi lampau tetap tampil di riwayat murid dan tutor.
+**Nonaktifkan jadwal** (dengan konfirmasi lebih dulu, baik dari Dashboard maupun detail jadwal). Ini menghentikan kemunculan serta pengingat berikutnya dan membuat jadwal hilang dari **Dashboard** (Jadwal Hari Ini), tanpa mengubah status murid dan tanpa menghapus Presensi lampau. Jadwal tetap tampil di halaman **Jadwal** dan dapat dilihat dengan filter **Status: Nonaktif**. Pada jadwal **Nonaktif**, tombol isi presensi **tidak ditampilkan** (bukan nonaktif); begitu juga bila belum ada sesi yang berakhir atau presensi sesi terakhir sudah ada. Jadwal dan Presensi lampau tetap tampil di riwayat murid dan tutor.
 
 ### 7.8 Kapan jadwal tidak bisa diaktifkan?
 
@@ -301,7 +301,7 @@ Saat murid berstatus **Nonaktif**. Aktifkan muridnya lebih dulu.
 
 ### 7.9 Bagaimana mengganti tutor?
 
-Buka detail jadwal → **Ubah**, lalu pilih tutor baru di form Ubah Jadwal. Tutor ditampilkan urut dari yang cocok beserta alasan ketidakcocokan; tutor yang tidak cocok tampil nonaktif. Presensi lampau tetap memakai snapshot tutor lama.
+Buka detail jadwal → **Ubah**, lalu pilih tutor baru di form Ubah Jadwal. Tutor ditampilkan urut dari yang cocok beserta alasan ketidakcocokan; tutor yang tidak cocok tampil nonaktif. Presensi lampau tetap memakai snapshot tutor lama. Pada form **Tambah Jadwal** dengan beberapa hari, ketersediaan tutor dicek untuk semua hari terpilih, dan alasan menyebut hari yang gagal (mis. **Tidak tersedia pada Jumat**).
 
 ### 7.10 Apakah nama tutor selalu tampil di jadwal hari ini?
 
@@ -335,13 +335,17 @@ Hanya digit, dinormalisasi ke format internasional tanpa `+` dan tanpa angka 0 d
 
 Ya, karena dihitung dari pola. Pengelola cukup tidak mengisi presensi.
 
+### 7.18 Bisakah membuat jadwal untuk beberapa hari sekaligus?
+
+Bisa, lewat **+ Tambah Jadwal**. Pilih beberapa chip hari (mis. Senin, Rabu, Jumat), isi field lain satu kali, lalu tekan **Simpan**. Aplikasi membuat satu jadwal per hari terpilih dengan jam, tarif, honor, tutor, dan lokasi yang sama. Bila satu hari bentrok atau tutornya tidak tersedia, **tidak ada** jadwal yang disimpan dan pesan menyebut harinya (mis. **Rabu: Jadwal bentrok...**). Setelah berhasil, satu hari langsung membuka detail jadwal, sedangkan beberapa hari membuka daftar **Jadwal** dengan pesan seperti **3 jadwal disimpan (Senin, Rabu, Jumat).**. Untuk mengubah satu jadwal, tetap buka detailnya → **Ubah**; form Ubah hanya mengubah satu hari.
+
 ---
 
 ## 8. Presensi dan Catatan Pertemuan
 
 ### 8.1 Kapan presensi boleh diisi?
 
-Setelah kemunculan sesi **berakhir** (setelah jam selesai pada hari jadwal terlewati), hanya untuk jadwal **Aktif**, dan hanya untuk kemunculan setelah jadwal dibuat. Contoh: jadwal Jumat baru dibuat hari Kamis, maka tombol presensi menunggu Jumat berikutnya; Jumat sebelum jadwal dibuat tidak ditawarkan. Sebelum itu atau jika jadwal **Nonaktif**, aksi isi presensi belum tersedia/disabled.
+Setelah kemunculan sesi **berakhir** (setelah jam selesai pada hari jadwal terlewati), hanya untuk jadwal **Aktif**, dan hanya untuk kemunculan setelah jadwal dibuat. Contoh: jadwal Jumat baru dibuat hari Kamis, maka tombol presensi menunggu Jumat berikutnya; Jumat sebelum jadwal dibuat tidak ditawarkan. Jika syarat ini belum terpenuhi, tombol presensi **belum ditampilkan** (disembunyikan), bukan hanya nonaktif. Lihat 8.11 untuk daftar lengkap alasannya.
 
 ### 8.2 Apakah presensi diisi untuk semua kemunculan?
 
@@ -378,6 +382,19 @@ Catat presensi dengan tutor pengganti; honor mengikuti tutor pada snapshot prese
 ### 8.10 Apakah menyimpan presensi mengubah status jadwal?
 
 Tidak. Status jadwal tetap **Aktif/Nonaktif**. Presensi hanya menandai kemunculan itu terlaksana.
+
+### 8.11 Tombol isi presensi tidak muncul, kenapa?
+
+Tombol sengaja tidak ditampilkan bila ada satu dari kondisi ini:
+
+1. **Jadwal Nonaktif.** Aktifkan jadwal lebih dulu di detail jadwal (**Aktifkan**).
+2. **Sesi hari ini belum berakhir.** Tombol baru muncul setelah jam selesai sesi terlewat, di hari jadwal itu.
+3. **Presensi sesi itu sudah diisi.** Tombol berubah menjadi **Sudah diisi** (nonaktif) di Dashboard dan daftar Jadwal; di detail jadwal tombolnya tidak tampil.
+4. **Jadwal dibuat setelah sesi hari ini berakhir.** Sesi sebelum jadwal dibuat memang tidak bisa diisi; tunggu kemunculan berikutnya sesuai pola hari.
+
+Di Dashboard dan daftar **Jadwal**, tombol juga memakai label status **Belum dimulai** dan **Belum selesai** (nonaktif) sebelum sesi berakhir. Bila tombol tetap tidak ada padahal keempat kondisi di atas tidak berlaku, buka detail jadwal untuk memastikan hari dan jam jadwal benar, lalu isi ulang lewat halaman **Jadwal**.
+
+Di form presensi, tombol **Simpan Presensi / Simpan Perubahan** nonaktif bila jam mulai atau jam selesai belum diisi, atau jam selesai tidak setelah jam mulai. Perbaiki jam aktual lebih dulu agar tombol aktif.
 
 ---
 
@@ -429,7 +446,7 @@ Untuk menjaga jejak audit penerimaan uang, akuntabilitas setelah konfirmasi mung
 
 ### 9.12 Bagaimana mengoreksi pembayaran yang salah input?
 
-Gunakan **Catat pembayaran koreksi**: record baru berisi nominal koreksi, tanggal, dan catatan alasan (mis. "koreksi salah input nominal"). Record asli tetap tersimpan; sistem menghitung ulang total, sisa, dan status dari seluruh record. Verifikasi status dan sisa, lalu jika perlu kirim **Kirim konfirmasi pembayaran WA** untuk record koreksi. Jika koreksi membuat lebih bayar, status **Lunas**, sisa `Rp0`, dan kelebihan diselesaikan manual.
+Buka detail tagihan, tekan **Catat Pembayaran**, lalu isi nominal **negatif** (mis. `-50000`). Tidak perlu memilih menu koreksi dan tidak perlu mengisi alasan; catatan tetap opsional. Koreksi disimpan sebagai record baru, record asli tetap tersimpan, dan sistem menghitung ulang total, sisa, dan status dari seluruh record. Verifikasi status dan sisa, lalu jika perlu kirim **Kirim konfirmasi pembayaran WA** untuk record koreksi. Nominal `0` ditolak. Jika koreksi membuat lebih bayar, status **Lunas**, sisa `Rp0`, dan kelebihan diselesaikan manual.
 
 ### 9.13 Bagaimana mengirim tagihan ke orang tua?
 
@@ -598,7 +615,7 @@ Tidak di daftar aktif. Saat export-import, nilai `deleted_at` dipertahankan sehi
 
 ### 14.5 Mengapa tagihan/pembayaran tidak punya tombol hapus?
 
-Untuk menjaga jejak audit dan konsistensi keuangan. Salah input diselesaikan lewat **pembayaran koreksi** (tagihan) atau **pembayaran koreksi honor** (honor); record asli tidak dihapus.
+Untuk menjaga jejak audit dan konsistensi keuangan. Pembayaran tagihan dikoreksi lewat record baru bernominal negatif di **Catat Pembayaran**; pembayaran honor lewat **Catat pembayaran koreksi honor**. Record asli tidak dihapus.
 
 ---
 
@@ -606,7 +623,7 @@ Untuk menjaga jejak audit dan konsistensi keuangan. Salah input diselesaikan lew
 
 ### 15.1 Apa itu Asisten Lespri?
 
-**Asisten Lespri** adalah chatbot bantuan di dalam aplikasi. Ia membantu mengatasi masalah yang Anda hadapi saat memakai lespri. Jawaban diambil dari dokumen Pusat Bantuan (FAQ) ini dan ditampilkan sebagai percakapan gelembung.
+**Asisten Lespri** adalah chatbot bantuan di dalam aplikasi. Ia membantu mengatasi masalah yang Anda hadapi saat memakai lespri. Jawaban diambil dari dokumen Pusat Bantuan (FAQ) ini dan, untuk pertanyaan kondisi data, dari ringkasan data lokal read-only yang disusun aplikasi; jawaban ditampilkan sebagai percakapan gelembung.
 
 ### 15.2 Di mana tombol Asisten Lespri?
 
@@ -614,27 +631,34 @@ Di kanan bawah layar **Dashboard**, tekan **floating button ikon chat**. Tombol 
 
 ### 15.3 Apakah Asisten Lespri butuh internet?
 
-Ya untuk jawaban otomatis. Saat offline atau layanan gagal, gelembung bot memberi pesan bahwa layanan tidak tersedia dan menyediakan tombol **Buka FAQ** untuk mencari di Pusat Bantuan lokal tanpa mengirim data.
+Ya untuk jawaban otomatis. Saat offline atau layanan gagal, gelembung bot memberi pesan bahwa layanan tidak tersedia dan menyediakan tombol **Buka FAQ** untuk mencari di Pusat Bantuan lokal tanpa mengirim data. Aplikasi dapat menyusun ringkasan kondisi data secara lokal, tetapi jawaban otomatis tetap memerlukan layanan; bila layanan tidak tersedia, Asisten tidak mengarang angka dan jalur tetap FAQ lokal.
 
 ### 15.4 Apa sumber jawaban Asisten Lespri?
 
-Dokumen Pusat Bantuan lespri ini. Asisten Lespri hanya menjawab berdasarkan dokumen tersebut. Jika jawabannya tidak ada di FAQ, ia harus mengatakan informasinya belum tersedia, bukan mengarang.
+Ada dua sumber:
+
+1. **Dokumen Pusat Bantuan lespri ini** untuk cara memakai aplikasi, menu, aturan, dan troubleshooting.
+2. **Blok KONDISI DATA APLIKASI** yang disusun aplikasi dari query `SELECT` tetap pada DAO read-only, untuk kondisi data nyata di perangkat (jumlah, status, tagihan, honor, jadwal, presensi). Angka dihitung di perangkat memakai logika domain yang sama dengan UI (`Billing`, `ScheduleLogic`, `Formats`); model tidak menghitung ulang, hanya menjelaskan angka/status yang ada di blok.
+
+Bila pertanyaan kondisi data dan blok konteks tersedia, jawab berdasarkan blok itu. Bila blok tidak tersedia atau tidak cukup, Asisten mengatakan data kondisi tidak tersedia dalam konteks dan mengarahkan ke menu/FAQ terkait; ia tidak menebak. Jika pertanyaan adalah permintaan aksi, Asisten menolak sopan dan arahkan ke menu.
 
 ### 15.5 Apakah Asisten Lespri bisa mengubah data saya?
 
-Tidak. Asisten Lespri hanya menjawab pertanyaan. Fitur ini tidak dapat membuat jadwal, mencatat pembayaran, menghapus data, atau menjalankan aksi apa pun.
+Tidak. Asisten Lespri read-only: ia dapat membaca ringkasan kondisi data untuk topik yang diizinkan, tetapi tidak dapat membuat jadwal, mencatat pembayaran, mengubah data, menghapus data, mengirim WhatsApp, atau menjalankan aksi apa pun. Jika pertanyaan Anda berupa permintaan aksi (mis. "hapus tagihan Ani" atau "catat pembayaran"), Asisten menolak sopan dan mengarahkan Anda ke menu aplikasi. Database tidak berubah.
 
 ### 15.6 Data apa yang dikirim saat saya bertanya?
 
-Hanya teks pertanyaan yang Anda ketik (dan dokumen FAQ publik). Data murid, tutor, tagihan, atau database lokal tidak dikirim. **Jangan mengetik data pribadi** (nama murid, nomor HP, nominal tagihan) ke kolom pertanyaan.
+Saat Anda mengirim pertanyaan, Asisten mengirim: teks pertanyaan Anda, dokumen FAQ publik, dan ringkasan kondisi data yang relevan untuk topik yang diizinkan (maksimal 10 baris per topik dan 4 KB). Nama murid/tutor hanya dikirim bila Anda menyebut nama itu; selain itu Asisten memakai alias netral (mis. **Murid 1**, **Tutor 1**). Bila ada nama yang ambigu (lebih dari satu kandidat), Asisten meminta klarifikasi dan tidak mengirim detail keuangan/jadwal.
+
+Yang **tidak pernah** dikirim: nomor HP, alamat, rekening, nama wali, email, catatan/lokasi bebas, database penuh, riwayat transaksi, template WhatsApp, atau file backup. Data tidak disimpan sebagai riwayat dan tidak diubah. **Jangan mengetik data pribadi** (nama murid, nomor HP, nominal tagihan) ke kolom pertanyaan; bila pola telepon/email terdeteksi, muncul konfirmasi sebelum kirim.
 
 ### 15.7 Bagaimana jika jawaban terasa salah?
 
-FAQ adalah acuan. Periksa menu terkait di aplikasi atau buka FAQ di dalam aplikasi. Jika jawaban Asisten Lespri bertentangan dengan FAQ, anggap FAQ yang benar dan laporkan sebagai masalah.
+FAQ adalah acuan untuk cara/menu/aturan. Untuk angka kondisi data, periksa ulang di menu terkait (Dashboard, Keuangan → Tagihan Murid, atau Keuangan → Honor Tutor) karena data bisa berubah setelah pertanyaan Anda. Jika jawaban Asisten bertentangan dengan FAQ atau dengan angka di aplikasi, anggap FAQ/aplikasi yang benar dan laporkan sebagai masalah. Laporkan pertanyaan dan jawaban tanpa data pribadi.
 
 ### 15.8 Apakah riwayat pertanyaan disimpan?
 
-Tidak disimpan permanen. Riwayat percakapan hanya ada selama layar Asisten Lespri terbuka dan dibersihkan saat ditutup.
+Tidak disimpan permanen. Riwayat percakapan hanya ada selama layar Asisten Lespri terbuka dan dibersihkan saat ditutup. Blok kondisi data dan jawaban tidak ditulis ke database, log, analytics, atau export CSV.
 
 ### 15.9 Bisakah saya bertanya dalam bahasa selain Indonesia?
 
@@ -642,11 +666,30 @@ Sebaiknya gunakan bahasa Indonesia agar cocok dengan dokumen sumber. Asisten Les
 
 ### 15.10 Apa yang harus saya lakukan jika Asisten Lespri tidak tersedia?
 
-Tekan tombol **Buka FAQ** di chat atau di gelembung gagal. Tombol **Coba lagi** hanya tampil pada gelembung bot yang gagal, bukan pada jawaban yang sudah berhasil. Layanan tidak menampilkan data pribadi atau mengubah database; untuk masalah mendesak, gunakan panduan di bagian 16.
+Tekan tombol **Buka FAQ** di chat atau di gelembung gagal. Tombol **Coba lagi** hanya tampil pada gelembung bot yang gagal, bukan pada jawaban yang sudah berhasil. Jika pertanyaan Anda tentang kondisi data dan layanan gagal/timeout/offline, Asisten tidak menebak angka; gunakan **Buka FAQ** atau buka menu terkait. Layanan tidak menampilkan data pribadi atau mengubah database; untuk masalah mendesak, gunakan panduan di bagian 16.
 
 ### 15.11 Di mana FAQ lengkap?
 
 Tekan floating button **Asisten Lespri** di Dashboard, lalu tekan **Buka FAQ** di chat. FAQ lengkap tersimpan di perangkat dan dapat dibaca tanpa internet. FAQ tidak mengirim data dan tidak dapat mengubah data.
+
+### 15.12 Bisa saya tanya kondisi data? Apa contohnya?
+
+Bisa, untuk topik yang diizinkan. Contoh:
+
+- "Murid yang belum punya jadwal siapa?"
+- "Total tagihan belum lunas bulan ini berapa?"
+- "Kenapa honor Pak Budi belum dibayar?"
+- "Presensi yang belum ditagih berapa?"
+
+Asisten akan menjawab dengan angka/status yang sama dengan aplikasi dan menyebut periode yang dipakai. Batasnya: maksimal 10 baris per topik, hanya topik whitelist (ringkasan Dashboard, murid perhatian, tagihan, presensi belum ditagih, honor, jadwal, dan kandidat nama). Jika data kosong, Asisten menjawab "belum ada data" secara jujur. Jika nama muncul lebih dari sekali, Asisten meminta klarifikasi dan tidak menebak. Jika pertanyaan berupa permintaan aksi, Asisten menolak dan arahkan ke menu. Jika konteks data gagal/timeout/terlalu besar, Asisten jatuh ke FAQ dan tidak mengarang angka.
+
+### 15.13 Bagaimana angka kondisi data dihitung?
+
+Aplikasi menghitung angka di perangkat memakai logika domain yang sama dengan UI (`Billing`, `ScheduleLogic`, `Formats`) dari query `SELECT` tetap. Model hanya menerima potongan konteks yang sudah dihitung dan menjelaskannya; ia tidak menerima SQL, tidak bisa meminta query, dan tidak menghitung ulang. Jadi angka yang Anda lihat seharusnya sama dengan Dashboard/Keuangan/Honor Tutor untuk periode dan filter yang sama.
+
+### 15.14 Apa bila nama saya atau murid muncul dua kali?
+
+Asisten akan menampilkan daftar kandidat (nama, status, dan jenjang/kelas bila tersedia) tanpa detail keuangan atau jadwal, lalu meminta Anda memastikan mana yang dimaksud. Asisten tidak memilih secara otomatis dan tidak membocorkan data kandidat lain. Jika nama tidak ditemukan, Asisten mengatakan data tidak tersedia dan arahkan ke menu pencarian/terkait.
 
 ---
 
@@ -664,9 +707,9 @@ Tekan floating button **Asisten Lespri** di Dashboard, lalu tekan **Buka FAQ** d
 | Sesi tidak muncul di Buat Tagihan | Belum ada Presensi, sudah masuk tagihan lain, atau di luar filter | Isi Presensi setelah sesi berakhir; cek tagihan yang sudah ada dan filter Sejak–Hingga |
 | Presensi tidak bisa diubah/dihapus | Sudah dirujuk tagihan atau pembayaran honor | Sebelum dirujuk: ubah atau hapus lalu isi ulang. Setelah dirujuk: gunakan pembayaran koreksi untuk sisi tagihan, pembayaran koreksi honor untuk sisi honor, dan catat penjelasan di luar aplikasi; jangan hapus transaksi |
 | Sesi sudah dibayar honor tetapi salah | Pembayaran honor tidak punya aksi hapus; salah input nominal perlu dikoreksi | Buka riwayat honor → **Catat pembayaran koreksi honor**; isi nominal koreksi, tanggal, dan catatan alasan; verifikasi total dan selisih bayar honor; sesi tetap dianggap sudah dibayar dan tidak kembali ke daftar belum dibayar; kirim konfirmasi honor WA dengan total terbaru |
-| Nominal pembayaran salah input | Salah ketik nominal atau salah pilih tagihan/pembayaran honor | Jangan cari tombol hapus. Untuk tagihan: pilih **Catat pembayaran koreksi**, isi nominal koreksi, tanggal, dan catatan alasan; verifikasi status dan sisa; kirim konfirmasi pembayaran untuk record koreksi. Untuk honor: pilih **Catat pembayaran koreksi honor**; verifikasi total dan selisih bayar honor |
+| Nominal pembayaran salah input | Salah ketik nominal atau salah pilih tagihan/pembayaran honor | Jangan cari tombol hapus. Untuk tagihan: tekan **Catat Pembayaran**, isi nominal negatif (catatan opsional, alasan tidak diperiksa); verifikasi status dan sisa; kirim konfirmasi pembayaran untuk record koreksi. Untuk honor: pilih **Catat pembayaran koreksi honor**; verifikasi total dan selisih bayar honor |
 | Tagihan tetap "Sebagian" (pembayaran terlambat) | Total pembayaran masih kurang | Catat pembayaran berikutnya (cicilan); kirim tagihan ulang lewat **Kirim tagihan WA**; follow-up manual; jangan hapus pembayaran |
-| Kelebihan bayar tidak bisa dikembalikan | Aturan aplikasi: kelebihan bersifat final | Selesaikan manual di luar aplikasi dengan bukti tertulis; jangan hapus record; **pembayaran koreksi** (tagihan/honor) hanya untuk salah input, bukan untuk membatalkan kelebihan; tunjukkan **selisih bayar** di detail Murid/Tutor |
+| Kelebihan bayar tidak bisa dikembalikan | Aturan aplikasi: kelebihan bersifat final | Selesaikan manual di luar aplikasi dengan bukti tertulis; jangan hapus record; tunjukkan **selisih bayar** di detail Murid/Tutor |
 | Salah tarif atau honor | Tarif/honor keliru diisi, transaksi sudah terbit | Edit jadwal untuk kemunculan berikutnya; transaksi lama tidak berubah karena snapshot Presensi; koreksi pembayaran untuk murid; koreksi pembayaran honor untuk sisi honor |
 | Salah pilih murid/tutor bernama sama | Ada dua murid/tutor dengan nama mirip | Verifikasi telepon, kelas, atau domisili di detail sebelum transaksi; tambahkan pembeda di catatan |
 | Tagihan atau honor ganda | Tombol ditekan dua kali cepat pada satu ponsel (aplikasi hanya dipakai di satu perangkat) | Refresh daftar, verifikasi record; jangan hapus transaksi; gunakan pembayaran koreksi untuk sisi tagihan atau pembayaran koreksi honor untuk sisi honor; laporkan bila tetap ganda |
@@ -688,11 +731,11 @@ Tekan floating button **Asisten Lespri** di Dashboard, lalu tekan **Buka FAQ** d
 | Tidak bisa mengaktifkan jadwal | Murid berstatus Nonaktif | Aktifkan murid lebih dulu; setelah itu aktifkan jadwal secara manual (tidak auto-aktif) |
 | Murid nonaktif tidak muncul di pembuatan jadwal | Hanya murid Aktif yang tampil di dropdown | Aktifkan murid lebih dulu; murid nonaktif tidak dapat dibuatkan jadwal baru |
 | Tutor nonaktif membuat jadwal jadi tanpa tutor | Menonaktifkan tutor melepas semua jadwalnya | Jadwal tampil **Belum ada tutor** dan masuk Dashboard **Jadwal Aktif tanpa tutor**; aktifkan tutor atau assign tutor pengganti |
-| Tombol presensi disabled pada jadwal | Jadwal berstatus Nonaktif atau sesi belum berakhir | Isi presensi hanya untuk jadwal Aktif setelah sesi berakhir; jadwal dan Presensi lampau tetap tampil di riwayat murid dan tutor |
+| Tombol isi presensi tidak muncul atau nonaktif | Jadwal Nonaktif, sesi hari ini belum berakhir, presensi sudah diisi, atau jadwal dibuat setelah sesi berakhir | Buka detail jadwal: aktifkan jadwal bila Nonaktif, tunggu jam selesai sesi, atau cek riwayat presensi. Penjelasan lengkap di FAQ 8.11; jadwal dan Presensi lampau tetap tampil di riwayat murid dan tutor |
 | Sesi honor 0 tidak bisa dibayar | Honor sesi 0 tetap dapat ditandai sudah dibayar | Pilih sesi lalu bayar dengan nominal Rp0; detail pembayaran honor bernilai 0 tersimpan dan sesi hilang dari daftar belum dibayar |
 | Data hilang setelah update aplikasi | Migrasi gagal atau terhenti | Aplikasi otomatis me-restore backup sebelum migrasi; pastikan ruang cukup lalu update ulang; jika perlu restore backup CSV terakhir |
 | Pengingat dobel | Seharusnya tidak terjadi (nama pekerjaan unik) | Buka ulang aplikasi agar rekonsiliasi berjalan; laporkan jika tetap dobel |
-| Asisten Lespri menjawab salah atau tidak tersedia | Cache FAQ kedaluwarsa, offline, atau jawaban di luar FAQ | Buka **Buka FAQ** di chat **Asisten Lespri** dan cocokkan; jangan bertransaksi berdasarkan jawaban yang tidak ada di FAQ; laporkan pertanyaan + jawaban tanpa data pribadi |
+| Asisten Lespri menjawab salah atau tidak tersedia | Cache FAQ kedaluwarsa, offline, layanan gagal, data tidak ada di konteks, topik di luar whitelist, nama ambigu, atau pertanyaan aksi | Buka **Buka FAQ** di chat **Asisten Lespri** dan cocokkan; untuk angka kondisi data, buka menu terkait (Dashboard/Keuangan → Tagihan Murid/Honor Tutor) dan verifikasi periode/filter; jangan bertransaksi berdasarkan jawaban yang tidak ada di FAQ/konteks; untuk permintaan aksi, ikuti arahan menu; laporkan pertanyaan + jawaban tanpa data pribadi |
 
 ---
 
@@ -730,7 +773,7 @@ Jika kebutuhan Anda di luar daftar ini, catat sebagai umpan balik produk; jangan
 | Tagihan | Satu tagihan hanya untuk satu murid; total = subtotal; tanpa diskon |
 | Status tagihan | Turunan dari pembayaran: Belum Bayar / Sebagian / Lunas |
 | Pembayaran | Boleh kurang/lebih; lebih bayar final dan tidak dapat dikembalikan lewat aplikasi |
-| Koreksi pembayaran | Lewat **pembayaran koreksi** (tagihan) atau **pembayaran koreksi honor** (honor) sebagai record baru; record asli tidak dihapus |
+| Koreksi pembayaran | Tagihan: record baru bernominal negatif lewat **Catat Pembayaran**. Honor: **Catat pembayaran koreksi honor**. Record asli tidak dihapus |
 | Honor | Dari snapshot `Presensi.honor_tutor`; tidak tergantung pembayaran murid; tidak dapat dihapus, koreksi nominal lewat **pembayaran koreksi honor** tanpa mengubah status sesi sudah dibayar; honor sesi 0 boleh dibayar Rp0 untuk menandai sudah dibayar |
 | Tanggal bayar | Bebas (lampau, hari ini, akan datang) untuk tagihan maupun honor; status hanya dari nominal |
 | Jadwal | Pola mingguan hari + jam; tanpa tanggal; ubah = reschedule semua kemunculan berikutnya |
@@ -745,7 +788,7 @@ Jika kebutuhan Anda di luar daftar ini, catat sebagai umpan balik produk; jangan
 | Migrasi | Update menjaga data; backup otomatis sebelum migrasi dan restore otomatis bila migrasi gagal |
 | Penyimpanan penuh | Tampilkan error, batalkan operasi, database tidak berubah, tidak ada file parsial |
 | Reset | Backup dulu, konfirmasi ganda, hard delete semua, seeder jenjang dan kelas diisi ulang; database kosong tanpa konfirmasi |
-| Asisten Lespri | Hanya menjawab dari FAQ; tidak mengubah data; sumber Pusat Bantuan lespri |
+| Asisten Lespri | Menjawab dari FAQ dan ringkasan kondisi data lokal read-only untuk topik whitelist; tidak mengubah data; footer sesuai sumber (FAQ atau data+FAQ) |
 
 ---
 

@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -20,8 +22,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
@@ -33,6 +40,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimeInput
@@ -46,6 +54,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -85,6 +94,129 @@ fun SectionCard(title: String, modifier: Modifier = Modifier, content: @Composab
         Column(Modifier.padding(12.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(6.dp))
+            content()
+        }
+    }
+}
+
+enum class InfoTone { Neutral, Info, Warning, Error }
+
+/** Kotak catatan kecil: ikon + teks, latar tonal sesuai [tone]. Tidak memakai garis pemisah. */
+@Composable
+fun InfoNote(
+    text: String,
+    modifier: Modifier = Modifier,
+    title: String? = null,
+    tone: InfoTone = InfoTone.Info,
+    icon: ImageVector? = null,
+    action: (@Composable () -> Unit)? = null
+) {
+    val scheme = MaterialTheme.colorScheme
+    val container = when (tone) {
+        InfoTone.Neutral -> scheme.surfaceVariant
+        InfoTone.Info -> scheme.secondaryContainer
+        InfoTone.Warning -> scheme.tertiaryContainer
+        InfoTone.Error -> scheme.errorContainer
+    }
+    val content = when (tone) {
+        InfoTone.Neutral -> scheme.onSurfaceVariant
+        InfoTone.Info -> scheme.onSecondaryContainer
+        InfoTone.Warning -> scheme.onTertiaryContainer
+        InfoTone.Error -> scheme.onErrorContainer
+    }
+    val iconVector = icon ?: when (tone) {
+        InfoTone.Neutral, InfoTone.Info -> Icons.Default.Info
+        InfoTone.Warning, InfoTone.Error -> Icons.Default.Warning
+    }
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        color = container,
+        shape = RoundedCornerShape(8.dp)
+    ) {
+        Row(Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
+            Icon(iconVector, contentDescription = null, tint = content, modifier = Modifier.size(18.dp).padding(top = 1.dp))
+            Spacer(Modifier.width(8.dp))
+            Column(Modifier.weight(1f)) {
+                if (title != null) {
+                    Text(title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = content)
+                    Spacer(Modifier.height(2.dp))
+                }
+                Text(text, style = MaterialTheme.typography.bodySmall, color = content)
+                if (action != null) {
+                    Spacer(Modifier.height(6.dp))
+                    action()
+                }
+            }
+        }
+    }
+}
+
+/** Blok ringkasan berlatarkan tonal, dipakai di akhir daftar (mis. total tagihan/pembayaran). */
+@Composable
+fun SummaryBlock(title: String? = null, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Card(
+        modifier = modifier.fillMaxWidth().padding(top = 8.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f))
+    ) {
+        Column(Modifier.padding(12.dp)) {
+            if (title != null) {
+                Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(4.dp))
+            }
+            content()
+        }
+    }
+}
+
+/** Label sub-bagian di dalam kartu atau dialog, tanpa garis. */
+@Composable
+fun SectionLabel(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        modifier = modifier.fillMaxWidth().padding(top = 8.dp, bottom = 2.dp),
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.primary
+    )
+}
+
+/** Banner error/peringatan/info dengan ikon dan aksi opsional. */
+@Composable
+fun AlertBanner(
+    text: String,
+    modifier: Modifier = Modifier,
+    title: String? = null,
+    tone: InfoTone = InfoTone.Error,
+    icon: ImageVector? = null,
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null
+) {
+    InfoNote(
+        text = text,
+        modifier = modifier,
+        title = title,
+        tone = tone,
+        icon = icon,
+        action = if (actionLabel != null && onAction != null) {
+            { OutlinedButton(onClick = onAction) { Text(actionLabel) } }
+        } else null
+    )
+}
+
+/** Kartu pengingat kecil: ikon, judul, dan daftar baris pengingat. */
+@Composable
+fun ReminderCard(title: String, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
+    ) {
+        Column(Modifier.padding(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.Notifications, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            }
+            Spacer(Modifier.height(4.dp))
             content()
         }
     }
@@ -267,12 +399,52 @@ fun DateField(label: String, iso: String, onChange: (String) -> Unit, modifier: 
         // Lapisan klik di atas field: klik pada area field membuka dialog tanggal.
         Box(Modifier.matchParentSize().clickable { openPicker() })
         if (iso.isNotBlank()) {
-            TextButton(
+            IconButton(
                 onClick = { onChange("") },
-                modifier = Modifier.align(Alignment.CenterEnd).padding(end = 4.dp)
-            ) { Text("Kosongkan", fontSize = 11.sp) }
+                modifier = Modifier.align(Alignment.CenterEnd).size(48.dp)
+            ) {
+                Icon(Icons.Default.Close, contentDescription = "Kosongkan tanggal")
+            }
         }
     }
+}
+
+@Composable
+fun DangerButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
+) {
+    Button(
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = MaterialTheme.colorScheme.error,
+            contentColor = MaterialTheme.colorScheme.onError,
+            disabledContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f),
+            disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+        )
+    ) { Text(text) }
+}
+
+@Composable
+fun DangerOutlinedButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
+) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        colors = ButtonDefaults.outlinedButtonColors(
+            contentColor = MaterialTheme.colorScheme.error,
+            disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+        )
+    ) { Text(text) }
 }
 
 /** Label jenjang + kelas: "SD Kelas 4". Bagian yang kosong atau "-" dilewati; kosong jika keduanya tidak ada. */
@@ -351,13 +523,26 @@ fun ConfirmDialog(
     confirmLabel: String = "Ya",
     dismissLabel: String = "Batal",
     onConfirm: () -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    destructive: Boolean = false
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = { Text(text) },
-        confirmButton = { Button(onClick = { onDismiss(); onConfirm() }) { Text(confirmLabel) } },
+        confirmButton = {
+            Button(
+                onClick = { onDismiss(); onConfirm() },
+                colors = if (destructive) {
+                    ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError
+                    )
+                } else {
+                    ButtonDefaults.buttonColors()
+                }
+            ) { Text(confirmLabel) }
+        },
         dismissButton = { TextButton(onClick = onDismiss) { Text(dismissLabel) } }
     )
 }

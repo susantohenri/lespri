@@ -91,6 +91,9 @@ interface LespriDao {
     @Query("SELECT * FROM murid WHERE deletedAt IS NULL ORDER BY nama COLLATE NOCASE")
     fun observeMurid(): Flow<List<Murid>>
 
+    @Query("SELECT * FROM murid")
+    fun observeMuridAny(): Flow<List<Murid>>
+
     @Query("SELECT * FROM murid WHERE id = :id AND deletedAt IS NULL")
     suspend fun getMurid(id: String): Murid?
 
@@ -158,6 +161,9 @@ interface LespriDao {
 
     @Query("SELECT * FROM kompetensi_tutor WHERE deletedAt IS NULL")
     fun observeKompetensiAktifAll(): Flow<List<KompetensiTutor>>
+
+    @Query("SELECT * FROM kompetensi_tutor")
+    fun observeKompetensiAny(): Flow<List<KompetensiTutor>>
 
     @Query("SELECT * FROM ketersediaan_tutor WHERE deletedAt IS NULL")
     fun observeKetersediaanAktifAll(): Flow<List<KetersediaanTutor>>
@@ -251,6 +257,9 @@ interface LespriDao {
     // ---------- Jadwal ----------
     @Query("SELECT * FROM jadwal WHERE deletedAt IS NULL ORDER BY hari, jamMulai")
     fun observeJadwal(): Flow<List<Jadwal>>
+
+    @Query("SELECT * FROM jadwal")
+    fun observeJadwalAny(): Flow<List<Jadwal>>
 
     @Query("SELECT * FROM jadwal WHERE deletedAt IS NULL")
     suspend fun getJadwal(): List<Jadwal>

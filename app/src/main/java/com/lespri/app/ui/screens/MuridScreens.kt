@@ -35,9 +35,13 @@ import com.lespri.app.ui.ChipRow
 import com.lespri.app.ui.ConfirmDialog
 import com.lespri.app.ui.DateField
 import com.lespri.app.ui.DropdownField
+import com.lespri.app.ui.DangerOutlinedButton
 import com.lespri.app.ui.EmptyNotice
+import com.lespri.app.ui.InfoNote
+import com.lespri.app.ui.InfoTone
 import com.lespri.app.ui.LabelValue
 import com.lespri.app.ui.RowItem
+import com.lespri.app.ui.SummaryBlock
 import com.lespri.app.ui.ScreenColumn
 import com.lespri.app.ui.ScreenWithFab
 import com.lespri.app.ui.SectionCard
@@ -137,7 +141,16 @@ fun MuridListScreen(vm: AppViewModel, nav: NavHostController) {
                 onClick = { nav.navigate("murid_detail/${m.id}") },
                 trailing = {
                     if (fromDash == "murid") {
-                        Button(onClick = { nav.navigate("jadwal_form?muridId=${m.id}") }) { Text("Buat Jadwal") }
+                        Button(
+                            onClick = {
+                                if (m.status != "Aktif") {
+                                    vm.showSnack("Murid Nonaktif. Aktifkan murid lebih dulu untuk membuat jadwal.")
+                                    return@Button
+                                }
+                                nav.navigate("jadwal_form?muridId=${m.id}")
+                            },
+                            enabled = m.status == "Aktif"
+                        ) { Text("Buat Jadwal") }
                     }
                 },
                 subtitleExtra = if (tunggakan > 0) {
@@ -177,7 +190,7 @@ fun MuridFormScreen(vm: AppViewModel, nav: NavHostController, id: String?) {
         DropdownField("Jenjang", jOptions, jenjangId, { jenjangId = it })
         val kOptions = listOf("" to "Pilih kelas") + kelasList.map { it.nama to it.nama }
         DropdownField("Kelas", kOptions, kelas, { kelas = it })
-        Text("Nama bebas, mis. 4A, Mahasiswa, IELTS, CPNS", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        InfoNote("Nama bebas, mis. 4A, Mahasiswa, IELTS, CPNS", tone = InfoTone.Neutral)
         AppTextField("Alamat / lokasi belajar", alamat, { alamat = it }, singleLine = false)
         AppTextField("Telepon/WhatsApp", telepon, { telepon = it }, phone = true, supportingText = "Contoh: 0812…")
         AppTextField("Nama wali (opsional)", namaWali, { namaWali = it })
@@ -231,10 +244,18 @@ fun MuridDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
             LabelValue("Catatan", m.catatan)
             LabelValue("Status", m.status)
             Spacer(Modifier.height(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Button(onClick = { nav.navigate("murid_form?id=${m.id}") }) { Text("Ubah") }
-                OutlinedButton(onClick = { confirmStatus = true }) { Text(if (m.status == "Aktif") "Nonaktifkan" else "Aktifkan") }
-                OutlinedButton(onClick = { confirmDelete = true }) { Text("Hapus") }
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Button(onClick = { nav.navigate("murid_form?id=${m.id}") }, modifier = Modifier.fillMaxWidth()) { Text("Ubah") }
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    OutlinedButton(onClick = { confirmStatus = true }, modifier = Modifier.weight(1f)) {
+                        Text(if (m.status == "Aktif") "Nonaktifkan" else "Aktifkan")
+                    }
+                    DangerOutlinedButton(
+                        text = "Hapus",
+                        onClick = { confirmDelete = true },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -257,10 +278,21 @@ fun MuridDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
             }
         }
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Button(onClick = {
-                if (m.status != "Aktif") vm.showSnack("Murid Nonaktif. Aktifkan murid lebih dulu untuk membuat jadwal.")
-                else nav.navigate("jadwal_form?muridId=${m.id}")
-            }, modifier = Modifier.fillMaxWidth()) { Text("Buat Jadwal") }
+            Button(
+                onClick = {
+                    if (m.status != "Aktif") vm.showSnack("Murid Nonaktif. Aktifkan murid lebih dulu untuk membuat jadwal.")
+                    else nav.navigate("jadwal_form?muridId=${m.id}")
+                },
+                enabled = m.status == "Aktif",
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Buat Jadwal") }
+            if (m.status != "Aktif") {
+                Text(
+                    "Murid Nonaktif. Aktifkan murid lebih dulu untuk membuat jadwal.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
             if (bisaDitagih) Button(onClick = {
                 vm.keuanganTab.value = 0
                 vm.buatTagihanFilterMurid.value = m.id
@@ -304,10 +336,11 @@ fun MuridDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
                 )
             }
             if (tagihanMurid.isNotEmpty()) {
-                Spacer(Modifier.height(6.dp))
-                LabelValue("Total tagihan", Formats.rupiah(totalTagihan))
-                LabelValue("Total pembayaran", Formats.rupiah(totalBayar))
-                LabelValue("Selisih bayar", Formats.rupiah(totalBayar - totalTagihan))
+                SummaryBlock(title = "Ringkasan Tagihan") {
+                    LabelValue("Total tagihan", Formats.rupiah(totalTagihan))
+                    LabelValue("Total pembayaran", Formats.rupiah(totalBayar))
+                    LabelValue("Selisih bayar", Formats.rupiah(totalBayar - totalTagihan))
+                }
             }
         }
         Spacer(Modifier.height(16.dp))

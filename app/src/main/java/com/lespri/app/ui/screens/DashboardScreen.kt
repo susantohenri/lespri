@@ -8,10 +8,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -35,6 +40,8 @@ import com.lespri.app.domain.ScheduleLogic
 import com.lespri.app.ui.AppViewModel
 import com.lespri.app.ui.ConfirmDialog
 import com.lespri.app.ui.EmptyNotice
+import com.lespri.app.ui.InfoNote
+import com.lespri.app.ui.InfoTone
 import com.lespri.app.ui.LabelValue
 import com.lespri.app.ui.RowItem
 import com.lespri.app.ui.ScreenColumn
@@ -95,14 +102,10 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
         // 1. Aksi Cepat (paling atas)
         if (quickActions.isNotEmpty()) {
             SectionCard("Aksi Cepat") {
-                quickActions.chunked(2).forEach { row ->
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        row.forEach { (label, action) ->
-                            OutlinedButton(onClick = action, modifier = Modifier.weight(1f)) { Text(label, maxLines = 1) }
-                        }
-                        if (row.size == 1) Spacer(Modifier.weight(1f))
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    quickActions.forEach { (label, action) ->
+                        OutlinedButton(onClick = action, modifier = Modifier.fillMaxWidth()) { Text(label) }
                     }
-                    Spacer(Modifier.height(4.dp))
                 }
             }
         }
@@ -124,7 +127,13 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
         val now = LocalDateTime.now()
         val todayList = jadwal.filter { it.hari == today.dayOfWeek.value && it.status == "Aktif" }
             .sortedBy { it.jamMulai }
-        val belumPresensiCount = todayList.count { j -> presensi.none { it.jadwalId == j.id && it.tanggal == todayKey } }
+        // Hanya sesi yang sudah berakhir dan bukan sebelum jadwal dibuat yang dihitung "belum presensi",
+        // agar jadwal dibuat setelah sesi hari ini tidak ikut menghitung/menampilkan badge Terlewat.
+        val belumPresensiCount = todayList.count { j ->
+            val createdAt = Formats.parseIsoDateTime(j.createdAt)
+            val eligible = ScheduleLogic.occurrenceEndedSinceCreation(j.hari, j.jamSelesai, createdAt, today, now)
+            eligible && !presensi.any { it.jadwalId == j.id && it.tanggal == todayKey }
+        }
         SectionCard("Jadwal Hari Ini (${Formats.namaHari(today.dayOfWeek.value)})") {
             Text(
                 "${todayList.size} sesi · $belumPresensiCount belum presensi",
@@ -134,12 +143,15 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
             Spacer(Modifier.height(4.dp))
             if (todayList.isEmpty()) EmptyNotice("Tidak ada jadwal aktif untuk hari ini.")
             for (j in todayList) {
-                val ended = ScheduleLogic.occurrenceEnded(j.hari, j.jamSelesai, today, now)
+                val createdAt = Formats.parseIsoDateTime(j.createdAt)
+                val eligible = ScheduleLogic.occurrenceTodayAfterCreation(j.hari, j.jamSelesai, createdAt, today)
+                val endedEligible = ScheduleLogic.occurrenceEndedSinceCreation(j.hari, j.jamSelesai, createdAt, today, now)
                 val ongoing = ScheduleLogic.occurrenceOngoing(j.hari, j.jamMulai, j.jamSelesai, today, now)
+                val started = ScheduleLogic.occurrenceStarted(j.hari, j.jamMulai, today, now)
                 val hasPresensiHariIni = presensi.any { it.jadwalId == j.id && it.tanggal == todayKey }
                 val badge = when {
-                    ongoing -> "Sedang berlangsung"
-                    ended && !hasPresensiHariIni -> "Terlewat"
+                    ongoing && eligible -> "Sedang berlangsung"
+                    endedEligible && !hasPresensiHariIni -> "Terlewat"
                     else -> null
                 }
                 val m = murid.find { it.id == j.muridId }
@@ -157,12 +169,14 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
                                     color = if (badge == "Terlewat") MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
                                 )
                             }
-                            Button(
-                                onClick = {
-                                    nav.navigate("presensi_form?jadwalId=${j.id}&tanggal=$today")
-                                },
-                                enabled = ended && j.status == "Aktif" && !hasPresensiHariIni
-                            ) { Text(if (hasPresensiHariIni) "Sudah diisi" else if (ended) "Isi Presensi" else "Belum selesai", maxLines = 1) }
+                            if (eligible) {
+                                Button(
+                                    onClick = {
+                                        nav.navigate("presensi_form?jadwalId=${j.id}&tanggal=$today")
+                                    },
+                                    enabled = j.status == "Aktif" && endedEligible && !hasPresensiHariIni
+                                ) { Text(if (hasPresensiHariIni) "Sudah diisi" else if (endedEligible) "Isi Presensi" else if (started) "Belum selesai" else "Belum dimulai", maxLines = 1) }
+                            }
                         }
                     }
                 )
@@ -190,8 +204,11 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
                 }
             }
             if (todayList.isNotEmpty()) {
-                Spacer(Modifier.height(4.dp))
-                Text("Tanpa izin notifikasi, pengingat otomatis tidak muncul. Tombol Kirim pengingat WA membuka WhatsApp tutor secara manual.", style = MaterialTheme.typography.bodySmall)
+                Spacer(Modifier.height(6.dp))
+                InfoNote(
+                    "Tanpa izin notifikasi, pengingat otomatis tidak muncul. Tombol Kirim pengingat WA membuka WhatsApp tutor secara manual.",
+                    tone = InfoTone.Neutral
+                )
             }
         }
 
@@ -275,12 +292,23 @@ private fun FollowUpRow(label: String, value: String, action: String, onClick: (
         onClick = onClick,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
-        Row(Modifier.padding(10.dp).fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+        Row(
+            Modifier.fillMaxWidth().padding(10.dp).heightIn(min = 48.dp),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+        ) {
             Column(Modifier.weight(1f)) {
                 Text(label, style = MaterialTheme.typography.bodyMedium)
                 Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             }
-            Text(action, color = MaterialTheme.colorScheme.primary)
+            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                Text(action, color = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.width(6.dp))
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
         }
     }
 }

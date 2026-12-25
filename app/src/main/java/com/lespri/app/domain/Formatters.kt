@@ -19,6 +19,10 @@ object Formats {
     /** 1 = Senin ... 7 = Minggu */
     fun namaHari(hari: Int): String = HARI.getOrElse(hari - 1) { "-" }
 
+    /** Daftar nama hari unik dan urut naik, mis. [3,1,3,5] -> "Senin, Rabu, Jumat". */
+    fun namaHariList(days: List<Int>): String =
+        days.filter { it in 1..7 }.distinct().sorted().joinToString(", ") { namaHari(it) }
+
     fun rupiah(value: Int): String {
         val symbols = DecimalFormatSymbols(Locale("id", "ID")).apply {
             groupingSeparator = '.'

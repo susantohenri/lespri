@@ -7,10 +7,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -22,6 +23,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -39,7 +41,10 @@ import com.lespri.app.ui.ChipRow
 import com.lespri.app.ui.ConfirmDialog
 import com.lespri.app.ui.DateField
 import com.lespri.app.ui.DropdownField
+import com.lespri.app.ui.DangerOutlinedButton
 import com.lespri.app.ui.EmptyNotice
+import com.lespri.app.ui.InfoNote
+import com.lespri.app.ui.InfoTone
 import com.lespri.app.ui.LabelValue
 import com.lespri.app.ui.TimeField
 import com.lespri.app.ui.addOneHour
@@ -190,6 +195,7 @@ fun TutorDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
     val pembayaranHonor by vm.pembayaranHonor.collectAsStateWithLifecycle()
     val detailHonor by vm.detailPembayaranHonor.collectAsStateWithLifecycle()
     val koreksiHonor by vm.koreksiHonor.collectAsStateWithLifecycle()
+    val presensiBelumDibayarHonor by vm.presensiBelumDibayarHonor.collectAsStateWithLifecycle()
     val jenjang by vm.jenjang.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
 
@@ -211,6 +217,8 @@ fun TutorDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
     val kompetensi = kompetensiAll.filter { it.tutorId == id }
     val ketersediaan = ketersediaanAll.filter { it.tutorId == id }.sortedWith(compareBy({ it.hari }, { it.jamMulai }))
     val jadwalTutor = jadwal.filter { it.tutorId == id && it.status == "Aktif" }
+    val phone = Formats.normalizePhone(t.telepon)
+    val adaHonorBelumDibayar = presensiBelumDibayarHonor.any { it.tutorId == id }
 
     // Jadwal cocok diassign
     val now = LocalDateTime.now()
@@ -243,20 +251,32 @@ fun TutorDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
             LabelValue("Catatan", t.catatan)
             LabelValue("Bergabung", Formats.tanggalIndonesia(t.createdAt))
             Spacer(Modifier.height(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Button(onClick = { nav.navigate("tutor_form?id=${t.id}") }) { Text("Ubah") }
-                OutlinedButton(onClick = { confirmStatus = true }) { Text(if (t.status == "Aktif") "Nonaktifkan" else "Aktifkan") }
-                OutlinedButton(onClick = { confirmDelete = true }) { Text("Hapus") }
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Button(onClick = { nav.navigate("tutor_form?id=${t.id}") }, modifier = Modifier.fillMaxWidth()) { Text("Ubah") }
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    OutlinedButton(onClick = { confirmStatus = true }, modifier = Modifier.weight(1f)) {
+                        Text(if (t.status == "Aktif") "Nonaktifkan" else "Aktifkan")
+                    }
+                    DangerOutlinedButton(
+                        text = "Hapus",
+                        onClick = { confirmDelete = true },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
         }
-        Button(onClick = {
-            vm.keuanganTab.value = 2
-            vm.honorFilterTutor.value = t.id
-            vm.honorFilterAwal.value = ""
-            vm.honorFilterAkhir.value = ""
-            vm.setFromDashboard(null)
-            nav.navigate("keuangan")
-        }, modifier = Modifier.fillMaxWidth()) { Text("Bayar honor") }
+        if (adaHonorBelumDibayar) {
+            Button(onClick = {
+                vm.keuanganTab.value = 2
+                vm.honorFilterTutor.value = t.id
+                vm.honorFilterAwal.value = ""
+                vm.honorFilterAkhir.value = ""
+                vm.setFromDashboard(null)
+                nav.navigate("keuangan")
+            }, modifier = Modifier.fillMaxWidth()) { Text("Bayar honor") }
+        } else {
+            Text("Tidak ada honor belum dibayar untuk tutor ini.", style = MaterialTheme.typography.bodySmall)
+        }
 
         SectionCard("Kompetensi") {
             if (kompetensi.isEmpty()) EmptyNotice("Belum ada kompetensi.")
@@ -310,6 +330,14 @@ fun TutorDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
         SectionCard("Riwayat Honor") {
             val payments = pembayaranHonor.filter { it.tutorId == id }.sortedBy { it.tanggal }
             if (payments.isEmpty()) EmptyNotice("Belum ada pembayaran honor.")
+            if (payments.isNotEmpty() && phone == null) {
+                Text(
+                    "Nomor WhatsApp tutor tidak valid. Tombol konfirmasi WA dinonaktifkan sampai nomor diperbaiki.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error
+                )
+                Spacer(Modifier.height(6.dp))
+            }
             val honorTemplate = settings[com.lespri.app.domain.WaTemplates.KEY_KONFIRMASI_HONOR] ?: com.lespri.app.domain.WaTemplates.DEFAULT_KONFIRMASI_HONOR
             for (ph in payments) {
                 val detail = detailHonor.filter { it.pembayaranHonorId == ph.id }
@@ -337,24 +365,32 @@ fun TutorDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
                             )
                         )
                         WaSender.open(context, t.telepon, msg) { vm.showSnack(it) }
-                    }, modifier = Modifier.fillMaxWidth()) { Text("Kirim konfirmasi honor WA", maxLines = 1) }
-                    val koreksiForPh = koreksiList
-                    if (koreksiForPh.isNotEmpty()) {
-                        for (k in koreksiForPh) {
-                            Text("Koreksi ${Formats.tanggalIndonesia(k.tanggal)}: ${Formats.rupiah(k.nominal)} — ${k.catatan.ifBlank { "tanpa catatan" }}", style = MaterialTheme.typography.bodySmall)
-                            FilledTonalButton(onClick = {
-                                val msg = com.lespri.app.domain.WaTemplates.render(
-                                    honorTemplate,
-                                    mapOf(
-                                        "{nama_tutor}" to t.nama, "{jumlah_sesi}" to jumlahSesi.toString(),
-                                        "{tanggal_awal}" to Formats.tanggalIndonesia(tglAwal),
-                                        "{tanggal_akhir}" to Formats.tanggalIndonesia(tglAkhir),
-                                        "{total}" to Formats.rupiah(totalSetelahKoreksi),
-                                        "{tanggal_bayar}" to Formats.tanggalIndonesia(k.tanggal)
-                                    )
+                    }, enabled = phone != null, modifier = Modifier.fillMaxWidth()) { Text("Kirim konfirmasi honor WA") }
+                    if (koreksiList.isNotEmpty()) {
+                        for (k in koreksiList) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    "Koreksi ${Formats.tanggalIndonesia(k.tanggal)}: ${Formats.rupiah(k.nominal)} — ${k.catatan.ifBlank { "tanpa catatan" }}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    modifier = Modifier.weight(1f)
                                 )
-                                WaSender.open(context, t.telepon, msg) { vm.showSnack(it) }
-                            }, modifier = Modifier.fillMaxWidth()) { Text("Kirim konfirmasi honor WA (koreksi)", maxLines = 1) }
+                                TextButton(
+                                    onClick = {
+                                        val msg = com.lespri.app.domain.WaTemplates.render(
+                                            honorTemplate,
+                                            mapOf(
+                                                "{nama_tutor}" to t.nama, "{jumlah_sesi}" to jumlahSesi.toString(),
+                                                "{tanggal_awal}" to Formats.tanggalIndonesia(tglAwal),
+                                                "{tanggal_akhir}" to Formats.tanggalIndonesia(tglAkhir),
+                                                "{total}" to Formats.rupiah(totalSetelahKoreksi),
+                                                "{tanggal_bayar}" to Formats.tanggalIndonesia(k.tanggal)
+                                            )
+                                        )
+                                        WaSender.open(context, t.telepon, msg) { vm.showSnack(it) }
+                                    },
+                                    enabled = phone != null
+                                ) { Text("Kirim WA koreksi") }
+                            }
                         }
                     }
                     OutlinedButton(onClick = { koreksiTarget = ph.id }, modifier = Modifier.fillMaxWidth()) {
@@ -364,9 +400,11 @@ fun TutorDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
             }
             if (payments.isNotEmpty()) {
                 Spacer(Modifier.height(8.dp))
-                HorizontalDivider()
-                Spacer(Modifier.height(8.dp))
-                Text("Pembayaran honor dan koreksinya tidak dapat dihapus untuk menjaga jejak audit. Salah input nominal dikoreksi lewat Catat pembayaran koreksi honor (record baru; record asli dan detail sesi tetap tersimpan).", style = MaterialTheme.typography.bodySmall)
+                InfoNote(
+                    text = "Pembayaran honor dan koreksinya tidak dapat dihapus untuk menjaga jejak audit. Salah input nominal dikoreksi lewat Catat pembayaran koreksi honor (record baru; record asli dan detail sesi tetap tersimpan).",
+                    tone = InfoTone.Warning,
+                    icon = Icons.Default.Lock
+                )
             }
         }
         Spacer(Modifier.height(16.dp))

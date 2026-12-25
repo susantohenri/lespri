@@ -648,7 +648,7 @@ Severity: **Tinggi** = menghambat pekerjaan harian/mingguan, **Sedang** = memper
 ### 3.16 Detail Tagihan
 
 **Yang sudah baik**
-- Ringkasan tagihan, riwayat pembayaran, rincian per pertemuan, sisa setelah tiap pembayaran, dan alur koreksi yang menjaga audit.
+- Ringkasan tagihan, riwayat pembayaran, rincian per pertemuan, sisa setelah tiap pembayaran, dan koreksi lewat nominal negatif di **Catat Pembayaran** yang menjaga audit.
 - Dialog pembayaran default mengisi sisa tagihan; peringatan lebih bayar bersifat final dengan centang sadar.
 
 **Temuan**

@@ -123,6 +123,13 @@ class CoreLogicTest {
         assertEquals(monday, ScheduleLogic.nextOccurrence(1, after, inclusiveToday = true))
     }
 
+    @Test fun occurrenceStarted() {
+        val monday = LocalDate.of(2026, 6, 15)
+        assertFalse(ScheduleLogic.occurrenceStarted(1, "15:00", monday, LocalDateTime.of(monday, java.time.LocalTime.of(14, 59))))
+        assertTrue(ScheduleLogic.occurrenceStarted(1, "15:00", monday, LocalDateTime.of(monday, java.time.LocalTime.of(15, 0))))
+        assertFalse(ScheduleLogic.occurrenceStarted(2, "15:00", monday, LocalDateTime.of(monday, java.time.LocalTime.of(16, 0))))
+    }
+
     @Test fun occurrenceEndedAndLastEnded() {
         val monday = LocalDate.of(2026, 6, 15)
         assertFalse(ScheduleLogic.occurrenceEnded(1, "16:30", monday, LocalDateTime.of(monday, java.time.LocalTime.of(16, 0))))
@@ -142,6 +149,47 @@ class CoreLogicTest {
         // Jadwal dibuat sebelum Jumat 18 Des → Jumat 18 Des valid.
         val created = LocalDateTime.of(2026, 12, 1, 10, 0)
         assertEquals(LocalDate.of(2026, 12, 18), ScheduleLogic.lastEndedOccurrenceSince(5, "17:00", created, now))
+    }
+
+    // ---------- P1: presensi hanya untuk sesi setelah jadwal dibuat ----------
+    @Test fun occurrenceEndedSinceCreation() {
+        val monday = LocalDate.of(2026, 6, 15) // Senin
+        val before = LocalDateTime.of(2026, 6, 14, 10, 0)
+        // Sesi setelah createdAt dan sudah lewat → eligible.
+        assertTrue(ScheduleLogic.occurrenceEndedSinceCreation(1, "16:30", before, monday, LocalDateTime.of(monday, java.time.LocalTime.of(17, 0))))
+        // Sesi setelah createdAt tetapi belum berakhir → false untuk ended.
+        assertFalse(ScheduleLogic.occurrenceEndedSinceCreation(1, "16:30", before, monday, LocalDateTime.of(monday, java.time.LocalTime.of(16, 0))))
+        // Sesi sebelum createdAt meskipun sudah lewat → tidak eligible.
+        assertFalse(ScheduleLogic.occurrenceEndedSinceCreation(1, "16:30", LocalDateTime.of(2026, 6, 15, 18, 0), monday, LocalDateTime.of(monday, java.time.LocalTime.of(19, 0))))
+        // createdAt null = data lama → valid.
+        assertTrue(ScheduleLogic.occurrenceEndedSinceCreation(1, "16:30", null, monday, LocalDateTime.of(monday, java.time.LocalTime.of(17, 0))))
+        // Bukan hari jadwal → false.
+        assertFalse(ScheduleLogic.occurrenceEndedSinceCreation(2, "16:30", before, monday, LocalDateTime.of(monday, java.time.LocalTime.of(19, 0))))
+        // Jam selesai tidak valid → false.
+        assertFalse(ScheduleLogic.occurrenceEndedSinceCreation(1, "25:00", before, monday, LocalDateTime.of(monday, java.time.LocalTime.of(19, 0))))
+        // Batas: jam selesai sama dengan createdAt → tetap eligible (>=).
+        assertTrue(ScheduleLogic.occurrenceEndedSinceCreation(1, "16:30", LocalDateTime.of(2026, 6, 15, 16, 30), monday, LocalDateTime.of(monday, java.time.LocalTime.of(17, 0))))
+    }
+
+    @Test fun occurrenceTodayAfterCreationForDisplay() {
+        val monday = LocalDate.of(2026, 6, 15) // Senin
+        val before = LocalDateTime.of(2026, 6, 14, 10, 0)
+        // Sesi belum berakhir tapi jadwal dibuat sebelum sesi → tampil label nonaktif.
+        assertTrue(ScheduleLogic.occurrenceTodayAfterCreation(1, "16:30", before, monday))
+        // Sesi sudah berakhir sebelum jadwal dibuat → sembunyikan CTA.
+        assertFalse(ScheduleLogic.occurrenceTodayAfterCreation(1, "16:30", LocalDateTime.of(2026, 6, 15, 17, 0), monday))
+        // createdAt null = data lama → valid.
+        assertTrue(ScheduleLogic.occurrenceTodayAfterCreation(1, "16:30", null, monday))
+        // Bukan hari jadwal → false.
+        assertFalse(ScheduleLogic.occurrenceTodayAfterCreation(2, "16:30", before, monday))
+    }
+
+    @Test fun lastEndedOccurrenceSinceLegacyNullCreatedAt() {
+        val monday = LocalDate.of(2026, 6, 15)
+        // createdAt null = data lama → kemunculan terakhir tetap dihitung.
+        assertEquals(monday, ScheduleLogic.lastEndedOccurrenceSince(1, "16:30", null, LocalDateTime.of(monday, java.time.LocalTime.of(17, 0))))
+        // createdAt setelah sesi terakhir → tidak ada kemunculan sah.
+        assertNull(ScheduleLogic.lastEndedOccurrenceSince(1, "16:30", LocalDateTime.of(2026, 6, 16, 9, 0), LocalDateTime.of(2026, 6, 16, 10, 0)))
     }
 
     // ---------- EP-33 Pencocokan Tutor ----------
@@ -206,6 +254,24 @@ class CoreLogicTest {
         assertFalse(Billing.cocokFilterStatus(Billing.STATUS_LUNAS, Billing.FILTER_BELUM_LUNAS))
     }
 
+    @Test fun billingWithNegativePayment() {
+        assertEquals(Billing.STATUS_BELUM_BAYAR, Billing.statusBayar(450000, -100000))
+        assertEquals(550000, Billing.sisaTagihan(450000, -100000))
+        assertEquals(-550000, Billing.selisihBayar(450000, -100000))
+        assertEquals(Billing.STATUS_BELUM_BAYAR, Billing.statusBayar(450000, -450000))
+        assertEquals(Billing.STATUS_SEBAGIAN, Billing.statusBayar(450000, 150000))
+        assertEquals(300000, Billing.sisaTagihan(450000, 150000))
+    }
+
+    @Test fun signedRupiahParsing() {
+        assertEquals(50000, Formats.parseSignedRupiah("50000"))
+        assertEquals(-50000, Formats.parseSignedRupiah("-50000"))
+        assertEquals(-50000, Formats.parseSignedRupiah("-50.000"))
+        assertEquals(0, Formats.parseSignedRupiah("-0"))
+        assertNull(Formats.parseSignedRupiah(""))
+        assertNull(Formats.parseSignedRupiah("-"))
+    }
+
     @Test fun billTotalAndPeriodFromPresensi() {
         assertEquals(450000, Billing.totalTagihanDariPresensi(listOf(200000, 250000)))
         val periode = Billing.periodeTagihan(listOf("2026-06-17", "2026-06-15"))
@@ -218,6 +284,46 @@ class CoreLogicTest {
         assertEquals(400000, Billing.totalHonorSetelahKoreksi(500000, listOf(-100000)))
         assertEquals(100000, Billing.selisihHonor(500000, 400000))
         assertEquals(-100000, Billing.selisihHonor(300000, 400000))
+    }
+
+    // ---------- Jadwal batch (beberapa hari) ----------
+    @Test fun namaHariListUniqueSorted() {
+        assertEquals("Senin, Rabu, Jumat", Formats.namaHariList(listOf(3, 1, 3, 5)))
+        assertEquals("", Formats.namaHariList(emptyList()))
+        assertEquals("Senin, Minggu", Formats.namaHariList(listOf(0, 1, 8, 7)))
+    }
+
+    @Test fun uniqueValidDaysSorted() {
+        assertEquals(listOf(1, 3, 5), ScheduleLogic.uniqueValidDays(listOf(5, 3, 1, 3, 9, 0)))
+        assertEquals(emptyList<Int>(), ScheduleLogic.uniqueValidDays(emptyList()))
+    }
+
+    @Test fun batchConflictsOnlyOnSameDay() {
+        val stored = listOf(JadwalInfo("JDW-1", "TUT-1", "MUR-1", 1, "16:00", "17:00"))
+        val monday = JadwalInfo("NEW-1", "TUT-1", "MUR-2", 1, "16:30", "17:30")
+        val wednesday = JadwalInfo("NEW-3", "TUT-1", "MUR-2", 3, "16:30", "17:30")
+        val map = ScheduleLogic.findBatchConflicts(listOf(monday, wednesday), stored)
+        assertEquals(1, map["NEW-1"]?.size)
+        assertTrue(map["NEW-3"]!!.isEmpty())
+
+        val nonaktif = JadwalInfo("JDW-2", "TUT-1", "MUR-1", 1, "16:00", "17:00", status = "Nonaktif")
+        assertTrue(ScheduleLogic.findBatchConflicts(listOf(monday), listOf(nonaktif))["NEW-1"]!!.isEmpty())
+
+        val a = JadwalInfo("A", null, "MUR-9", 2, "08:00", "09:00")
+        val b = JadwalInfo("B", null, "MUR-9", 2, "08:30", "09:30")
+        val dup = ScheduleLogic.findBatchConflicts(listOf(a, b), emptyList())
+        assertTrue(dup["A"]!!.isEmpty())
+        assertEquals(1, dup["B"]!!.size)
+    }
+
+    @Test fun unavailableDaysForTutorBatch() {
+        val slots = listOf(
+            SlotInfo("TUT-1", 1, "08:00", "12:00"),
+            SlotInfo("TUT-1", 3, "08:00", "12:00")
+        )
+        assertEquals(listOf(5), ScheduleLogic.unavailableDaysForTutor(slots, "TUT-1", listOf(1, 3, 5), "09:00", "10:00"))
+        assertEquals(listOf(1, 3, 5), ScheduleLogic.unavailableDaysForTutor(emptyList(), "TUT-1", listOf(1, 3, 5), "09:00", "10:00"))
+        assertEquals(emptyList<Int>(), ScheduleLogic.unavailableDaysForTutor(slots, "TUT-1", listOf(1, 3), "08:00", "12:00"))
     }
 
     // ---------- EP-43 Template WhatsApp ----------

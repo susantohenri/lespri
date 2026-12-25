@@ -20,11 +20,15 @@ import com.lespri.app.data.Tagihan
 import com.lespri.app.data.Tutor
 import com.lespri.app.domain.Billing
 import com.lespri.app.domain.Formats
+import com.lespri.app.domain.JadwalBatchSaveOutcome
 import com.lespri.app.domain.JadwalInput
 import com.lespri.app.domain.JadwalValidation
 import com.lespri.app.domain.RepoResult
 import com.lespri.app.domain.TutorOption
 import com.lespri.app.help.FaqRepository
+import com.lespri.app.help.HelpContextBuilder
+import com.lespri.app.help.HelpDataReader
+import com.lespri.app.help.HelpQueryPlanner
 import com.lespri.app.help.HelpService
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -42,7 +46,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val dao = repo.dao
     val csvBackup = CsvBackup(app.database)
     val faqRepository = FaqRepository(application)
-    val helpService = HelpService(faqRepository)
+    val helpContextBuilder = HelpContextBuilder(
+        HelpDataReader(app.database.helpReadOnlyDao()),
+        HelpQueryPlanner()
+    )
+    val helpService = HelpService(faqRepository, helpContextBuilder)
 
     private val _snack = MutableStateFlow<String?>(null)
     val snack: StateFlow<String?> = _snack.asStateFlow()
@@ -94,9 +102,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     // ---------- Observable data ----------
     val murid: StateFlow<List<Murid>> = dao.observeMurid().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val muridAny: StateFlow<List<Murid>> = dao.observeMuridAny().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val tutor: StateFlow<List<Tutor>> = dao.observeTutor().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val mapel = dao.observeMapel().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val jadwal: StateFlow<List<Jadwal>> = dao.observeJadwal().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val jadwalAny: StateFlow<List<Jadwal>> = dao.observeJadwalAny().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val presensi: StateFlow<List<Presensi>> = dao.observePresensi().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val presensiBelumDitagih: StateFlow<List<Presensi>> = dao.observePresensiBelumDitagih().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val presensiBelumDibayarHonor: StateFlow<List<Presensi>> = dao.observePresensiBelumDibayarHonor().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -113,6 +123,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         .map { list -> list.associate { it.key to it.value } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
     val kompetensiAll: StateFlow<List<KompetensiTutor>> = dao.observeKompetensiAktifAll().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val kompetensiAny: StateFlow<List<KompetensiTutor>> = dao.observeKompetensiAny().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val ketersediaanAll: StateFlow<List<KetersediaanTutor>> = dao.observeKetersediaanAktifAll().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val disclosureAccepted: StateFlow<Boolean> = repo.disclosureAccepted().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
@@ -344,6 +355,26 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /** Simpan batch Tambah Jadwal. onDone selalu dipanggil tepat satu kali; pesan hasil diatur UI. */
+    fun saveJadwalBatch(inputs: List<JadwalInput>, onDone: (JadwalBatchSaveOutcome) -> Unit) {
+        launchAction(onError = { msg -> onDone(JadwalBatchSaveOutcome.Err(msg)) }) {
+            val outcome = try {
+                repo.saveJadwalBatch(inputs)
+            } catch (e: Exception) {
+                JadwalBatchSaveOutcome.Err(e.message ?: "Gagal menyimpan jadwal.")
+            }
+            onDone(outcome)
+        }
+    }
+
+    fun getTutorOptionsForDays(
+        days: List<Int>, jamMulai: String, jamSelesai: String,
+        mapelId: String = "", jenjangId: Int? = null, jadwalId: String? = null,
+        onResult: (List<TutorOption>) -> Unit
+    ) {
+        viewModelScope.launch { onResult(repo.getTutorOptionsForDays(days, jamMulai, jamSelesai, mapelId, jenjangId, jadwalId)) }
+    }
+
     fun setJadwalStatus(id: String, status: String) {
         launchAction {
             val res = repo.setJadwalStatus(id, status)
@@ -382,10 +413,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun addPembayaranTagihan(tagihanId: String, nominal: Int, tanggal: String, catatan: String, koreksi: Boolean, onDone: () -> Unit = {}) {
+    fun addPembayaranTagihan(tagihanId: String, nominal: Int, tanggal: String, catatan: String, onDone: () -> Unit = {}) {
         launchAction {
-            val res = repo.addPembayaranTagihan(tagihanId, nominal, tanggal, catatan, koreksi)
-            if (res is RepoResult.Ok) { showSnack(if (koreksi) "Pembayaran koreksi dicatat." else "Pembayaran dicatat."); onDone() } else handle(res)
+            val res = repo.addPembayaranTagihan(tagihanId, nominal, tanggal, catatan)
+            if (res is RepoResult.Ok) { showSnack("Pembayaran dicatat."); onDone() } else handle(res)
         }
     }
 
