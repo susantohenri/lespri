@@ -27,6 +27,7 @@ Aplikasi dibuka langsung tanpa login atau akun admin. Pengelola yang memegang pe
 13. [Teknologi dan Arsitektur](#13-teknologi-dan-arsitektur)
 14. [Kriteria Keberhasilan](#14-kriteria-keberhasilan)
 15. [Dokumen Terkait](#15-dokumen-terkait)
+16. [Dokumentasi Screenshot](#16-dokumentasi-screenshot)
 
 ---
 
@@ -1498,6 +1499,12 @@ util/        format tanggal, format rupiah, validasi, id generator
 **Pemeliharaan dokumen promosi:** setiap perubahan pada aplikasi (fitur, menu, alur, aturan, teks tombol, atau batasan) wajib meninjau ulang [PAIN_POINTS.md](PAIN_POINTS.md) pada commit yang sama. Tambahkan pain point baru bila ada kemampuan yang menyelesaikan masalah pengguna, ubah pain point yang terdampak, dan hapus pain point atau klaim yang tidak lagi didukung aplikasi. Jangan mencantumkan klaim yang tidak didukung README atau FAQ.
 
 **Pemeliharaan daftar gap:** setiap perubahan pada aplikasi yang menutup, mengubah, atau membuka kasus operasional wajib memperbarui [GAP_OPERASIONAL.md](GAP_OPERASIONAL.md) pada commit yang sama. Pindahkan atau hapus kasus yang sudah tercover, perbarui status rencananya, dan jangan mencatat workaround manual sebagai fitur aplikasi.
+
+---
+
+## 16. Dokumentasi Screenshot
+
+Kumpulan tangkapan layar untuk konten promosi ada di folder `screenshots/`, disusun satu folder per pain point sesuai [PAIN_POINTS.md](PAIN_POINTS.md) (v1.2). Struktur folder, konvensi nama file, inventaris 60 gambar, langkah mereproduksi ulang (termasuk helper `tools/au.py`), batasan, dan aturan pemeliharaan terdokumentasi di [DOKUMENTASI_SCREENSHOT.md](DOKUMENTASI_SCREENSHOT.md).
 
 ---
 
