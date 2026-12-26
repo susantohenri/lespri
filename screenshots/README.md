@@ -2,6 +2,8 @@
 
 Kumpulan tangkapan layar untuk konten promosi, disusun per pain point di [PAIN_POINTS.md](PAIN_POINTS.md) (dokumen v1.2, 25 Desember 2026). Setiap folder `PP-01` sampai `PP-23` memuat daftar layar dan state yang perlu diambil untuk pain point tersebut, plus daftar berkas PNG yang sudah diambil (total 60 gambar, semuanya 1080x1920/9:16).
 
+Setiap perubahan pada [PAIN_POINTS.md](PAIN_POINTS.md) wajib diikuti review folder/README dan screenshot terkait. Untuk pain point baru, buat folder `PP-nn/` baru dengan README dan screenshot PNG aktual untuk layar/state yang disyaratkan; perbarui indeks ini dan inventaris di [DOKUMENTASI_SCREENSHOT.md](../DOKUMENTASI_SCREENSHOT.md). Pain point baru belum dianggap lengkap jika screenshot belum tersedia.
+
 ## Isi
 
 | Folder | Kategori | Judul pain point |

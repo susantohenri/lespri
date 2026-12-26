@@ -4,7 +4,7 @@
 >
 > Dokumen ini **bukan pengganti dokumentasi fitur**. Sumber kebenaran fitur tetap [README.md](README.md), sedangkan bahasa pengguna dan batasan fitur mengacu pada [FAQ.md](FAQ.md). Jika ada perbedaan, README.md yang berlaku.
 >
-> **Pemeliharaan:** setiap perubahan pada aplikasi (fitur, menu, alur, aturan, teks tombol, atau batasan) wajib meninjau ulang dokumen ini pada commit yang sama. Tambahkan pain point baru bila ada kemampuan baru yang menyelesaikan masalah pengguna, ubah pain point yang terdampak, dan hapus pain point atau klaim yang sudah tidak sesuai.
+> **Pemeliharaan:** setiap perubahan pada aplikasi (fitur, menu, alur, aturan, teks tombol, atau batasan) wajib meninjau ulang dokumen ini dan bukti visual di [screenshots/](screenshots/) pada commit yang sama. Setiap perubahan pada daftar ini—termasuk tambah, ubah, atau hapus pain point—wajib mencocokkan layar/state yang disyaratkan dengan README folder dan screenshot terkait; perbarui atau ambil ulang screenshot bila bukti visual berubah atau tidak lagi sesuai. Untuk setiap pain point baru, buat folder `screenshots/PP-nn/` baru dengan README dan screenshot PNG aktual untuk layar/state yang disyaratkan, lalu perbarui indeks serta inventaris di [DOKUMENTASI_SCREENSHOT.md](DOKUMENTASI_SCREENSHOT.md) dan [screenshots/README.md](screenshots/README.md). Penambahan belum lengkap sebelum bukti screenshot tersebut tersedia.
 >
 > **Versi dokumen:** 1.3 · **Terakhir diperbarui:** 25 Desember 2026 · **Berlaku untuk:** aplikasi lespri MVP
 

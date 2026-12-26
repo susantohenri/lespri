@@ -2,6 +2,13 @@
 
 File ini mencatat semua perubahan setelah eksekusi [EXECUTION_PLAN.md](EXECUTION_PLAN.md). AI agent wajib memperbarui file ini untuk setiap perubahan.
 
+## 26 Desember 2026
+
+### Aturan Review Screenshot untuk Pain Point
+- README dan `PAIN_POINTS.md` kini mewajibkan review bukti screenshot setiap kali daftar pain point berubah; pain point baru harus memiliki folder `screenshots/PP-nn/`, README, dan screenshot PNG aktual sebelum dianggap lengkap.
+- `DOKUMENTASI_SCREENSHOT.md` dan `screenshots/README.md` menjelaskan review untuk item yang ditambah/diubah/dihapus serta pembaruan indeks dan inventaris.
+- Dokumentasi saja; tidak ada perubahan kode aplikasi dan tes tidak dijalankan.
+
 ## 25 Desember 2026
 
 ### Dashboard Accordion dengan Aksi Cepat Terbuka Default

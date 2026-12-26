@@ -200,11 +200,12 @@ find . -maxdepth 2 -name '*.png' | wc -l
 
 ## 6. Pemeliharaan
 
-1. **Tambah pain point baru:** buat `PP-nn` berikutnya, `PP-nn/README.md`, ambil state sesuai PAIN_POINTS, perbarui indeks `screenshots/README.md` dan dokumen ini (tabel + total).
-2. **Ubahi state/label UI:** ambil ulang gambar yang berpengaruh, perbaiki nama file bila keterangan berubah, dan perbarui daftar berkas di README folder.
-3. **Ganti gambar antar folder:** perbarui keterangan agar jelas state yang dipakai; jangan menyalin tanpa nama file yang sesuai.
-4. **Perubahan aplikasi:** periksa ulang PAIN_POINTS, FAQ, dan dokumen ini pada commit yang sama. Dokumen ini bukan pengganti README/FAQ; README tetap sumber fitur.
-5. **Ukuran/format:** jika perangkat uji berubah (mis. resolusi lain), perbarui catatan ukuran dan pastikan konsisten antar gambar; jangan campur resolusi yang sangat berbeda dalam satu konten.
+1. **Tambah pain point baru:** buat folder `screenshots/PP-nn/` berikutnya dan `PP-nn/README.md`; ambil screenshot PNG aktual dari aplikasi untuk layar/state yang disyaratkan di PAIN_POINTS. Penambahan belum lengkap tanpa folder dan gambar tersebut. Perbarui indeks `screenshots/README.md` serta tabel dan total inventaris di dokumen ini.
+2. **Setiap perubahan PAIN_POINTS:** tinjau folder/README dan screenshot untuk semua pain point yang ditambah, diubah, atau dihapus. Pastikan layar/state, nama berkas, dan bukti visual masih cocok; ambil ulang atau tambahkan gambar jika bukti berubah atau belum tersedia, lalu selaraskan indeks dan inventaris. Untuk perubahan teks yang tidak mengubah bukti visual, review tetap wajib tetapi pengambilan ulang tidak diperlukan.
+3. **Ubahi state/label UI:** ambil ulang gambar yang berpengaruh, perbaiki nama file bila keterangan berubah, dan perbarui daftar berkas di README folder.
+4. **Ganti gambar antar folder:** perbarui keterangan agar jelas state yang dipakai; jangan menyalin tanpa nama file yang sesuai.
+5. **Perubahan aplikasi:** periksa ulang PAIN_POINTS, FAQ, dan dokumen ini pada commit yang sama; cocokkan juga screenshot folder yang terdampak. Dokumen ini bukan pengganti README/FAQ; README tetap sumber fitur.
+6. **Ukuran/format:** jika perangkat uji berubah (mis. resolusi lain), perbarui catatan ukuran dan pastikan konsisten antar gambar; jangan campur resolusi yang sangat berbeda dalam satu konten.
 
 ---
 
