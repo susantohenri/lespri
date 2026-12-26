@@ -319,7 +319,7 @@ File ini mencatat semua perubahan setelah eksekusi [EXECUTION_PLAN.md](EXECUTION
 
 ### Onboarding Klien dari Spreadsheet (Dokumen dan Tooling)
 - Tambah `onboarding/PROMPT.md`: panduan agen AI untuk membuat ZIP backup dari spreadsheet klien, termasuk pengecekan blocker import sebelum ZIP final.
-- README bagian 6.12 mendapat bagian **Onboarding klien dari spreadsheet** (alur manual via agen AI, bukan fitur aplikasi); fitur Import Excel (AI) di dalam aplikasi tetap ditunda.
+- README bagian 6.12 mendapat bagian **Onboarding klien dari spreadsheet** (alur manual via agen AI, bukan fitur aplikasi).
 - `.gitignore` mengabaikan `onboarding/input/*` dan `onboarding/output/*` (kecuali `.gitkeep`) agar data pribadi klien tidak ter-commit.
 - `dummy-full.zip` ditambahkan di root repo sebagai contoh arsip backup lengkap untuk uji import.
 - Tidak ada perubahan perilaku aplikasi. FAQ tidak diubah karena ini bukan fitur aplikasi.

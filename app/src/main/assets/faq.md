@@ -746,7 +746,6 @@ Hal berikut **sengaja tidak ada** di MVP:
 - Login, multi-user, role/permission, dan akun tutor/orang tua.
 - Sinkronisasi cloud, server pusat, multi-perangkat realtime, dan pembayaran simultan dari dua perangkat; aplikasi dipakai pada satu ponsel pengelola.
 - Tablet dan orientasi landscape; antarmuka dioptimalkan untuk ponsel portrait.
-- Import Excel berbantuan AI (belum dikerjakan pada cakupan saat ini).
 - WhatsApp otomatis (bot/API resmi); aplikasi hanya membuka `wa.me`.
 - Tagihan manual, jenis tagihan, jatuh tempo, diskon, penyesuaian, dan data wali.
 - Metode pembayaran dan nomor referensi.

@@ -46,7 +46,6 @@ Status dokumen: **backlog QA**. Setiap test case berstatus `TODO` sampai diimple
 - Rekap honor, approval, status Draft/Disetujui/Dibayar, bonus, potongan, dan period lock.
 - Laporan laba-rugi, grafik, dan analitik keuangan.
 - Penghapusan pembayaran tagihan/honor yang sudah tercatat.
-- Import Excel berbantuan AI dan Arsip Periode ditunda/tidak dikerjakan pada cakupan MVP saat ini.
 - SQL injection (aplikasi lokal satu perangkat; implementasi tetap memakai query terparameterisasi sebagai praktik standar).
 - Tablet/landscape dan multi-perangkat/pembayaran simultan dari dua perangkat (aplikasi dipakai pada satu ponsel pengelola).
 
@@ -66,8 +65,6 @@ Status dokumen: **backlog QA**. Setiap test case berstatus `TODO` sampai diimple
 | 10 | **Lokasi Belajar** berupa teks bebas dan default alamat rumah murid. | Tidak ada preset Rumah murid/Lokasi lain. |
 | 11 | Pembayaran yang sudah tercatat tidak dapat dihapus; koreksi lewat nominal negatif di **Catat Pembayaran**. | Tidak ada aksi hapus; ada alur koreksi dan penjelasan alasan. |
 | 12 | Urutan overflow: **Mata Pelajaran**, **Jenjang**, **Kelas**, **Pesan WhatsApp**, **Export-Import Data**, **Pengaturan**; Bantuan dipindah ke floating button ikon chat **Asisten Lespri** di kanan bawah Dashboard. | Urutan menu dan penempatan. |
-| 13 | Import Excel berbantuan AI ditunda/tidak dikerjakan dan dikeluarkan dari README. | Tidak ada menu, layar, atau alur Import Excel. |
-| 14 | Arsip Periode ditunda/tidak dikerjakan; MVP memakai **Reset Data + export/import CSV**. | Tidak ada alur arsip periode. |
 | 15 | **Pengaturan** hanya berisi versi aplikasi, privacy policy, dan reset data. | Preferensi lama tidak boleh muncul. |
 | 16 | **Pesan WhatsApp** adalah item overflow terpisah, bukan submenu Pengaturan. | Menu dan layar mandiri. |
 | 17 | Template WhatsApp mencakup pengingat, tagihan, konfirmasi pembayaran, dan konfirmasi honor. | Lima template wajib ada. |
@@ -103,7 +100,6 @@ Status dokumen: **backlog QA**. Setiap test case berstatus `TODO` sampai diimple
 | 47 | **Tutor Nonaktif** otomatis melepas (deassign) semua jadwalnya: `tutor_id` diisi kosong pada seluruh jadwal; status jadwal tidak berubah; pengingat dibatalkan. | Jadwal menjadi **Belum ada tutor**, masuk hitungan Dashboard, dan tutor tidak muncul di picker/rekomendasi. |
 | 48 | **Jadwal Nonaktif**: tombol isi presensi disabled; jadwal dan Presensi lampau tetap tampil di riwayat murid dan tutor. | Tombol absen disabled dengan alasan; riwayat tidak hilang. |
 | 49 | **Telepon tidak valid** boleh disimpan; aksi WhatsApp dinonaktifkan dengan alasan nomor tidak valid. | Data master tidak menolak format telepon; tombol WA disabled. |
-| 50 | **Import Excel berbantuan AI** tidak dikerjakan pada cakupan saat ini. | Tidak ada menu, layar, atau alur import AI. |
 | 51 | **ID siswa memakai prefix `SIS`** (mis. `SIS-0001`), bukan `MUR`. | Format ID murid, generator, dan test FND-05. |
 | 52 | **Honor sesi 0 boleh dibayar** untuk menandai sesi sudah dibayar; detail pembayaran honor bernilai 0 tersimpan; total tidak negatif. | Sesi honor 0 dapat dipilih, dibayar Rp0, lalu hilang dari daftar belum dibayar. |
 | 53 | **Tanggal bayar bebas** (lampau, hari ini, atau akan datang) untuk pembayaran tagihan maupun honor; default hari ini; status hanya dari nominal. | Tanggal tersimpan sesuai input dan tidak mengubah status. |
@@ -1105,7 +1101,6 @@ Jalankan setiap rilis:
 | Tutor nonaktif melepas semua jadwal (tutor kosong) | TUT-17, R-29 |
 | Jadwal nonaktif: tombol presensi disabled; tetap tampil di riwayat murid/tutor | JDW-27, PRE-10, PRE-18 |
 | Telepon tidak valid boleh disimpan; WA disabled | MUR-13, WA-05 |
-| Import Excel AI tidak dikerjakan | 1.2, 1.3 #50 |
 | ID siswa prefix `SIS` | FND-05 |
 | Honor sesi 0 boleh dibayar untuk menandai sudah dibayar | HON-18 |
 | Tanggal bayar bebas (tagihan dan honor) | PAY-19, HON-35 |

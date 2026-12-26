@@ -654,7 +654,7 @@ Saat dibuka dari Dashboard angka **Tagihan belum lunas**, halaman memakai filter
 
 **Onboarding klien dari spreadsheet (manual via agen AI, bukan fitur aplikasi):**
 
-Fitur import AI di dalam aplikasi masih ditunda. Untuk calon klien yang usahanya sudah berjalan dengan spreadsheet, onboarding dilakukan manual dengan bantuan agen AI di repo ini:
+Untuk calon klien yang usahanya sudah berjalan dengan spreadsheet, onboarding dilakukan manual dengan bantuan agen AI di repo ini:
 
 1. Kumpulkan data klien (satu atau beberapa spreadsheet `.xlsx`, `.xls`, `.csv`, atau `.ods`), lalu letakkan di folder `onboarding/input/`.
 2. Dari root repo, minta agen AI: **"bikinin zip onboarding user"** (atau sebut slug klien, mis. **"bikinin zip onboarding user budi"**). Agen membaca [`onboarding/PROMPT.md`](onboarding/PROMPT.md), memeriksa format backup di kode, memetakan spreadsheet ke entitas lespri, lalu membuat ZIP beserta laporan asumsi/peringatan.
@@ -1397,7 +1397,6 @@ Fokus: menggantikan pencatatan manual untuk operasional harian.
 - **Storage Access Framework (SAF)** untuk export-import CSV tanpa izin penyimpanan yang berlebihan.
 - **Klien AI bantuan** menggunakan kilo.ai untuk fitur **Asisten Lespri**; dokumen FAQ diambil dari URL kanonik, di-cache lokal, dan disertakan dalam prompt. Untuk pertanyaan kondisi data, aplikasi membaca ringkasan via DAO `HelpReadOnlyDao` yang hanya berisi `SELECT` dan tidak mengubah data. Tidak ada penyedia cadangan atau akses tulis ke database.
 - **DataStore** untuk preferensi aplikasi.
-- **Tanpa pembaca Excel (Apache POI) atau klien AI import** karena Import Excel berbantuan AI tidak dikerjakan pada cakupan saat ini.
 
 **Prinsip teknis:**
 
@@ -1490,7 +1489,6 @@ util/        format tanggal, format rupiah, validasi, id generator
 - [PLAN_EKSEKUSI_GAP10.md](PLAN_EKSEKUSI_GAP10.md) — rencana eksekusi GAP-10 (cuti/pause sementara murid): status Cuti, tanggal kembali, penanganan jadwal, pengingat, migrasi database, dan backup CSV; belum dieksekusi.
 - [TEST_CASES.md](TEST_CASES.md) — test case, risiko, dan wayout.
 - [EXECUTION_PLAN.md](EXECUTION_PLAN.md) — rencana eksekusi, ketergantungan task, penanda model AI `[HIGH]`, dan grup paralelisasi.
-- [NEXT_FEATURES.md](NEXT_FEATURES.md) — arsip usulan yang ditunda/tidak dikerjakan saat ini beserta keputusan yang sudah diputuskan.
 - [UIUX_REVIEW.md](UIUX_REVIEW.md) — gabungan review UX per layar dan rencana eksekusi perbaikan UX: temuan, gelombang, tugas, file target, kriteria selesai, papan status, dan ringkasan tugas yang sudah/belum dikerjakan.
 - [KASUS_NYATA.md](KASUS_NYATA.md) — contoh nyata penggunaan tombol, dropdown, dan input di layar aplikasi.
 - [wireframe.html](wireframe.html) — wireframe low-fidelity.

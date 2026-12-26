@@ -20,7 +20,6 @@ Dokumen ini adalah rencana eksekusi implementasi aplikasi Android lespri MVP. Ur
 
 - **Satu perangkat** (satu ponsel pengelola): tidak ada multi-perangkat, sinkronisasi cloud, atau pembayaran simultan lintas perangkat. Double-tap/retry pada perangkat yang sama tetap dicegah.
 - **Tanpa server dan tanpa API key** untuk fitur inti. Izin internet hanya untuk fitur **Bantuan** opsional.
-- **Import Excel berbantuan AI tidak dikerjakan** pada cakupan saat ini. Jangan membuat menu, layar, alur, atau dependensi Apache POI/klien AI import.
 - **Tablet/landscape tidak termasuk cakupan**; UI dioptimalkan untuk ponsel portrait.
 - **SQL injection di luar cakupan pengujian**; implementasi tetap memakai query terparameterisasi sebagai praktik standar.
 - **Penyimpanan penuh** cukup menampilkan error jelas dan membatalkan operasi; tidak ada solusi otomatis lain.
@@ -228,7 +227,7 @@ EP-00 (gate G4/G5)
 ## 9. Catatan Eksekusi
 
 - **Update dokumen:** setiap perubahan perilaku harus memperbarui `README.md`; setiap perubahan fitur aplikasi harus memperbarui `FAQ.md` pada commit yang sama; oracle pengujian di `TEST_CASES.md` tidak boleh berbeda dari README tanpa catatan.
-- **Larangan cakupan:** jangan menambahkan fitur di luar MVP seperti Import Excel AI, arsip periode, login/multi-user, cloud sync, tablet/landscape, atau laporan laba-rugi.
+- **Larangan cakupan:** jangan menambahkan fitur di luar MVP seperti login/multi-user, cloud sync, tablet/landscape, atau laporan laba-rugi.
 - **Perubahan stack:** G4/G5 sudah diputuskan; perubahan stack/SDK/DoD setelah ini harus melalui keputusan baru yang dicatat di `README.md` bagian 13–14 dan `TEST_CASES.md` (serta `FAQ.md` bila relevan) sebelum implementasi.
 - **Urutan kerja minimum yang aman:** EP-00 (selesai) → EP-01/02/03 → EP-10 → P1 → P2A → EP-30 → P3B → P3C → P4A → P4B → P5A → P5B → P6A → EP-63 → EP-64.
 
