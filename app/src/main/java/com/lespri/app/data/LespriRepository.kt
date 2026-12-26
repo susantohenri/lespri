@@ -2,8 +2,10 @@ package com.lespri.app.data
 
 import android.content.Context
 import androidx.room.withTransaction
+import com.lespri.app.domain.BatchLiburResult
 import com.lespri.app.domain.Billing
 import com.lespri.app.domain.Formats
+import com.lespri.app.domain.PengecualianLogic
 import com.lespri.app.domain.JadwalBatchResult
 import com.lespri.app.domain.JadwalBatchSaveOutcome
 import com.lespri.app.domain.JadwalBatchValidation
@@ -538,10 +540,7 @@ class LespriRepository(
             if (outcome is JadwalBatchSaveOutcome.Ok) {
                 for (jadwalId in outcome.result.ids) {
                     try {
-                        val saved = dao.getJadwalById(jadwalId)
-                        if (saved != null && saved.status == "Aktif" && saved.tutorId != null) {
-                            reminderGateway?.rescheduleForJadwal(saved)
-                        }
+                        reconcileJadwal(jadwalId)
                     } catch (e: Exception) {
                         // Pengingat satu jadwal gagal tidak membatalkan data yang sudah tersimpan.
                     }
@@ -685,11 +684,7 @@ class LespriRepository(
                 jadwalId
             }
             if (id.isEmpty()) return RepoResult.Err("Jadwal tidak ditemukan.")
-            val saved = dao.getJadwalById(id)
-            if (saved != null) {
-                reminderGateway?.cancelForJadwal(id)
-                if (saved.status == "Aktif" && saved.tutorId != null) reminderGateway?.rescheduleForJadwal(saved)
-            }
+            reconcileJadwal(id)
             RepoResult.Ok(id)
         } catch (e: Exception) {
             RepoResult.Err("Gagal menyimpan jadwal: ${e.message ?: "kesalahan database"}")
@@ -711,13 +706,7 @@ class LespriRepository(
                 }
                 RepoResult.Ok(Unit)
             }.also {
-                if (it is RepoResult.Ok) {
-                    val jadwal = dao.getJadwalById(jadwalId)
-                    reminderGateway?.cancelForJadwal(jadwalId)
-                    if (jadwal != null && jadwal.status == "Aktif" && jadwal.tutorId != null) {
-                        reminderGateway?.rescheduleForJadwal(jadwal)
-                    }
-                }
+                if (it is RepoResult.Ok) reconcileJadwal(jadwalId)
             }
         } catch (e: Exception) {
             RepoResult.Err("Gagal mengubah status jadwal: ${e.message ?: "kesalahan database"}")
@@ -726,11 +715,12 @@ class LespriRepository(
 
     suspend fun deleteJadwal(jadwalId: String): RepoResult<String> {
         val hasPresensi = dao.countPresensiAnyByJadwal(jadwalId) > 0
+        val hasPengecualian = dao.countPengecualianAnyByJadwal(jadwalId) > 0
         return try {
             db.withTransaction {
-                if (hasPresensi) {
+                if (hasPresensi || hasPengecualian) {
                     dao.softDeleteJadwal(jadwalId, nowIso())
-                    RepoResult.Ok("Jadwal diarsipkan karena memiliki presensi.")
+                    RepoResult.Ok("Jadwal diarsipkan karena memiliki presensi atau pengecualian.")
                 } else {
                     dao.hardDeleteJadwal(jadwalId)
                     RepoResult.Ok("Jadwal dihapus permanen.")
@@ -741,10 +731,295 @@ class LespriRepository(
         }
     }
 
+    // ---------- Pengecualian Sesi (GAP-05) ----------
+    private suspend fun reconcileJadwal(jadwalId: String) {
+        try {
+            val j = dao.getJadwalById(jadwalId) ?: return
+            reminderGateway?.cancelForJadwal(jadwalId)
+            if (j.deletedAt == null && j.status == "Aktif") {
+                val ex = dao.getPengecualianByJadwal(jadwalId)
+                reminderGateway?.rescheduleForJadwal(j, ex)
+            }
+        } catch (e: Exception) {
+            // Gagal menjadwalkan pengingat tidak membatalkan data yang sudah tersimpan.
+        }
+    }
+
+    /** Kunci edit/hapus pengecualian karena sudah ada Presensi. Null = tidak terkunci. */
+    private suspend fun pengecualianLockMessage(jadwalId: String, pengecualianId: String, tanggalAsal: String): String? {
+        val originPresensi = dao.countPresensiByJadwalTanggal(jadwalId, tanggalAsal) > 0
+        val penggantiPresensi = dao.getPresensiByPengecualian(pengecualianId)
+        if (!originPresensi && penggantiPresensi == null) return null
+        val locked = penggantiPresensi != null &&
+            (dao.countPresensiInTagihan(penggantiPresensi.id) > 0 || dao.countPresensiInHonor(penggantiPresensi.id) > 0)
+        return if (locked) {
+            "Pengecualian terkunci karena Presensi sesi pengganti sudah masuk tagihan atau pembayaran honor."
+        } else {
+            "Pengecualian tidak dapat diubah/dihapus karena sudah ada Presensi. Hapus Presensi lebih dulu."
+        }
+    }
+
+    /** Validasi pengecualian bagian 5.2. Mengembalikan daftar pesan error (kosong = valid). */
+    private suspend fun validatePengecualian(
+        id: String?,
+        jadwal: Jadwal,
+        tanggal: String,
+        jenis: String,
+        penggantiTanggal: String?,
+        penggantiJamMulai: String?,
+        penggantiJamSelesai: String?,
+        penggantiTutorId: String?,
+        penggantiTarif: Int?,
+        penggantiHonor: Int?,
+        penggantiLokasi: String?
+    ): List<String> {
+        val errors = mutableListOf<String>()
+        if (!PengecualianLogic.validJenis(jenis)) {
+            errors.add("Jenis pengecualian tidak dikenal.")
+            return errors
+        }
+        val asal = PengecualianLogic.parseDate(tanggal)
+        if (asal == null) {
+            errors.add("Tanggal kemunculan tidak valid.")
+            return errors
+        }
+        if (asal.dayOfWeek.value != jadwal.hari) {
+            errors.add("Tanggal kemunculan harus jatuh pada hari jadwal.")
+        }
+        val createdDate = Formats.parseIsoDateTime(jadwal.createdAt)?.toLocalDate()
+        if (createdDate != null && asal.isBefore(createdDate)) {
+            errors.add("Tanggal kemunculan tidak boleh sebelum jadwal dibuat.")
+        }
+        if (dao.countPresensiByJadwalTanggal(jadwal.id, tanggal) > 0) {
+            errors.add("Tanggal kemunculan sudah memiliki Presensi sehingga tidak dapat dikecualikan.")
+        }
+        val duplicate = dao.getPengecualianByJadwalTanggal(jadwal.id, tanggal)
+        if (duplicate != null && duplicate.id != id) {
+            errors.add("Sudah ada pengecualian untuk tanggal tersebut.")
+        }
+        if (jenis != PengecualianLogic.PINDAH) {
+            if (!penggantiTanggal.isNullOrBlank() || !penggantiJamMulai.isNullOrBlank() || !penggantiJamSelesai.isNullOrBlank() ||
+                !penggantiTutorId.isNullOrBlank() || penggantiTarif != null || penggantiHonor != null || !penggantiLokasi.isNullOrBlank()
+            ) {
+                errors.add("Field pengganti harus kosong untuk Libur/Batal.")
+            }
+            return errors
+        }
+        errors.addAll(
+            PengecualianLogic.validatePengganti(
+                jadwal, tanggal, penggantiTanggal.orEmpty(), penggantiJamMulai.orEmpty(), penggantiJamSelesai.orEmpty(), LocalDate.now()
+            )
+        )
+        errors.addAll(PengecualianLogic.validateOverrideFields(penggantiTutorId, penggantiTarif, penggantiHonor, penggantiLokasi))
+        val pDate = PengecualianLogic.parseDate(penggantiTanggal)
+        val pMulai = penggantiJamMulai.orEmpty()
+        val pSelesai = penggantiJamSelesai.orEmpty()
+        if (pDate == null || !ScheduleLogic.validTimeRange(pMulai, pSelesai)) return errors
+
+        // Bentrok dengan sesi pengganti lain untuk jadwal yang sama pada tanggal pengganti.
+        val otherPenggantiSameJadwal = dao.getPenggantiByJadwal(jadwal.id).filter { it.id != id && it.penggantiTanggal == penggantiTanggal }
+        if (otherPenggantiSameJadwal.any { ScheduleLogic.overlaps(pMulai, pSelesai, it.penggantiJamMulai.orEmpty(), it.penggantiJamSelesai.orEmpty()) }) {
+            errors.add("Jam pengganti bentrok dengan sesi pengganti lain pada tanggal yang sama.")
+        }
+
+        val pDow = pDate.dayOfWeek.value
+        val effectiveTutorId = penggantiTutorId?.takeIf { it.isNotBlank() } ?: jadwal.tutorId
+        val allJadwal = dao.getJadwal()
+        val allExceptions = dao.getPengecualian().filter { it.id != id && it.jenis == PengecualianLogic.PINDAH }
+        val jadwalById = allJadwal.associateBy { it.id }
+        val murid = dao.getMurid(jadwal.muridId)
+
+        if (effectiveTutorId != null) {
+            val tutor = dao.getTutor(effectiveTutorId)
+            if (tutor == null || tutor.status != "Aktif") {
+                errors.add(if (penggantiTutorId.isNullOrBlank()) "Tutor tidak tersedia atau nonaktif." else "Tutor pengganti tidak tersedia atau nonaktif.")
+            } else {
+                val slots = dao.getKetersediaanByTutor(effectiveTutorId).map { SlotInfo(it.tutorId, it.hari, it.jamMulai, it.jamSelesai) }
+                if (!ScheduleLogic.tutorAvailable(slots, effectiveTutorId, pDow, pMulai, pSelesai)) {
+                    errors.add("Tutor tidak tersedia pada waktu pengganti.")
+                }
+                if (murid != null && murid.jenjangId != null) {
+                    val kompeten = dao.getKompetensiByTutor(effectiveTutorId).any {
+                        it.mapelId == jadwal.mapelId && it.jenjangId == murid.jenjangId
+                    }
+                    if (!kompeten) errors.add("Tutor tidak berkompetensi untuk mapel dan jenjang murid ini.")
+                }
+            }
+            val bentrokTutor = allJadwal.any { other ->
+                other.id != jadwal.id && other.deletedAt == null && other.status == "Aktif" && other.hari == pDow &&
+                    other.tutorId == effectiveTutorId && ScheduleLogic.overlaps(pMulai, pSelesai, other.jamMulai, other.jamSelesai)
+            }
+            if (bentrokTutor) errors.add("Jadwal pengganti bentrok dengan jadwal Aktif lain untuk tutor yang sama.")
+            val bentrokPenggantiTutor = allExceptions.any { e ->
+                if (e.penggantiTanggal != penggantiTanggal) return@any false
+                val ej = jadwalById[e.jadwalId] ?: return@any false
+                val eTutor = e.penggantiTutorId ?: ej.tutorId
+                eTutor == effectiveTutorId && ScheduleLogic.overlaps(pMulai, pSelesai, e.penggantiJamMulai.orEmpty(), e.penggantiJamSelesai.orEmpty())
+            }
+            if (bentrokPenggantiTutor) errors.add("Jadwal pengganti bentrok dengan sesi pengganti lain untuk tutor yang sama.")
+        }
+        val bentrokMurid = allJadwal.any { other ->
+            other.id != jadwal.id && other.deletedAt == null && other.status == "Aktif" && other.hari == pDow &&
+                other.muridId == jadwal.muridId && ScheduleLogic.overlaps(pMulai, pSelesai, other.jamMulai, other.jamSelesai)
+        }
+        if (bentrokMurid) errors.add("Jadwal pengganti bentrok dengan jadwal Aktif lain untuk murid yang sama.")
+        val bentrokPenggantiMurid = allExceptions.any { e ->
+            if (e.penggantiTanggal != penggantiTanggal) return@any false
+            val ej = jadwalById[e.jadwalId] ?: return@any false
+            ej.muridId == jadwal.muridId && ScheduleLogic.overlaps(pMulai, pSelesai, e.penggantiJamMulai.orEmpty(), e.penggantiJamSelesai.orEmpty())
+        }
+        if (bentrokPenggantiMurid) errors.add("Jadwal pengganti bentrok dengan sesi pengganti lain untuk murid yang sama.")
+        return errors
+    }
+
+    suspend fun savePengecualian(
+        id: String?, jadwalId: String, tanggal: String, jenis: String,
+        penggantiTanggal: String? = null, penggantiJamMulai: String? = null, penggantiJamSelesai: String? = null,
+        penggantiTutorId: String? = null, penggantiTarif: Int? = null, penggantiHonor: Int? = null,
+        penggantiLokasi: String? = null, catatan: String = ""
+    ): RepoResult<String> {
+        return try {
+            val outcome = db.withTransaction {
+                val jadwal = dao.getJadwalById(jadwalId)
+                    ?: return@withTransaction RepoResult.Err("Jadwal tidak ditemukan.")
+                if (jadwal.deletedAt != null) return@withTransaction RepoResult.Err("Jadwal sudah dihapus.")
+                val existing = if (id != null) {
+                    dao.getPengecualianById(id) ?: return@withTransaction RepoResult.Err("Pengecualian tidak ditemukan.")
+                } else null
+                if (existing == null && jadwal.status != "Aktif") {
+                    return@withTransaction RepoResult.Err("Pengecualian hanya dapat dibuat untuk jadwal Aktif.")
+                }
+                if (existing != null) {
+                    if (existing.jadwalId != jadwalId) return@withTransaction RepoResult.Err("Pengecualian bukan milik jadwal ini.")
+                    val lock = pengecualianLockMessage(jadwalId, existing.id, existing.tanggal)
+                    if (lock != null) return@withTransaction RepoResult.Err(lock)
+                }
+                val pTgl = if (jenis == PengecualianLogic.PINDAH) penggantiTanggal?.trim()?.ifBlank { null } else null
+                val pMulai = if (jenis == PengecualianLogic.PINDAH) penggantiJamMulai?.trim()?.ifBlank { null } else null
+                val pSelesai = if (jenis == PengecualianLogic.PINDAH) penggantiJamSelesai?.trim()?.ifBlank { null } else null
+                val pTutor = if (jenis == PengecualianLogic.PINDAH) penggantiTutorId?.trim()?.ifBlank { null } else null
+                val pTarif = if (jenis == PengecualianLogic.PINDAH) penggantiTarif else null
+                val pHonor = if (jenis == PengecualianLogic.PINDAH) penggantiHonor else null
+                val pLokasi = if (jenis == PengecualianLogic.PINDAH) penggantiLokasi?.trim()?.ifBlank { null } else null
+                val errors = validatePengecualian(
+                    id, jadwal, tanggal, jenis, pTgl, pMulai, pSelesai, pTutor, pTarif, pHonor, pLokasi
+                )
+                if (errors.isNotEmpty()) return@withTransaction RepoResult.Err(errors.first())
+                if (existing == null) {
+                    val newId = nextId("PNC")
+                    dao.insertPengecualian(
+                        PengecualianSesi(
+                            id = newId, jadwalId = jadwalId, tanggal = tanggal, jenis = jenis,
+                            penggantiTanggal = pTgl, penggantiJamMulai = pMulai, penggantiJamSelesai = pSelesai,
+                            penggantiTutorId = pTutor, penggantiTarif = pTarif, penggantiHonor = pHonor,
+                            penggantiLokasi = pLokasi, catatan = catatan.trim(), riwayatPerubahan = "", createdAt = nowIso()
+                        )
+                    )
+                    RepoResult.Ok(newId)
+                } else {
+                    val updated = existing.copy(
+                        tanggal = tanggal, jenis = jenis,
+                        penggantiTanggal = pTgl, penggantiJamMulai = pMulai, penggantiJamSelesai = pSelesai,
+                        penggantiTutorId = pTutor, penggantiTarif = pTarif, penggantiHonor = pHonor,
+                        penggantiLokasi = pLokasi, catatan = catatan.trim()
+                    )
+                    val changed = existing.jenis == PengecualianLogic.PINDAH && jenis == PengecualianLogic.PINDAH &&
+                        (existing.penggantiTanggal != pTgl || existing.penggantiJamMulai != pMulai ||
+                            existing.penggantiJamSelesai != pSelesai || existing.penggantiTutorId != pTutor)
+                    val riwayat = if (changed) {
+                        val stamp = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm").format(now)
+                        PengecualianLogic.appendRiwayat(
+                            existing.riwayatPerubahan,
+                            "$stamp: ${PengecualianLogic.describePengganti(existing)} -> ${PengecualianLogic.describePengganti(updated)}"
+                        )
+                    } else existing.riwayatPerubahan
+                    dao.updatePengecualian(updated.copy(riwayatPerubahan = riwayat))
+                    RepoResult.Ok(existing.id)
+                }
+            }
+            if (outcome is RepoResult.Ok) reconcileJadwal(jadwalId)
+            outcome
+        } catch (e: Exception) {
+            RepoResult.Err("Gagal menyimpan pengecualian: ${e.message ?: "kesalahan database"}")
+        }
+    }
+
+    suspend fun savePengecualianBatch(
+        jadwalIds: List<String>, tanggalMulai: String, tanggalSelesai: String, catatan: String
+    ): RepoResult<BatchLiburResult> {
+        val mulai = PengecualianLogic.parseDate(tanggalMulai) ?: return RepoResult.Err("Tanggal mulai tidak valid.")
+        val selesai = PengecualianLogic.parseDate(tanggalSelesai) ?: return RepoResult.Err("Tanggal selesai tidak valid.")
+        if (selesai.isBefore(mulai)) return RepoResult.Err("Tanggal selesai harus sama atau setelah tanggal mulai.")
+        if (java.time.temporal.ChronoUnit.DAYS.between(mulai, selesai) + 1 > PengecualianLogic.MAX_BATCH_DAYS) {
+            return RepoResult.Err("Rentang maksimal 90 hari per sekali simpan.")
+        }
+        val targets = jadwalIds.distinct()
+        if (targets.isEmpty()) return RepoResult.Err("Pilih minimal satu jadwal.")
+        return try {
+            val outcome = db.withTransaction {
+                var dibuat = 0
+                var dilewati = 0
+                val affected = mutableSetOf<String>()
+                val cleanCatatan = catatan.trim()
+                val createdAt = nowIso()
+                for (jid in targets) {
+                    val j = dao.getJadwalById(jid) ?: continue
+                    if (j.deletedAt != null || j.status != "Aktif") continue
+                    for (d in PengecualianLogic.occurrenceDatesInRange(j, mulai, selesai)) {
+                        val iso = d.toString()
+                        val hasPresensi = dao.countPresensiByJadwalTanggal(jid, iso) > 0
+                        val hasException = dao.countPengecualianByJadwalTanggal(jid, iso) > 0
+                        if (hasPresensi || hasException) {
+                            dilewati++
+                            continue
+                        }
+                        val newId = nextId("PNC")
+                        dao.insertPengecualian(
+                            PengecualianSesi(
+                                id = newId, jadwalId = jid, tanggal = iso, jenis = PengecualianLogic.LIBUR,
+                                catatan = cleanCatatan, riwayatPerubahan = "", createdAt = createdAt
+                            )
+                        )
+                        dibuat++
+                        affected.add(jid)
+                    }
+                }
+                if (dibuat == 0) {
+                    RepoResult.Err("Tidak ada pertemuan baru yang dapat ditandai Libur pada rentang dan jadwal tersebut.")
+                } else {
+                    RepoResult.Ok(BatchLiburResult(dibuat, dilewati, affected.size))
+                }
+            }
+            if (outcome is RepoResult.Ok) {
+                for (jid in targets) reconcileJadwal(jid)
+            }
+            outcome
+        } catch (e: Exception) {
+            RepoResult.Err("Gagal menyimpan Libur Rentang Tanggal: ${e.message ?: "kesalahan database"}")
+        }
+    }
+
+    suspend fun deletePengecualian(id: String): RepoResult<Unit> {
+        val existing = dao.getPengecualianById(id) ?: return RepoResult.Err("Pengecualian tidak ditemukan.")
+        return try {
+            val outcome = db.withTransaction {
+                val lock = pengecualianLockMessage(existing.jadwalId, existing.id, existing.tanggal)
+                if (lock != null) return@withTransaction RepoResult.Err(lock)
+                dao.deletePengecualian(id)
+                RepoResult.Ok(Unit)
+            }
+            if (outcome is RepoResult.Ok) reconcileJadwal(existing.jadwalId)
+            outcome
+        } catch (e: Exception) {
+            RepoResult.Err("Gagal menghapus pengecualian: ${e.message ?: "kesalahan database"}")
+        }
+    }
+
     // ---------- Presensi ----------
     suspend fun savePresensi(
         presensiId: String?, jadwalId: String, tanggal: String,
-        jamMulaiAktual: String, jamSelesaiAktual: String, catatan: String
+        jamMulaiAktual: String, jamSelesaiAktual: String, catatan: String,
+        sesiKey: String = PengecualianLogic.KEY_REGULER
     ): RepoResult<String> {
         if (jamMulaiAktual.isNotBlank() && jamSelesaiAktual.isNotBlank() &&
             !ScheduleLogic.validTimeRange(jamMulaiAktual, jamSelesaiAktual)
@@ -758,15 +1033,39 @@ class LespriRepository(
                     if (jadwal.status != "Aktif") {
                         return@withTransaction RepoResult.Err("Jadwal Nonaktif tidak dapat diisi presensi baru.")
                     }
-                    // Validasi tanggal sesi: harus hari yang sama dengan pola dan sesi sudah berakhir
-                    val date = try { LocalDate.parse(tanggal) } catch (e: Exception) {
-                        return@withTransaction RepoResult.Err("Tanggal sesi tidak valid.")
+                    val date = PengecualianLogic.parseDate(tanggal)
+                        ?: return@withTransaction RepoResult.Err("Tanggal sesi tidak valid.")
+                    val exceptionAt = dao.getPengecualianByJadwalTanggal(jadwalId, tanggal)
+                    val pengganti: PengecualianSesi? = if (sesiKey != PengecualianLogic.KEY_REGULER) {
+                        val e = dao.getPengecualianById(sesiKey)
+                        if (e == null || e.jadwalId != jadwalId || e.jenis != PengecualianLogic.PINDAH || e.penggantiTanggal != tanggal) {
+                            return@withTransaction RepoResult.Err("Sesi pengganti tidak ditemukan untuk tanggal tersebut.")
+                        }
+                        e
+                    } else null
+                    if (pengganti == null && exceptionAt != null) {
+                        return@withTransaction RepoResult.Err("Tanggal ini ditandai ${exceptionAt.jenis}. Hapus pengecualian untuk mengisi presensi.")
                     }
-                    if (date.dayOfWeek.value != jadwal.hari) {
-                        return@withTransaction RepoResult.Err("Tanggal sesi harus jatuh pada hari jadwal.")
+                    val end: LocalTime
+                    val tutorId: String?
+                    val tarif: Int
+                    val honor: Int
+                    if (pengganti != null) {
+                        end = Formats.parseTime(PengecualianLogic.penggantiJamSelesai(jadwal, pengganti))
+                            ?: return@withTransaction RepoResult.Err("Jam selesai pengganti tidak valid.")
+                        tutorId = PengecualianLogic.effectivePenggantiTutor(jadwal, pengganti)
+                        tarif = PengecualianLogic.effectivePenggantiTarif(jadwal, pengganti)
+                        honor = PengecualianLogic.effectivePenggantiHonor(jadwal, pengganti)
+                    } else {
+                        if (date.dayOfWeek.value != jadwal.hari) {
+                            return@withTransaction RepoResult.Err("Tanggal sesi harus jatuh pada hari jadwal.")
+                        }
+                        end = Formats.parseTime(jadwal.jamSelesai)
+                            ?: return@withTransaction RepoResult.Err("Jam selesai jadwal tidak valid.")
+                        tutorId = jadwal.tutorId
+                        tarif = jadwal.tarifMurid
+                        honor = jadwal.honorTutor
                     }
-                    val end = Formats.parseTime(jadwal.jamSelesai)
-                        ?: return@withTransaction RepoResult.Err("Jam selesai jadwal tidak valid.")
                     val endDateTime = LocalDateTime.of(date, end)
                     if (endDateTime.isAfter(now)) {
                         return@withTransaction RepoResult.Err("Presensi hanya dapat diisi setelah sesi berakhir.")
@@ -775,17 +1074,17 @@ class LespriRepository(
                     if (createdAt != null && endDateTime.isBefore(createdAt)) {
                         return@withTransaction RepoResult.Err("Presensi tidak dapat diisi untuk sesi sebelum jadwal dibuat.")
                     }
-                    if (dao.countPresensiByJadwalTanggal(jadwalId, tanggal) > 0) {
+                    if (dao.countPresensiByJadwalTanggalSesi(jadwalId, tanggal, sesiKey) > 0) {
                         return@withTransaction RepoResult.Err("Presensi untuk jadwal dan tanggal tersebut sudah ada.")
                     }
                     val id = nextId("PRE")
                     dao.insertPresensi(
                         Presensi(
                             id = id, jadwalId = jadwalId, tanggal = tanggal,
-                            muridId = jadwal.muridId, mapelId = jadwal.mapelId, tutorId = jadwal.tutorId,
-                            tarifMurid = jadwal.tarifMurid, honorTutor = jadwal.honorTutor,
+                            muridId = jadwal.muridId, mapelId = jadwal.mapelId, tutorId = tutorId,
+                            tarifMurid = tarif, honorTutor = honor,
                             jamMulaiAktual = jamMulaiAktual, jamSelesaiAktual = jamSelesaiAktual,
-                            catatan = catatan.trim(), createdAt = nowIso()
+                            catatan = catatan.trim(), createdAt = nowIso(), sesiKey = sesiKey
                         )
                     )
                     RepoResult.Ok(id)
@@ -966,6 +1265,7 @@ class LespriRepository(
             dao.deleteAllPembayaranHonor()
             dao.deleteAllTagihan()
             dao.deleteAllPresensi()
+            dao.deleteAllPengecualian()
             dao.deleteAllJadwal()
             dao.deleteAllKompetensi()
             dao.deleteAllKetersediaan()

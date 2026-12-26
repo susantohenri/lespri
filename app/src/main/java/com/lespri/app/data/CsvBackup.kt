@@ -4,6 +4,7 @@ import androidx.room.withTransaction
 import com.lespri.app.BuildConfig
 import com.lespri.app.domain.CsvUtil
 import com.lespri.app.domain.Formats
+import com.lespri.app.domain.PengecualianLogic
 import com.lespri.app.domain.RepoResult
 import java.io.ByteArrayOutputStream
 import java.util.zip.ZipEntry
@@ -47,12 +48,13 @@ class CsvBackup(db: AppDatabase) {
         const val FILE_DETAIL_HONOR = "detail_pembayaran_honor.csv"
         const val FILE_KOREKSI_HONOR = "pembayaran_honor_koreksi.csv"
         const val FILE_PENGATURAN = "pengaturan.csv"
+        const val FILE_PENGECUALIAN = "pengecualian_sesi.csv"
         const val FILE_METADATA = "metadata.csv"
 
         val TABLES = listOf(
             FILE_MURID, FILE_TUTOR, FILE_JENJANG, FILE_KELAS, FILE_KOMPETENSI, FILE_KETERSEDIAAN, FILE_MAPEL, FILE_JADWAL,
             FILE_PRESENSI, FILE_TAGIHAN, FILE_DETAIL_TAGIHAN, FILE_PEMBAYARAN_TAGIHAN,
-            FILE_PEMBAYARAN_HONOR, FILE_DETAIL_HONOR, FILE_KOREKSI_HONOR, FILE_PENGATURAN
+            FILE_PEMBAYARAN_HONOR, FILE_DETAIL_HONOR, FILE_KOREKSI_HONOR, FILE_PENGATURAN, FILE_PENGECUALIAN
         )
     }
 
@@ -93,8 +95,8 @@ class CsvBackup(db: AppDatabase) {
                 dao.getAllJadwalAny().map { listOf(it.id, it.tutorId ?: "", it.muridId, it.mapelId, it.hari.toString(), it.jamMulai, it.jamSelesai, it.tarifMurid.toString(), it.honorTutor.toString(), it.lokasi, it.status, it.catatan, it.createdAt, it.deletedAt ?: "") }
             )
             csvBytes[FILE_PRESENSI] = buildCsv(
-                listOf("id", "jadwal_id", "tanggal", "murid_id", "mapel_id", "tutor_id", "tarif_murid", "honor_tutor", "jam_mulai_aktual", "jam_selesai_aktual", "catatan", "created_at"),
-                dao.getPresensi().map { listOf(it.id, it.jadwalId, it.tanggal, it.muridId, it.mapelId, it.tutorId ?: "", it.tarifMurid.toString(), it.honorTutor.toString(), it.jamMulaiAktual, it.jamSelesaiAktual, it.catatan, it.createdAt) }
+                listOf("id", "jadwal_id", "tanggal", "murid_id", "mapel_id", "tutor_id", "tarif_murid", "honor_tutor", "jam_mulai_aktual", "jam_selesai_aktual", "catatan", "created_at", "sesi_key"),
+                dao.getPresensi().map { listOf(it.id, it.jadwalId, it.tanggal, it.muridId, it.mapelId, it.tutorId ?: "", it.tarifMurid.toString(), it.honorTutor.toString(), it.jamMulaiAktual, it.jamSelesaiAktual, it.catatan, it.createdAt, it.sesiKey) }
             )
             csvBytes[FILE_TAGIHAN] = buildCsv(
                 listOf("id", "nomor", "murid_id", "periode_mulai", "periode_akhir", "subtotal", "total", "catatan", "created_at"),
@@ -123,6 +125,19 @@ class CsvBackup(db: AppDatabase) {
             csvBytes[FILE_PENGATURAN] = buildCsv(
                 listOf("key", "value"),
                 dao.getSettings().map { listOf(it.key, it.value) }
+            )
+            csvBytes[FILE_PENGECUALIAN] = buildCsv(
+                listOf(
+                    "id", "jadwal_id", "tanggal", "jenis", "pengganti_tanggal", "pengganti_jam_mulai", "pengganti_jam_selesai",
+                    "pengganti_tutor_id", "pengganti_tarif", "pengganti_honor", "pengganti_lokasi", "catatan", "riwayat_perubahan", "created_at"
+                ),
+                dao.getPengecualian().map {
+                    listOf(
+                        it.id, it.jadwalId, it.tanggal, it.jenis, it.penggantiTanggal ?: "", it.penggantiJamMulai ?: "",
+                        it.penggantiJamSelesai ?: "", it.penggantiTutorId ?: "", it.penggantiTarif?.toString() ?: "",
+                        it.penggantiHonor?.toString() ?: "", it.penggantiLokasi ?: "", it.catatan, it.riwayatPerubahan, it.createdAt
+                    )
+                }
             )
 
             val checksum = CsvUtil.sha256(csvBytes.values.joinToString("\n").toByteArray(Charsets.UTF_8))
@@ -248,6 +263,9 @@ class CsvBackup(db: AppDatabase) {
             if (schemaVersion > AppDatabase.VERSION) {
                 return RepoResult.Err("Versi skema backup ($schemaVersion) lebih baru dari aplikasi (${AppDatabase.VERSION}). Update aplikasi terlebih dahulu.")
             }
+            if (schemaVersion < 5) {
+                return RepoResult.Err("Backup versi skema lama ($schemaVersion) tidak didukung lagi. Buat backup baru dari aplikasi versi ini.")
+            }
             val appVersion = meta["app_version"] ?: "-"
             val exportedAt = meta["exported_at"] ?: "-"
             val expectedChecksum = meta["checksum_sha256"]
@@ -280,6 +298,9 @@ class CsvBackup(db: AppDatabase) {
             if (schemaVersion > AppDatabase.VERSION) {
                 return ImportReport(false, "Versi backup lebih baru dari aplikasi. Update aplikasi terlebih dahulu.", listOf("versi skema $schemaVersion tidak didukung"))
             }
+            if (schemaVersion < 5) {
+                return ImportReport(false, "Backup versi skema lama ($schemaVersion) tidak didukung lagi. Buat backup baru dari aplikasi versi ini.", listOf("versi skema $schemaVersion tidak didukung"))
+            }
             val expectedChecksum = meta["checksum_sha256"]
             if (expectedChecksum != null) {
                 val joined = TABLES.filter { it in files }.joinToString("\n") { files[it]!! }
@@ -301,7 +322,14 @@ class CsvBackup(db: AppDatabase) {
             val ketRows = parseRows(files[FILE_KETERSEDIAAN]!!, listOf("id", "tutor_id", "hari", "jam_mulai", "jam_selesai", "deleted_at"))
             val mapelRows = parseRows(files[FILE_MAPEL]!!, listOf("id", "nama"))
             val jadwalRows = parseRows(files[FILE_JADWAL]!!, listOf("id", "tutor_id", "murid_id", "mapel_id", "hari", "jam_mulai", "jam_selesai", "tarif_murid", "honor_tutor", "lokasi", "status", "catatan", "created_at", "deleted_at"))
-            val presensiRows = parseRows(files[FILE_PRESENSI]!!, listOf("id", "jadwal_id", "tanggal", "murid_id", "mapel_id", "tutor_id", "tarif_murid", "honor_tutor", "jam_mulai_aktual", "jam_selesai_aktual", "catatan", "created_at"))
+            val presensiRows = parseRows(files[FILE_PRESENSI]!!, listOf("id", "jadwal_id", "tanggal", "murid_id", "mapel_id", "tutor_id", "tarif_murid", "honor_tutor", "jam_mulai_aktual", "jam_selesai_aktual", "catatan", "created_at", "sesi_key"))
+            val pengecualianRows = parseRows(
+                files[FILE_PENGECUALIAN]!!,
+                listOf(
+                    "id", "jadwal_id", "tanggal", "jenis", "pengganti_tanggal", "pengganti_jam_mulai", "pengganti_jam_selesai",
+                    "pengganti_tutor_id", "pengganti_tarif", "pengganti_honor", "pengganti_lokasi", "catatan", "riwayat_perubahan", "created_at"
+                )
+            )
             val tagihanRows = parseRows(files[FILE_TAGIHAN]!!, listOf("id", "nomor", "murid_id", "periode_mulai", "periode_akhir", "subtotal", "total", "catatan", "created_at"))
             val detailTagihanRows = parseRows(files[FILE_DETAIL_TAGIHAN]!!, listOf("id", "tagihan_id", "presensi_id", "nilai_pertemuan", "subtotal"))
             val bayarRows = parseRows(files[FILE_PEMBAYARAN_TAGIHAN]!!, listOf("id", "tagihan_id", "tanggal", "nominal", "catatan"))
@@ -310,7 +338,7 @@ class CsvBackup(db: AppDatabase) {
             val koreksiRows = parseRows(files[FILE_KOREKSI_HONOR]!!, listOf("id", "pembayaran_honor_id", "tanggal", "nominal", "catatan", "created_at"))
             val settingRows = parseRows(files[FILE_PENGATURAN]!!, listOf("key", "value"))
             val parseErrors = listOf(
-                muridRows, tutorRows, jenjangRows, kelasRows, kompRows, ketRows, mapelRows, jadwalRows, presensiRows, tagihanRows,
+                muridRows, tutorRows, jenjangRows, kelasRows, kompRows, ketRows, mapelRows, jadwalRows, presensiRows, pengecualianRows, tagihanRows,
                 detailTagihanRows, bayarRows, honorRows, detailHonorRows, koreksiRows, settingRows
             ).flatMap { it.second }
             errors.addAll(parseErrors)
@@ -475,9 +503,84 @@ class CsvBackup(db: AppDatabase) {
                 jadwalList.add(Jadwal(id, tutorId, muridId, mapelId, hari ?: 0, r["jam_mulai"].orEmpty(), r["jam_selesai"].orEmpty(), tarif ?: 0, honor ?: 0, cleanCell(r["lokasi"].orEmpty()), status, cleanCell(r["catatan"].orEmpty()), created ?: "", deleted))
             }
             val knownJadwal = jadwalIds + existingJadwalIds
+
+            // Pengecualian sesi (GAP-05)
+            val pengecualianList = mutableListOf<PengecualianSesi>()
+            val pengecualianIds = mutableSetOf<String>()
+            val filePengecualianIds = pengecualianRows.first.map { it["id"].orEmpty() }.toSet()
+            val pengecualianKey = mutableSetOf<Pair<String, String>>()
+            val penggantiKey = mutableSetOf<Pair<String, String>>()
+            if (!restore) {
+                for (e in dao.getPengecualian().filter { it.id !in filePengecualianIds }) {
+                    pengecualianKey.add(e.jadwalId to e.tanggal)
+                    if (e.jenis == PengecualianLogic.PINDAH) e.penggantiTanggal?.let { penggantiKey.add(e.jadwalId to it) }
+                }
+            }
+            for (r in pengecualianRows.first) {
+                val id = r["id"].orEmpty()
+                val jadwalId = r["jadwal_id"].orEmpty()
+                val tanggal = r["tanggal"].orEmpty()
+                val jenis = r["jenis"].orEmpty()
+                if (id.isBlank()) { errors.add("Pengecualian: id wajib diisi."); continue }
+                if (!pengecualianIds.add(id)) { errors.add("Pengecualian: ID duplikat $id"); continue }
+                if (jadwalId !in knownJadwal) errors.add("Pengecualian $id: jadwal $jadwalId tidak ditemukan")
+                val tgl = parseDate(tanggal)
+                if (tgl == null || tanggal.isBlank()) errors.add("Pengecualian $id: tanggal tidak valid")
+                if (!PengecualianLogic.validJenis(jenis)) errors.add("Pengecualian $id: jenis tidak dikenal ($jenis)")
+                if (tgl != null && !pengecualianKey.add(jadwalId to tanggal)) errors.add("Pengecualian $id: duplikat (jadwal_id, tanggal)")
+                val created = parseDate(r["created_at"].orEmpty())
+                if (created == null) errors.add("Pengecualian $id: created_at tidak valid")
+                val penggantiTanggal = r["pengganti_tanggal"].orEmpty().ifBlank { null }
+                val penggantiJamMulai = r["pengganti_jam_mulai"].orEmpty().ifBlank { null }
+                val penggantiJamSelesai = r["pengganti_jam_selesai"].orEmpty().ifBlank { null }
+                val penggantiTutorId = r["pengganti_tutor_id"].orEmpty().ifBlank { null }
+                val tarifRaw = r["pengganti_tarif"].orEmpty().trim()
+                val honorRaw = r["pengganti_honor"].orEmpty().trim()
+                val penggantiTarif = if (tarifRaw.isBlank()) null else parseInt(tarifRaw)
+                val penggantiHonor = if (honorRaw.isBlank()) null else parseInt(honorRaw)
+                val penggantiLokasi = r["pengganti_lokasi"].orEmpty().ifBlank { null }
+                if (jenis == PengecualianLogic.PINDAH) {
+                    val pDate = parseDate(penggantiTanggal.orEmpty())
+                    if (pDate == null) errors.add("Pengecualian $id: pengganti_tanggal tidak valid")
+                    if (penggantiTanggal != null && tgl != null && pDate == tgl) errors.add("Pengecualian $id: pengganti_tanggal harus berbeda dari tanggal asal")
+                    if (pDate != null && penggantiTanggal != null && !penggantiKey.add(jadwalId to penggantiTanggal)) {
+                        errors.add("Pengecualian $id: duplikat (jadwal_id, pengganti_tanggal)")
+                    }
+                    if (Formats.parseTime(penggantiJamMulai.orEmpty()) == null || Formats.parseTime(penggantiJamSelesai.orEmpty()) == null) {
+                        errors.add("Pengecualian $id: jam pengganti tidak valid")
+                    } else if (!com.lespri.app.domain.ScheduleLogic.validTimeRange(penggantiJamMulai.orEmpty(), penggantiJamSelesai.orEmpty())) {
+                        errors.add("Pengecualian $id: rentang jam pengganti tidak valid")
+                    }
+                    if (penggantiTutorId != null && penggantiTutorId !in knownTutor) {
+                        errors.add("Pengecualian $id: tutor pengganti $penggantiTutorId tidak ditemukan")
+                    }
+                    if (tarifRaw.isNotBlank() && (penggantiTarif == null || penggantiTarif < 0)) {
+                        errors.add("Pengecualian $id: pengganti_tarif tidak valid")
+                    }
+                    if (honorRaw.isNotBlank() && (penggantiHonor == null || penggantiHonor < 0)) {
+                        errors.add("Pengecualian $id: pengganti_honor tidak valid")
+                    }
+                } else {
+                    if (!penggantiTanggal.isNullOrBlank() || !penggantiJamMulai.isNullOrBlank() || !penggantiJamSelesai.isNullOrBlank() ||
+                        !penggantiTutorId.isNullOrBlank() || tarifRaw.isNotBlank() || honorRaw.isNotBlank() || !penggantiLokasi.isNullOrBlank()
+                    ) {
+                        errors.add("Pengecualian $id: field pengganti harus kosong untuk Libur/Batal")
+                    }
+                }
+                pengecualianList.add(
+                    PengecualianSesi(
+                        id = id, jadwalId = jadwalId, tanggal = tanggal, jenis = jenis,
+                        penggantiTanggal = penggantiTanggal, penggantiJamMulai = penggantiJamMulai, penggantiJamSelesai = penggantiJamSelesai,
+                        penggantiTutorId = penggantiTutorId, penggantiTarif = penggantiTarif, penggantiHonor = penggantiHonor,
+                        penggantiLokasi = penggantiLokasi, catatan = cleanCell(r["catatan"].orEmpty()),
+                        riwayatPerubahan = cleanCell(r["riwayat_perubahan"].orEmpty()), createdAt = created ?: ""
+                    )
+                )
+            }
+
             val presensiList = mutableListOf<Presensi>()
             val presensiIds = mutableSetOf<String>()
-            val jadwalTanggal = mutableSetOf<Pair<String, String>>()
+            val jadwalTanggal = mutableSetOf<Triple<String, String, String>>()
             for (r in presensiRows.first) {
                 val id = r["id"].orEmpty()
                 val jadwalId = r["jadwal_id"].orEmpty(); val tanggal = r["tanggal"].orEmpty()
@@ -492,12 +595,23 @@ class CsvBackup(db: AppDatabase) {
                 if (tutorId != null && tutorId !in knownTutor) errors.add("Presensi $id: tutor $tutorId tidak ditemukan")
                 val tgl = parseDate(tanggal)
                 if (tgl == null || tanggal.isBlank()) errors.add("Presensi $id: tanggal tidak valid")
-                if (!jadwalTanggal.add(jadwalId to tanggal)) errors.add("Presensi $id: duplikat (jadwal_id, tanggal)")
+                val sesiKey = r["sesi_key"].orEmpty().ifBlank { PengecualianLogic.KEY_REGULER }
+                if (!jadwalTanggal.add(Triple(jadwalId, tanggal, sesiKey))) errors.add("Presensi $id: duplikat (jadwal_id, tanggal, sesi_key)")
+                if (sesiKey != PengecualianLogic.KEY_REGULER) {
+                    val ex = pengecualianList.find { it.id == sesiKey }
+                    if (ex == null) {
+                        errors.add("Presensi $id: sesi_key $sesiKey tidak ditemukan di pengecualian_sesi")
+                    } else if (ex.jadwalId != jadwalId || ex.jenis != PengecualianLogic.PINDAH || ex.penggantiTanggal != tanggal) {
+                        errors.add("Presensi $id: sesi_key $sesiKey tidak cocok dengan sesi pengganti")
+                    }
+                } else if (pengecualianList.any { it.jadwalId == jadwalId && it.tanggal == tanggal }) {
+                    errors.add("Presensi $id: tanggal asal dikecualikan sehingga tidak boleh ada Presensi")
+                }
                 if (tarif == null || tarif < 0) errors.add("Presensi $id: tarif_murid tidak valid")
                 if (honor == null || honor < 0) errors.add("Presensi $id: honor_tutor tidak valid")
                 val created = parseDate(r["created_at"].orEmpty())
                 if (created == null) errors.add("Presensi $id: created_at tidak valid")
-                presensiList.add(Presensi(id, jadwalId, tanggal, muridId, mapelId, tutorId, tarif ?: 0, honor ?: 0, r["jam_mulai_aktual"].orEmpty(), r["jam_selesai_aktual"].orEmpty(), cleanCell(r["catatan"].orEmpty()), created ?: ""))
+                presensiList.add(Presensi(id, jadwalId, tanggal, muridId, mapelId, tutorId, tarif ?: 0, honor ?: 0, r["jam_mulai_aktual"].orEmpty(), r["jam_selesai_aktual"].orEmpty(), cleanCell(r["catatan"].orEmpty()), created ?: "", sesiKey))
             }
             val tagihanList = mutableListOf<Tagihan>()
             val tagihanIds = mutableSetOf<String>()
@@ -601,6 +715,7 @@ class CsvBackup(db: AppDatabase) {
                     dao.deleteAllKoreksiHonor()
                     dao.deleteAllPembayaranHonor()
                     dao.deleteAllPresensi()
+                    dao.deleteAllPengecualian()
                     dao.deleteAllJadwal()
                     dao.deleteAllKompetensi()
                     dao.deleteAllKetersediaan()
@@ -618,6 +733,7 @@ class CsvBackup(db: AppDatabase) {
                 if (kompList.isNotEmpty()) dao.upsertKompetensi(kompList)
                 if (ketList.isNotEmpty()) dao.upsertKetersediaan(ketList)
                 if (jadwalList.isNotEmpty()) dao.upsertJadwal(jadwalList)
+                if (pengecualianList.isNotEmpty()) dao.upsertPengecualian(pengecualianList)
                 if (presensiList.isNotEmpty()) dao.upsertPresensi(presensiList)
                 if (tagihanList.isNotEmpty()) dao.upsertTagihan(tagihanList)
                 if (detailTagihanList.isNotEmpty()) dao.upsertDetailTagihan(detailTagihanList)
@@ -631,7 +747,7 @@ class CsvBackup(db: AppDatabase) {
             val counts = mapOf(
                 "murid" to muridList.size, "tutor" to tutorList.size, "jenjang" to jenjangList.size, "kelas" to kelasList.size, "mapel" to mapelList.size,
                 "jadwal" to jadwalList.size, "presensi" to presensiList.size, "tagihan" to tagihanList.size,
-                "pembayaran" to bayarList.size, "honor" to honorList.size
+                "pembayaran" to bayarList.size, "honor" to honorList.size, "pengecualian_sesi" to pengecualianList.size
             )
             val msg = if (restore) "Restore berhasil. Seluruh data diganti dengan isi backup." else "Import gabung berhasil."
             ImportReport(true, msg, emptyList(), counts)

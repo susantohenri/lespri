@@ -15,7 +15,7 @@ class BootReceiver : BroadcastReceiver() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 app.repository.ensureSeeded()
-                app.reminderGateway.reconcileAll(app.repository.dao.getJadwal())
+                app.reminderGateway.reconcileAll(app.repository.dao.getJadwal(), app.repository.dao.getPengecualian())
             } finally {
                 pending.finish()
             }

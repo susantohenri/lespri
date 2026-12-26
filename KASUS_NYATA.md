@@ -149,6 +149,8 @@ Halaman Jadwal kini satu daftar untuk semua jadwal (Aktif dan Nonaktif), urut ha
 | **Atur Tutor** (di baris) | Tombol | Jadwal Selasa belum ada tutor. Tekan **Atur Tutor**. | Form ubah jadwal terbuka. |
 | **Isi Presensi** / **Sudah diisi** / **Belum selesai** / **Belum dimulai** | Tombol | Jadwal aktif hari ini. Setelah sesi selesai, tekan **Isi Presensi**. | Form presensi terbuka. Bila sudah diisi, tombol **Sudah diisi** nonaktif; bila sesi belum dimulai, tombol **Belum dimulai**; selama berjalan **Belum selesai** (keduanya nonaktif). Di halaman daftar jadwal, baris hari ini yang juga butuh **Atur Tutor** menampilkan kedua tombol. |
 | Baris jadwal | Tombol baris | Lihat margin dan detail jadwal. | Layar Detail Jadwal terbuka. |
+| **Libur Rentang Tanggal** | Tombol | Sekolah libur seminggu; semua kelas tidak jalan. | Layar **Libur Rentang Tanggal** terbuka (lihat bagian 7b). |
+| **Sesi Pengganti Hari Ini** | Kartu baris | Ada sesi pindahan yang jatuh hari ini. | Kartu sesi pengganti tampil dengan jam pengganti, tombol **Isi Presensi** (setelah jam pengganti selesai), **Kirim pengingat WA**, dan **Pindah lagi / Batal**. |
 | **+** | Floating button | Tambah jadwal baru. | Form Tambah Jadwal terbuka. |
 
 ### Form Tambah/Ubah Jadwal
@@ -175,8 +177,10 @@ Halaman Jadwal kini satu daftar untuk semua jadwal (Aktif dan Nonaktif), urut ha
 |---|---|---|---|
 | **Isi Presensi ...** | Tombol | Sesi terakhir sudah lewat. | Form presensi terbuka untuk kemunculan terakhir. Tombol hanya tampil bila bisa diisi (Aktif, ada sesi berakhir, belum ada presensi); jika tidak, tersembunyi. |
 | **Ubah** | Tombol | Ganti jam atau tarif. | Form Ubah Jadwal terbuka. |
+| **Atur Pengecualian** | Tombol | Murid libur satu tanggal atau minta pindah. | Form **Atur Pengecualian** terbuka untuk jadwal ini (hanya jadwal **Aktif**). |
+| **Pengecualian & Sesi Pengganti** | Bagian | Lihat riwayat pengecualian dan sesi pengganti. | Daftar pengecualian per tanggal beserta jenis, catatan, riwayat perubahan, dan aksi ubah. |
 | **Nonaktifkan** / **Aktifkan** | Tombol | Hentikan pola les sementara. Konfirmasi. | Status jadwal berubah; pengingat dijadwalkan ulang atau dibatalkan. |
-| **Hapus** | Tombol | Jadwal tidak dipakai lagi. Konfirmasi. | Tanpa presensi: permanen; ada presensi: diarsipkan. |
+| **Hapus** | Tombol | Jadwal tidak dipakai lagi. Konfirmasi. | Tanpa presensi dan tanpa pengecualian: permanen; ada presensi atau pengecualian: diarsipkan (soft delete), riwayat pengecualian tetap ada. |
 | Baris presensi | Tombol baris | Lihat/koreksi presensi. | Form presensi terbuka (terkunci bila sudah ditagih/dibayar honor). |
 
 ### Form Presensi
@@ -324,6 +328,90 @@ Tab memakai chip: **Buat Tagihan**, **Tagihan Murid**, **Honor Tutor**.
 | Export-Import Data | **Export Backup (ZIP)** / **Gabungkan data (tambahkan/perbarui)** / **Ganti semua data dengan isi backup** | Tombol | Backup atau pulihkan data. | Label ramah pengguna; pratinjau memakai **Data terarsip**, bukan "soft-deleted". |
 | Pengaturan | **Buka Privacy Policy** | Tombol | Buka kebijakan privasi. | Browser terbuka; URL mentah tidak ditampilkan. |
 | Pesan WhatsApp | **Simpan semua** | Tombol | Ubah dua template lalu simpan sekaligus. | Kartu berubah menampilkan **Belum disimpan**; **Simpan semua** menyimpan semua perubahan. |
+
+---
+
+## 7b. Pengecualian Sesi dan Sesi Pengganti (GAP-05, 26 Des 2026)
+
+Kontrol baru:
+
+| Layar | Kontrol | Jenis | Contoh nyata | Hasil |
+|---|---|---|---|---|
+| Form Pengecualian | **Jenis** | Pilihan | Pilih `Libur`, `Batal`, atau `Pindah`. | Field pengganti hanya muncul untuk **Pindah**; teks penjelasan jenis tampil di bawah pilihan. |
+| Form Pengecualian | **Tanggal pengganti**, **Jam mulai**, **Jam selesai** | DateField + TimeField | Pindah Senin 5 Jan ke Selasa 6 Jan 17:00–18:30. | Wajib untuk Pindah; divalidasi (setelah hari ini, tidak sama dengan tanggal asal, jam selesai setelah mulai, tidak bentrok). |
+| Form Pengecualian | **Pengaturan Pengganti (opsional)** | Input | Tutor pengganti Bu Sari, tarif 100000, honor 80000, lokasi rumah nenek. | Field kosong memakai nilai jadwal; tutor pengganti divalidasi (Aktif, kompeten, tersedia, tidak bentrok). |
+| Form Pengecualian | **Simpan** / **Hapus Pengecualian** | Tombol | Simpan pengecualian atau hapus sebelum ada presensi. | Tersimpan dan pengingat direkonsiliasi; hapus mengembalikan kemunculan rutin. Ditolak bila sudah ada Presensi atau terkunci. |
+| Libur Rentang Tanggal | **Tanggal Mulai** / **Tanggal Selesai** | DateField | 5–11 Jan 2027. | Maksimal 90 hari per simpan; pratinjau jumlah pertemuan dibuat dan dilewati. |
+| Libur Rentang Tanggal | **Cakupan Jadwal** | Chip | **Semua Jadwal Aktif** atau **Pilih Sebagian**. | **Pilih Sebagian** menampilkan **Filter Tutor**, tombol **Pilih semua jadwal tutor ini**, dan centang per jadwal. |
+| Form Presensi sesi pengganti | Keterangan **Sesi pengganti dari ...** | Teks | Sesi pengganti dari Senin 5 Jan 2027. | Tanggal dan jam default memakai nilai pengganti; snapshot tarif/honor memakai override atau nilai jadwal. |
+| Dashboard | **Pindah lagi / Batal** | Tombol | Sesi pengganti ternyata tidak jadi. | Form pengecualian asal terbuka; ubah tanggal/jam atau ganti jenis menjadi Libur/Batal. |
+
+Kasus lapangan (seluruh kasus GAP-05 bagian 5.6):
+
+### Kasus 1 — Libur satu pertemuan (tanggal merah)
+
+- **Situasi:** Senin 5 Jan sekolah libur; jadwal rutin Senin 16:00–17:30 tidak berangkat.
+- **Langkah:** Detail Jadwal → **Atur Pengecualian** → tanggal Senin 5 Jan → **Libur** → **Simpan**.
+- **Hasil:** Kemunculan 5 Jan hilang dari Dashboard dan daftar jadwal, tidak dihitung "belum presensi"/**Terlewat**, pengingat tanggal itu dibatalkan, pola Senin tidak berubah, tidak ada tagihan/honor.
+- **Batasan:** Tidak ada status izin/sakit/alpa (GAP-06); tanggal yang sudah lewat atau ber-presensi tidak dapat ditandai.
+
+### Kasus 2 — Batal satu pertemuan (murid berhalangan mendadak)
+
+- **Situasi:** Murid demam H-1; les Rabu 7 Jan dibatalkan, bukan libur sekolah.
+- **Langkah:** Detail Jadwal → **Atur Pengecualian** → tanggal Rabu 7 Jan → **Batal** → isi catatan `Murid demam` → **Simpan**.
+- **Hasil:** Efek sama dengan Libur; riwayat menyimpan jenis **Batal** dan catatan; pengingat dibatalkan; tidak ada tagihan/honor.
+- **Batasan:** Tidak ada pengembalian dana atau status sakit; catatan hanya teks riwayat.
+
+### Kasus 3 — Pindah ke tanggal/jam lain
+
+- **Situasi:** Les Senin 5 Jan dipindah ke Selasa 6 Jan 17:00–18:30.
+- **Langkah:** Detail Jadwal → **Atur Pengecualian** → tanggal Senin 5 Jan → **Pindah** → isi tanggal pengganti Selasa 6 Jan, jam 17:00–18:30 → **Simpan**.
+- **Hasil:** Tanggal 5 Jan tidak menghasilkan sesi; 6 Jan menampilkan **Sesi Pengganti** dengan jam pengganti; pengingat mengikuti 6 Jan 17:00–18:30; setelah sesi selesai, presensi diisi dari kartu sesi pengganti dan masuk tagihan/honor. Tanggal asal tetap tanpa tagihan/honor.
+- **Batasan:** Hanya satu sesi pengganti per tanggal asal; tanggal pengganti harus setelah hari ini dan tidak bentrok dengan jadwal tutor/murid lain.
+
+### Kasus 4 — Pindah ke hari yang sama dengan jadwal rutin lain
+
+- **Situasi:** Murid minta tambahan hari Rabu; jadwal rutin Rabu 15:00–16:30 tetap ada. Sesi Senin dipindah ke Rabu 17:00–18:00.
+- **Langkah:** Buat **Pindah** dari Senin ke Rabu 17:00–18:00.
+- **Hasil:** Diterima karena jam tidak beririsan; pada Rabu tampil dua sesi terpisah (rutin 15:00–16:30 dan sesi pengganti 17:00–18:00), masing-masing dapat diisi presensi.
+- **Batasan:** Jam yang beririsan dengan kemunculan rutin di hari pola yang sama ditolak.
+
+### Kasus 5 — Validasi tanggal/jam pengganti dan tutor bentrok
+
+- **Situasi:** Pengelola salah mengetik tanggal lampau atau jam bentrok dengan jadwal tutor lain.
+- **Langkah:** Coba simpan **Pindah** dengan tanggal sama dengan tanggal asal, tanggal lampau, jam selesai ≤ mulai, atau tutor yang bentrok/nonaktif/tidak tersedia.
+- **Hasil:** Simpan ditolak dengan pesan jelas; tidak ada record berubah. Pilihan tutor yang valid tetap bisa disimpan.
+- **Batasan:** Ketersediaan tutor pengganti dan bentrok jadwal tidak dapat di-override (sama dengan aturan jadwal rutin).
+
+### Kasus 6 — Rapel dua sesi di hari pola yang sama
+
+- **Situasi:** Jadwal rutin Senin 16:00–17:30; sesi Senin 5 Jan dipindah ke Senin 12 Jan 14:00–15:00 (rapel sebelum sesi rutin).
+- **Langkah:** Buat **Pindah** ke Senin 12 Jan 14:00–15:00. Pada 12 Jan, buka Dashboard/Daftar Jadwal; isi presensi kedua sesi setelah masing-masing selesai.
+- **Hasil:** Dua sesi tampil: rutin 16:00–17:30 (`sesi_key = reguler`) dan Sesi Pengganti 14:00–15:00 (`sesi_key` ID pengecualian). Keduanya punya presensi, tagihan, honor, dan pengingat sendiri; tidak saling menimpa.
+- **Batasan:** Sesi pengganti harus selesai sebelum sesi rutin dimulai agar tidak beririsan; tidak ada penggabungan tagihan otomatis (tagihan tetap memilih presensi per sesi).
+
+### Kasus 7 — Tutor/tarif/honor/lokasi pengganti
+
+- **Situasi:** Tutor utama berhalangan; Bu Sari menggantikan dengan tarif dan honor berbeda, di rumah nenek.
+- **Langkah:** Saat membuat **Pindah**, isi **Tutor pengganti** Bu Sari, tarif `100000`, honor `80000`, lokasi `Rumah nenek`.
+- **Hasil:** Pengingat dikirim ke Bu Sari pada jam pengganti; form presensi dan snapshot memakai nilai pengganti; tagihan/honor mengikuti nilai tersebut. Field yang dikosongkan memakai nilai jadwal.
+- **Batasan:** Tutor pengganti harus lulus validasi Aktif/kompetensi/ketersediaan/bentrok; override hanya berlaku untuk sesi pengganti itu, bukan mengubah jadwal.
+
+### Kasus 8 — Pindah lagi atau batal dari kartu Sesi Pengganti
+
+- **Situasi:** Sesi pengganti Rabu 7 Jan ternyata tidak bisa; murid minta Jumat 9 Jan, lalu akhirnya batal.
+- **Langkah:** Buka kartu **Sesi Pengganti** → **Pindah lagi / Batal** → ubah tanggal/jam ke Jumat 9 Jan (atau ganti jenis menjadi **Batal**) → **Simpan**.
+- **Hasil:** Perubahan tersimpan, riwayat perubahan lama tampil di **Detail Jadwal**, pengingat lama dibatalkan dan dijadwalkan ulang. Bila sudah ada presensi, perubahan ditolak lebih dulu; setelah presensi masuk tagihan/honor, pengecualian terkunci.
+- **Batasan:** Tidak dapat membuat pengecualian berantai (pengganti dari pengganti); ubah pengecualian asal, satu sesi pengganti per pengecualian.
+
+### Kasus 9 — Libur semua kelas seorang tutor lewat filter Tutor
+
+- **Situasi:** Tutor Pak Budi cuti 3 hari; semua kelasnya libur, kelas tutor lain tetap jalan.
+- **Langkah:** Halaman **Jadwal** → **Libur Rentang Tanggal** → pilih rentang 3 hari → **Pilih Sebagian** → **Filter Tutor** pilih Pak Budi → **Pilih semua jadwal tutor ini** → periksa pratinjau → **Simpan**.
+- **Hasil:** Hanya jadwal Pak Budi pada rentang itu yang dibuatkan **Libur**; pratinjau menunjukkan jumlah dibuat dan dilewati (tanggal sudah ber-presensi/ber-pengecualian); pengingat terkait dibatalkan; jadwal tutor lain tidak berubah. Baris hasil batch tetap bisa diedit/dihapus satu per satu.
+- **Batasan:** Libur rentang selalu berjenis **Libur**, bukan Pindah; batas 90 hari per simpan; tanggal yang sudah ber-presensi dilewati.
+
+Kasus #10 rencana GAP-05 (aksi cepat pengecualian dari Dashboard) tidak dicakup.
 
 ---
 

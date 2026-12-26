@@ -376,6 +376,15 @@ interface LespriDao {
     @Query("SELECT COUNT(*) FROM presensi WHERE jadwalId = :jadwalId AND tanggal = :tanggal")
     suspend fun countPresensiByJadwalTanggal(jadwalId: String, tanggal: String): Int
 
+    @Query("SELECT COUNT(*) FROM presensi WHERE jadwalId = :jadwalId AND tanggal = :tanggal AND sesiKey = :sesiKey")
+    suspend fun countPresensiByJadwalTanggalSesi(jadwalId: String, tanggal: String, sesiKey: String): Int
+
+    @Query("SELECT * FROM presensi WHERE jadwalId = :jadwalId AND tanggal = :tanggal AND sesiKey = :sesiKey LIMIT 1")
+    suspend fun getPresensiSesi(jadwalId: String, tanggal: String, sesiKey: String): Presensi?
+
+    @Query("SELECT * FROM presensi WHERE sesiKey = :pengecualianId LIMIT 1")
+    suspend fun getPresensiByPengecualian(pengecualianId: String): Presensi?
+
     @Query("SELECT COUNT(*) FROM presensi WHERE jadwalId = :jadwalId")
     suspend fun countPresensiByJadwalId(jadwalId: String): Int
 
@@ -512,6 +521,49 @@ interface LespriDao {
 
     @Query("DELETE FROM pembayaran_honor WHERE tutorId = :tutorId")
     suspend fun deleteHonorByTutor(tutorId: String)
+
+    // ---------- Pengecualian Sesi (GAP-05) ----------
+    @Query("SELECT * FROM pengecualian_sesi ORDER BY tanggal DESC, createdAt DESC")
+    fun observePengecualian(): Flow<List<PengecualianSesi>>
+
+    @Query("SELECT * FROM pengecualian_sesi ORDER BY tanggal DESC, createdAt DESC")
+    suspend fun getPengecualian(): List<PengecualianSesi>
+
+    @Query("SELECT * FROM pengecualian_sesi WHERE id = :id")
+    suspend fun getPengecualianById(id: String): PengecualianSesi?
+
+    @Query("SELECT * FROM pengecualian_sesi WHERE jadwalId = :jadwalId ORDER BY tanggal DESC")
+    suspend fun getPengecualianByJadwal(jadwalId: String): List<PengecualianSesi>
+
+    @Query("SELECT * FROM pengecualian_sesi WHERE jadwalId = :jadwalId AND tanggal = :tanggal LIMIT 1")
+    suspend fun getPengecualianByJadwalTanggal(jadwalId: String, tanggal: String): PengecualianSesi?
+
+    @Query("SELECT * FROM pengecualian_sesi WHERE penggantiTanggal = :tanggal")
+    suspend fun getPengecualianByPenggantiTanggal(tanggal: String): List<PengecualianSesi>
+
+    @Query("SELECT * FROM pengecualian_sesi WHERE jadwalId = :jadwalId AND jenis = 'Pindah' ORDER BY penggantiTanggal")
+    suspend fun getPenggantiByJadwal(jadwalId: String): List<PengecualianSesi>
+
+    @Query("SELECT COUNT(*) FROM pengecualian_sesi WHERE jadwalId = :jadwalId AND tanggal = :tanggal")
+    suspend fun countPengecualianByJadwalTanggal(jadwalId: String, tanggal: String): Int
+
+    @Query("SELECT COUNT(*) FROM pengecualian_sesi WHERE jadwalId = :jadwalId")
+    suspend fun countPengecualianAnyByJadwal(jadwalId: String): Int
+
+    @Insert
+    suspend fun insertPengecualian(item: PengecualianSesi)
+
+    @Update
+    suspend fun updatePengecualian(item: PengecualianSesi)
+
+    @Query("DELETE FROM pengecualian_sesi WHERE id = :id")
+    suspend fun deletePengecualian(id: String)
+
+    @Query("DELETE FROM pengecualian_sesi")
+    suspend fun deleteAllPengecualian()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertPengecualian(items: List<PengecualianSesi>)
 
     // ---------- Pengaturan ----------
     @Query("SELECT value FROM pengaturan WHERE `key` = :key")

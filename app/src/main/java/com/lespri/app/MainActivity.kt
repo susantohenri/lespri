@@ -64,6 +64,8 @@ import com.lespri.app.ui.screens.MapelScreen
 import com.lespri.app.ui.screens.MuridDetailScreen
 import com.lespri.app.ui.screens.MuridFormScreen
 import com.lespri.app.ui.screens.MuridListScreen
+import com.lespri.app.ui.screens.LiburRentangScreen
+import com.lespri.app.ui.screens.PengecualianFormScreen
 import com.lespri.app.ui.screens.PresensiFormScreen
 import com.lespri.app.ui.screens.ResetScreen
 import com.lespri.app.ui.screens.SearchScreen
@@ -124,7 +126,7 @@ fun AppRoot(vm: AppViewModel) {
         "dashboard" -> "dashboard"
         "murid", "murid_form", "murid_detail" -> "murid"
         "tutor", "tutor_form", "tutor_detail" -> "tutor"
-        "jadwal", "jadwal_form", "jadwal_detail", "presensi_form" -> "jadwal"
+        "jadwal", "jadwal_form", "jadwal_detail", "presensi_form", "pengecualian_form", "libur_rentang" -> "jadwal"
         "keuangan", "tagihan_detail" -> "keuangan"
         else -> null
     }
@@ -143,6 +145,8 @@ fun AppRoot(vm: AppViewModel) {
         "jenjang" -> "Jenjang"
         "kelas" -> "Kelas"
         "presensi_form" -> "Presensi"
+        "pengecualian_form" -> "Pengecualian Sesi"
+        "libur_rentang" -> "Libur Rentang Tanggal"
         "keuangan" -> "Keuangan"
         "tagihan_detail" -> "Detail Tagihan"
         "mapel" -> "Mata Pelajaran"
@@ -289,20 +293,38 @@ fun AppRoot(vm: AppViewModel) {
             composable("jenjang") { JenjangScreen(vm, nav) }
             composable("kelas") { KelasScreen(vm, nav) }
             composable(
-                "presensi_form?jadwalId={jadwalId}&presensiId={presensiId}&tanggal={tanggal}",
+                "presensi_form?jadwalId={jadwalId}&presensiId={presensiId}&tanggal={tanggal}&sesiKey={sesiKey}",
                 arguments = listOf(
                     navArgument("jadwalId") { type = NavType.StringType; defaultValue = "" },
                     navArgument("presensiId") { type = NavType.StringType; nullable = true; defaultValue = null },
-                    navArgument("tanggal") { type = NavType.StringType; nullable = true; defaultValue = null }
+                    navArgument("tanggal") { type = NavType.StringType; nullable = true; defaultValue = null },
+                    navArgument("sesiKey") { type = NavType.StringType; nullable = true; defaultValue = null }
                 )
             ) { entry ->
                 PresensiFormScreen(
                     vm, nav,
                     entry.arguments?.getString("jadwalId") ?: "",
                     entry.arguments?.getString("presensiId"),
-                    entry.arguments?.getString("tanggal")
+                    entry.arguments?.getString("tanggal"),
+                    entry.arguments?.getString("sesiKey")
                 )
             }
+            composable(
+                "pengecualian_form?jadwalId={jadwalId}&tanggal={tanggal}&id={id}",
+                arguments = listOf(
+                    navArgument("jadwalId") { type = NavType.StringType; defaultValue = "" },
+                    navArgument("tanggal") { type = NavType.StringType; nullable = true; defaultValue = null },
+                    navArgument("id") { type = NavType.StringType; nullable = true; defaultValue = null }
+                )
+            ) { entry ->
+                PengecualianFormScreen(
+                    vm, nav,
+                    entry.arguments?.getString("jadwalId") ?: "",
+                    entry.arguments?.getString("tanggal"),
+                    entry.arguments?.getString("id")
+                )
+            }
+            composable("libur_rentang") { LiburRentangScreen(vm, nav) }
             composable("keuangan") { KeuanganScreen(vm, nav) }
             composable("tagihan_detail/{id}", arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry ->
                 TagihanDetailScreen(vm, nav, entry.arguments?.getString("id") ?: "")

@@ -31,6 +31,7 @@ import androidx.navigation.NavHostController
 import com.lespri.app.domain.Formats
 import com.lespri.app.domain.JadwalBatchSaveOutcome
 import com.lespri.app.domain.JadwalInput
+import com.lespri.app.domain.PengecualianLogic
 import com.lespri.app.domain.ScheduleLogic
 import com.lespri.app.domain.TutorOption
 import com.lespri.app.ui.AlertBanner
@@ -62,6 +63,7 @@ fun JadwalScreen(vm: AppViewModel, nav: NavHostController) {
     val tutor by vm.tutor.collectAsStateWithLifecycle()
     val mapel by vm.mapel.collectAsStateWithLifecycle()
     val presensi by vm.presensi.collectAsStateWithLifecycle()
+    val pengecualian by vm.pengecualian.collectAsStateWithLifecycle()
     val fromDash by vm.fromDashboard.collectAsStateWithLifecycle()
     val fHari by vm.jadwalFilterHari.collectAsState()
     val fTutor by vm.jadwalFilterTutor.collectAsState()
@@ -90,6 +92,9 @@ fun JadwalScreen(vm: AppViewModel, nav: NavHostController) {
     val shown = baseFiltered.sortedWith(compareBy({ it.hari }, { it.jamMulai }))
 
     ScreenWithFab("Tambah Jadwal", { nav.navigate("jadwal_form") }) {
+        OutlinedButton(onClick = { nav.navigate("libur_rentang") }, modifier = Modifier.fillMaxWidth()) {
+            Text("Libur Rentang Tanggal")
+        }
         if (fromDash == "jadwal") {
             SectionCard("Tujuan: Jadwal (Daftar)") {
                 Text("Filter awal dari Dashboard: Status Aktif · Tutor Belum ada tutor.")
@@ -143,6 +148,40 @@ fun JadwalScreen(vm: AppViewModel, nav: NavHostController) {
             if (fTanpaTutor) Text("Filter tambahan: hanya jadwal tanpa tutor", style = MaterialTheme.typography.bodySmall)
         }
 
+        // Sesi pengganti yang jatuh hari ini (5.6 #8: aksi Pindah lagi / Batal).
+        val todayDateObj = LocalDate.now()
+        val todayIso = todayDateObj.toString()
+        val penggantiHariIni = PengecualianLogic.effectiveOccurrencesForDate(jadwal, pengecualian, todayDateObj)
+            .filter { it.pengganti }
+        if (penggantiHariIni.isNotEmpty()) {
+            Text("Sesi Pengganti Hari Ini", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
+            for (occ in penggantiHariIni) {
+                val j = jadwal.find { it.id == occ.jadwalId } ?: continue
+                val m = murid.find { it.id == j.muridId }
+                val ex = pengecualian.find { it.id == occ.pengecualianId }
+                val tutorId = if (ex != null) PengecualianLogic.effectivePenggantiTutor(j, ex) else j.tutorId
+                val end = Formats.parseTime(occ.jamSelesai)
+                val ended = end != null && !LocalDateTime.of(todayDateObj, end).isAfter(now)
+                val sudahDiisi = presensi.any { it.jadwalId == j.id && it.tanggal == todayIso && it.sesiKey == occ.pengecualianId }
+                RowItem(
+                    title = "Sesi Pengganti ${Formats.jam(occ.jamMulai)}–${Formats.jam(occ.jamSelesai)} · ${m?.nama ?: "-"}",
+                    subtitle = "${vm.mapelName(j.mapelId)} · Tutor: ${vm.tutorName(tutorId)} · Pindahan dari ${occ.tanggalAsal?.let { Formats.tanggalIndonesia(it.toString()) } ?: "-"}",
+                    onClick = { nav.navigate("jadwal_detail/${j.id}") },
+                    trailing = {
+                        Column(horizontalAlignment = androidx.compose.ui.Alignment.End) {
+                            Button(
+                                onClick = { nav.navigate("presensi_form?jadwalId=${j.id}&tanggal=$todayIso&sesiKey=${occ.pengecualianId}") },
+                                enabled = ended && !sudahDiisi
+                            ) { Text(if (sudahDiisi) "Sudah diisi" else if (ended) "Isi Presensi" else "Belum selesai", maxLines = 1) }
+                            OutlinedButton(onClick = { nav.navigate("pengecualian_form?jadwalId=${j.id}&id=${occ.pengecualianId}") }) {
+                                Text("Pindah lagi / Batal", maxLines = 1)
+                            }
+                        }
+                    }
+                )
+            }
+        }
+
         if (shown.isEmpty()) EmptyNotice("Tidak ada jadwal yang cocok.")
         for (j in shown) {
             val m = murid.find { it.id == j.muridId }
@@ -150,10 +189,11 @@ fun JadwalScreen(vm: AppViewModel, nav: NavHostController) {
             val createdAt = Formats.parseIsoDateTime(j.createdAt)
             val eligible = ScheduleLogic.occurrenceTodayAfterCreation(j.hari, j.jamSelesai, createdAt, todayDate)
             val endedEligible = ScheduleLogic.occurrenceEndedSinceCreation(j.hari, j.jamSelesai, createdAt, todayDate, now)
-            val hasPresensiHariIni = presensi.any { it.jadwalId == j.id && it.tanggal == todayDate.toString() }
+            val hasPresensiHariIni = presensi.any { it.jadwalId == j.id && it.tanggal == todayDate.toString() && it.sesiKey == PengecualianLogic.KEY_REGULER }
             val started = ScheduleLogic.occurrenceStarted(j.hari, j.jamMulai, todayDate, now)
+            val exHariIni = pengecualian.find { it.jadwalId == j.id && it.tanggal == todayDate.toString() }
             RowItem(
-                title = "${Formats.namaHari(j.hari)} ${Formats.jam(j.jamMulai)}–${Formats.jam(j.jamSelesai)} · ${m?.nama ?: "-"}",
+                title = "${Formats.namaHari(j.hari)} ${Formats.jam(j.jamMulai)}–${Formats.jam(j.jamSelesai)} · ${m?.nama ?: "-"}" + if (exHariIni != null) " · ${exHariIni.jenis}" else "",
                 subtitle = "${vm.mapelName(j.mapelId)} · Tutor: ${vm.tutorName(j.tutorId)} · ${j.status}",
                 onClick = { nav.navigate("jadwal_detail/${j.id}") },
                 trailing = {
@@ -164,7 +204,7 @@ fun JadwalScreen(vm: AppViewModel, nav: NavHostController) {
                             OutlinedButton(onClick = { nav.navigate("jadwal_form?id=${j.id}") }) { Text("Atur Tutor") }
                             if (adalahHariIni) Spacer(Modifier.height(4.dp))
                         }
-                        if (adalahHariIni && eligible) {
+                        if (adalahHariIni && eligible && exHariIni == null) {
                             Button(
                                 onClick = { nav.navigate("presensi_form?jadwalId=${j.id}&tanggal=$todayDate") },
                                 enabled = endedEligible && !hasPresensiHariIni
@@ -431,6 +471,7 @@ fun JadwalDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
     val murid by vm.murid.collectAsStateWithLifecycle()
     val tutor by vm.tutor.collectAsStateWithLifecycle()
     val presensi by vm.presensi.collectAsStateWithLifecycle()
+    val pengecualian by vm.pengecualian.collectAsStateWithLifecycle()
     var confirmDelete by remember { mutableStateOf(false) }
     var confirmStatus by remember { mutableStateOf(false) }
     val j = jadwal.find { it.id == id }
@@ -442,9 +483,13 @@ fun JadwalDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
     val t = tutor.find { it.id == j.tutorId }
     val now = LocalDateTime.now()
     val createdAt = Formats.parseIsoDateTime(j.createdAt)
-    val lastEnded = ScheduleLogic.lastEndedOccurrenceSince(j.hari, j.jamSelesai, createdAt, now)
+    val exceptionsJadwal = pengecualian.filter { it.jadwalId == id }
+    val lastEnded = PengecualianLogic.effectiveLastEndedOccurrence(j, exceptionsJadwal, createdAt, now)
     val presensiJadwal = presensi.filter { it.jadwalId == id }.sortedByDescending { it.tanggal }
-    val hasPresensiLast = lastEnded != null && presensiJadwal.any { it.tanggal == lastEnded.toString() }
+    val lastEndedSesiKey = lastEnded?.let { PengecualianLogic.sesiKeyFor(it.pengganti, it.pengecualianId) }
+    val hasPresensiLast = lastEnded != null && presensiJadwal.any {
+        it.tanggal == lastEnded.tanggal.toString() && it.sesiKey == lastEndedSesiKey
+    }
     val phone = t?.telepon?.let { Formats.normalizePhone(it) }
 
     ScreenColumn {
@@ -471,12 +516,15 @@ fun JadwalDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
                     tone = InfoTone.Error
                 )
             } else {
-                val plans = ScheduleLogic.nextReminders(j.hari, j.jamMulai, j.jamSelesai, now)
+                val plans = PengecualianLogic.nextRemindersWithExceptions(j, exceptionsJadwal, now)
+                val punyaTutor = j.tutorId != null || exceptionsJadwal.any { it.jenis == PengecualianLogic.PINDAH && it.penggantiTutorId != null }
                 Spacer(Modifier.height(6.dp))
                 ReminderCard(title = "Pengingat berikutnya") {
+                    if (plans.isEmpty()) Text("Tidak ada pengingat terjadwal.", style = MaterialTheme.typography.bodySmall)
                     for (p in plans) {
+                        val label = if (p.pengganti) "Sesi pengganti · " else ""
                         Text(
-                            "${if (p.type == "rem30") "30 menit sebelum" else "saat selesai"} ${Formats.tanggalIndonesia(p.tanggal.toString())} ${Formats.jam("%02d:%02d".format(p.waktu.hour, p.waktu.minute))}",
+                            "$label${if (p.type == "rem30") "30 menit sebelum" else "saat selesai"} ${Formats.tanggalIndonesia(p.tanggal.toString())} ${Formats.jam("%02d:%02d".format(p.waktu.hour, p.waktu.minute))}",
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
@@ -488,10 +536,19 @@ fun JadwalDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
         Spacer(Modifier.height(4.dp))
         if (lastEnded != null && j.status == "Aktif" && !hasPresensiLast) {
             Button(
-                onClick = { nav.navigate("presensi_form?jadwalId=${j.id}&tanggal=$lastEnded") },
+                onClick = {
+                    val sesiKeyParam = if (lastEnded.pengganti) "&sesiKey=${lastEnded.pengecualianId}" else ""
+                    nav.navigate("presensi_form?jadwalId=${j.id}&tanggal=${lastEnded.tanggal}$sesiKeyParam")
+                },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Isi Presensi ${Formats.tanggalIndonesia(lastEnded.toString())}")
+                Text("Isi Presensi ${Formats.tanggalIndonesia(lastEnded.tanggal.toString())}" + if (lastEnded.pengganti) " (Sesi Pengganti)" else "")
+            }
+            Spacer(Modifier.height(4.dp))
+        }
+        if (j.status == "Aktif") {
+            OutlinedButton(onClick = { nav.navigate("pengecualian_form?jadwalId=${j.id}") }, modifier = Modifier.fillMaxWidth()) {
+                Text("Atur Pengecualian")
             }
             Spacer(Modifier.height(4.dp))
         }
@@ -499,6 +556,34 @@ fun JadwalDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             OutlinedButton(onClick = { confirmStatus = true }, modifier = Modifier.weight(1f)) { Text(if (j.status == "Aktif") "Nonaktifkan" else "Aktifkan") }
             DangerOutlinedButton(text = "Hapus", onClick = { confirmDelete = true }, modifier = Modifier.weight(1f))
+        }
+
+        SectionCard("Pengecualian & Sesi Pengganti") {
+            if (exceptionsJadwal.isEmpty()) EmptyNotice("Belum ada pengecualian untuk jadwal ini.")
+            for (ex in exceptionsJadwal) {
+                val subtitle = buildString {
+                    if (ex.jenis == PengecualianLogic.PINDAH) {
+                        append("Pengganti: ${Formats.tanggalIndonesiaPanjang(ex.penggantiTanggal.orEmpty())} ${Formats.jam(ex.penggantiJamMulai.orEmpty())}–${Formats.jam(ex.penggantiJamSelesai.orEmpty())}")
+                        val tutorOverride = ex.penggantiTutorId?.let { " · Tutor ${vm.tutorName(it)}" } ?: ""
+                        val tarifHonor = listOfNotNull(
+                            ex.penggantiTarif?.let { "Tarif ${Formats.rupiah(it)}" },
+                            ex.penggantiHonor?.let { "Honor ${Formats.rupiah(it)}" }
+                        ).joinToString(" · ")
+                        if (tutorOverride.isNotEmpty()) append(tutorOverride)
+                        if (tarifHonor.isNotEmpty()) append(" · $tarifHonor")
+                        if (!ex.penggantiLokasi.isNullOrBlank()) append(" · Lokasi ${ex.penggantiLokasi}")
+                    } else {
+                        append("Tanpa pengganti")
+                    }
+                    if (ex.catatan.isNotBlank()) append(" · ${ex.catatan}")
+                    if (ex.riwayatPerubahan.isNotBlank()) append("\nRiwayat: ${ex.riwayatPerubahan}")
+                }
+                RowItem(
+                    title = "${Formats.tanggalIndonesiaPanjang(ex.tanggal)} · ${ex.jenis}",
+                    subtitle = subtitle,
+                    onClick = { nav.navigate("pengecualian_form?jadwalId=${j.id}&id=${ex.id}") }
+                )
+            }
         }
 
         SectionCard("Presensi dan Catatan Pertemuan") {
@@ -536,10 +621,11 @@ fun JadwalDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
 }
 
 @Composable
-fun PresensiFormScreen(vm: AppViewModel, nav: NavHostController, jadwalId: String, presensiId: String?, tanggalArg: String?) {
+fun PresensiFormScreen(vm: AppViewModel, nav: NavHostController, jadwalId: String, presensiId: String?, tanggalArg: String?, sesiKeyArg: String?) {
     val jadwal by vm.jadwal.collectAsStateWithLifecycle()
     val murid by vm.murid.collectAsStateWithLifecycle()
     val presensi by vm.presensi.collectAsStateWithLifecycle()
+    val pengecualian by vm.pengecualian.collectAsStateWithLifecycle()
     val j = jadwal.find { it.id == jadwalId }
     val existing = presensi.find { it.id == presensiId }
     val lockedState = androidx.compose.runtime.produceState(initialValue = false, existing?.id) {
@@ -552,24 +638,60 @@ fun PresensiFormScreen(vm: AppViewModel, nav: NavHostController, jadwalId: Strin
     }
     val m = murid.find { it.id == j.muridId }
     val nowForTanggal = LocalDateTime.now()
-    val tanggal = existing?.tanggal ?: tanggalArg ?: (Formats.parseIsoDateTime(j.createdAt)?.let {
-        ScheduleLogic.lastEndedOccurrenceSince(j.hari, j.jamSelesai, it, nowForTanggal)
-    }?.toString().orEmpty())
-    var jamMulai by remember { mutableStateOf(existing?.jamMulaiAktual ?: j.jamMulai) }
-    var jamSelesai by remember { mutableStateOf(existing?.jamSelesaiAktual ?: j.jamSelesai) }
+    val effectiveSesiKey = existing?.sesiKey ?: sesiKeyArg?.takeIf { it.isNotBlank() } ?: PengecualianLogic.KEY_REGULER
+    val isPengganti = effectiveSesiKey != PengecualianLogic.KEY_REGULER
+    val pengganti = if (isPengganti) pengecualian.find { it.id == effectiveSesiKey && it.jadwalId == jadwalId } else null
+    val defaultTanggal = if (pengganti != null) pengganti.penggantiTanggal.orEmpty() else if (isPengganti) tanggalArg.orEmpty() else {
+        PengecualianLogic.effectiveLastEndedOccurrence(
+            j, pengecualian.filter { it.jadwalId == jadwalId },
+            Formats.parseIsoDateTime(j.createdAt), nowForTanggal
+        )?.tanggal?.toString().orEmpty()
+    }
+    val tanggal = existing?.tanggal ?: tanggalArg ?: defaultTanggal
+    val originException = if (existing == null && !isPengganti) {
+        pengecualian.find { it.jadwalId == jadwalId && it.tanggal == tanggal }
+    } else null
+    val blockedMessage = if (originException != null) {
+        "Tanggal ini ditandai ${originException.jenis}. Hapus pengecualian di Detail Jadwal untuk mengisi presensi."
+    } else null
+    val defaultJamMulai = when {
+        existing != null -> existing.jamMulaiAktual
+        pengganti != null -> PengecualianLogic.penggantiJamMulai(j, pengganti)
+        else -> j.jamMulai
+    }
+    val defaultJamSelesai = when {
+        existing != null -> existing.jamSelesaiAktual
+        pengganti != null -> PengecualianLogic.penggantiJamSelesai(j, pengganti)
+        else -> j.jamSelesai
+    }
+    var jamMulai by remember(tanggal, effectiveSesiKey) { mutableStateOf(defaultJamMulai) }
+    var jamSelesai by remember(tanggal, effectiveSesiKey) { mutableStateOf(defaultJamSelesai) }
     var catatan by remember { mutableStateOf(existing?.catatan ?: "") }
     var confirmDelete by remember { mutableStateOf(false) }
     val jamValid = jamMulai.isNotBlank() && jamSelesai.isNotBlank() && ScheduleLogic.validTimeRange(jamMulai, jamSelesai)
 
     ScreenColumn {
         Text(if (existing == null) "Isi Presensi" else "Presensi", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        if (pengganti != null) {
+            InfoNote(
+                "Sesi pengganti dari ${Formats.tanggalIndonesiaPanjang(pengganti.tanggal)}",
+                tone = InfoTone.Info
+            )
+            Spacer(Modifier.height(4.dp))
+        }
         SectionCard("Snapshot Sesi (otomatis dari Jadwal)") {
             LabelValue("Tanggal sesi", Formats.tanggalIndonesiaPanjang(tanggal))
             LabelValue("Murid", existing?.let { vm.muridName(it.muridId) } ?: (m?.nama ?: "-"))
             LabelValue("Mata pelajaran", vm.mapelName(existing?.mapelId ?: j.mapelId))
-            LabelValue("Tutor", vm.tutorName(existing?.tutorId ?: j.tutorId))
-            LabelValue("Tarif murid", Formats.rupiah(existing?.tarifMurid ?: j.tarifMurid))
-            LabelValue("Honor tutor", Formats.rupiah(existing?.honorTutor ?: j.honorTutor))
+            val tutorEfektif = existing?.tutorId ?: if (pengganti != null) PengecualianLogic.effectivePenggantiTutor(j, pengganti) else j.tutorId
+            val tarifEfektif = existing?.tarifMurid ?: if (pengganti != null) PengecualianLogic.effectivePenggantiTarif(j, pengganti) else j.tarifMurid
+            val honorEfektif = existing?.honorTutor ?: if (pengganti != null) PengecualianLogic.effectivePenggantiHonor(j, pengganti) else j.honorTutor
+            LabelValue("Tutor", vm.tutorName(tutorEfektif))
+            LabelValue("Tarif murid", Formats.rupiah(tarifEfektif))
+            LabelValue("Honor tutor", Formats.rupiah(honorEfektif))
+            if (pengganti != null && !pengganti.penggantiLokasi.isNullOrBlank()) {
+                LabelValue("Lokasi", pengganti.penggantiLokasi)
+            }
             if (existing == null) {
                 Spacer(Modifier.height(6.dp))
                 InfoNote(
@@ -578,22 +700,28 @@ fun PresensiFormScreen(vm: AppViewModel, nav: NavHostController, jadwalId: Strin
                 )
             }
         }
+        if (blockedMessage != null) {
+            AlertBanner(text = blockedMessage, tone = InfoTone.Error)
+        }
         if (locked) {
             AlertBanner(
                 text = "Presensi terkunci karena sudah masuk tagihan atau pembayaran honor. Koreksi sisi tagihan lewat pembayaran koreksi, koreksi sisi honor lewat pembayaran koreksi honor, lalu catat penjelasan di luar aplikasi.",
                 tone = InfoTone.Warning
             )
         }
-        TimeField("Jam mulai aktual", jamMulai, { jamMulai = it }, enabled = !locked)
-        TimeField("Jam selesai aktual", jamSelesai, { jamSelesai = it }, enabled = !locked,
+        TimeField("Jam mulai aktual", jamMulai, { jamMulai = it }, enabled = !locked && blockedMessage == null)
+        TimeField("Jam selesai aktual", jamSelesai, { jamSelesai = it }, enabled = !locked && blockedMessage == null,
             error = if (jamMulai.isNotBlank() && jamSelesai.isNotBlank() && !ScheduleLogic.validTimeRange(jamMulai, jamSelesai)) "Harus setelah jam mulai" else null)
         AppTextField("Catatan", catatan, { catatan = it }, singleLine = false)
         Spacer(Modifier.height(8.dp))
-        if (locked) {
-            Text("Data tidak dapat diubah.", style = MaterialTheme.typography.bodySmall)
+        if (locked || blockedMessage != null) {
+            Text(if (locked) "Data tidak dapat diubah." else "Simpan dinonaktifkan.", style = MaterialTheme.typography.bodySmall)
         } else {
             Button(onClick = {
-                vm.savePresensi(existing?.id, jadwalId, tanggal, jamMulai.trim(), jamSelesai.trim(), catatan) {
+                vm.savePresensi(
+                    existing?.id, jadwalId, tanggal, jamMulai.trim(), jamSelesai.trim(), catatan,
+                    sesiKey = effectiveSesiKey
+                ) {
                     nav.popBackStack()
                 }
             }, enabled = jamValid, modifier = Modifier.fillMaxWidth()) { Text(if (existing == null) "Simpan Presensi" else "Simpan Perubahan") }

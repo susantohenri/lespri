@@ -1,29 +1,38 @@
 package com.lespri.app.reminders
 
-import android.app.PendingIntent
 import android.content.Context
 import androidx.work.Data
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import com.lespri.app.data.Jadwal
+import com.lespri.app.data.PengecualianSesi
 import com.lespri.app.data.ReminderGateway
-import com.lespri.app.domain.Formats
-import com.lespri.app.domain.ScheduleLogic
+import com.lespri.app.domain.PengecualianLogic
+import com.lespri.app.domain.ReminderPlan
 import java.time.Duration
 import java.time.LocalDateTime
 import java.util.concurrent.TimeUnit
 
 class WorkManagerReminderGateway(private val context: Context) : ReminderGateway {
 
-    private fun workName(type: String, jadwalId: String, tanggal: String) = "$type:$jadwalId:$tanggal"
+    private fun workName(type: String, jadwalId: String, tanggal: String, pengganti: Boolean, pengecualianId: String?): String =
+        if (pengganti && !pengecualianId.isNullOrBlank()) "$type:$jadwalId:$tanggal:p:$pengecualianId"
+        else "$type:$jadwalId:$tanggal"
 
-    private fun enqueue(jadwal: Jadwal, type: String, tanggal: String, waktu: LocalDateTime, policy: ExistingWorkPolicy) {
-        val delay = Duration.between(LocalDateTime.now(), waktu).toMillis()
+    private fun enqueue(jadwal: Jadwal, plan: ReminderPlan, policy: ExistingWorkPolicy) {
+        val tanggal = plan.tanggal.toString()
+        val delay = Duration.between(LocalDateTime.now(), plan.waktu).toMillis()
         val data = Data.Builder()
             .putString(ReminderWorker.KEY_JADWAL_ID, jadwal.id)
-            .putString(ReminderWorker.KEY_TYPE, type)
+            .putString(ReminderWorker.KEY_TYPE, plan.type)
             .putString(ReminderWorker.KEY_DATE, tanggal)
+            .putBoolean(ReminderWorker.KEY_PENGGANTI, plan.pengganti)
+            .putString(ReminderWorker.KEY_PENGECUALIAN_ID, plan.pengecualianId)
+            .putString(ReminderWorker.KEY_JAM_MULAI, plan.jamMulai)
+            .putString(ReminderWorker.KEY_JAM_SELESAI, plan.jamSelesai)
+            .putString(ReminderWorker.KEY_TANGGAL_ASAL, plan.tanggalAsal)
+            .putString(ReminderWorker.KEY_TUTOR_ID, plan.tutorId)
             .build()
         val request = OneTimeWorkRequestBuilder<ReminderWorker>()
             .setInitialDelay(maxOf(delay, 0), TimeUnit.MILLISECONDS)
@@ -31,7 +40,7 @@ class WorkManagerReminderGateway(private val context: Context) : ReminderGateway
             .addTag("jadwal:${jadwal.id}")
             .build()
         WorkManager.getInstance(context).enqueueUniqueWork(
-            workName(type, jadwal.id, tanggal), policy, request
+            workName(plan.type, jadwal.id, tanggal, plan.pengganti, plan.pengecualianId), policy, request
         )
     }
 
@@ -39,29 +48,37 @@ class WorkManagerReminderGateway(private val context: Context) : ReminderGateway
         WorkManager.getInstance(context).cancelAllWorkByTag("jadwal:$jadwalId")
     }
 
-    override fun rescheduleForJadwal(jadwal: Jadwal) {
+    override fun rescheduleForJadwal(jadwal: Jadwal, exceptions: List<PengecualianSesi>) {
         cancelForJadwal(jadwal.id)
-        scheduleUpcoming(jadwal, ExistingWorkPolicy.KEEP)
+        scheduleUpcoming(jadwal, exceptions, ExistingWorkPolicy.KEEP)
     }
 
-    override fun reconcileAll(jadwalList: List<Jadwal>) {
+    override fun reconcileAll(jadwalList: List<Jadwal>, exceptions: List<PengecualianSesi>) {
+        val byJadwal = exceptions.groupBy { it.jadwalId }
         for (j in jadwalList) {
-            if (j.deletedAt == null && j.status == "Aktif" && j.tutorId != null) {
-                scheduleUpcoming(j, ExistingWorkPolicy.KEEP)
+            if (j.deletedAt == null && j.status == "Aktif") {
+                val ex = byJadwal[j.id].orEmpty()
+                val hasTutor = j.tutorId != null || ex.any { it.jenis == PengecualianLogic.PINDAH && it.penggantiTutorId != null }
+                if (hasTutor) scheduleUpcoming(j, ex, ExistingWorkPolicy.KEEP)
             }
         }
     }
 
-    private fun scheduleUpcoming(jadwal: Jadwal, policy: ExistingWorkPolicy) {
-        val plans = ScheduleLogic.nextReminders(jadwal.hari, jadwal.jamMulai, jadwal.jamSelesai, LocalDateTime.now())
+    /** Jadwalkan rencana pengingat yang sudah dihitung (dipakai worker setelah remEnd). */
+    fun schedulePlans(jadwal: Jadwal, plans: List<ReminderPlan>) {
         for (plan in plans) {
-            enqueue(jadwal, plan.type, plan.tanggal.toString(), plan.waktu, policy)
+            val tutorId = if (plan.pengganti) (plan.tutorId ?: jadwal.tutorId) else jadwal.tutorId
+            if (tutorId == null) continue
+            enqueue(jadwal, plan, ExistingWorkPolicy.KEEP)
         }
     }
 
-    fun scheduleNext(jadwal: Jadwal, plans: List<com.lespri.app.domain.ReminderPlan>) {
+    private fun scheduleUpcoming(jadwal: Jadwal, exceptions: List<PengecualianSesi>, policy: ExistingWorkPolicy) {
+        val plans = PengecualianLogic.nextRemindersWithExceptions(jadwal, exceptions, LocalDateTime.now())
         for (plan in plans) {
-            enqueue(jadwal, plan.type, plan.tanggal.toString(), plan.waktu, ExistingWorkPolicy.KEEP)
+            val tutorId = if (plan.pengganti) (plan.tutorId ?: jadwal.tutorId) else jadwal.tutorId
+            if (tutorId == null) continue
+            enqueue(jadwal, plan, policy)
         }
     }
 

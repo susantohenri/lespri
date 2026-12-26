@@ -6,7 +6,7 @@
 >
 > **Pemeliharaan:** setiap perubahan pada aplikasi (fitur, menu, alur, aturan, teks tombol, atau batasan) wajib meninjau ulang dokumen ini dan bukti visual di [screenshots/](screenshots/) pada commit yang sama. Setiap perubahan pada daftar ini—termasuk tambah, ubah, atau hapus pain point—wajib mencocokkan layar/state yang disyaratkan dengan README folder dan screenshot terkait; perbarui atau ambil ulang screenshot bila bukti visual berubah atau tidak lagi sesuai. Untuk setiap pain point baru, buat folder `screenshots/PP-nn/` baru dengan README dan screenshot PNG aktual untuk layar/state yang disyaratkan, lalu perbarui indeks serta inventaris di [DOKUMENTASI_SCREENSHOT.md](DOKUMENTASI_SCREENSHOT.md) dan [screenshots/README.md](screenshots/README.md). Penambahan belum lengkap sebelum bukti screenshot tersebut tersedia.
 >
-> **Versi dokumen:** 1.3 · **Terakhir diperbarui:** 25 Desember 2026 · **Berlaku untuk:** aplikasi lespri MVP
+> **Versi dokumen:** 1.4 · **Terakhir diperbarui:** 26 Desember 2026 · **Berlaku untuk:** aplikasi lespri MVP
 
 ---
 
@@ -91,7 +91,7 @@
 - **Langkah di aplikasi:** 1) Buka tab **Dashboard** → bagian **Jadwal hari ini**. 2) Setelah sesi berakhir, tekan **Isi Presensi** pada baris jadwal (badge **Terlewat** membantu menandai sesi lewat tanpa presensi). 3) Periksa snapshot, isi jam aktual dan **Catatan**, lalu tekan **Simpan Presensi**. 4) Jika sesi tidak jadi berlangsung, tekan **Nonaktifkan** pada baris atau buka **Jadwal** → pilih jadwal → **Nonaktifkan**. Alternatif: tab **Jadwal** → buka jadwal → **Isi Presensi**.
 - **Bukti atau aturan:** Presensi hanya dapat diisi setelah jam selesai sesi terlewati dan hanya untuk jadwal Aktif. Jadwal Nonaktif tidak dapat diisi presensi baru.
 - **Angle konten:** "Jangan biarkan sesi terlaksana hilang dari catatan."
-- **Batas klaim:** Tidak ada status batal atau tidak hadir. Sesi yang tidak terselenggara cukup tidak diisi presensi, bukan dibatalkan di aplikasi.
+- **Batas klaim:** Tidak ada status izin/sakit/alpa. Sesi yang tidak terselenggara ditandai **Libur** atau **Batal** lewat **Atur Pengecualian** (atau **Pindah** bila ada sesi pengganti), bukan lewat status presensi.
 - **Halaman yang perlu di-screenshot:** **Dashboard** → **Jadwal Hari Ini** dengan badge **Terlewat** dan tombol **Isi Presensi** (serta badge **Sedang berlangsung** bila ada); form **Isi Presensi** dengan **Snapshot Sesi (otomatis dari Jadwal)** terisi; dialog **Nonaktifkan jadwal?** dari tombol **Nonaktifkan**; detail jadwal dengan tombol **Isi Presensi [tanggal]** dan bagian **Presensi dan Catatan Pertemuan**.
 
 #### PP-03 — Jadwal bentrok dan tutor tidak tersedia
@@ -113,7 +113,7 @@
 - **Langkah di aplikasi:** 1) Siapkan data tutor: tab **Tutor** → buka tutor → **Tambah Kompetensi** (pilih mapel dan jenjang → **Simpan**) dan **Tambah Ketersediaan** (pilih hari, jam mulai, jam selesai → **Simpan**). 2) Masih di detail tutor, gulir ke **Jadwal cocok diassign**. 3) Pilih jadwal yang sesuai → tekan **Assign** → konfirmasi **Assign**. Jika detail jadwal belum punya tutor, alternatifnya dari **Dashboard** → **Jadwal Aktif tanpa tutor** → **Kelola** → **Atur Tutor** → pilih tutor → **Simpan**.
 - **Bukti atau aturan:** Jadwal hanya masuk tabel bila tutor aktif, kompetensinya cocok dengan mapel dan jenjang murid, slot ketersediaan mencakup jam jadwal, tidak bentrok dengan jadwal tutor lain, dan jadwal aktif tanpa tutor. Skor dasar 100 ditambah 20 bila domisili tutor cocok secara teks dengan alamat/lokasi. Syarat diperiksa ulang saat Assign.
 - **Angle konten:** "Cari tutor pengganti dari ponsel, bukan dari ingatan."
-- **Batas klaim:** Kecocokan domisili memakai kemiripan teks, bukan peta atau radius jarak. Assign mengisi tutor pada jadwal; bukan membuat jadwal pengganti satu kali.
+- **Batas klaim:** Kecocokan domisili memakai kemiripan teks, bukan peta atau radius jarak. Assign mengisi tutor pada jadwal untuk kemunculan berikutnya; untuk satu pertemuan gunakan **Pindah** dengan **Tutor pengganti**.
 - **Halaman yang perlu di-screenshot:** detail tutor dengan kartu **Kompetensi**, **Ketersediaan**, dan **Jadwal Cocok diassign** (menampilkan alasan, **Skor**, tanggal berikutnya, tombol **Assign**); dialog **Assign tutor?**; dialog **Tambah Kompetensi**/**Tambah Ketersediaan**; **Dashboard** → **Jadwal Aktif tanpa tutor** → **Kelola** yang membuka tab **Jadwal** dengan banner **Filter awal dari Dashboard** dan tombol **Atur Tutor**.
 
 #### PP-05 — Tutor lupa jadwal atau lupa lapor absen
@@ -155,12 +155,12 @@
 
 - **Momen:** Murid libur, sekolah ujian, atau sesi minggu ini tidak jadi berlangsung.
 - **Pain point:** "Bingung cara membatalkan satu tanggal tanpa merusak jadwal mingguan."
-- **Solusi lespri:** Sesi yang tidak terselenggara cukup tidak diisi presensi. Sesi tanpa presensi tidak masuk tagihan dan tidak dihitung honor. Jadwal tetap Aktif dan kemunculan minggu berikutnya berjalan sesuai pola.
-- **Langkah di aplikasi:** 1) Tidak perlu membuka form presensi; cukup abaikan sesi tanggal libur. 2) Untuk libur panjang atau seterusnya: tab **Jadwal** → buka jadwal → **Nonaktifkan** → konfirmasi (atau **Ubah** hari/jam untuk mengubah pola). 3) Saat jadwal aktif kembali: tab **Jadwal** → buka jadwal → **Aktifkan** (murid harus **Aktif**). 4) Jangan mencentang sesi libur di **Keuangan** → **Buat Tagihan** karena sesi itu tidak punya presensi.
-- **Bukti atau aturan:** Aplikasi tidak memakai pembatalan per tanggal atau jadwal pengganti ad-hoc. Untuk menghentikan pola seterusnya, nonaktifkan jadwal atau ubah jadwal.
-- **Angle konten:** "Libur seminggu? Biarkan kosong, minggu depan jadwal tetap jalan."
-- **Batas klaim:** Tidak ada fitur pindah jadwal untuk satu sesi atau jadwal pengganti satu kali. Pengingat pada tanggal libur tetap muncul karena dihitung dari pola mingguan.
-- **Halaman yang perlu di-screenshot:** detail jadwal status **Aktif** dengan bagian **Presensi dan Catatan Pertemuan** kosong (**Belum ada presensi untuk jadwal ini.**); dialog **Nonaktifkan jadwal?**; detail jadwal status **Nonaktif** dengan tombol **Aktifkan**; **Keuangan → Buat Tagihan** yang hanya menampilkan sesi berpresensi (sesi libur tidak muncul).
+- **Solusi lespri:** Tandai satu tanggal **Libur** atau **Batal** lewat **Pengecualian**; kemunculan itu hilang dari Dashboard, tidak diingatkan, tidak ditagih, dan tidak dihitung honor, sementara pola mingguan tidak berubah. Untuk sesi yang perlu diganti, pilih **Pindah** dan isi tanggal/jam pengganti (opsional tutor, tarif, honor, lokasi pengganti). **Libur Rentang Tanggal** meliburkan banyak tanggal sekaligus, dengan filter Tutor untuk meliburkan semua kelas satu tutor.
+- **Langkah di aplikasi:** 1) Tab **Jadwal** → buka jadwal → **Atur Pengecualian** → pilih tanggal → pilih **Libur**, **Batal**, atau **Pindah** → **Simpan**. 2) Untuk libur beberapa hari: tab **Jadwal** → **Libur Rentang Tanggal** → pilih rentang → **Semua Jadwal Aktif** atau **Pilih Sebagian** + **Filter Tutor** → **Simpan**. 3) Untuk sesi pengganti: buka kartu **Sesi Pengganti** di Dashboard/daftar Jadwal setelah jam pengganti selesai → **Isi Presensi**. 4) Untuk menghentikan pola seterusnya: **Nonaktifkan** atau **Ubah** jadwal.
+- **Bukti atau aturan:** Pengecualian disimpan per `jadwal_id` + `tanggal` dan tidak mengubah pola; pengingat tanggal Libur/Batal dibatalkan dan pengingat Pindah memakai jam pengganti; tanggal asal tidak menghasilkan tagihan/honor; sesi pengganti memakai `sesi_key` terpisah sehingga rapel di hari pola yang sama tersimpan terpisah.
+- **Angle konten:** "Libur seminggu? Tandai Libur, minggu depan jadwal tetap jalan. Mau pindah? Tinggal Pindah."
+- **Batas klaim:** Tidak ada status izin/sakit/alpa per pertemuan dan tidak ada jadwal berulang lebih dari sekali; pengecualian hanya untuk satu tanggal (atau rentang Libur) pada jadwal yang sudah ada. Pengingat tanggal Libur/Batal tidak muncul; pengingat pengganti mengikuti jam pengganti.
+- **Halaman yang perlu di-screenshot:** detail jadwal status **Aktif** dengan bagian **Pengecualian & Sesi Pengganti** dan tombol **Atur Pengecualian** (perlu diambil ulang); form **Atur Pengecualian** (jenis Libur/Batal/Pindah, **Pengaturan Pengganti**); layar **Libur Rentang Tanggal** dengan **Filter Tutor**; Dashboard dengan kartu **Sesi Pengganti**; detail jadwal status **Nonaktif** dengan tombol **Aktifkan**; **Keuangan → Buat Tagihan** yang hanya menampilkan sesi berpresensi (sesi libur tidak muncul).
 
 #### PP-09 — Murid berhenti les
 

@@ -124,10 +124,12 @@ class HelpDataReader(
         emptyDatabase: Boolean,
         periodLabel: String
     ): HelpSnapshot {
+        val tanggalIso = now.toLocalDate().toString()
+        val jadwalHariIniEfektif = dao.countActiveJadwalEfektif(now.dayOfWeek.value, tanggalIso) + dao.countPenggantiOn(tanggalIso)
         val counts = HelpCountsRow(
             dao.countActiveMurid(),
             dao.countActiveTutor(),
-            dao.countActiveJadwal(now.dayOfWeek.value),
+            jadwalHariIniEfektif,
             dao.countPresensiBelumDitagih()
         )
         val tagihan = dao.allTagihanWithPayments()

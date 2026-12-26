@@ -15,6 +15,7 @@ import com.lespri.app.data.LespriRepository
 import com.lespri.app.data.Murid
 import com.lespri.app.data.PembayaranHonor
 import com.lespri.app.data.PembayaranTagihan
+import com.lespri.app.data.PengecualianSesi
 import com.lespri.app.data.Presensi
 import com.lespri.app.data.Tagihan
 import com.lespri.app.data.Tutor
@@ -108,6 +109,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val jadwal: StateFlow<List<Jadwal>> = dao.observeJadwal().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val jadwalAny: StateFlow<List<Jadwal>> = dao.observeJadwalAny().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val presensi: StateFlow<List<Presensi>> = dao.observePresensi().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val pengecualian: StateFlow<List<PengecualianSesi>> = dao.observePengecualian().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val presensiBelumDitagih: StateFlow<List<Presensi>> = dao.observePresensiBelumDitagih().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val presensiBelumDibayarHonor: StateFlow<List<Presensi>> = dao.observePresensiBelumDibayarHonor().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val tagihan: StateFlow<List<Tagihan>> = dao.observeTagihan().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -136,7 +138,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     private suspend fun reconcileReminders() {
         try {
-            app.reminderGateway.reconcileAll(dao.getJadwal())
+            app.reminderGateway.reconcileAll(dao.getJadwal(), dao.getPengecualian())
         } catch (e: Exception) { /* abaikan */ }
     }
 
@@ -150,6 +152,19 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun tutorById(id: String): Tutor? = tutor.value.find { it.id == id }
     fun tagihanById(id: String): Tagihan? = tagihan.value.find { it.id == id }
     fun presensiById(id: String): Presensi? = presensi.value.find { it.id == id }
+
+    // ---------- Pengecualian (GAP-05) ----------
+    fun pengecualianFor(jadwalId: String, tanggal: String): PengecualianSesi? =
+        pengecualian.value.firstOrNull { it.jadwalId == jadwalId && it.tanggal == tanggal }
+
+    fun penggantiById(id: String?): PengecualianSesi? =
+        if (id == null) null else pengecualian.value.firstOrNull { it.id == id }
+
+    fun pengecualianByJadwal(jadwalId: String): List<PengecualianSesi> =
+        pengecualian.value.filter { it.jadwalId == jadwalId }.sortedByDescending { it.tanggal }
+
+    fun penggantiOnDate(tanggal: String): List<PengecualianSesi> =
+        pengecualian.value.filter { it.jenis == com.lespri.app.domain.PengecualianLogic.PINDAH && it.penggantiTanggal == tanggal }
 
     fun totalDibayar(tagihanId: String): Int =
         pembayaranTagihan.value.filter { it.tagihanId == tagihanId }.sumOf { it.nominal }
@@ -391,11 +406,57 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun savePresensi(
         presensiId: String?, jadwalId: String, tanggal: String,
-        jamMulai: String, jamSelesai: String, catatan: String, onDone: () -> Unit
+        jamMulai: String, jamSelesai: String, catatan: String,
+        sesiKey: String = com.lespri.app.domain.PengecualianLogic.KEY_REGULER,
+        onDone: () -> Unit
     ) {
         launchAction {
-            val res = repo.savePresensi(presensiId, jadwalId, tanggal, jamMulai, jamSelesai, catatan)
+            val res = repo.savePresensi(presensiId, jadwalId, tanggal, jamMulai, jamSelesai, catatan, sesiKey)
             if (res is RepoResult.Ok) { showSnack("Presensi disimpan."); onDone() } else handle(res)
+        }
+    }
+
+    fun savePengecualian(
+        id: String?, jadwalId: String, tanggal: String, jenis: String,
+        penggantiTanggal: String?, penggantiJamMulai: String?, penggantiJamSelesai: String?,
+        penggantiTutorId: String?, penggantiTarif: Int?, penggantiHonor: Int?, penggantiLokasi: String?,
+        catatan: String, onDone: (String?) -> Unit
+    ) {
+        launchAction(onError = { msg -> showSnack(msg); onDone(null) }) {
+            val res = repo.savePengecualian(
+                id, jadwalId, tanggal, jenis, penggantiTanggal, penggantiJamMulai, penggantiJamSelesai,
+                penggantiTutorId, penggantiTarif, penggantiHonor, penggantiLokasi, catatan
+            )
+            if (res is RepoResult.Ok) {
+                showSnack(if (id == null) "Pengecualian disimpan." else "Pengecualian diperbarui.")
+                onDone(res.data)
+            } else {
+                handle(res)
+                onDone(null)
+            }
+        }
+    }
+
+    fun savePengecualianBatch(
+        jadwalIds: List<String>, tanggalMulai: String, tanggalSelesai: String, catatan: String,
+        onDone: (Boolean) -> Unit
+    ) {
+        launchAction(onError = { msg -> showSnack(msg); onDone(false) }) {
+            val res = repo.savePengecualianBatch(jadwalIds, tanggalMulai, tanggalSelesai, catatan)
+            if (res is RepoResult.Ok) {
+                showSnack("${res.data.dibuat} pertemuan ditandai Libur (${res.data.dilewati} dilewati).")
+                onDone(true)
+            } else {
+                handle(res)
+                onDone(false)
+            }
+        }
+    }
+
+    fun deletePengecualian(id: String, onDone: () -> Unit) {
+        launchAction {
+            val res = repo.deletePengecualian(id)
+            if (res is RepoResult.Ok) { showSnack("Pengecualian dihapus."); onDone() } else handle(res)
         }
     }
 
@@ -594,8 +655,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     // ---------- WhatsApp links ----------
-    suspend fun reminder30Message(jadwal: Jadwal): Pair<String?, String> {
-        val tutor = jadwal.tutorId?.let { dao.getTutor(it) }
+    suspend fun reminder30Message(jadwal: Jadwal, jamMulaiOverride: String? = null, tutorIdOverride: String? = null): Pair<String?, String> {
+        val tutor = (tutorIdOverride ?: jadwal.tutorId)?.let { dao.getTutor(it) }
         val murid = dao.getMurid(jadwal.muridId)
         val template = repo.template(com.lespri.app.domain.WaTemplates.KEY_PENGINGAT_30)
         val lokasi = jadwal.lokasi.ifBlank { murid?.alamat ?: "" }
@@ -603,7 +664,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             template,
             mapOf(
                 "{nama_tutor}" to (tutor?.nama ?: ""), "{nama_murid}" to (murid?.nama ?: ""),
-                "{lokasi}" to lokasi, "{jam:menit}" to Formats.jam(jadwal.jamMulai)
+                "{lokasi}" to lokasi, "{jam:menit}" to Formats.jam(jamMulaiOverride ?: jadwal.jamMulai)
             )
         )
         return (tutor?.telepon?.let { Formats.waLink(it, msg) }) to msg

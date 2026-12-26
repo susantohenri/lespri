@@ -489,6 +489,11 @@ class HelpLogicTest {
         override suspend fun countActiveJadwal(hari: Int): Long =
             jadwal.count { it.hari == hari && it.status == "Aktif" }.toLong()
 
+        override suspend fun countActiveJadwalEfektif(hari: Int, tanggal: String): Long =
+            jadwal.count { it.hari == hari && it.status == "Aktif" }.toLong()
+
+        override suspend fun countPenggantiOn(tanggal: String): Long = 0L
+
         override suspend fun countPresensiBelumDitagih(): Long =
             presensiBelumDitagih.size.toLong()
 

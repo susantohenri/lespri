@@ -118,7 +118,7 @@ data class Jadwal(
         ForeignKey(entity = MataPelajaran::class, parentColumns = ["id"], childColumns = ["mapelId"], onDelete = ForeignKey.RESTRICT)
     ],
     indices = [
-        Index(value = ["jadwalId", "tanggal"], unique = true),
+        Index(value = ["jadwalId", "tanggal", "sesiKey"], unique = true),
         Index("muridId"), Index("tutorId"), Index("mapelId"), Index("tanggal")
     ]
 )
@@ -134,6 +134,35 @@ data class Presensi(
     val jamMulaiAktual: String = "",
     val jamSelesaiAktual: String = "",
     val catatan: String = "",
+    val createdAt: String,
+    val sesiKey: String = "reguler"
+)
+
+@Entity(
+    tableName = "pengecualian_sesi",
+    foreignKeys = [
+        ForeignKey(entity = Jadwal::class, parentColumns = ["id"], childColumns = ["jadwalId"], onDelete = ForeignKey.RESTRICT)
+    ],
+    indices = [
+        Index(value = ["jadwalId", "tanggal"], unique = true),
+        Index("tanggal"),
+        Index("penggantiTanggal")
+    ]
+)
+data class PengecualianSesi(
+    @PrimaryKey val id: String,
+    val jadwalId: String,
+    val tanggal: String,
+    val jenis: String,
+    val penggantiTanggal: String? = null,
+    val penggantiJamMulai: String? = null,
+    val penggantiJamSelesai: String? = null,
+    val penggantiTutorId: String? = null,
+    val penggantiTarif: Int? = null,
+    val penggantiHonor: Int? = null,
+    val penggantiLokasi: String? = null,
+    val catatan: String = "",
+    val riwayatPerubahan: String = "",
     val createdAt: String
 )
 
