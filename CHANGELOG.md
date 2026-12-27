@@ -1,6 +1,18 @@
 # Changelog — lespri
 
-File ini mencatat semua perubahan setelah eksekusi [EXECUTION_PLAN.md](EXECUTION_PLAN.md). AI agent wajib memperbarui file ini untuk setiap perubahan.
+File ini mencatat semua perubahan aplikasi dan dokumentasi. AI agent wajib memperbarui file ini untuk setiap perubahan.
+
+## 27 Desember 2026
+
+### Penghapusan TEST_CASES.md dan Konsolidasi Mitigasi ke KASUS_NYATA.md
+- Menghapus `TEST_CASES.md` beserta referensi aktifnya di `README.md`, `PLANNING_PREPAID.md`, dan `PLAN_EKSEKUSI_GAP06.md`.
+- Memindahkan matriks risiko, mitigasi, dan wayout operasional (`R-01`–`R-34` dan playbook) ke `KASUS_NYATA.md` bagian 8.
+- Dokumentasi saja; tidak ada perubahan kode aplikasi.
+
+### Penghapusan EXECUTION_PLAN.md dan UIUX_REVIEW.md
+- Menghapus `EXECUTION_PLAN.md` dan `UIUX_REVIEW.md` beserta referensi aktif ke kedua dokumen tersebut di `README.md`, `PLANNING_PREPAID.md`, dan header `CHANGELOG.md`.
+- Memindahkan ringkasan status rilis/QA, backlog perbaikan UX yang belum dikerjakan, dan item yang menunggu keputusan produk ke bagian **Catatan** di `README.md`.
+- Dokumentasi saja; tidak ada perubahan kode aplikasi.
 
 ## 26 Desember 2026
 
