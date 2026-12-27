@@ -1,0 +1,19 @@
+- baca ulang app nya, udah ada bbrp perubahan sejak dokumen ini dibuat
+- produk belum dipakai
+- tidak masalah kalau harus buang/ubah bagian yg udah ada
+- sekali lagi, goalnya: mengakomodir sebanyak mungkin kebutuhan pasar tanpa membuat ux nya kurang nyaman atau aturannya kompleks
+- take out P3. P2 dibuat plan d file terpisah utk next sprint
+- Izin dengan pemberitahuan sebelum batas waktu <- pastikan configurable & default nya 0 aliias gada batas
+-  **Alpa tanpa kabar** umumnya tidak dapat ganti. <-- ensure kasih info, biar klo user mau kasih kebijakan alpa bisa diganti hari, dia ga milih alpa di app. daripada kita bikin config biar alpa bisa atau gabisa diganti, effortnya lebih banyak drpd tampilin info
+- tarif tutor **Skema tarif yang lazim** pake Per sesi (flat), lainnya take out aja, jgn dibikin ribet
+- **Aturan kasus khusus (contoh praktik, bukan angka wajib)** <-- wdyt klo pake yg row-1, sisanya kita sediain fitur koreksi +note aja, jd klo butuh nambahin y tinggal dikoreksi positif, klo butuh dipotong y tinggal koreksi negatif. jadi ga kebanyakan rule
+- PLANNING_LOGIN_TUTOR_SISWA.md, PLANNING_PREPAID.md & PLAN_LES_KLASIKAL1.md hapus aja, masukin info pentingnya ke file ini
+- pengingat whatsapp, kuliat di kompetitor yg km riset ada lebih banyak event pesan, dan msg ny pun lebih sopan. boleh itu km masukin saran buat kita kerjain nanti
+- kasih tau aku apa aja yg perlu diputusin sebelum lanjut ke execution plan
+- K-01: keduanya. jelaskan strategi & implikasinya
+- K-02 MIG-B
+- K-03 Preset saja
+- K-04 R4
+- K-05 rekomendasi
+- K-06 udh kujawab di atas
+- K-07 cek code sekarang dulu
