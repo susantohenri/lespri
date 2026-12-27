@@ -136,11 +136,11 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
 
         if (isEmptyDb) {
             SectionCard("Belum ada data?") {
-                Text("Database masih kosong. Tambah murid pertama atau import backup CSV untuk memulai.")
+                Text("Database masih kosong. Tambah murid pertama atau import file backup (ZIP) untuk memulai.")
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = { nav.navigate("murid_form") }) { Text("Tambah Murid") }
-                    OutlinedButton(onClick = { nav.navigate("csv") }) { Text("Import CSV") }
+                    OutlinedButton(onClick = { nav.navigate("csv") }) { Text("Import Backup (ZIP)") }
                 }
             }
         }

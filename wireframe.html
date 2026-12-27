@@ -126,7 +126,7 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
       <div class="card">
         <div class="list-item"><div>Backup terakhir &gt;7 hari</div><span class="target-btn" onclick="goto('export-import')">Export Backup</span></div>
       </div>
-      <div class="empty">Belum ada data? <br><span class="target-btn" onclick="goto('murid')">Tambah Murid</span> <span class="target-btn" onclick="goto('export-import')">Import CSV</span></div>
+      <div class="empty">Belum ada data? <br><span class="target-btn" onclick="goto('murid')">Tambah Murid</span> <span class="target-btn" onclick="goto('export-import')">Import Backup (ZIP)</span></div>
       <p style="font-size:0.65rem;color:#888;text-align:center">Empty state hanya tampil otomatis jika database benar-benar kosong (deteksi otomatis), bukan karena satu daftar kosong.</p>
     </div>
     <div class="navbar">
@@ -657,9 +657,9 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
   <div class="phone">
     <header-bar><span>Export-Import Data</span><div class="overflow">&#8942;</div></header-bar>
     <div class="phone-screen">
-      <div class="section-title">Export Backup</div>
-      <div class="list-item"><div>Export CSV (semua entitas)</div><span class="target-btn">Export</span></div>
-      <div class="section-title">Import Backup CSV</div>
+      <div class="section-title">Export Backup (ZIP)</div>
+      <div class="list-item"><div>Arsip ZIP berisi CSV per entitas</div><span class="target-btn">Export Backup (ZIP)</span></div>
+      <div class="section-title">Import Backup (ZIP)</div>
       <div class="list-item"><div>Pilih file backup dari perangkat</div><span class="target-btn">Pilih File</span></div>
       <p style="font-size:0.7rem;color:#666;margin-top:12px">Backup mencakup: murid, tutor, kompetensi, ketersediaan, mapel, jadwal, presensi, tagihan, pembayaran, honor, koreksi honor, pengaturan.</p>
     </div>
@@ -780,10 +780,10 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
     <div class="phone-screen">
       <div class="card">
         <div style="font-weight:bold">Peringatan: Semua data akan dihapus permanen</div>
-        <div style="font-size:0.75rem;color:#666;margin-top:6px">Buat cadangan CSV terlebih dahulu sebelum mereset.</div>
+        <div style="font-size:0.75rem;color:#666;margin-top:6px">Buat cadangan ZIP terlebih dahulu sebelum mereset.</div>
       </div>
       <div style="margin-top:12px;">
-        <span class="target-btn" onclick="goto('export-import')">Download CSV Backup Terakhir</span>
+        <span class="target-btn" onclick="goto('export-import')">Unduh Backup (ZIP)</span>
       </div>
       <div style="margin-top:12px;">
         <div class="label">Ketik "RESET" untuk konfirmasi</div>

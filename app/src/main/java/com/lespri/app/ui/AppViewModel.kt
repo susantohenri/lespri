@@ -464,7 +464,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     if (stream == null) { showSnack("Lokasi penyimpanan tidak dapat ditulis."); onDone(false); return@launchAction }
                     stream.use { it.write(bytes) }
                     repo.setSetting(LespriRepository.KEY_LAST_BACKUP, repo.nowIso())
-                    showSnack("Backup CSV berhasil disimpan.")
+                    showSnack("Backup ZIP berhasil disimpan.")
                     onDone(true)
                 } catch (e: Exception) {
                     showSnack("Gagal menulis file backup: ${e.message ?: "penyimpanan penuh"}")
@@ -493,7 +493,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 if (stream == null) { showSnack("Lokasi penyimpanan tidak dapat ditulis."); onDone(false); return@launchAction }
                 stream.use { it.write(bytes) }
                 repo.setSetting(LespriRepository.KEY_LAST_BACKUP, repo.nowIso())
-                showSnack("Backup CSV berhasil disimpan.")
+                showSnack("Backup ZIP berhasil disimpan.")
                 onDone(true)
             } catch (e: Exception) {
                 showSnack("Gagal menulis file backup: ${e.message ?: "penyimpanan penuh"}")

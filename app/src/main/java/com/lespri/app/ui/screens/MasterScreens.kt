@@ -397,7 +397,7 @@ fun ExportImportScreen(vm: AppViewModel) {
 
     ScreenColumn {
         Text("Export-Import Data", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        SectionCard("Export CSV") {
+        SectionCard("Export Backup (ZIP)") {
             LabelValue("Backup terakhir", if (lastBackup.isBlank()) "Belum pernah" else Formats.tanggalIndonesiaPanjang(lastBackup))
             Spacer(Modifier.height(6.dp))
             InfoNote(
@@ -432,7 +432,7 @@ fun ExportImportScreen(vm: AppViewModel) {
                 }, modifier = Modifier.fillMaxWidth()) { Text("Bagikan Backup") }
             }
         }
-        SectionCard("Import CSV") {
+        SectionCard("Import Backup (ZIP)") {
             InfoNote("Pilih file backup ZIP. Sistem menampilkan pratinjau (jumlah data, versi, potensi masalah) sebelum import. Import berjalan dalam satu transaksi; jika gagal database tidak berubah.", tone = InfoTone.Info)
             Spacer(Modifier.height(6.dp))
             Button(onClick = { openLauncher.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) }) { Text("Pilih File Backup") }
@@ -852,7 +852,7 @@ fun SettingsScreen(vm: AppViewModel, nav: NavHostController) {
             }) { Text("Buka Privacy Policy") }
         }
         SectionCard("Reset data") {
-            Text("Mengosongkan seluruh data aplikasi ke kondisi awal setelah backup CSV.")
+            Text("Mengosongkan seluruh data aplikasi ke kondisi awal setelah membuat backup ZIP.")
             Spacer(Modifier.height(6.dp))
             Button(onClick = { nav.navigate("reset") }) { Text("Reset data") }
         }
@@ -895,11 +895,11 @@ fun ResetScreen(vm: AppViewModel, nav: NavHostController) {
             return@ScreenColumn
         }
         when (step) {
-            1 -> SectionCard("1. Download CSV backup terakhir") {
-                Text("Sistem mengekspor semua data aplikasi ke arsip ZIP CSV lengkap (termasuk data terarsip).")
+            1 -> SectionCard("1. Unduh Backup (ZIP)") {
+                Text("Sistem mengekspor semua data aplikasi ke arsip ZIP berisi CSV per entitas (termasuk data terarsip).")
                 Spacer(Modifier.height(6.dp))
                 if (backupBytes == null) {
-                    Button(onClick = { vm.createBackupBytes { bytes -> if (bytes != null) backupBytes = bytes } }) { Text("Buat file backup CSV") }
+                    Button(onClick = { vm.createBackupBytes { bytes -> if (bytes != null) backupBytes = bytes } }) { Text("Buat Backup (ZIP)") }
                 } else {
                     Text("File backup siap (${backupBytes!!.size / 1024} KB).")
                     Button(onClick = { createLauncher.launch("lespri_backup_sebelum_reset_${vm.repo.todayIso()}.zip") }) { Text("Simpan file cadangan") }

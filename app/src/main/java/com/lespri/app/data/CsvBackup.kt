@@ -157,7 +157,7 @@ class CsvBackup(db: AppDatabase) {
             }
             RepoResult.Ok(bytes.toByteArray())
         } catch (e: Exception) {
-            RepoResult.Err("Gagal membuat backup CSV: ${e.message ?: "kesalahan tidak dikenal"}")
+            RepoResult.Err("Gagal membuat backup ZIP: ${e.message ?: "kesalahan tidak dikenal"}")
         }
     }
 

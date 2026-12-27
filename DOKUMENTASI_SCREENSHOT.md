@@ -86,11 +86,11 @@ Aturan tambahan:
 | `PP-18` | 2 | `PP-18-01-honor-tutor-sesi-rp0.png`, `PP-18-02-detail-tutor-riwayat-honor-selisih.png` |
 | `PP-19` | 2 | `PP-19-01-detail-tutor-riwayat-honor-kirim-konfirmasi.png`, `PP-19-02-menu-pesan-whatsapp-konfirmasi-honor.png` |
 | `PP-20` | 2 | `PP-20-01-detail-jadwal-margin-per-pertemuan.png`, `PP-20-02-form-ubah-jadwal-tarif-honor.png` |
-| `PP-21` | 4 | `PP-21-01-menu-export-import-data.png`, `PP-21-02-menu-export-import-import-csv.png`, `PP-21-03-dialog-pratinjau-import.png`, `PP-21-04-dashboard-peringatan-backup-export.png` |
+| `PP-21` | 4 | `PP-21-01-menu-export-import-data.png`, `PP-21-02-menu-export-import-import-backup-zip.png`, `PP-21-03-dialog-pratinjau-import.png`, `PP-21-04-dashboard-peringatan-backup-export.png` |
 | `PP-22` | 3 | `PP-22-01-dashboard-normal-tanpa-login.png`, `PP-22-02-asisten-offline-bubble.png`, `PP-22-03-faq-cari-di-faq.png` |
 | `PP-23` | 3 | `PP-23-01-asisten-lespri-offline.png`, `PP-23-02-faq-daftar-isi.png`, `PP-23-03-asisten-greeting.png` |
 
-Total: 60 gambar, semuanya 1080x1920 (9:16). Per 25 Desember 2026, seluruh gambar diambil ulang pada resolusi tersebut.
+Total: 60 gambar, semuanya 1080x1920 (9:16). Screenshot PP-21-01 memperlihatkan judul kartu ZIP dan PP-21-02 memperlihatkan pemilih arsip ZIP; keduanya diverifikasi pada resolusi tersebut.
 
 Beberapa gambar sengaja dipakai/diadaptasi antar folder karena state-nya sama (mis. `PP-11-02`, `PP-14-02`, `PP-15-01`, `PP-15-02`, `PP-19-02`). Kalau layar sumber berubah, perbarui semua folder yang memakainya, bukan hanya satu.
 

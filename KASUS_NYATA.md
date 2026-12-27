@@ -40,7 +40,7 @@
 | **Kirim pengingat WA** (Jadwal Hari Ini) | Tombol | Pengingat otomatis tidak muncul. Tekan **Kirim pengingat WA**. | WhatsApp tutor terbuka dengan pesan pengingat siap kirim. Nonaktif bila tutor kosong/nomor tidak valid. |
 | **Kelola** (per baris Perlu Ditindaklanjuti) | Tombol | Angka "Presensi belum ditagih" 12. Tekan **Kelola**. | Keuangan → Buat Tagihan terbuka dengan filter awal dan semua sesi belum ditagih. |
 | **Export backup** (Peringatan) | Tombol | Backup terakhir >7 hari. Tekan **Export backup**. | Layar Export-Import Data terbuka. |
-| **Tambah Murid** / **Import CSV** (kondisi kosong) | Tombol | Baru instal aplikasi. Tekan **Tambah Murid** atau **Import CSV**. | Form murid baru atau layar import terbuka. |
+| **Tambah Murid** / **Import Backup (ZIP)** (kondisi kosong) | Tombol | Baru instal aplikasi. Tekan **Tambah Murid** atau **Import Backup (ZIP)**. | Form murid baru atau layar import terbuka. |
 | **⋮** | Menu overflow | Mau buka Mata Pelajaran/Jenjang/Kelas/Pesan WhatsApp/Export-Import Data/Pengaturan. | Pilih salah satu item menu. |
 | **Asisten Lespri** (floating button ikon chat) | Floating button | Mau bertanya cara memakai atau mengatasi kendala di aplikasi. Tekan ikon chat di kanan bawah Dashboard. | Layar chat **Asisten Lespri** terbuka dengan greeting dan tombol **Buka FAQ**. Hanya tampil di Dashboard. |
 
@@ -262,7 +262,7 @@ Tab memakai chip: **Buat Tagihan**, **Tagihan Murid**, **Honor Tutor**.
 
 | Kontrol | Jenis | Contoh nyata | Hasil |
 |---|---|---|---|
-| **Export Backup CSV** | Tombol | Backup akhir bulan. | Pilih lokasi file; file ZIP backup dibuat. |
+| **Export Backup (ZIP)** | Tombol | Backup akhir bulan. | Pilih lokasi file; file ZIP backup dibuat. |
 | **Bagikan Backup** | Tombol | Kirim backup ke laptop lewat aplikasi lain. | Menu bagikan Android terbuka. |
 | **Pilih File Backup** | Tombol | Restore data di HP baru. | Pilih file; dialog **Pratinjau Import** muncul. |
 | **Gabung** | Tombol | Tambahkan data baru dari backup ke data sekarang. | Import digabung; data dengan ID sama dilewati/diperbarui. |
@@ -290,7 +290,7 @@ Tab memakai chip: **Buat Tagihan**, **Tagihan Murid**, **Honor Tutor**.
 |---|---|---|---|
 | **Buka Privacy Policy** | Tombol | Lihat kebijakan privasi. | Browser membuka tautan privacy policy. |
 | **Reset data** | Tombol | Mulai periode baru setelah backup. | Layar Reset Data terbuka. |
-| **Buat file backup CSV** | Tombol | Siapkan backup sebelum reset. | File backup dibuat di memori, ukuran tampil. |
+| **Buat Backup (ZIP)** | Tombol | Siapkan backup sebelum reset. | File backup ZIP dibuat di memori, ukuran tampil. |
 | **Simpan file cadangan** | Tombol | Simpan file backup ke penyimpanan HP. | Pilih lokasi; status tersimpan tampil. |
 | **Lanjut** | Tombol | Lanjut ke konfirmasi reset. | Langkah konfirmasi tampil. |
 | **Konfirmasi** (ketik `RESET`) | Input teks | Pengelola mengetik `RESET`. | Tombol **Reset Sekarang** aktif hanya bila teks tepat. |

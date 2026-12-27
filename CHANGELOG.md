@@ -14,6 +14,13 @@ File ini mencatat semua perubahan aplikasi dan dokumentasi. AI agent wajib mempe
 - Memindahkan ringkasan status rilis/QA, backlog perbaikan UX yang belum dikerjakan, dan item yang menunggu keputusan produk ke bagian **Catatan** di `README.md`.
 - Dokumentasi saja; tidak ada perubahan kode aplikasi.
 
+## 27 Desember 2026
+
+### Label Backup ZIP pada UI dan Dokumentasi
+- **UI:** `DashboardScreen.kt` menyebut file backup ZIP pada empty state dan tombolnya; `MasterScreens.kt` memakai judul **Export Backup (ZIP)** / **Import Backup (ZIP)** serta label ZIP pada Reset Data. Notifikasi ekspor sukses dan pesan gagal membuat arsip juga menyebut ZIP.
+- **Dokumentasi:** FAQ dan aset aplikasi dinaikkan ke versi 2.25; README, TEST_CASES, KASUS_NYATA, PAIN_POINTS, panduan pitching, panduan screenshot PP-21, inventaris screenshot, dan `wireframe.html` kini menjelaskan arsip ZIP berisi CSV per entitas.
+- **Verifikasi:** `./gradlew testDebugUnitTest assembleDebug --rerun-tasks` lulus (BUILD SUCCESSFUL, 1 menit 9 detik). Pada emulator 360 dp, empty state dan kartu Export/Import tidak memotong label ZIP; `(ZIP)` pada tombol Dashboard membungkus ke baris kedua. `FAQ.md` identik dengan aset aplikasi, screenshot PP-21-01/02 terverifikasi 1080×1920, dan `git diff --check` bersih. Peringatan compile hanya menyangkut ikon deprecated yang sudah ada di `MainActivity.kt`.
+
 ## 26 Desember 2026
 
 ### Aturan Review Screenshot untuk Pain Point

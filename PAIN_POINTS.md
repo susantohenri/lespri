@@ -6,7 +6,7 @@
 >
 > **Pemeliharaan:** setiap perubahan pada aplikasi (fitur, menu, alur, aturan, teks tombol, atau batasan) wajib meninjau ulang dokumen ini dan bukti visual di [screenshots/](screenshots/) pada commit yang sama. Setiap perubahan pada daftar ini—termasuk tambah, ubah, atau hapus pain point—wajib mencocokkan layar/state yang disyaratkan dengan README folder dan screenshot terkait; perbarui atau ambil ulang screenshot bila bukti visual berubah atau tidak lagi sesuai. Untuk setiap pain point baru, buat folder `screenshots/PP-nn/` baru dengan README dan screenshot PNG aktual untuk layar/state yang disyaratkan, lalu perbarui indeks serta inventaris di [DOKUMENTASI_SCREENSHOT.md](DOKUMENTASI_SCREENSHOT.md) dan [screenshots/README.md](screenshots/README.md). Penambahan belum lengkap sebelum bukti screenshot tersebut tersedia.
 >
-> **Versi dokumen:** 1.3 · **Terakhir diperbarui:** 25 Desember 2026 · **Berlaku untuk:** aplikasi lespri MVP
+> **Versi dokumen:** 1.4 · **Terakhir diperbarui:** 27 Desember 2026 · **Berlaku untuk:** aplikasi lespri MVP
 
 ---
 
@@ -62,7 +62,7 @@
 | PP-18 | Honor dan margin | Honor Rp0, kurang/lebih bayar, salah input honor | Honor 0, koreksi honor, dan selisih bayar |
 | PP-19 | Honor dan margin | Tutor menanyakan konfirmasi honor | Kirim konfirmasi honor WA |
 | PP-20 | Honor dan margin | Margin per pertemuan tidak terlihat | Ringkasan margin di detail jadwal |
-| PP-21 | Data dan kepercayaan | Takut data hilang saat HP rusak atau ganti perangkat | Export-import CSV dan pengingat backup |
+| PP-21 | Data dan kepercayaan | Takut data hilang saat HP rusak atau ganti perangkat | Backup ZIP berisi CSV per entitas dan pengingat backup |
 | PP-22 | Data dan kepercayaan | Tidak selalu online dan data sensitif | Offline-first, data lokal, tanpa akun |
 | PP-23 | Data dan kepercayaan | Bingung cara memakai aplikasi | Bantuan dan FAQ lokal |
 
@@ -77,7 +77,7 @@
 - **Momen:** Pagi atau sore sibuk; pengelola harus mengecek jadwal, buku catatan, spreadsheet, dan chat untuk mengetahui apa yang belum beres.
 - **Pain point:** "Data ada di banyak tempat. Saya tidak tahu hari ini harus mengerjakan apa dulu."
 - **Solusi lespri:** Dashboard aksi menampilkan **Aksi Cepat**, **Jadwal hari ini**, angka **Perlu ditindaklanjuti** (presensi belum ditagih, tagihan belum lunas, honor tutor terutang, jadwal aktif tanpa tutor, murid aktif tanpa jadwal), serta peringatan dasar. Semua bagian berupa accordion dengan ringkasan di header sehingga outline Dashboard terlihat sejak awal; **Aksi Cepat** (paling atas) terbuka default.
-- **Langkah di aplikasi:** 1) Buka aplikasi dan pilih tab **Dashboard**; **Aksi Cepat** terbuka sementara **Jadwal Hari Ini**, **Perlu Ditindaklanjuti**, dan **Peringatan** tampil sebagai outline accordion. 2) Ketuk header **Perlu ditindaklanjuti** untuk membukanya (bagian lain otomatis menutup), lalu tekan **Kelola** pada baris yang ingin dibereskan (mis. **Presensi belum ditagih**, **Tagihan belum lunas**, **Honor tutor terutang**, **Jadwal Aktif tanpa tutor**, **Murid Aktif tanpa jadwal**). 3) Halaman tujuan terbuka dengan filter awal dan banner tujuan; selesaikan aksi di halaman itu. 4) Kembali ke **Dashboard** untuk melihat angka terbaru. Untuk data kosong, gunakan **Aksi Cepat** (mis. **Tambah Murid**, **Tambah Tutor**, **Import CSV**, **Export Backup**).
+- **Langkah di aplikasi:** 1) Buka aplikasi dan pilih tab **Dashboard**; **Aksi Cepat** terbuka sementara **Jadwal Hari Ini**, **Perlu Ditindaklanjuti**, dan **Peringatan** tampil sebagai outline accordion. 2) Ketuk header **Perlu ditindaklanjuti** untuk membukanya (bagian lain otomatis menutup), lalu tekan **Kelola** pada baris yang ingin dibereskan (mis. **Presensi belum ditagih**, **Tagihan belum lunas**, **Honor tutor terutang**, **Jadwal Aktif tanpa tutor**, **Murid Aktif tanpa jadwal**). 3) Halaman tujuan terbuka dengan filter awal dan banner tujuan; selesaikan aksi di halaman itu. 4) Kembali ke **Dashboard** untuk melihat angka terbaru. Untuk data kosong, gunakan **Aksi Cepat** (mis. **Tambah Murid**, **Tambah Tutor**, **Import Backup (ZIP)**, **Export Backup**).
 - **Bukti atau aturan:** Setiap angka menaut ke halaman kerja dengan filter awal yang sesuai, dan aksi di halaman tersebut menghitung ulang angka Dashboard. Tombol Aksi Cepat hanya tampil bila kondisinya relevan. Dashboard memakai accordion eksklusif (hanya satu bagian terbuka) dengan **Aksi Cepat** sebagai accordion pertama yang terbuka default; header tertutup tetap menampilkan ringkasan.
 - **Angle konten:** "Buka satu aplikasi, langsung tahu apa yang harus dibereskan hari ini."
 - **Batas klaim:** Dashboard adalah layar aksi, bukan laporan analitik. Tidak menampilkan grafik omzet, arus kas, atau laba-rugi bulanan.
@@ -304,12 +304,12 @@
 
 - **Momen:** Seluruh data operasional ada di ponsel; pengelola takut kehilangan data jika ponsel rusak, hilang, atau diganti.
 - **Pain point:** "Kalau HP rusak, semua data murid, tagihan, dan honor bisa hilang."
-- **Solusi lespri:** **Export-Import Data** membuat backup CSV lengkap dalam satu arsip ZIP dan dapat mengimpornya kembali dengan pratinjau serta validasi. Import menyediakan mode Gabung dan Restore. Dashboard mengingatkan bila backup terakhir sudah lebih dari 7 hari.
-- **Langkah di aplikasi (backup):** 1) Buka menu **⋮** di kanan atas → **Export-Import Data** (atau **Dashboard** → **Export Backup** / **Aksi Cepat** → **Export Backup**). 2) Tekan **Export Backup (ZIP)** → pilih lokasi penyimpanan file → simpan di tempat aman. **Langkah impor:** 1) Menu **⋮** → **Export-Import Data** → bagian **Import CSV**. 2) Pilih file ZIP backup → periksa **Pratinjau Import**. 3) Pilih **Gabungkan data (tambahkan/perbarui)** atau **Ganti semua data dengan isi backup** → konfirmasi. 4) Periksa laporan **Import Berhasil**/**Import Gagal**.
+- **Solusi lespri:** **Export-Import Data** membuat backup ZIP lengkap berisi satu CSV per entitas dan dapat mengimpornya kembali dengan pratinjau serta validasi. Import menyediakan mode Gabung dan Restore. Dashboard mengingatkan bila backup terakhir sudah lebih dari 7 hari.
+- **Langkah di aplikasi (backup):** 1) Buka menu **⋮** di kanan atas → **Export-Import Data** (atau **Dashboard** → **Export Backup** / **Aksi Cepat** → **Export Backup**). 2) Tekan **Export Backup (ZIP)** → pilih lokasi penyimpanan file → simpan di tempat aman. **Langkah impor:** 1) Menu **⋮** → **Export-Import Data** → bagian **Import Backup (ZIP)**. 2) Pilih file ZIP backup → periksa **Pratinjau Import**. 3) Pilih **Gabungkan data (tambahkan/perbarui)** atau **Ganti semua data dengan isi backup** → konfirmasi. 4) Periksa laporan **Import Berhasil**/**Import Gagal**.
 - **Bukti atau aturan:** Export mencakup master data, jadwal, presensi, tagihan, pembayaran, honor, koreksi honor, dan pengaturan. Import memvalidasi struktur, versi, duplikasi ID, relasi, serta nilai `deleted_at`; Restore membuat backup otomatis sebelum mengganti database dan berjalan dalam transaksi. Sebelum operasi, aplikasi memeriksa ruang penyimpanan.
 - **Angle konten:** "Data di HP, cadangannya tetap di tangan Anda."
 - **Batas klaim:** Backup tidak otomatis ke cloud dan tidak sinkron antarperangkat. Pengelola harus menyimpan file backup di lokasi aman. Peringatan 7 hari hanya pengingat, bukan backup otomatis terjadwal.
-- **Halaman yang perlu di-screenshot:** menu **⋮** → **Export-Import Data** dengan kartu **Export CSV** (tombol **Export Backup (ZIP)**, **Bagikan Backup**) dan kartu **Import CSV** (tombol **Pilih File Backup**); **Dashboard** bagian **Peringatan** berisi **"Backup terakhir lebih dari 7 hari atau belum pernah dibuat."** dan tombol **Export backup**; dialog **Pratinjau Import** (bagian **Ringkasan data**, **Potensi masalah**, **Penjelasan mode**, tombol **Gabungkan data (tambahkan/perbarui)** dan **Ganti semua data dengan isi backup**); dialog **Ganti semua data dengan isi backup?**; dialog **Import Berhasil**/**Import Gagal**; opsional pemilih lokasi file sistem saat menyimpan ZIP.
+- **Halaman yang perlu di-screenshot:** menu **⋮** → **Export-Import Data** dengan kartu **Export Backup (ZIP)** (tombol **Export Backup (ZIP)**, **Bagikan Backup**) dan kartu **Import Backup (ZIP)** (tombol **Pilih File Backup**); **Dashboard** bagian **Peringatan** berisi **"Backup terakhir lebih dari 7 hari atau belum pernah dibuat."** dan tombol **Export backup**; dialog **Pratinjau Import** (bagian **Ringkasan data**, **Potensi masalah**, **Penjelasan mode**, tombol **Gabungkan data (tambahkan/perbarui)** dan **Ganti semua data dengan isi backup**); dialog **Ganti semua data dengan isi backup?**; dialog **Import Berhasil**/**Import Gagal**; opsional pemilih lokasi file sistem saat menyimpan ZIP.
 
 #### PP-22 — Tidak selalu online dan data sensitif tidak boleh keluar
 
@@ -319,7 +319,7 @@
 - **Langkah di aplikasi:** 1) Tanpa login dan tanpa internet, buka aplikasi → gunakan tab **Dashboard**, **Murid**, **Tutor**, **Jadwal**, dan **Keuangan** seperti biasa untuk menambah data, membuat jadwal, mengisi presensi, dan mencatat pembayaran. 2) Untuk WhatsApp: buka detail murid/tutor atau detail tagihan → **Kirim WA**/**Kirim tagihan WA** (membutuhkan aplikasi WhatsApp dan koneksinya). 3) Saat offline, hindari chat **Asisten Lespri**; gunakan **Buka FAQ** untuk pencarian lokal. 4) Backup tetap manual lewat menu **⋮** → **Export-Import Data**.
 - **Bukti atau aturan:** Tidak ada server atau sinkronisasi cloud. Data murid, tutor, keuangan, dan backup tidak dikirim otomatis. Hanya fitur **Asisten Lespri** opsional yang membutuhkan internet.
 - **Angle konten:** "Tetap jalan walau internet mati; data inti tetap di perangkat."
-- **Batas klaim:** Jangan mengklaim enkripsi atau keamanan mutlak. File backup CSV berisi data pribadi dan harus dijaga. Asisten Lespri mengirim teks pertanyaan dan dokumen FAQ publik setelah pengguna menekan **Kirim**. Aplikasi dipakai pada satu perangkat, tanpa multi-pengguna atau sinkronisasi.
+- **Batas klaim:** Jangan mengklaim enkripsi atau keamanan mutlak. File backup ZIP berisi data pribadi dalam CSV per entitas dan harus dijaga. Asisten Lespri mengirim teks pertanyaan dan dokumen FAQ publik setelah pengguna menekan **Kirim**. Aplikasi dipakai pada satu perangkat, tanpa multi-pengguna atau sinkronisasi.
 - **Halaman yang perlu di-screenshot:** **Dashboard** dan tab **Murid**/**Tutor**/**Jadwal**/**Keuangan** dalam kondisi normal tanpa layar login; **Detail Murid** dengan tombol **Kirim WA** (atau **Detail Tagihan** dengan **Kirim tagihan WA**) yang hanya membuka `wa.me`; layar **Asisten Lespri** saat offline dengan gelembung **"Anda sedang offline..."**, tombol **Kirim** nonaktif, dan **Buka FAQ**; layar **FAQ** dengan **Cari di FAQ** dan hasil pencarian tanpa internet; opsional tangkapan layar status bar mode pesawat sebagai konteks.
 
 #### PP-23 — Bingung atau tertahan saat memakai aplikasi
@@ -344,6 +344,6 @@
 - **Jadwal berpola mingguan.** Tidak ada jadwal satu kali, pindah satu sesi, pembatalan per tanggal, atau jadwal pengganti ad-hoc.
 - **Penagihan dari Presensi.** Tidak ada tagihan manual, paket prabayar, diskon, atau jatuh tempo.
 - **Jejak transaksi terkunci.** Pembayaran tidak dapat dihapus; koreksi memakai record baru. Kelebihan bayar yang sudah dikonfirmasi tidak dapat dibatalkan lewat aplikasi.
-- **Backup manual.** Backup CSV tidak otomatis ke cloud; pengelola wajib menyimpan file di lokasi aman.
+- **Backup manual.** Backup ZIP tidak otomatis ke cloud; pengelola wajib menyimpan file di lokasi aman.
 - **Jangan mengklaim enkripsi atau keamanan mutlak** karena tidak dijamin oleh README.
 - **Fokus ponsel Android portrait.** Tablet dan orientasi landscape bukan cakupan MVP.

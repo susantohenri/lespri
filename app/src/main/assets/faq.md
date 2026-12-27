@@ -6,7 +6,7 @@
 >
 > **Pemeliharaan:** setiap perubahan pada aplikasi wajib memperbarui dokumen ini pada commit yang sama (naikkan **Versi dokumen** dan **Terakhir diperbarui**).
 
-**Versi dokumen:** 2.24 · **Terakhir diperbarui:** 25 Desember 2026 · **Berlaku untuk:** aplikasi lespri MVP · **Bahasa:** Indonesia
+**Versi dokumen:** 2.25 · **Terakhir diperbarui:** 27 Desember 2026 · **Berlaku untuk:** aplikasi lespri MVP · **Bahasa:** Indonesia
 
 ---
 
@@ -49,7 +49,7 @@ Tidak untuk fitur inti. Seluruh data tersimpan lokal dan aplikasi berjalan tanpa
 
 ### 1.4 Di mana data saya disimpan?
 
-Di database lokal perangkat Android. Tidak ada server, sinkronisasi cloud, atau akun admin. Karena itu, **backup CSV adalah tanggung jawab pengelola**.
+Di database lokal perangkat Android. Tidak ada server, sinkronisasi cloud, atau akun admin. Karena itu, **backup ZIP adalah tanggung jawab pengelola**.
 
 ### 1.5 Apakah aplikasi mengirim data saya ke luar?
 
@@ -75,7 +75,7 @@ Instal seperti aplikasi Android biasa, lalu buka. Aplikasi langsung menampilkan 
 
 ### 2.2 Bagaimana cara menambah data pertama?
 
-Buka menu sesuai data yang ingin ditambahkan (misalnya **Murid** atau **Tutor**), lalu tekan tombol bulat **+** di kanan bawah layar. Tombol **+** yang sama ada di daftar **Murid**, **Tutor**, **Jadwal**, dan **Tagihan Murid** (membuka **Buat Tagihan**). Jika sudah punya file backup CSV, gunakan **menu overflow ⋮ → Export-Import Data → Import** untuk restore.
+Buka menu sesuai data yang ingin ditambahkan (misalnya **Murid** atau **Tutor**), lalu tekan tombol bulat **+** di kanan bawah layar. Tombol **+** yang sama ada di daftar **Murid**, **Tutor**, **Jadwal**, dan **Tagihan Murid** (membuka **Buat Tagihan**). Jika sudah punya file backup ZIP (berisi CSV per entitas), gunakan **menu overflow ⋮ → Export-Import Data → Import Backup (ZIP)** untuk restore.
 
 ### 2.3 Apakah saya bisa memakai aplikasi tanpa menyiapkan apa pun?
 
@@ -83,7 +83,7 @@ Bisa. Data jenjang **SD, SMP, SMA** sudah tersedia otomatis. Pengelola dapat lan
 
 ### 2.4 Apakah ada batas jumlah data?
 
-Tidak ada batas keras di rencana MVP, tetapi perangkat kelas bawah dapat melambat pada ribuan record. Gunakan filter, export CSV, lalu reset setelah backup untuk memulai periode baru.
+Tidak ada batas keras di rencana MVP, tetapi perangkat kelas bawah dapat melambat pada ribuan record. Gunakan filter, export backup ZIP, lalu reset setelah backup untuk memulai periode baru.
 
 ### 2.5 Bagaimana cara mengosongkan filter teks dengan cepat?
 
@@ -137,7 +137,7 @@ Jika backup terakhir **lebih dari 7 hari**. Tombol **Export backup** membuka lay
 
 ### 3.6 Kapan tulisan "Belum ada data?" muncul?
 
-Hanya jika sistem mendeteksi database **benar-benar kosong**, bukan karena satu daftar kosong. Saat itu tersedia ajakan menambah data pertama (misalnya **Tambah Murid**) dan pilihan **Import CSV** untuk restore backup.
+Hanya jika sistem mendeteksi database **benar-benar kosong**, bukan karena satu daftar kosong. Saat itu tersedia ajakan menambah data pertama (misalnya **Tambah Murid**) dan pilihan **Import Backup (ZIP)** untuk restore backup.
 
 ### 3.7 Mengapa jadwal saya tidak muncul di Dashboard hari ini?
 
@@ -535,7 +535,7 @@ Karena penerima (murid/tutor) tidak punya nomor WhatsApp valid. Perbaiki nomor d
 
 ### 11.5 Apakah template ikut backup?
 
-Ya. Template disimpan di pengaturan key-value, ikut export-import CSV, dan dikembalikan ke default saat Reset Data.
+Ya. Template disimpan di pengaturan key-value, ikut backup ZIP sebagai CSV pengaturan, dan dikembalikan ke default saat Reset Data.
 
 ### 11.6 Apakah perubahan template berlaku untuk pesan lama?
 
@@ -547,15 +547,15 @@ Template dibaca saat pesan ditampilkan, sehingga perubahan berlaku untuk pesan y
 
 ### 12.1 Bagaimana cara backup data?
 
-**⋮ → Export-Import Data → Export**. Aplikasi menghasilkan arsip berisi satu CSV per entitas (murid, tutor, kompetensi, ketersediaan, mapel, jadwal, presensi, tagihan, detail tagihan, pembayaran tagihan, pembayaran honor, detail pembayaran honor, pengaturan), plus `metadata.csv` berisi versi skema, versi aplikasi, waktu export, jumlah baris, dan checksum.
+**⋮ → Export-Import Data → Export Backup (ZIP)**. Aplikasi menghasilkan arsip ZIP berisi satu CSV per entitas (murid, tutor, kompetensi, ketersediaan, mapel, jadwal, presensi, tagihan, detail tagihan, pembayaran tagihan, pembayaran honor, detail pembayaran honor, pengaturan), plus `metadata.csv` berisi versi skema, versi aplikasi, waktu export, jumlah baris, dan checksum.
 
 ### 12.2 Apakah data yang sudah dihapus ikut ter-backup?
 
-Data terarsip (record **soft-deleted**) tetap diekspor karena masih dirujuk record lain; kolom `deleted_at` disertakan. Record yang sudah **hard delete** tidak ada di database sehingga tidak ikut. CSV murid juga memuat kolom `nama_wali` (opsional); backup lama tanpa kolom itu tetap dapat diimpor, dan kolom `telepon_wali` pada backup lama diabaikan.
+Data terarsip (record **soft-deleted**) tetap diekspor karena masih dirujuk record lain; kolom `deleted_at` disertakan. Record yang sudah **hard delete** tidak ada di database sehingga tidak ikut. CSV murid di dalam ZIP juga memuat kolom `nama_wali` (opsional); backup ZIP lama tanpa kolom itu tetap dapat diimpor, dan kolom `telepon_wali` pada backup lama diabaikan.
 
 ### 12.3 Bagaimana cara restore?
 
-**Export-Import Data → Import**, pilih file backup, tinjau pratinjau, lalu pilih mode: **Gabungkan data (tambahkan/perbarui)** menambah data baru serta melewati/memperbarui data dengan ID sama, atau **Ganti semua data dengan isi backup** mengganti seluruh database setelah konfirmasi dan backup otomatis. Nilai `deleted_at` yang kosong pada file backup dianggap record aktif dan disimpan sebagai `NULL`; nilai berisi harus tanggal valid.
+**Export-Import Data → Import Backup (ZIP)**, pilih arsip ZIP backup yang berisi CSV per entitas, tinjau pratinjau, lalu pilih mode: **Gabungkan data (tambahkan/perbarui)** menambah data baru serta melewati/memperbarui data dengan ID sama, atau **Ganti semua data dengan isi backup** mengganti seluruh database setelah konfirmasi dan backup otomatis. Nilai `deleted_at` yang kosong pada file backup dianggap record aktif dan disimpan sebagai `NULL`; nilai berisi harus tanggal valid.
 
 ### 12.4 Apakah import aman jika gagal di tengah?
 
@@ -579,7 +579,7 @@ Hanya **Versi aplikasi** (versi aplikasi + versi skema database), **Privacy poli
 
 ### 13.2 Bagaimana cara reset data?
 
-Buka **Pengaturan → Reset Data**. Alurnya: unduh backup CSV lengkap → simpan file → konfirmasi ganda/ketik `RESET` → eksekusi. Aplikasi kembali ke kondisi kosong seperti pertama kali diinstal. Jika database sudah kosong, reset langsung dijalankan tanpa backup dan tanpa konfirmasi.
+Buka **Pengaturan → Reset Data**. Alurnya: unduh backup ZIP lengkap (berisi CSV per entitas) → simpan file → konfirmasi ganda/ketik `RESET` → eksekusi. Aplikasi kembali ke kondisi kosong seperti pertama kali diinstal. Jika database sudah kosong, reset langsung dijalankan tanpa backup dan tanpa konfirmasi.
 
 ### 13.3 Apa saja yang dihapus saat reset?
 
@@ -591,7 +591,7 @@ Tidak. Tanpa file backup, data yang dihapus tidak dapat dipulihkan. Pastikan bac
 
 ### 13.5 Kapan sebaiknya reset?
 
-Saat memulai periode baru dengan data nol tetapi ingin menyimpan catatan historis di CSV, setelah menguji dengan data dummy, atau saat memindahkan aplikasi ke perangkat lain.
+Saat memulai periode baru dengan data nol tetapi ingin menyimpan catatan historis di backup ZIP, setelah menguji dengan data dummy, atau saat memindahkan aplikasi ke perangkat lain.
 
 ---
 
@@ -658,7 +658,7 @@ FAQ adalah acuan untuk cara/menu/aturan. Untuk angka kondisi data, periksa ulang
 
 ### 15.8 Apakah riwayat pertanyaan disimpan?
 
-Tidak disimpan permanen. Riwayat percakapan hanya ada selama layar Asisten Lespri terbuka dan dibersihkan saat ditutup. Blok kondisi data dan jawaban tidak ditulis ke database, log, analytics, atau export CSV.
+Tidak disimpan permanen. Riwayat percakapan hanya ada selama layar Asisten Lespri terbuka dan dibersihkan saat ditutup. Blok kondisi data dan jawaban tidak ditulis ke database, log, analytics, atau backup ZIP.
 
 ### 15.9 Bisakah saya bertanya dalam bahasa selain Indonesia?
 
@@ -714,18 +714,18 @@ Asisten akan menampilkan daftar kandidat (nama, status, dan jenjang/kelas bila t
 | Salah pilih murid/tutor bernama sama | Ada dua murid/tutor dengan nama mirip | Verifikasi telepon, kelas, atau domisili di detail sebelum transaksi; tambahkan pembeda di catatan |
 | Tagihan atau honor ganda | Tombol ditekan dua kali cepat pada satu ponsel (aplikasi hanya dipakai di satu perangkat) | Refresh daftar, verifikasi record; jangan hapus transaksi; gunakan pembayaran koreksi untuk sisi tagihan atau pembayaran koreksi honor untuk sisi honor; laporkan bila tetap ganda |
 | Tidak bisa menghapus mapel | Masih dirujuk jadwal atau kompetensi | Hapus/ubah relasinya lebih dulu |
-| Data hilang setelah ganti perangkat atau perangkat rusak | Belum restore backup | Restore backup CSV terakhir ke perangkat baru; jika belum ada backup, input ulang dari catatan manual/WhatsApp |
-| Backup/restore CSV gagal atau file korup | File terpotong, versi skema beda, atau ruang penyimpanan kurang | Gunakan backup sebelumnya; cek versi aplikasi/skema dan file; jangan restore paksa; perbaiki CSV manual lalu import ulang; import yang gagal tidak mengubah database |
-| Data ganda setelah import | File berisi ID atau baris duplikat (mis. nama+telepon sama) | Pilih skip/update pada mode Gabung; bersihkan CSV; import ulang; restore backup sebelum import bila perlu; jangan hapus transaksi dengan edit manual |
+| Data hilang setelah ganti perangkat atau perangkat rusak | Belum restore backup | Restore backup ZIP terakhir (berisi CSV per entitas) ke perangkat baru; jika belum ada backup, input ulang dari catatan manual/WhatsApp |
+| Backup ZIP gagal dipindahkan atau arsip rusak | File ZIP terpotong, versi skema beda, atau ruang penyimpanan kurang | Gunakan backup ZIP sebelumnya; cek versi aplikasi/skema dan file; jangan restore paksa; pastikan CSV di dalam arsip tidak rusak; import yang gagal tidak mengubah database |
+| Data ganda setelah import | CSV di dalam arsip berisi ID atau baris duplikat (mis. nama+telepon sama) | Pilih skip/update pada mode Gabung; koreksi CSV di dalam arsip bila perlu lalu kemas ulang sebelum import; restore backup sebelum import bila perlu; jangan hapus transaksi dengan edit manual |
 | Data yang sudah dihapus muncul kembali | Record diimpor tanpa `deleted_at` | Import ulang dengan `deleted_at`; verifikasi export; jangan pakai arsip untuk transaksi baru |
-| File CSV mencurigakan atau berisi formula | File dari sumber tidak aman | Tolak file mencurigakan; buka file hanya di lingkungan aman; gunakan CSV bersih |
-| Aplikasi lambat | Data besar / perangkat kelas bawah | Gunakan filter hari/status/tanggal sesi, export CSV, reset setelah backup untuk memulai periode baru |
+| File CSV di dalam arsip mencurigakan atau berisi formula | File dari sumber tidak aman | Tolak file mencurigakan; buka file hanya di lingkungan aman; gunakan CSV bersih di dalam arsip ZIP |
+| Aplikasi lambat | Data besar / perangkat kelas bawah | Gunakan filter hari/status/tanggal sesi, export backup ZIP, reset setelah backup untuk memulai periode baru |
 | Tanggal atau pengingat bergeser setelah zona waktu berubah | Perangkat pindah zona waktu | Periksa tanggal setelah perubahan zona; ubah jadwal/pengingat bila perlu; samakan zona waktu perangkat |
 | Riwayat terasa hilang setelah menghapus data | Record masih dirujuk transaksi sehingga di-soft-delete | Riwayat tetap di arsip; jangan edit database langsung; restore backup/import bila perlu; gunakan arsip untuk audit |
 | Reset data tidak sengaja | Merasa tombol reset hanya menghapus filter | Batalkan bila belum konfirmasi; jika sudah terjadi, restore backup otomatis yang dibuat sebelum reset atau backup terakhir; tanpa backup data tidak dapat dipulihkan |
 | Aplikasi tertutup atau crash saat menyimpan | Proses berhenti di tengah transaksi | Buka ulang aplikasi, verifikasi data, ulangi aksi; restore backup jika database rusak |
 | Export/import/reset ditolak: penyimpanan penuh | Ruang tidak cukup | Aplikasi menampilkan error dan membatalkan operasi; database tidak berubah dan tidak ada file parsial. Kosongkan ruang lalu ulangi aksi; jangan hapus database manual |
-| Tidak bisa mengirim data ke layanan bantuan otomatis (data pribadi) | Data pribadi tidak boleh dikirim | Batalkan pengiriman; gunakan Import CSV lokal atau input manual; simpan backup di lokasi aman dan jangan bagikan tanpa perlindungan |
+| Tidak bisa mengirim data ke layanan bantuan otomatis (data pribadi) | Data pribadi tidak boleh dikirim | Batalkan pengiriman; gunakan Import Backup (ZIP) lokal atau input manual; simpan backup di lokasi aman dan jangan bagikan tanpa perlindungan |
 | "Belum ada data?" tidak muncul | Database tidak benar-benar kosong | Ini perilaku benar; empty state hanya untuk database kosong |
 | Jadwal tidak tampil di daftar jadwal | Filter Status/Hari/Tutor/Murid/Mapel masih aktif | Hapus filter di halaman Jadwal atau pilih **Semua**; cek status jadwal |
 | Tidak bisa mengaktifkan jadwal | Murid berstatus Nonaktif | Aktifkan murid lebih dulu; setelah itu aktifkan jadwal secara manual (tidak auto-aktif) |
@@ -733,7 +733,7 @@ Asisten akan menampilkan daftar kandidat (nama, status, dan jenjang/kelas bila t
 | Tutor nonaktif membuat jadwal jadi tanpa tutor | Menonaktifkan tutor melepas semua jadwalnya | Jadwal tampil **Belum ada tutor** dan masuk Dashboard **Jadwal Aktif tanpa tutor**; aktifkan tutor atau assign tutor pengganti |
 | Tombol isi presensi tidak muncul atau nonaktif | Jadwal Nonaktif, sesi hari ini belum berakhir, presensi sudah diisi, atau jadwal dibuat setelah sesi berakhir | Buka detail jadwal: aktifkan jadwal bila Nonaktif, tunggu jam selesai sesi, atau cek riwayat presensi. Penjelasan lengkap di FAQ 8.11; jadwal dan Presensi lampau tetap tampil di riwayat murid dan tutor |
 | Sesi honor 0 tidak bisa dibayar | Honor sesi 0 tetap dapat ditandai sudah dibayar | Pilih sesi lalu bayar dengan nominal Rp0; detail pembayaran honor bernilai 0 tersimpan dan sesi hilang dari daftar belum dibayar |
-| Data hilang setelah update aplikasi | Migrasi gagal atau terhenti | Aplikasi otomatis me-restore backup sebelum migrasi; pastikan ruang cukup lalu update ulang; jika perlu restore backup CSV terakhir |
+| Data hilang setelah update aplikasi | Migrasi gagal atau terhenti | Aplikasi otomatis me-restore backup sebelum migrasi; pastikan ruang cukup lalu update ulang; jika perlu restore backup ZIP terakhir |
 | Pengingat dobel | Seharusnya tidak terjadi (nama pekerjaan unik) | Buka ulang aplikasi agar rekonsiliasi berjalan; laporkan jika tetap dobel |
 | Asisten Lespri menjawab salah atau tidak tersedia | Cache FAQ kedaluwarsa, offline, layanan gagal, data tidak ada di konteks, topik di luar whitelist, nama ambigu, atau pertanyaan aksi | Buka **Buka FAQ** di chat **Asisten Lespri** dan cocokkan; untuk angka kondisi data, buka menu terkait (Dashboard/Keuangan → Tagihan Murid/Honor Tutor) dan verifikasi periode/filter; jangan bertransaksi berdasarkan jawaban yang tidak ada di FAQ/konteks; untuk permintaan aksi, ikuti arahan menu; laporkan pertanyaan + jawaban tanpa data pribadi |
 
@@ -783,7 +783,7 @@ Jika kebutuhan Anda di luar daftar ini, catat sebagai umpan balik produk; jangan
 | ID siswa | Prefix `SIS` (mis. `SIS-0001`), bukan `MUR` |
 | Hapus | Tanpa relasi hard delete; berelasi soft delete; mapel dirujuk tidak bisa dihapus |
 | Presensi terkunci | Setelah masuk tagihan atau pembayaran honor |
-| Backup | CSV lengkap + metadata; soft-deleted ikut; restore mengganti seluruh database |
+| Backup | Arsip ZIP berisi CSV per entitas + metadata; soft-deleted ikut; restore mengganti seluruh database |
 | Migrasi | Update menjaga data; backup otomatis sebelum migrasi dan restore otomatis bila migrasi gagal |
 | Penyimpanan penuh | Tampilkan error, batalkan operasi, database tidak berubah, tidak ada file parsial |
 | Reset | Backup dulu, konfirmasi ganda, hard delete semua, seeder jenjang dan kelas diisi ulang; database kosong tanpa konfirmasi |
