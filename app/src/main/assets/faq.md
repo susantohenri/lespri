@@ -6,7 +6,7 @@
 >
 > **Pemeliharaan:** setiap perubahan pada aplikasi wajib memperbarui dokumen ini pada commit yang sama (naikkan **Versi dokumen** dan **Terakhir diperbarui**).
 
-**Versi dokumen:** 2.28 · **Terakhir diperbarui:** 27 Desember 2026 · **Berlaku untuk:** aplikasi lespri MVP · **Bahasa:** Indonesia
+**Versi dokumen:** 2.29 · **Terakhir diperbarui:** 27 Desember 2026 · **Berlaku untuk:** aplikasi lespri MVP · **Bahasa:** Indonesia
 
 ---
 
@@ -109,7 +109,7 @@ Buat jadwal, tambah murid, catat pembayaran, bayar honor tutor, dan export backu
 
 Dari **pola `hari` + jam** jadwal berstatus **Aktif**, bukan dari kolom tanggal, dikurangi **pengecualian** yang berlaku hari ini. Jadwal yang sudah ditandai **Libur** atau **Batal** pada tanggal itu tidak tampil. Bila ada **Pindah**, sesi **Sesi Pengganti** tampil pada tanggal pengganti dengan jam pengganti dan penanda **[Sesi Pengganti]** beserta tanggal asal (lihat 7.19–7.21). Jadwal pola hari ini tampil dengan jam, murid, nama tutor (atau **Belum ada tutor**), mapel, dan status.
 
-Di atas daftar tampil ringkasan jumlah sesi dan jumlah yang belum presensi (mis. "12 sesi · 3 belum presensi"). Badge **Sedang berlangsung** tampil saat sesi sedang berjalan, dan **Terlewat** tampil saat sesi sudah berakhir tanpa presensi hari ini. Bila presensi kemunculan hari ini sudah diisi, tombol presensi menjadi **Sudah diisi** dan nonaktif.
+Di atas daftar tampil ringkasan jumlah sesi dan jumlah yang belum presensi (mis. "12 sesi · 3 belum presensi"). Mengetuk kartu jadwal membuka **Detail Jadwal**. Badge **Sedang berlangsung** tampil saat sesi sedang berjalan, dan **Terlewat** tampil saat sesi sudah berakhir tanpa presensi hari ini. Bila presensi kemunculan hari ini sudah diisi, tombol presensi menjadi **Sudah diisi** dan nonaktif.
 
 ### 3.8 Bagaimana mencari data dengan cepat?
 
@@ -305,7 +305,7 @@ Buka **Jadwal** → buka detail jadwal → **Atur Libur / Batal / Pindah** → p
 
 ### 7.7 Bagaimana menghentikan les yang sudah selesai?
 
-**Nonaktifkan jadwal** (dengan konfirmasi lebih dulu, baik dari Dashboard maupun detail jadwal). Ini menghentikan kemunculan serta pengingat berikutnya dan membuat jadwal hilang dari **Dashboard** (Jadwal Hari Ini), tanpa mengubah status murid dan tanpa menghapus Presensi lampau. Jadwal tetap tampil di halaman **Jadwal** dan dapat dilihat dengan filter **Status: Nonaktif**. Pada jadwal **Nonaktif**, tombol isi presensi **tidak ditampilkan** (bukan nonaktif); begitu juga bila belum ada sesi yang berakhir atau presensi sesi terakhir sudah ada. Jadwal dan Presensi lampau tetap tampil di riwayat murid dan tutor.
+**Nonaktifkan jadwal** (dengan konfirmasi lebih dulu dari detail jadwal). Ini menghentikan kemunculan serta pengingat berikutnya dan membuat jadwal hilang dari **Dashboard** (Jadwal Hari Ini), tanpa mengubah status murid dan tanpa menghapus Presensi lampau. Jadwal tetap tampil di halaman **Jadwal** dan dapat dilihat dengan filter **Status: Nonaktif**. Pada jadwal **Nonaktif**, tombol isi presensi **tidak ditampilkan** (bukan nonaktif); begitu juga bila belum ada sesi yang berakhir atau presensi sesi terakhir sudah ada. Jadwal dan Presensi lampau tetap tampil di riwayat murid dan tutor.
 
 ### 7.8 Kapan jadwal tidak bisa diaktifkan?
 

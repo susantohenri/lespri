@@ -20,7 +20,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -70,7 +69,6 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
     val pembayaranHonor by vm.pembayaranHonor.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var nonaktifTarget by remember { mutableStateOf<String?>(null) }
     var cutiTarget by remember { mutableStateOf<String?>(null) }
     var openSection by rememberSaveable { mutableStateOf(0) }
 
@@ -207,6 +205,7 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
                 RowItem(
                     title = "${Formats.jam(occ.jamMulai)}–${Formats.jam(occ.jamSelesai)} · ${m?.nama ?: "-"}",
                     subtitle = (if (occ.pengganti) "Sesi Pengganti · " else "") + "${vm.mapelName(j.mapelId)} · Tutor: ${vm.tutorName(tutorEfektif)} · ${j.status}$asalText",
+                    onClick = { nav.navigate("jadwal_detail/${j.id}") },
                     trailing = {
                         Column(horizontalAlignment = androidx.compose.ui.Alignment.End) {
                             if (badge != null) {
@@ -257,10 +256,6 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
                         onClick = { nav.navigate("pengecualian_form?jadwalId=${j.id}&id=${occ.pengecualianId}") },
                         modifier = Modifier.fillMaxWidth()
                     ) { Text("Ubah Pengganti / Batalkan Sesi", maxLines = 1) }
-                } else {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                        TextButton(onClick = { nonaktifTarget = j.id }) { Text("Nonaktifkan") }
-                    }
                 }
             }
             if (todayItems.isNotEmpty()) {
@@ -362,15 +357,6 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
         Spacer(Modifier.height(16.dp))
     }
 
-    nonaktifTarget?.let { jId ->
-        ConfirmDialog(
-            title = "Nonaktifkan jadwal?",
-            text = "Jadwal nonaktif tidak dapat diisi presensi baru dan pengingatnya dibatalkan. Riwayat tetap tersimpan.",
-            confirmLabel = "Nonaktifkan",
-            onConfirm = { vm.setJadwalStatus(jId, "Nonaktif") },
-            onDismiss = { nonaktifTarget = null }
-        )
-    }
     cutiTarget?.let { mId ->
         ConfirmDialog(
             title = "Aktifkan lagi murid?",

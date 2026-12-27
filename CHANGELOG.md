@@ -4,6 +4,25 @@ File ini mencatat semua perubahan aplikasi dan dokumentasi. AI agent wajib mempe
 
 ## 27 Desember 2026
 
+### Rencana Simpan Isian Form Saat Pindah Menu
+- Tambah `PLAN_SIMPAN_ISIAN_FORM.md`: analisis akar penyebab reset (semua field memakai `remember`; tab Dashboard/menu overflow memakai `saveState=false`), perilaku yang diharapkan, inventaris state Prioritas 1–3 (Murid, Tutor, Jadwal, Kehadiran, Pengaturan Sesi, Libur Rentang, Buat Tagihan, Honor, dialog Keuangan/Detail, Pesan WhatsApp, Reset, Backup/Import, master), rancangan dua lapis (`rememberSaveable` + draft `AppViewModel`), kunci draft dan aturan pembersihan, keputusan produk, execution plan gelombang A–G, matriks verifikasi manual 360 dp, dan definisi selesai.
+- README bagian 15: tambah tautan `PLAN_SIMPAN_ISIAN_FORM.md`.
+- Tidak ada perubahan kode aplikasi; FAQ dan screenshot tidak berubah karena bukan perubahan perilaku aplikasi. Rencana belum dieksekusi.
+
+### Dashboard Jadwal Hari Ini: Hapus Nonaktifkan dan Tautkan Kartu ke Detail Jadwal
+- **Kode:** `DashboardScreen.kt` menghapus tombol **Nonaktifkan** (beserta state/dialog konfirmasi terkait) pada kartu **Jadwal Hari Ini**, dan menambahkan `onClick` pada `RowItem` untuk membuka `jadwal_detail/{id}` tanpa mengganggu tombol **Catat Kehadiran**.
+- **Dokumentasi:** `README.md` bagian 6.1, `FAQ.md` (naik ke versi 2.29, 27 Desember 2026), dan `app/src/main/assets/faq.md` diperbarui dan diselaraskan identik byte-for-byte.
+
+### Rencana Sorotan Merah Tutor Kosong dan Kehadiran Izin/Sakit/Alpa
+- Tambah `PLAN_WARNA_STATUS_PENTING.md`: daftar lokasi teks **Belum ada tutor** pada baris jadwal/presensi di Dashboard, Jadwal, Murid, Keuangan, dan Pengaturan Sesi (15 titik A1) serta status **Izin/Sakit/Alpa** di daftar kehadiran (6 titik B1); aturan warna `colorScheme.error` hanya pada teks status, lokasi yang tidak perlu diwarnai, keputusan produk, execution plan gelombang A–F, matriks verifikasi manual 360 dp, dan definisi selesai.
+- README bagian 15: tambah tautan `PLAN_WARNA_STATUS_PENTING.md`.
+- Tidak ada perubahan kode aplikasi; FAQ dan screenshot tidak berubah karena bukan perubahan perilaku aplikasi. Rencana belum dieksekusi.
+
+### Rencana Accordion Halaman Detail
+- Tambah `PLAN_ACCORDION_HALAMAN.md`: daftar halaman yang perlu memakai accordion seperti Dashboard (prioritas 1: Detail Murid, Detail Tutor, Detail Jadwal, Detail Tagihan; kandidat opsional dan halaman yang dinilai tidak perlu), ringkasan header per bagian, keputusan produk yang perlu disetujui, execution plan gelombang A–G, matriks verifikasi manual 360 dp, dan definisi selesai.
+- README bagian 15: tambah tautan `PLAN_ACCORDION_HALAMAN.md`.
+- Tidak ada perubahan kode aplikasi; FAQ dan screenshot tidak berubah karena bukan perubahan perilaku aplikasi. Rencana belum dieksekusi.
+
 ### Eksekusi Audit Pesan UI dan Pedoman Pesan
 - **Kode UI:** menerapkan saran [AUDIT_PESAN_UI_TARGET_USER.md](AUDIT_PESAN_UI_TARGET_USER.md) — mengganti jargon (record, relasi, dirujuk, diarsipkan, snapshot, database, transaksi, checksum, ID, batch, piutang, terutang, jejak audit, selisih bayar positif, Assign, Export/Import, placeholder, default) dengan bahasa pengelola les; pesan error tidak lagi membocorkan "kesalahan database"; dialog hapus/presensi/koreksi dijelaskan dengan bahasa sehari-hari; label menu menjadi **Backup & Pulihkan Data**, **Backup Data**, **Pulihkan dari Backup**, **Perlu Dikerjakan**, **Honor tutor belum dibayar**, **Tetapkan tutor**, **Kembalikan ke bawaan**, **Kode yang bisa dipakai**, dan **Kebijakan Privasi**.
 - **UI backup:** detail teknis ZIP/CSV/checksum dipindah ke bagian **Info file backup**; laporan gagal pulihkan dibatasi maksimal 3 masalah utama; judul form menjadi **Tambah/Ubah Murid**, **Tambah/Ubah Tutor**, **Tambah/Ubah Jadwal**.
@@ -28,12 +47,20 @@ File ini mencatat semua perubahan aplikasi dan dokumentasi. AI agent wajib mempe
 
 ## 27 Desember 2026
 
+### Dashboard Jadwal Hari Ini: Hapus Nonaktifkan dan Tautkan Kartu ke Detail Jadwal
+- **Kode:** `DashboardScreen.kt` menghapus tombol **Nonaktifkan** (beserta state/dialog konfirmasi terkait) pada kartu **Jadwal Hari Ini**, dan menambahkan `onClick` pada `RowItem` untuk membuka `jadwal_detail/{id}` tanpa mengganggu tombol **Catat Kehadiran**.
+- **Dokumentasi:** `README.md` bagian 6.1, `FAQ.md` (naik ke versi 2.29, 27 Desember 2026), dan `app/src/main/assets/faq.md` diperbarui dan diselaraskan identik byte-for-byte.
+
 ### Label Backup ZIP pada UI dan Dokumentasi
 - **UI:** `DashboardScreen.kt` menyebut file backup ZIP pada empty state dan tombolnya; `MasterScreens.kt` memakai judul **Export Backup (ZIP)** / **Import Backup (ZIP)** serta label ZIP pada Reset Data. Notifikasi ekspor sukses dan pesan gagal membuat arsip juga menyebut ZIP.
 - **Dokumentasi:** FAQ dan aset aplikasi dinaikkan ke versi 2.25; README, TEST_CASES, KASUS_NYATA, PAIN_POINTS, panduan pitching, panduan screenshot PP-21, inventaris screenshot, dan `wireframe.html` kini menjelaskan arsip ZIP berisi CSV per entitas.
 - **Verifikasi:** `./gradlew testDebugUnitTest assembleDebug --rerun-tasks` lulus (BUILD SUCCESSFUL, 1 menit 9 detik). Pada emulator 360 dp, empty state dan kartu Export/Import tidak memotong label ZIP; `(ZIP)` pada tombol Dashboard membungkus ke baris kedua. `FAQ.md` identik dengan aset aplikasi, screenshot PP-21-01/02 terverifikasi 1080×1920, dan `git diff --check` bersih. Peringatan compile hanya menyangkut ikon deprecated yang sudah ada di `MainActivity.kt`.
 
 ## 27 Desember 2026
+
+### Dashboard Jadwal Hari Ini: Hapus Nonaktifkan dan Tautkan Kartu ke Detail Jadwal
+- **Kode:** `DashboardScreen.kt` menghapus tombol **Nonaktifkan** (beserta state/dialog konfirmasi terkait) pada kartu **Jadwal Hari Ini**, dan menambahkan `onClick` pada `RowItem` untuk membuka `jadwal_detail/{id}` tanpa mengganggu tombol **Catat Kehadiran**.
+- **Dokumentasi:** `README.md` bagian 6.1, `FAQ.md` (naik ke versi 2.29, 27 Desember 2026), dan `app/src/main/assets/faq.md` diperbarui dan diselaraskan identik byte-for-byte.
 
 ### GAP-06 dan GAP-10 Dieksekusi — Kehadiran Izin/Sakit/Alpa dan Cuti Sementara Murid
 - **Skema dan migrasi:** `AppDatabase.VERSION = 6` dengan `MIGRATION_5_6` yang menjaga data lama: tabel `ketidakhadiran` (prefix ID `KHD`, status `Izin`/`Sakit`/`Alpa`, unik `(jadwalId, tanggal, sesiKey)` mengikuti GAP-05, FK ke `jadwal`/`murid`), kolom `Murid.cutiMulai`, `Murid.cutiKembali`, dan `Jadwal.nonaktifKarenaCuti` (default 0). Migrasi didaftarkan di `AppDatabase.build`; `fallbackToDestructiveMigration` tetap ada untuk jalur lama.
