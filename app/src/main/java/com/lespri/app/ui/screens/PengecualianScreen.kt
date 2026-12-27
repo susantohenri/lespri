@@ -45,6 +45,7 @@ import com.lespri.app.ui.InfoNote
 import com.lespri.app.ui.InfoTone
 import com.lespri.app.ui.LabelValue
 import com.lespri.app.ui.segmentedErrorText
+import com.lespri.app.ui.rememberFormDraft
 import com.lespri.app.ui.ScreenColumn
 import com.lespri.app.ui.SectionCard
 import com.lespri.app.ui.TimeField
@@ -77,9 +78,10 @@ fun PengecualianFormScreen(
     val existing = pengecualian.find { it.id == id }
     val m = murid.find { it.id == j.muridId }
 
-    var tanggal by remember(id) { mutableStateOf(existing?.tanggal ?: "") }
-    var tanggalDiubahPengguna by remember(id) { mutableStateOf(false) }
-    var tidakAdaTanggalTersedia by remember(id) { mutableStateOf(false) }
+    val draftPrefix = "pengecualian_form:$jadwalId:${id ?: "new"}:${tanggalArg ?: ""}"
+    var tanggal by rememberFormDraft(vm.formDrafts, "$draftPrefix:tanggal") { existing?.tanggal ?: "" }
+    var tanggalDiubahPengguna by rememberFormDraft(vm.formDrafts, "$draftPrefix:tanggalDiubahPengguna") { false }
+    var tidakAdaTanggalTersedia by rememberFormDraft(vm.formDrafts, "$draftPrefix:tidakAdaTanggalTersedia") { false }
 
     LaunchedEffect(
         id, j, pengecualian, presensi, ketidakhadiran, tanggalArg, tanggalDiubahPengguna
@@ -102,16 +104,16 @@ fun PengecualianFormScreen(
             tidakAdaTanggalTersedia = nearest == null
         }
     }
-    var jenis by remember(id) { mutableStateOf(existing?.jenis ?: PengecualianLogic.LIBUR) }
-    var penggantiTanggal by remember(id) { mutableStateOf(existing?.penggantiTanggal.orEmpty()) }
-    var penggantiJamMulai by remember(id) { mutableStateOf(existing?.penggantiJamMulai ?: j.jamMulai) }
-    var penggantiJamSelesai by remember(id) { mutableStateOf(existing?.penggantiJamSelesai ?: j.jamSelesai) }
-    var jamSelesaiManual by remember(id) { mutableStateOf(existing?.penggantiJamSelesai != null) }
-    var penggantiTutorId by remember(id) { mutableStateOf(existing?.penggantiTutorId.orEmpty()) }
-    var penggantiTarif by remember(id) { mutableStateOf(existing?.penggantiTarif?.toString().orEmpty()) }
-    var penggantiHonor by remember(id) { mutableStateOf(existing?.penggantiHonor?.toString().orEmpty()) }
-    var penggantiLokasi by remember(id) { mutableStateOf(existing?.penggantiLokasi.orEmpty()) }
-    var catatan by remember(id) { mutableStateOf(existing?.catatan.orEmpty()) }
+    var jenis by rememberFormDraft(vm.formDrafts, "$draftPrefix:jenis") { existing?.jenis ?: PengecualianLogic.LIBUR }
+    var penggantiTanggal by rememberFormDraft(vm.formDrafts, "$draftPrefix:penggantiTanggal") { existing?.penggantiTanggal.orEmpty() }
+    var penggantiJamMulai by rememberFormDraft(vm.formDrafts, "$draftPrefix:penggantiJamMulai") { existing?.penggantiJamMulai ?: j.jamMulai }
+    var penggantiJamSelesai by rememberFormDraft(vm.formDrafts, "$draftPrefix:penggantiJamSelesai") { existing?.penggantiJamSelesai ?: j.jamSelesai }
+    var jamSelesaiManual by rememberFormDraft(vm.formDrafts, "$draftPrefix:jamSelesaiManual") { existing?.penggantiJamSelesai != null }
+    var penggantiTutorId by rememberFormDraft(vm.formDrafts, "$draftPrefix:penggantiTutorId") { existing?.penggantiTutorId.orEmpty() }
+    var penggantiTarif by rememberFormDraft(vm.formDrafts, "$draftPrefix:penggantiTarif") { existing?.penggantiTarif?.toString().orEmpty() }
+    var penggantiHonor by rememberFormDraft(vm.formDrafts, "$draftPrefix:penggantiHonor") { existing?.penggantiHonor?.toString().orEmpty() }
+    var penggantiLokasi by rememberFormDraft(vm.formDrafts, "$draftPrefix:penggantiLokasi") { existing?.penggantiLokasi.orEmpty() }
+    var catatan by rememberFormDraft(vm.formDrafts, "$draftPrefix:catatan") { existing?.catatan.orEmpty() }
     var submitting by remember(id) { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var showTutorPicker by remember { mutableStateOf(false) }
@@ -301,7 +303,10 @@ fun PengecualianFormScreen(
                     catatan = catatan
                 ) { saved ->
                     submitting = false
-                    if (saved != null) nav.popBackStack()
+                    if (saved != null) {
+                        vm.formDrafts.clearPrefix("$draftPrefix:")
+                        nav.popBackStack()
+                    }
                 }
             },
             enabled = !submitting && !locked && !(existing == null && j.status != "Aktif") && pilihanTutorLayak,
@@ -349,7 +354,10 @@ fun PengecualianFormScreen(
             title = "Hapus pengaturan sesi ini?",
             text = teks,
             confirmLabel = "Hapus",
-            onConfirm = { vm.deletePengecualian(existing.id) { nav.popBackStack() } },
+            onConfirm = {
+                vm.formDrafts.clearPrefix("$draftPrefix:")
+                vm.deletePengecualian(existing.id) { nav.popBackStack() }
+            },
             onDismiss = { showDeleteConfirm = false },
             destructive = true
         )
@@ -364,12 +372,13 @@ fun LiburRentangScreen(vm: AppViewModel, nav: NavHostController) {
     val presensi by vm.presensi.collectAsStateWithLifecycle()
     val pengecualian by vm.pengecualian.collectAsStateWithLifecycle()
 
-    var mulai by remember { mutableStateOf("") }
-    var selesai by remember { mutableStateOf("") }
-    var cakupan by remember { mutableStateOf("Semua") }
-    var selectedIds by remember { mutableStateOf(setOf<String>()) }
-    var filterTutor by remember { mutableStateOf("Semua") }
-    var catatan by remember { mutableStateOf("") }
+    val draftPrefix = "libur_rentang"
+    var mulai by rememberFormDraft(vm.formDrafts, "$draftPrefix:mulai") { "" }
+    var selesai by rememberFormDraft(vm.formDrafts, "$draftPrefix:selesai") { "" }
+    var cakupan by rememberFormDraft(vm.formDrafts, "$draftPrefix:cakupan") { "Semua" }
+    var selectedIds by rememberFormDraft(vm.formDrafts, "$draftPrefix:selectedIds") { setOf<String>() }
+    var filterTutor by rememberFormDraft(vm.formDrafts, "$draftPrefix:filterTutor") { "Semua" }
+    var catatan by rememberFormDraft(vm.formDrafts, "$draftPrefix:catatan") { "" }
     var submitting by remember { mutableStateOf(false) }
 
     val activeJadwal = jadwal.filter { it.status == "Aktif" && it.deletedAt == null }
@@ -451,13 +460,19 @@ fun LiburRentangScreen(vm: AppViewModel, nav: NavHostController) {
 
         Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            TextButton(onClick = { nav.popBackStack() }, modifier = Modifier.weight(1f)) { Text("Batal") }
+            TextButton(onClick = {
+                vm.formDrafts.clearPrefix("$draftPrefix:")
+                nav.popBackStack()
+            }, modifier = Modifier.weight(1f)) { Text("Batal") }
             Button(
                 onClick = {
                     submitting = true
                     vm.savePengecualianBatch(targetJadwal.map { it.id }, mulai, selesai, catatan) { ok ->
                         submitting = false
-                        if (ok) nav.popBackStack()
+                        if (ok) {
+                            vm.formDrafts.clearPrefix("$draftPrefix:")
+                            nav.popBackStack()
+                        }
                     }
                 },
                 enabled = !submitting,

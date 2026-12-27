@@ -192,6 +192,7 @@ fun AppRoot(vm: AppViewModel) {
                         for ((label, route) in items) {
                             DropdownMenuItem(text = { Text(label) }, onClick = {
                                 overflowOpen = false
+                                vm.formDrafts.commit()
                                 nav.navigate(route) {
                                     popUpTo(nav.graph.findStartDestination().id) { saveState = false }
                                     launchSingleTop = true
@@ -210,6 +211,7 @@ fun AppRoot(vm: AppViewModel) {
                         NavigationBarItem(
                             selected = selected,
                             onClick = {
+                                vm.formDrafts.commit()
                                 if (item.route == "dashboard") {
                                     // Dashboard adalah start destination: jangan simpan/pulihkan state di atasnya,
                                     // agar tab Dashboard tidak memulihkan halaman yang dibuka dari Aksi Cepat.

@@ -55,6 +55,7 @@ import com.lespri.app.ui.ScreenColumn
 import com.lespri.app.ui.ScreenWithFab
 import com.lespri.app.ui.WaSender
 import com.lespri.app.ui.rememberAccordionState
+import com.lespri.app.ui.rememberFormDraft
 import java.time.LocalDate
 import java.time.LocalDateTime
 
@@ -126,11 +127,12 @@ fun TutorFormScreen(vm: AppViewModel, nav: NavHostController, id: String?) {
     val mapel by vm.mapel.collectAsStateWithLifecycle()
     val jenjang by vm.jenjang.collectAsStateWithLifecycle()
     val existing = tutor.find { it.id == id }
-    var nama by remember(id) { mutableStateOf(existing?.nama ?: "") }
-    var telepon by remember(id) { mutableStateOf(existing?.telepon ?: "") }
-    var domisili by remember(id) { mutableStateOf(existing?.domisili ?: "") }
-    var rekening by remember(id) { mutableStateOf(existing?.rekening ?: "") }
-    var catatan by remember(id) { mutableStateOf(existing?.catatan ?: "") }
+    val draftPrefix = "tutor_form:${id ?: "new"}"
+    var nama by rememberFormDraft(vm.formDrafts, "$draftPrefix:nama") { existing?.nama ?: "" }
+    var telepon by rememberFormDraft(vm.formDrafts, "$draftPrefix:telepon") { existing?.telepon ?: "" }
+    var domisili by rememberFormDraft(vm.formDrafts, "$draftPrefix:domisili") { existing?.domisili ?: "" }
+    var rekening by rememberFormDraft(vm.formDrafts, "$draftPrefix:rekening") { existing?.rekening ?: "" }
+    var catatan by rememberFormDraft(vm.formDrafts, "$draftPrefix:catatan") { existing?.catatan ?: "" }
     var newTutorId by remember { mutableStateOf<String?>(null) }
 
     ScreenColumn {
@@ -144,6 +146,7 @@ fun TutorFormScreen(vm: AppViewModel, nav: NavHostController, id: String?) {
         Button(onClick = {
             vm.saveTutor(id, nama, telepon, domisili, rekening, catatan) { savedId ->
                 if (savedId != null) {
+                    vm.formDrafts.clearPrefix("$draftPrefix:")
                     if (id == null) newTutorId = savedId
                     else nav.popBackStack()
                 }
@@ -153,9 +156,10 @@ fun TutorFormScreen(vm: AppViewModel, nav: NavHostController, id: String?) {
     }
 
     newTutorId?.let { tutorId ->
-        var selMapel by remember { mutableStateOf("") }
-        var selJenjang by remember { mutableStateOf("") }
+        var selMapel by rememberFormDraft(vm.formDrafts, "tutor_form:$tutorId:kompetensi:mapel") { "" }
+        var selJenjang by rememberFormDraft(vm.formDrafts, "tutor_form:$tutorId:kompetensi:jenjang") { "" }
         val finish = {
+            vm.formDrafts.clearPrefix("tutor_form:$tutorId:kompetensi:")
             newTutorId = null
             nav.navigate("tutor_detail/$tutorId") { popUpTo("tutor_form") { inclusive = true } }
         }
@@ -482,10 +486,11 @@ fun TutorDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
     }
 
     if (showAddKompetensi) {
-        var selMapel by remember { mutableStateOf("") }
-        var selJenjang by remember { mutableStateOf("") }
-        var newMapel by remember { mutableStateOf("") }
-        var quickAdd by remember { mutableStateOf(false) }
+        val draftPrefix = "tutor_detail:$id:kompetensi"
+        var selMapel by rememberFormDraft(vm.formDrafts, "$draftPrefix:mapel") { "" }
+        var selJenjang by rememberFormDraft(vm.formDrafts, "$draftPrefix:jenjang") { "" }
+        var newMapel by rememberFormDraft(vm.formDrafts, "$draftPrefix:newMapel") { "" }
+        var quickAdd by rememberFormDraft(vm.formDrafts, "$draftPrefix:quickAdd") { false }
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { showAddKompetensi = false },
             title = { Text("Tambah Kompetensi") },
@@ -510,6 +515,7 @@ fun TutorDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
                 Button(onClick = {
                     val mId = selMapel; val jId = selJenjang.toIntOrNull()
                     if (mId.isBlank() || jId == null) { vm.showSnack("Pilih mata pelajaran dan jenjang."); return@Button }
+                    vm.formDrafts.clearPrefix("tutor_detail:$id:kompetensi:")
                     vm.addKompetensi(t.id, mId, jId)
                     showAddKompetensi = false
                 }) { Text("Simpan") }
@@ -519,9 +525,10 @@ fun TutorDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
     }
 
     if (showAddKetersediaan) {
-        var hari by remember { mutableStateOf("") }
-        var mulai by remember { mutableStateOf("") }
-        var selesai by remember { mutableStateOf("") }
+        val draftPrefix = "tutor_detail:$id:ketersediaan"
+        var hari by rememberFormDraft(vm.formDrafts, "$draftPrefix:hari") { "" }
+        var mulai by rememberFormDraft(vm.formDrafts, "$draftPrefix:mulai") { "" }
+        var selesai by rememberFormDraft(vm.formDrafts, "$draftPrefix:selesai") { "" }
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { showAddKetersediaan = false },
             title = { Text("Tambah Ketersediaan") },
@@ -541,6 +548,7 @@ fun TutorDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
                 Button(onClick = {
                     if (hari.isBlank()) { vm.showSnack("Pilih hari."); return@Button }
                     if (!ScheduleLogic.validTimeRange(mulai, selesai)) { vm.showSnack("Jam selesai harus setelah jam mulai."); return@Button }
+                    vm.formDrafts.clearPrefix("tutor_detail:$id:ketersediaan:")
                     vm.addKetersediaan(t.id, hari.toInt(), mulai, selesai)
                     showAddKetersediaan = false
                 }) { Text("Simpan") }
@@ -578,9 +586,10 @@ fun TutorDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
 
     koreksiTarget?.let { phId ->
         val ph = pembayaranHonor.find { it.id == phId }
-        var nominalText by remember { mutableStateOf("") }
-        var tanggal by remember { mutableStateOf(LocalDate.now().toString()) }
-        var catatan by remember { mutableStateOf("") }
+        val draftPrefix = "tutor_detail:$id:koreksi:$phId"
+        var nominalText by rememberFormDraft(vm.formDrafts, "$draftPrefix:nominal") { "" }
+        var tanggal by rememberFormDraft(vm.formDrafts, "$draftPrefix:tanggal") { LocalDate.now().toString() }
+        var catatan by rememberFormDraft(vm.formDrafts, "$draftPrefix:catatan") { "" }
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { koreksiTarget = null },
             title = { Text("Koreksi honor") },
@@ -597,6 +606,7 @@ fun TutorDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
                 Button(onClick = {
                     val nominal = Formats.parseSignedRupiah(nominalText)
                     if (nominal == null || nominal == 0) { vm.showSnack("Nominal belum benar. Periksa lagi."); return@Button }
+                    vm.formDrafts.clearPrefix("$draftPrefix:")
                     vm.addKoreksiHonor(phId, nominal, tanggal, catatan)
                     koreksiTarget = null
                 }) { Text("Simpan") }

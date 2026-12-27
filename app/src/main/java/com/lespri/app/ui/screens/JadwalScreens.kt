@@ -59,6 +59,7 @@ import com.lespri.app.ui.ReminderCard
 import com.lespri.app.ui.SearchableDropdownField
 import com.lespri.app.ui.SectionCard
 import com.lespri.app.ui.rememberAccordionState
+import com.lespri.app.ui.rememberFormDraft
 import com.lespri.app.ui.segmentedErrorText
 import com.lespri.app.domain.DetailRingkasan
 import java.time.LocalDate
@@ -255,27 +256,28 @@ fun JadwalFormScreen(vm: AppViewModel, nav: NavHostController, id: String?, pref
     val mapel by vm.mapel.collectAsStateWithLifecycle()
     val existing = jadwal.find { it.id == id }
 
-    var muridId by remember(id) { mutableStateOf(existing?.muridId ?: prefillMuridId ?: "") }
-    var mapelId by remember(id) { mutableStateOf(existing?.mapelId ?: "") }
-    var hari by remember(id) { mutableStateOf(existing?.hari?.toString() ?: "") }
-    var selectedHari by remember(id) { mutableStateOf(setOf<Int>()) }
+    val draftPrefix = "jadwal_form:${id ?: "new"}:${prefillMuridId ?: ""}"
+    var muridId by rememberFormDraft(vm.formDrafts, "$draftPrefix:muridId") { existing?.muridId ?: prefillMuridId ?: "" }
+    var mapelId by rememberFormDraft(vm.formDrafts, "$draftPrefix:mapelId") { existing?.mapelId ?: "" }
+    var hari by rememberFormDraft(vm.formDrafts, "$draftPrefix:hari") { existing?.hari?.toString() ?: "" }
+    var selectedHari by rememberFormDraft(vm.formDrafts, "$draftPrefix:selectedHari") { setOf<Int>() }
     var submitting by remember(id) { mutableStateOf(false) }
     var submitErrors by remember(id) { mutableStateOf<List<String>>(emptyList()) }
-    var jamMulai by remember(id) { mutableStateOf(existing?.jamMulai ?: "") }
-    var jamSelesai by remember(id) { mutableStateOf(existing?.jamSelesai ?: "") }
-    var jamSelesaiManual by remember(id) { mutableStateOf(existing?.jamSelesai?.isNotBlank() ?: false) }
-    var tarif by remember(id) { mutableStateOf(existing?.tarifMurid?.toString() ?: "") }
-    var honor by remember(id) { mutableStateOf(existing?.honorTutor?.toString() ?: "") }
-    var lokasi by remember(id) { mutableStateOf(existing?.lokasi ?: "") }
-    var catatan by remember(id) { mutableStateOf(existing?.catatan ?: "") }
-    var tutorId by remember(id) { mutableStateOf(existing?.tutorId ?: "") }
-    var tutorNama by remember(id) { mutableStateOf(existing?.tutorId?.let { vm.tutorName(it) } ?: "Belum ada tutor") }
-    var alasanPerubahan by remember(id) { mutableStateOf("") }
+    var jamMulai by rememberFormDraft(vm.formDrafts, "$draftPrefix:jamMulai") { existing?.jamMulai ?: "" }
+    var jamSelesai by rememberFormDraft(vm.formDrafts, "$draftPrefix:jamSelesai") { existing?.jamSelesai ?: "" }
+    var jamSelesaiManual by rememberFormDraft(vm.formDrafts, "$draftPrefix:jamSelesaiManual") { existing?.jamSelesai?.isNotBlank() ?: false }
+    var tarif by rememberFormDraft(vm.formDrafts, "$draftPrefix:tarif") { existing?.tarifMurid?.toString() ?: "" }
+    var honor by rememberFormDraft(vm.formDrafts, "$draftPrefix:honor") { existing?.honorTutor?.toString() ?: "" }
+    var lokasi by rememberFormDraft(vm.formDrafts, "$draftPrefix:lokasi") { existing?.lokasi ?: "" }
+    var catatan by rememberFormDraft(vm.formDrafts, "$draftPrefix:catatan") { existing?.catatan ?: "" }
+    var tutorId by rememberFormDraft(vm.formDrafts, "$draftPrefix:tutorId") { existing?.tutorId ?: "" }
+    var tutorNama by rememberFormDraft(vm.formDrafts, "$draftPrefix:tutorNama") { existing?.tutorId?.let { vm.tutorName(it) } ?: "Belum ada tutor" }
+    var alasanPerubahan by rememberFormDraft(vm.formDrafts, "$draftPrefix:alasanPerubahan") { "" }
     var showTutorPicker by remember { mutableStateOf(false) }
     var tutorOptions by remember { mutableStateOf<List<TutorOption>>(emptyList()) }
-    var quickAddMapel by remember { mutableStateOf(false) }
-    var newMapelName by remember { mutableStateOf("") }
-    var lokasiEdited by remember { mutableStateOf(existing?.lokasi?.isNotBlank() ?: false) }
+    var quickAddMapel by rememberFormDraft(vm.formDrafts, "$draftPrefix:quickAddMapel") { false }
+    var newMapelName by rememberFormDraft(vm.formDrafts, "$draftPrefix:newMapelName") { "" }
+    var lokasiEdited by rememberFormDraft(vm.formDrafts, "$draftPrefix:lokasiEdited") { existing?.lokasi?.isNotBlank() ?: false }
 
     LaunchedEffect(hari, selectedHari, jamMulai, jamSelesai, mapelId, muridId, id) {
         val jamValid = ScheduleLogic.validTimeRange(jamMulai, jamSelesai)
@@ -345,6 +347,7 @@ fun JadwalFormScreen(vm: AppViewModel, nav: NavHostController, id: String?, pref
             submitting = false
             when (outcome) {
                 is JadwalBatchSaveOutcome.Ok -> {
+                    vm.formDrafts.clearPrefix("$draftPrefix:")
                     if (outcome.result.ids.size == 1) {
                         vm.showSnack("Jadwal disimpan.")
                         nav.navigate("jadwal_detail/${outcome.result.ids.first()}") { popUpTo("jadwal_form") { inclusive = true } }
@@ -380,6 +383,7 @@ fun JadwalFormScreen(vm: AppViewModel, nav: NavHostController, id: String?, pref
             }
             vm.saveJadwal(input) { savedId ->
                 if (savedId != null) {
+                    vm.formDrafts.clearPrefix("$draftPrefix:")
                     if (id == null) nav.navigate("jadwal_detail/$savedId") { popUpTo("jadwal_form") { inclusive = true } }
                     else nav.popBackStack()
                 }
@@ -762,19 +766,18 @@ fun PresensiFormScreen(
         pengganti != null -> PengecualianLogic.penggantiJamSelesai(j, pengganti)
         else -> j.jamSelesai
     }
-    var jamMulai by remember(tanggal, effectiveSesiKey) { mutableStateOf(defaultJamMulai) }
-    var jamSelesai by remember(tanggal, effectiveSesiKey) { mutableStateOf(defaultJamSelesai) }
-    var selectedStatus by remember(existing?.id, existingAbsen?.id, tanggal, effectiveSesiKey) {
-        mutableStateOf(
-            when {
-                existing != null -> AttendanceLogic.HADIR
-                existingAbsen != null -> existingAbsen.status
-                else -> AttendanceLogic.HADIR
-            }
-        )
+    val draftPrefix = "presensi_form:$jadwalId:${presensiId ?: ketidakhadiranId ?: ""}:${tanggalArg ?: ""}:${sesiKeyArg ?: ""}"
+    var jamMulai by rememberFormDraft(vm.formDrafts, "$draftPrefix:jamMulai") { defaultJamMulai }
+    var jamSelesai by rememberFormDraft(vm.formDrafts, "$draftPrefix:jamSelesai") { defaultJamSelesai }
+    var selectedStatus by rememberFormDraft(vm.formDrafts, "$draftPrefix:status") {
+        when {
+            existing != null -> AttendanceLogic.HADIR
+            existingAbsen != null -> existingAbsen.status
+            else -> AttendanceLogic.HADIR
+        }
     }
-    var catatan by remember(existingAbsen?.id, existing?.id, tanggal, effectiveSesiKey) {
-        mutableStateOf(existing?.catatan ?: existingAbsen?.catatan ?: "")
+    var catatan by rememberFormDraft(vm.formDrafts, "$draftPrefix:catatan") {
+        existing?.catatan ?: existingAbsen?.catatan ?: ""
     }
     var confirmDelete by remember { mutableStateOf(false) }
     var confirmDeleteAbsen by remember { mutableStateOf(false) }
@@ -856,7 +859,10 @@ fun PresensiFormScreen(
                         catatan = catatan,
                         presensiId = existing?.id,
                         ketidakhadiranId = existingAbsen?.id
-                    ) { nav.popBackStack() }
+                    ) {
+                        vm.formDrafts.clearPrefix("$draftPrefix:")
+                        nav.popBackStack()
+                    }
                 }, enabled = AttendanceLogic.validPilihanStatus(selectedStatus), modifier = Modifier.fillMaxWidth()) {
                     Text(if (isEditAny) "Simpan Perubahan" else "Simpan Kehadiran")
                 }
@@ -890,6 +896,7 @@ fun PresensiFormScreen(
                         presensiId = existing?.id,
                         ketidakhadiranId = existingAbsen?.id
                     ) {
+                        vm.formDrafts.clearPrefix("$draftPrefix:")
                         nav.popBackStack()
                     }
                 }, enabled = jamValid, modifier = Modifier.fillMaxWidth()) { Text(if (isEditAny) "Simpan Perubahan" else "Simpan Kehadiran") }
@@ -911,7 +918,10 @@ fun PresensiFormScreen(
             title = "Hapus presensi?",
             text = "Ini untuk memperbaiki salah input, bukan membatalkan sesi. Data presensi dihapus dan sesi itu tampil lagi sebagai belum diisi. Jika data dari jadwal yang salah, perbaiki jadwal lalu isi ulang.",
             confirmLabel = "Hapus",
-            onConfirm = { vm.deletePresensi(existing.id) { nav.popBackStack() } },
+            onConfirm = {
+                vm.formDrafts.clearPrefix("$draftPrefix:")
+                vm.deletePresensi(existing.id) { nav.popBackStack() }
+            },
             onDismiss = { confirmDelete = false },
             destructive = true
         )
@@ -921,7 +931,10 @@ fun PresensiFormScreen(
             title = "Hapus catatan kehadiran?",
             text = "Catatan ${existingAbsen.status} akan dihapus. Sesi ini kembali bisa diisi kehadirannya.",
             confirmLabel = "Hapus",
-            onConfirm = { vm.deleteKetidakhadiran(existingAbsen.id) { nav.popBackStack() } },
+            onConfirm = {
+                vm.formDrafts.clearPrefix("$draftPrefix:")
+                vm.deleteKetidakhadiran(existingAbsen.id) { nav.popBackStack() }
+            },
             onDismiss = { confirmDeleteAbsen = false },
             destructive = true
         )

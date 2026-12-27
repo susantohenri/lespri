@@ -31,6 +31,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -279,7 +280,18 @@ fun KelasScreen(vm: AppViewModel, nav: NavHostController) {
 @Composable
 fun WaTemplatesScreen(vm: AppViewModel) {
     val settings by vm.settings.collectAsStateWithLifecycle()
-    val drafts = remember { mutableStateMapOf<String, String>() }
+    val waDraftKey = "wa_templates:drafts"
+    val drafts = remember {
+        val saved = vm.formDrafts.get(waDraftKey) as? Map<*, *>
+        mutableStateMapOf<String, String>().apply {
+            saved?.forEach { (k, v) -> if (k is String && v is String) put(k, v) }
+        }
+    }
+    fun syncStoredDraft() { vm.formDrafts.put(waDraftKey, drafts.toMap()) }
+    DisposableEffect(Unit) {
+        vm.formDrafts.putPending(waDraftKey) { drafts.toMap() }
+        onDispose { vm.formDrafts.removePending(waDraftKey) }
+    }
     val savedByKey = WaTemplates.all.associate { it.key to (settings[it.key] ?: it.default) }
     val changedKeys = WaTemplates.all.map { it.key }.filter { key ->
         val draft = drafts[key]
@@ -302,6 +314,7 @@ fun WaTemplatesScreen(vm: AppViewModel) {
                         vm.setTemplate(key, text)
                         drafts.remove(key)
                     }
+                    syncStoredDraft()
                 }
             },
             enabled = changedKeys.isNotEmpty() && !hasBlankChangedDraft,
@@ -335,6 +348,7 @@ fun WaTemplatesScreen(vm: AppViewModel) {
                         if (text.isBlank()) { vm.showSnack("Pesan tidak boleh kosong."); return@Button }
                         vm.setTemplate(def.key, text)
                         drafts.remove(def.key)
+                        syncStoredDraft()
                     }, enabled = text.isNotBlank() && changed) { Text("Simpan") }
                     OutlinedButton(onClick = { confirmRestore = true }) { Text("Kembalikan ke bawaan") }
                 }
@@ -343,7 +357,7 @@ fun WaTemplatesScreen(vm: AppViewModel) {
                         title = "Kembalikan pesan ke bawaan?",
                         text = "Perubahan Anda akan diganti dengan pesan bawaan.",
                         confirmLabel = "Kembalikan",
-                        onConfirm = { drafts.remove(def.key); vm.restoreTemplate(def.key) },
+                        onConfirm = { drafts.remove(def.key); syncStoredDraft(); vm.restoreTemplate(def.key) },
                         onDismiss = { confirmRestore = false }
                     )
                 }
@@ -640,9 +654,9 @@ fun FaqScreen(vm: AppViewModel) {
 }
 
 // ---------------- Bantuan (Asisten Lespri) ----------------
-private enum class ChatRole { User, Bot }
+enum class ChatRole { User, Bot }
 
-private data class ChatMessage(
+data class ChatMessage(
     val role: ChatRole,
     val text: String,
     val loading: Boolean = false,
@@ -653,42 +667,31 @@ private data class ChatMessage(
     val retryQuestion: String? = null
 )
 
-private const val HELP_GREETING_ONLINE =
+internal const val HELP_GREETING_ONLINE =
     "Halo! Saya Asisten Lespri. Tanyakan kendala atau cara penggunaan aplikasi, atau buka FAQ."
 
-private const val HELP_GREETING_OFFLINE =
+internal const val HELP_GREETING_OFFLINE =
     "Halo! Sedang offline. Fitur ini butuh internet. Buka FAQ untuk mencari jawaban di Pusat Bantuan lokal."
 
 @Composable
 fun HelpScreen(vm: AppViewModel, nav: NavHostController) {
     val context = LocalContext.current
     val softwareKeyboardController = LocalSoftwareKeyboardController.current
-    var question by remember { mutableStateOf("") }
-    var loading by remember { mutableStateOf(false) }
-    var askPersonalConfirm by remember { mutableStateOf<String?>(null) }
-    val scope = rememberCoroutineScope()
-    var job by remember { mutableStateOf<Job?>(null) }
+    val messages = vm.helpMessages
+    val question by vm.helpQuestion.collectAsState()
+    val loading by vm.helpLoading.collectAsState()
+    val askPersonalConfirm = vm.helpAskPersonalConfirm.collectAsState().value
     var online by remember { mutableStateOf(isOnline(context)) }
     val scrollState = rememberScrollState()
-    val messages = remember { mutableStateListOf<ChatMessage>() }
 
     val hasAnswered = messages.any { msg ->
         msg.role == ChatRole.Bot && !msg.loading && !msg.failed &&
             msg.text != HELP_GREETING_ONLINE && msg.text != HELP_GREETING_OFFLINE
     }
 
-    fun resetChat() {
-        val currentOnline = isOnline(context)
-        online = currentOnline
-        messages.clear()
-        question = ""
-        askPersonalConfirm = null
-        val greeting = if (currentOnline) HELP_GREETING_ONLINE else HELP_GREETING_OFFLINE
-        messages.add(ChatMessage(ChatRole.Bot, greeting, showFaqButton = true))
-    }
-
     LaunchedEffect(Unit) {
-        resetChat()
+        vm.helpEnsureInitialized()
+        online = isOnline(context)
     }
 
     LaunchedEffect(messages.size, messages.lastOrNull()?.loading) {
@@ -699,40 +702,18 @@ fun HelpScreen(vm: AppViewModel, nav: NavHostController) {
         val trimmed = q.trim()
         if (trimmed.isEmpty() || loading) return
         softwareKeyboardController?.hide()
-        messages.add(ChatMessage(ChatRole.User, trimmed))
-        val botIndex = messages.size
-        messages.add(ChatMessage(ChatRole.Bot, "", loading = true))
-        loading = true
-        job = scope.launch {
-            val result = vm.helpService.ask(trimmed)
-            loading = false
-            val stillOnline = isOnline(context)
-            messages[botIndex] = if (result.text != null) {
-                ChatMessage(
-                    ChatRole.Bot,
-                    result.text,
-                    usedDataContext = result.usedDataContext,
-                    showFaqButton = true
-                )
-            } else {
-                val errorText = if (!stillOnline)
-                    "Sedang offline. Fitur ini butuh internet. Buka FAQ untuk mencari jawaban di Pusat Bantuan lokal."
-                else
-                    "Layanan bantuan otomatis sedang tidak tersedia. Buka FAQ untuk mencari jawaban."
-                ChatMessage(ChatRole.Bot, errorText, failed = true, retryQuestion = trimmed)
-            }
-        }
+        vm.helpAsk(trimmed)
     }
 
     fun onSend() {
         val q = question.trim()
         if (q.isEmpty() || loading || !online || vm.helpService.isRateLimited()) return
-        question = ""
         if (FaqLogic.containsPersonalData(q)) {
-            askPersonalConfirm = q
+            vm.helpAskPersonalConfirm.value = q
             return
         }
-        doAsk(q)
+        softwareKeyboardController?.hide()
+        vm.helpSend()
     }
 
     Column(Modifier.fillMaxSize()) {
@@ -778,16 +759,7 @@ fun HelpScreen(vm: AppViewModel, nav: NavHostController) {
             if (!hasAnswered) {
                 if (loading) {
                     OutlinedButton(
-                        onClick = {
-                            job?.cancel()
-                            loading = false
-                            messages.removeAll { it.loading }
-                            val last = messages.lastOrNull()
-                            if (last?.role == ChatRole.User) {
-                                question = last.text
-                                messages.removeAt(messages.lastIndex)
-                            }
-                        },
+                        onClick = { vm.helpCancel() },
                         modifier = Modifier.fillMaxWidth()
                     ) { Text("Batalkan") }
                 } else {
@@ -799,7 +771,7 @@ fun HelpScreen(vm: AppViewModel, nav: NavHostController) {
                         AppTextField(
                             "Tulis pertanyaan atau kendala…",
                             question,
-                            { if (it.length <= FaqLogic.CHAT_MAX_QUESTION_CHARS) question = it },
+                            { if (it.length <= FaqLogic.CHAT_MAX_QUESTION_CHARS) vm.helpQuestion.value = it },
                             singleLine = false,
                             maxLines = 4,
                             enabled = online && !vm.helpService.isRateLimited(),
@@ -816,7 +788,7 @@ fun HelpScreen(vm: AppViewModel, nav: NavHostController) {
                 }
             } else {
                 Button(
-                    onClick = { resetChat() },
+                    onClick = { vm.helpResetChat() },
                     modifier = Modifier.fillMaxWidth()
                 ) { Text("Ajukan pertanyaan lain") }
             }
@@ -825,13 +797,13 @@ fun HelpScreen(vm: AppViewModel, nav: NavHostController) {
 
     askPersonalConfirm?.let { q ->
         AlertDialog(
-            onDismissRequest = { askPersonalConfirm = null },
+            onDismissRequest = { vm.helpAskPersonalConfirm.value = null },
             title = { Text("Data pribadi terdeteksi") },
             text = { Text("Pertanyaan tampaknya memuat data pribadi. Kirim tanpa data pribadi?") },
             confirmButton = {
-                Button(onClick = { askPersonalConfirm = null; doAsk(q) }) { Text("Kirim") }
+                Button(onClick = { vm.helpAskPersonalConfirm.value = null; doAsk(q) }) { Text("Kirim") }
             },
-            dismissButton = { TextButton(onClick = { askPersonalConfirm = null }) { Text("Batal") } }
+            dismissButton = { TextButton(onClick = { vm.helpAskPersonalConfirm.value = null }) { Text("Batal") } }
         )
     }
 }

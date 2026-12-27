@@ -55,6 +55,7 @@ import com.lespri.app.ui.SectionCard
 import com.lespri.app.ui.WaSender
 import com.lespri.app.ui.jenjangKelasLabel
 import com.lespri.app.ui.rememberAccordionState
+import com.lespri.app.ui.rememberFormDraft
 import com.lespri.app.ui.segmentedErrorText
 import java.time.LocalDate
 
@@ -62,7 +63,6 @@ import java.time.LocalDate
 fun MuridListScreen(vm: AppViewModel, nav: NavHostController) {
     val murid by vm.murid.collectAsStateWithLifecycle()
     val jadwal by vm.jadwal.collectAsStateWithLifecycle()
-    val sisaTagihan by vm.sisaTagihanMurid.collectAsStateWithLifecycle()
     val jenjang by vm.jenjang.collectAsStateWithLifecycle()
     val kelas by vm.kelas.collectAsStateWithLifecycle()
     val fromDash by vm.fromDashboard.collectAsStateWithLifecycle()
@@ -144,7 +144,6 @@ fun MuridListScreen(vm: AppViewModel, nav: NavHostController) {
         if (filtered.isEmpty()) EmptyNotice("Tidak ada murid yang cocok dengan filter.")
         for (m in filtered) {
             val jk = jenjangKelasLabel(vm.jenjangName(m.jenjangId), m.kelas)
-            val tunggakan = sisaTagihan.find { it.muridId == m.id }?.sisa ?: 0
             val cutiLabel = if (m.status == CutiLogic.CUTI) CutiLogic.labelCuti(m.cutiKembali) else ""
             RowItem(
                 title = "${m.nama} · ${m.status}",
@@ -166,17 +165,7 @@ fun MuridListScreen(vm: AppViewModel, nav: NavHostController) {
                             enabled = m.status == "Aktif"
                         ) { Text("Buat Jadwal") }
                     }
-                },
-                subtitleExtra = if (tunggakan > 0) {
-                    {
-                        Text(
-                            "Tunggakan ${Formats.rupiah(tunggakan)}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-                } else null
+                }
             )
         }
         Spacer(Modifier.height(16.dp))
@@ -189,13 +178,14 @@ fun MuridFormScreen(vm: AppViewModel, nav: NavHostController, id: String?) {
     val jenjang by vm.jenjang.collectAsStateWithLifecycle()
     val kelasList by vm.kelas.collectAsStateWithLifecycle()
     val existing = murid.find { it.id == id }
-    var nama by remember(id) { mutableStateOf(existing?.nama ?: "") }
-    var jenjangId by remember(id) { mutableStateOf(existing?.jenjangId?.toString() ?: "") }
-    var kelas by remember(id) { mutableStateOf(existing?.kelas ?: "") }
-    var alamat by remember(id) { mutableStateOf(existing?.alamat ?: "") }
-    var telepon by remember(id) { mutableStateOf(existing?.telepon ?: "") }
-    var catatan by remember(id) { mutableStateOf(existing?.catatan ?: "") }
-    var namaWali by remember(id) { mutableStateOf(existing?.namaWali ?: "") }
+    val draftPrefix = "murid_form:${id ?: "new"}"
+    var nama by rememberFormDraft(vm.formDrafts, "$draftPrefix:nama") { existing?.nama ?: "" }
+    var jenjangId by rememberFormDraft(vm.formDrafts, "$draftPrefix:jenjangId") { existing?.jenjangId?.toString() ?: "" }
+    var kelas by rememberFormDraft(vm.formDrafts, "$draftPrefix:kelas") { existing?.kelas ?: "" }
+    var alamat by rememberFormDraft(vm.formDrafts, "$draftPrefix:alamat") { existing?.alamat ?: "" }
+    var telepon by rememberFormDraft(vm.formDrafts, "$draftPrefix:telepon") { existing?.telepon ?: "" }
+    var catatan by rememberFormDraft(vm.formDrafts, "$draftPrefix:catatan") { existing?.catatan ?: "" }
+    var namaWali by rememberFormDraft(vm.formDrafts, "$draftPrefix:namaWali") { existing?.namaWali ?: "" }
 
     ScreenColumn {
         Text(if (id == null) "Tambah Murid" else "Ubah Murid", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
@@ -213,6 +203,7 @@ fun MuridFormScreen(vm: AppViewModel, nav: NavHostController, id: String?) {
         Button(onClick = {
             vm.saveMurid(id, nama, jenjangId.toIntOrNull(), kelas, alamat, telepon, catatan, namaWali) { savedId ->
                 if (savedId != null) {
+                    vm.formDrafts.clearPrefix("$draftPrefix:")
                     if (id == null) nav.navigate("murid_detail/$savedId") { popUpTo("murid_form") { inclusive = true } }
                     else nav.popBackStack()
                 }
@@ -238,7 +229,7 @@ fun MuridDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
     var showUbahKembali by remember { mutableStateOf(false) }
     var confirmAktifKembali by remember { mutableStateOf(false) }
     var confirmNonaktifCuti by remember { mutableStateOf(false) }
-    var tanggalKembali by remember { mutableStateOf("") }
+    var tanggalKembali by rememberFormDraft(vm.formDrafts, "murid_detail:$id:tanggalKembali") { "" }
     val m = murid.find { it.id == id }
 
     if (m == null) {
@@ -512,7 +503,10 @@ fun MuridDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
             },
             confirmButton = {
                 Button(
-                    onClick = { vm.mulaiCutiMurid(m.id, tanggalKembali) { showCutiDialog = false } },
+                    onClick = {
+                        vm.formDrafts.clearKey("murid_detail:${m.id}:tanggalKembali")
+                        vm.mulaiCutiMurid(m.id, tanggalKembali) { showCutiDialog = false }
+                    },
                     enabled = error == null
                 ) { Text("Mulai Cuti") }
             },
@@ -535,7 +529,10 @@ fun MuridDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
             },
             confirmButton = {
                 Button(
-                    onClick = { vm.ubahTanggalKembaliCuti(m.id, tanggalKembali) { showUbahKembali = false } },
+                    onClick = {
+                        vm.formDrafts.clearKey("murid_detail:${m.id}:tanggalKembali")
+                        vm.ubahTanggalKembaliCuti(m.id, tanggalKembali) { showUbahKembali = false }
+                    },
                     enabled = error == null
                 ) { Text("Simpan") }
             },

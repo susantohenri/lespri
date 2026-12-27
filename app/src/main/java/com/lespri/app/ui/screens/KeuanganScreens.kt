@@ -65,6 +65,7 @@ import com.lespri.app.ui.SectionLabel
 import com.lespri.app.ui.SummaryBlock
 import com.lespri.app.ui.WaSender
 import com.lespri.app.ui.rememberAccordionState
+import com.lespri.app.ui.rememberFormDraft
 import com.lespri.app.ui.segmentedErrorText
 import java.time.LocalDate
 
@@ -106,10 +107,12 @@ private fun BuatTagihanTab(vm: AppViewModel, nav: NavHostController) {
     val fMurid by vm.buatTagihanFilterMurid.collectAsState()
     val sejak by vm.buatTagihanSejak.collectAsState()
     val sampai by vm.buatTagihanSampai.collectAsState()
-    var selected by remember { mutableStateOf(setOf<String>()) }
-    var selectedMurid by remember { mutableStateOf<String?>(null) }
-    var catatan by remember { mutableStateOf("") }
+    val draftPrefix = "keuangan_buat_tagihan"
+    var selected by rememberFormDraft(vm.formDrafts, "$draftPrefix:selected") { setOf<String>() }
+    var selectedMurid by rememberFormDraft(vm.formDrafts, "$draftPrefix:selectedMurid") { null as String? }
+    var catatan by rememberFormDraft(vm.formDrafts, "$draftPrefix:catatan") { "" }
     var issued by remember { mutableStateOf<Pair<String, String?>?>(null) }
+    var showFilter by remember { mutableStateOf(false) }
 
     val filtered = belum.filter { p ->
         (fMurid == "Semua" || p.muridId == fMurid) &&
@@ -138,12 +141,25 @@ private fun BuatTagihanTab(vm: AppViewModel, nav: NavHostController) {
             }
         }
     }
-    SectionLabel("Filter status sesi: Belum ditagih (tetap)")
-    val muridOptions = listOf("Semua" to "Semua murid") + murid.map { it.id to it.nama }
-    SearchableDropdownField("Murid", muridOptions, fMurid, { vm.buatTagihanFilterMurid.value = it; selected = emptySet() })
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        DateField("Sejak", sejak, { vm.buatTagihanSejak.value = it }, modifier = Modifier.weight(1f))
-        DateField("Hingga", sampai, { vm.buatTagihanSampai.value = it }, modifier = Modifier.weight(1f))
+    val activeFilterCount = listOf(fMurid != "Semua", sejak.isNotBlank(), sampai.isNotBlank()).count { it }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        OutlinedButton(onClick = { showFilter = !showFilter }) { Text(if (showFilter) "Tutup" else "Filter ($activeFilterCount)") }
+        if (!showFilter && activeFilterCount > 0) {
+            Text(
+                "Aktif: Murid ${if (fMurid == "Semua") "Semua" else vm.muridName(fMurid)} · Sejak ${sejak.ifBlank { "-" }} · Hingga ${sampai.ifBlank { "-" }}",
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(start = 8.dp)
+            )
+        }
+    }
+    if (showFilter) {
+        SectionLabel("Filter status sesi: Belum ditagih (tetap)")
+        val muridOptions = listOf("Semua" to "Semua murid") + murid.map { it.id to it.nama }
+        SearchableDropdownField("Murid", muridOptions, fMurid, { vm.buatTagihanFilterMurid.value = it; selected = emptySet() })
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            DateField("Sejak", sejak, { vm.buatTagihanSejak.value = it }, modifier = Modifier.weight(1f))
+            DateField("Hingga", sampai, { vm.buatTagihanSampai.value = it }, modifier = Modifier.weight(1f))
+        }
     }
     if (fMurid != "Semua" || sejak.isNotBlank() || sampai.isNotBlank()) {
         OutlinedButton(onClick = {
@@ -216,7 +232,10 @@ private fun BuatTagihanTab(vm: AppViewModel, nav: NavHostController) {
                 val nextMuridId = remainingMuridIds.firstOrNull { it != mId }
                 vm.createTagihan(mId, selectedNow.toList(), catatan) { tagihanId ->
                     selected = emptySet(); selectedMurid = null; catatan = ""
-                    if (tagihanId != null) issued = tagihanId to nextMuridId
+                    if (tagihanId != null) {
+                        vm.formDrafts.clearPrefix("$draftPrefix:")
+                        issued = tagihanId to nextMuridId
+                    }
                 }
             }, modifier = Modifier.fillMaxWidth()) { Text("Terbitkan Tagihan") }
         }
@@ -290,20 +309,34 @@ private fun TagihanMuridTab(vm: AppViewModel, nav: NavHostController) {
             }
         }
     }
-    Text("Filter status bayar", style = MaterialTheme.typography.labelMedium)
-    ChipRow(
-        listOf(
-            Billing.FILTER_BELUM_LUNAS to "Belum Lunas",
-            Billing.STATUS_BELUM_BAYAR to "Belum Bayar",
-            Billing.STATUS_SEBAGIAN to "Sebagian",
-            Billing.STATUS_LUNAS to "Lunas",
-            Billing.FILTER_SEMUA to "Semua"
-        ),
-        fStatus, { vm.tagihanFilterStatus.value = it }
-    )
-    val muridOptions = listOf("Semua" to "Semua murid") + murid.map { it.id to it.nama }
-    SearchableDropdownField("Murid", muridOptions, fMurid, { vm.tagihanFilterMurid.value = it })
-    AppTextField("Cari nomor invoice/nama murid", search, { vm.tagihanSearch.value = it }, clearable = true)
+    var showFilter by remember { mutableStateOf(false) }
+    val activeFilterCount = listOf(fStatus != Billing.FILTER_SEMUA, fMurid != "Semua", search.isNotBlank()).count { it }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        OutlinedButton(onClick = { showFilter = !showFilter }) { Text(if (showFilter) "Tutup" else "Filter ($activeFilterCount)") }
+        if (!showFilter && activeFilterCount > 0) {
+            Text(
+                "Aktif: Status $fStatus · Murid ${if (fMurid == "Semua") "Semua" else vm.muridName(fMurid)} · Cari ${search.ifBlank { "-" }}",
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(start = 8.dp)
+            )
+        }
+    }
+    if (showFilter) {
+        Text("Filter status bayar", style = MaterialTheme.typography.labelMedium)
+        ChipRow(
+            listOf(
+                Billing.FILTER_BELUM_LUNAS to "Belum Lunas",
+                Billing.STATUS_BELUM_BAYAR to "Belum Bayar",
+                Billing.STATUS_SEBAGIAN to "Sebagian",
+                Billing.STATUS_LUNAS to "Lunas",
+                Billing.FILTER_SEMUA to "Semua"
+            ),
+            fStatus, { vm.tagihanFilterStatus.value = it }
+        )
+        val muridOptions = listOf("Semua" to "Semua murid") + murid.map { it.id to it.nama }
+        SearchableDropdownField("Murid", muridOptions, fMurid, { vm.tagihanFilterMurid.value = it })
+        AppTextField("Cari nomor invoice/nama murid", search, { vm.tagihanSearch.value = it }, clearable = true)
+    }
     if (fStatus != Billing.FILTER_SEMUA || fMurid != "Semua" || search.isNotBlank()) {
         OutlinedButton(onClick = {
             vm.tagihanFilterStatus.value = Billing.FILTER_SEMUA
@@ -338,13 +371,18 @@ private fun TagihanMuridTab(vm: AppViewModel, nav: NavHostController) {
         val status = Billing.statusBayar(t.total, paid)
         val m = murid.find { it.id == t.muridId }
         val phone = m?.telepon.orEmpty()
+        val sisa = Billing.sisaTagihan(t.total, paid)
         RowItem(
             title = "${t.nomor} · ${vm.muridName(t.muridId)} · $status",
-            subtitle = "Periode ${Formats.tanggalIndonesia(t.periodeMulai)}–${Formats.tanggalIndonesia(t.periodeAkhir)} · Total ${Formats.rupiah(t.total)} · Sisa ${Formats.rupiah(Billing.sisaTagihan(t.total, paid))}",
+            subtitle = "",
+            subtitleAnnotated = segmentedErrorText(
+                "Periode ${Formats.tanggalIndonesia(t.periodeMulai)}–${Formats.tanggalIndonesia(t.periodeAkhir)} · Total ${Formats.rupiah(t.total)}" to false,
+                (if (sisa > 0) " · Kurang ${Formats.rupiah(sisa)}" else "") to (sisa > 0)
+            ),
             onClick = { nav.navigate("tagihan_detail/${t.id}") },
             trailing = if (status != Billing.STATUS_LUNAS) {
                 {
-                    TextButton(
+                    OutlinedButton(
                         onClick = {
                             val template = settings[WaTemplates.KEY_TAGIHAN] ?: WaTemplates.DEFAULT_TAGIHAN
                             val msg = WaTemplates.render(
@@ -375,8 +413,9 @@ private fun HonorTutorTab(vm: AppViewModel, nav: NavHostController) {
     val fTutor by vm.honorFilterTutor.collectAsState()
     val awal by vm.honorFilterAwal.collectAsState()
     val akhir by vm.honorFilterAkhir.collectAsState()
-    var selected by remember { mutableStateOf(setOf<String>()) }
-    var selectedTutor by remember { mutableStateOf<String?>(null) }
+    val draftPrefix = "keuangan_honor"
+    var selected by rememberFormDraft(vm.formDrafts, "$draftPrefix:selected") { setOf<String>() }
+    var selectedTutor by rememberFormDraft(vm.formDrafts, "$draftPrefix:selectedTutor") { null as String? }
     var showPay by remember { mutableStateOf(false) }
 
     val filtered = belum.filter { p ->
@@ -403,12 +442,26 @@ private fun HonorTutorTab(vm: AppViewModel, nav: NavHostController) {
             }
         }
     }
-    SectionLabel("Filter status honor: Belum dibayar (tetap)")
-    val tutorOptions = listOf("Semua" to "Semua tutor") + tutor.map { it.id to it.nama }
-    SearchableDropdownField("Tutor", tutorOptions, fTutor, { vm.honorFilterTutor.value = it; selected = emptySet() })
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        DateField("Tanggal sesi awal", awal, { vm.honorFilterAwal.value = it }, modifier = Modifier.weight(1f))
-        DateField("Tanggal sesi akhir", akhir, { vm.honorFilterAkhir.value = it }, modifier = Modifier.weight(1f))
+    var showFilter by remember { mutableStateOf(false) }
+    val activeFilterCount = listOf(fTutor != "Semua", awal.isNotBlank(), akhir.isNotBlank()).count { it }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        OutlinedButton(onClick = { showFilter = !showFilter }) { Text(if (showFilter) "Tutup" else "Filter ($activeFilterCount)") }
+        if (!showFilter && activeFilterCount > 0) {
+            Text(
+                "Aktif: Tutor ${if (fTutor == "Semua") "Semua" else vm.tutorName(fTutor)} · Awal ${awal.ifBlank { "-" }} · Akhir ${akhir.ifBlank { "-" }}",
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(start = 8.dp)
+            )
+        }
+    }
+    if (showFilter) {
+        SectionLabel("Filter status honor: Belum dibayar (tetap)")
+        val tutorOptions = listOf("Semua" to "Semua tutor") + tutor.map { it.id to it.nama }
+        SearchableDropdownField("Tutor", tutorOptions, fTutor, { vm.honorFilterTutor.value = it; selected = emptySet() })
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            DateField("Tanggal sesi awal", awal, { vm.honorFilterAwal.value = it }, modifier = Modifier.weight(1f))
+            DateField("Tanggal sesi akhir", akhir, { vm.honorFilterAkhir.value = it }, modifier = Modifier.weight(1f))
+        }
     }
     if (fTutor != "Semua" || awal.isNotBlank() || akhir.isNotBlank()) {
         OutlinedButton(onClick = {
@@ -471,9 +524,10 @@ private fun HonorTutorTab(vm: AppViewModel, nav: NavHostController) {
 
     if (showPay && selectedTutor != null) {
         val t = tutor.find { it.id == selectedTutor }
-        var nominalText by remember { mutableStateOf(totalSelected.toString()) }
-        var tanggal by remember { mutableStateOf(LocalDate.now().toString()) }
-        var confirmOver by remember { mutableStateOf(false) }
+        val bayarPrefix = "$draftPrefix:bayar"
+        var nominalText by rememberFormDraft(vm.formDrafts, "$bayarPrefix:nominal") { totalSelected.toString() }
+        var tanggal by rememberFormDraft(vm.formDrafts, "$bayarPrefix:tanggal") { LocalDate.now().toString() }
+        var confirmOver by rememberFormDraft(vm.formDrafts, "$bayarPrefix:confirmOver") { false }
         val nominal = Formats.parseRupiah(nominalText)
         val isOver = nominal != null && nominal > totalSelected
         AlertDialog(
@@ -500,6 +554,7 @@ private fun HonorTutorTab(vm: AppViewModel, nav: NavHostController) {
                 Button(enabled = nominal != null && (!isOver || confirmOver), onClick = {
                     val tutId = selectedTutor ?: return@Button
                     vm.addPembayaranHonor(tutId, selected.toList(), nominal ?: 0, tanggal) {
+                        vm.formDrafts.clearPrefix("$draftPrefix:")
                         selected = emptySet(); selectedTutor = null; showPay = false
                     }
                 }) { Text("Simpan") }
@@ -691,10 +746,11 @@ fun TagihanDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
     }
 
     if (showPay) {
-        var nominalText by remember { mutableStateOf(sisa.toString()) }
-        var tanggal by remember { mutableStateOf(LocalDate.now().toString()) }
-        var catatan by remember { mutableStateOf("") }
-        var confirmOver by remember { mutableStateOf(false) }
+        val bayarPrefix = "keuangan_bayar:$id"
+        var nominalText by rememberFormDraft(vm.formDrafts, "$bayarPrefix:nominal") { sisa.toString() }
+        var tanggal by rememberFormDraft(vm.formDrafts, "$bayarPrefix:tanggal") { LocalDate.now().toString() }
+        var catatan by rememberFormDraft(vm.formDrafts, "$bayarPrefix:catatan") { "" }
+        var confirmOver by rememberFormDraft(vm.formDrafts, "$bayarPrefix:confirmOver") { false }
         val nominal = Formats.parseSignedRupiah(nominalText)
         val isOver = nominal != null && nominal > sisa
         AlertDialog(
@@ -719,7 +775,10 @@ fun TagihanDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
             },
             confirmButton = {
                 Button(enabled = nominal != null && nominal != 0 && (!isOver || confirmOver), onClick = {
-                    vm.addPembayaranTagihan(t.id, nominal ?: 0, tanggal, catatan) { showPay = false }
+                    vm.addPembayaranTagihan(t.id, nominal ?: 0, tanggal, catatan) {
+                        vm.formDrafts.clearPrefix("$bayarPrefix:")
+                        showPay = false
+                    }
                 }) { Text("Simpan") }
             },
             dismissButton = { TextButton(onClick = { showPay = false }) { Text("Batal") } }

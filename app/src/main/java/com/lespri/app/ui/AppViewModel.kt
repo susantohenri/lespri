@@ -1,6 +1,8 @@
 package com.lespri.app.ui
 
 import android.app.Application
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -22,6 +24,7 @@ import com.lespri.app.data.Tagihan
 import com.lespri.app.data.Tutor
 import com.lespri.app.domain.AttendanceLogic
 import com.lespri.app.domain.Billing
+import com.lespri.app.domain.FaqLogic
 import com.lespri.app.domain.Formats
 import com.lespri.app.domain.JadwalBatchSaveOutcome
 import com.lespri.app.domain.JadwalInput
@@ -33,6 +36,12 @@ import com.lespri.app.help.HelpContextBuilder
 import com.lespri.app.help.HelpDataReader
 import com.lespri.app.help.HelpQueryPlanner
 import com.lespri.app.help.HelpService
+import com.lespri.app.ui.screens.ChatMessage
+import com.lespri.app.ui.screens.ChatRole
+import com.lespri.app.ui.screens.HELP_GREETING_OFFLINE
+import com.lespri.app.ui.screens.HELP_GREETING_ONLINE
+import androidx.compose.runtime.mutableStateListOf
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -54,6 +63,89 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         HelpQueryPlanner()
     )
     val helpService = HelpService(faqRepository, helpContextBuilder)
+
+    /** Draft isian form yang disimpan saat berpindah lewat menu bawah/titik tiga. */
+    val formDrafts = FormDraftStore()
+
+    // ---------- Asisten Lespri (jawaban terakhir dipertahankan saat pindah menu) ----------
+    val helpMessages = mutableStateListOf<ChatMessage>()
+    val helpQuestion = MutableStateFlow("")
+    val helpLoading = MutableStateFlow(false)
+    val helpAskPersonalConfirm = MutableStateFlow<String?>(null)
+    private var helpJob: Job? = null
+
+    private fun helpIsOnline(): Boolean = try {
+        val cm = getApplication<Application>().getSystemService(android.content.Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        val capabilities = cm.getNetworkCapabilities(cm.activeNetwork) ?: return false
+        capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+    } catch (e: Exception) {
+        false
+    }
+
+    fun helpEnsureInitialized() {
+        if (helpMessages.isEmpty()) helpResetChat()
+    }
+
+    fun helpResetChat() {
+        val currentOnline = helpIsOnline()
+        helpMessages.clear()
+        helpQuestion.value = ""
+        helpAskPersonalConfirm.value = null
+        val greeting = if (currentOnline) HELP_GREETING_ONLINE else HELP_GREETING_OFFLINE
+        helpMessages.add(ChatMessage(ChatRole.Bot, greeting, showFaqButton = true))
+    }
+
+    fun helpAsk(q: String) {
+        val trimmed = q.trim()
+        if (trimmed.isEmpty() || helpLoading.value) return
+        helpMessages.add(ChatMessage(ChatRole.User, trimmed))
+        val botIndex = helpMessages.size
+        helpMessages.add(ChatMessage(ChatRole.Bot, "", loading = true))
+        helpLoading.value = true
+        helpJob?.cancel()
+        helpJob = viewModelScope.launch {
+            val result = helpService.ask(trimmed)
+            helpLoading.value = false
+            val stillOnline = helpIsOnline()
+            if (botIndex >= helpMessages.size) return@launch
+            helpMessages[botIndex] = if (result.text != null) {
+                ChatMessage(
+                    ChatRole.Bot,
+                    result.text,
+                    usedDataContext = result.usedDataContext,
+                    showFaqButton = true
+                )
+            } else {
+                val errorText = if (!stillOnline)
+                    "Sedang offline. Fitur ini butuh internet. Buka FAQ untuk mencari jawaban di Pusat Bantuan lokal."
+                else
+                    "Layanan bantuan otomatis sedang tidak tersedia. Buka FAQ untuk mencari jawaban."
+                ChatMessage(ChatRole.Bot, errorText, failed = true, retryQuestion = trimmed)
+            }
+        }
+    }
+
+    fun helpSend() {
+        val q = helpQuestion.value.trim()
+        if (q.isEmpty() || helpLoading.value || !helpIsOnline() || helpService.isRateLimited()) return
+        helpQuestion.value = ""
+        if (FaqLogic.containsPersonalData(q)) {
+            helpAskPersonalConfirm.value = q
+            return
+        }
+        helpAsk(q)
+    }
+
+    fun helpCancel() {
+        helpJob?.cancel()
+        helpLoading.value = false
+        helpMessages.removeAll { it.loading }
+        val last = helpMessages.lastOrNull()
+        if (last?.role == ChatRole.User) {
+            helpQuestion.value = last.text
+            helpMessages.removeAt(helpMessages.lastIndex)
+        }
+    }
 
     private val _snack = MutableStateFlow<String?>(null)
     val snack: StateFlow<String?> = _snack.asStateFlow()

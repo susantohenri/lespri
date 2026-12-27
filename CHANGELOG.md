@@ -2,6 +2,19 @@
 
 File ini mencatat semua perubahan aplikasi dan dokumentasi. AI agent wajib memperbarui file ini untuk setiap perubahan.
 
+## 28 Desember 2026
+
+### Eksekusi Rencana Simpan Isian Form Saat Pindah Menu (`PLAN_SIMPAN_ISIAN_FORM.md` selesai)
+- **Draft form di memori (`FormDraft.kt`, `AppViewModel.formDrafts`):** `FormDraftStore` + `rememberFormDraft`; nilai form baru disalin ke draft saat pengguna berpindah lewat **menu bawah** atau **menu titik tiga** (`MainActivity.kt` memanggil `commit()`), dan dihapus setelah simpan/hapus berhasil atau Batal yang berlaku. Tidak ada dialog/banner baru; Import/Export tidak disentuh.
+- **Form tercakup:** `MuridFormScreen`, `TutorFormScreen`, `JadwalFormScreen`, `PresensiFormScreen` (per jadwal/tanggal/sesi), `PengecualianFormScreen`, `LiburRentangScreen`, `WaTemplatesScreen`, tab **Buat Tagihan**, **Honor Tutor** (termasuk dialog bayar), dialog **Catat Pembayaran** di `TagihanDetailScreen`, serta dialog di `MuridDetailScreen` dan `TutorDetailScreen` (cuti, kompetensi, ketersediaan, koreksi honor).
+- **Asisten Lespri (`AppViewModel`, `HelpScreen`):** pesan, teks pertanyaan, status loading, dan konfirmasi data pribadi dipindah ke `AppViewModel`; jawaban terakhir tetap ada saat keluar/masuk halaman atau pindah menu, dan hanya direset lewat alur pertanyaan baru.
+- **Tes & Verifikasi:** tambah `FormDraftStoreTest.kt`; `./gradlew :app:compileDebugKotlin :app:testDebugUnitTest :app:assembleDebug` lulus. Uji manual 360 dp matriks M1–M12 belum dijalankan.
+- **Dokumentasi:** README bagian 15 hapus tautan `PLAN_SIMPAN_ISIAN_FORM.md`; hapus `PLAN_SIMPAN_ISIAN_FORM.md`.
+
+### Perbaikan UI Keuangan dan Murid
+- **Keuangan → Lihat Tagihan (`KeuanganScreens.kt`):** label **"Sisa"** pada baris tagihan diganti **"Kurang"** dan disorot merah bila > 0; **"Kurang Rp0"** tidak ditampilkan lagi; tombol **Kirim WA** memakai `OutlinedButton`; filter ketiga tab Keuangan kini memakai tombol **Filter (n)** yang bisa dibuka/tutup seperti menu Murid, Tutor, dan Jadwal.
+- **Murid (`MuridScreens.kt`):** baris daftar murid tidak lagi menampilkan teks **Tunggakan**.
+
 ## 27 Desember 2026
 
 ### Eksekusi Accordion Halaman Detail (Prioritas 1) dan Sorotan Merah Status Penting
