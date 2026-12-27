@@ -6,7 +6,7 @@
 >
 > **Pemeliharaan:** setiap perubahan pada aplikasi wajib memperbarui dokumen ini pada commit yang sama (naikkan **Versi dokumen** dan **Terakhir diperbarui**).
 
-**Versi dokumen:** 2.26 · **Terakhir diperbarui:** 27 Desember 2026 · **Berlaku untuk:** aplikasi lespri MVP · **Bahasa:** Indonesia
+**Versi dokumen:** 2.27 · **Terakhir diperbarui:** 27 Desember 2026 · **Berlaku untuk:** aplikasi lespri MVP · **Bahasa:** Indonesia
 
 ---
 
@@ -631,7 +631,7 @@ Di kanan bawah layar **Dashboard**, tekan **floating button ikon chat**. Tombol 
 
 ### 15.3 Apakah Asisten Lespri butuh internet?
 
-Ya untuk jawaban otomatis. Saat offline atau layanan gagal, gelembung bot memberi pesan bahwa layanan tidak tersedia dan menyediakan tombol **Buka FAQ** untuk mencari di Pusat Bantuan lokal tanpa mengirim data. Aplikasi dapat menyusun ringkasan kondisi data secara lokal, tetapi jawaban otomatis tetap memerlukan layanan; bila layanan tidak tersedia, Asisten tidak mengarang angka dan jalur tetap FAQ lokal.
+Ya untuk jawaban otomatis. Saat layar dibuka, hanya muncul **1 greeting awal** sesuai kondisi jaringan: greeting online bila terkoneksi, atau greeting offline bila tidak terkoneksi (layanan otomatis tidak tersedia dan tombol Kirim nonaktif). Saat offline atau layanan gagal, gelembung bot memberi pesan bahwa layanan tidak tersedia dan menyediakan tombol **Buka FAQ** untuk mencari di Pusat Bantuan lokal tanpa mengirim data. Aplikasi dapat menyusun ringkasan kondisi data secara lokal, tetapi jawaban otomatis tetap memerlukan layanan; bila layanan tidak tersedia, Asisten tidak mengarang angka dan jalur tetap FAQ lokal.
 
 ### 15.4 Apa sumber jawaban Asisten Lespri?
 
@@ -666,7 +666,7 @@ Sebaiknya gunakan bahasa Indonesia agar cocok dengan dokumen sumber. Asisten Les
 
 ### 15.10 Apa yang harus saya lakukan jika Asisten Lespri tidak tersedia?
 
-Tekan tombol **Buka FAQ** di chat atau di gelembung gagal. Tombol **Coba lagi** hanya tampil pada gelembung bot yang gagal, bukan pada jawaban yang sudah berhasil. Jika pertanyaan Anda tentang kondisi data dan layanan gagal/timeout/offline, Asisten tidak menebak angka; gunakan **Buka FAQ** atau buka menu terkait. Layanan tidak menampilkan data pribadi atau mengubah database; untuk masalah mendesak, gunakan panduan di bagian 16.
+Tekan tombol **Buka FAQ** di chat atau di gelembung gagal. Tombol **Coba lagi** hanya tampil pada gelembung bot yang gagal, bukan pada jawaban yang sudah berhasil. Setelah pertanyaan dijawab, tombol **Kirim** berganti menjadi **`Ajukan pertanyaan lain`** di bagian bawah; menekannya mereset layar ke **1 greeting awal** dengan cek ulang status online/offline. Jika pertanyaan Anda tentang kondisi data dan layanan gagal/timeout/offline, Asisten tidak menebak angka; gunakan **Buka FAQ** atau buka menu terkait. Layanan tidak menampilkan data pribadi atau mengubah database; untuk masalah mendesak, gunakan panduan di bagian 16.
 
 ### 15.11 Di mana FAQ lengkap?
 

@@ -924,13 +924,14 @@ Dokumen [FAQ.md](FAQ.md) adalah sumber untuk cara/menu/aturan. Bila pertanyaan k
 **Label UI (tanpa menyebut AI/repository):**
 
 - Judul layar: **Asisten Lespri**.
-- Greeting awal: **Halo! Saya Asisten Lespri. Saya bisa membantu mengatasi masalah aplikasi dan menjawab kondisi data di perangkat, seperti murid yang belum punya jadwal atau tagihan belum lunas. Tanyakan kendala atau kondisi data yang ingin dicek, atau buka FAQ.**
-- Placeholder: **Tulis pertanyaan atau kondisi data yang ingin dicek…**
+- Greeting awal (online): **Halo! Saya Asisten Lespri. Tanyakan kendala atau cara penggunaan aplikasi, atau buka FAQ.**
+- Greeting awal (offline): **Halo! Anda sedang offline. Layanan bantuan otomatis tidak tersedia saat ini; buka FAQ untuk mencari di Pusat Bantuan lokal.**
+- Placeholder: **Tulis pertanyaan atau kendala…**
 - Proses: **Mencari jawaban…** · gagal: **Layanan bantuan otomatis sedang tidak tersedia. Anda tetap bisa mencari di Pusat Bantuan lokal.**
 - Offline: **Anda sedang offline. Layanan tidak tersedia saat ini; buka FAQ untuk mencari di Pusat Bantuan lokal.**
-- Tombol: **Kirim**, **Buka FAQ**, **Batalkan** (saat memproses), **Coba lagi** (hanya pada gelembung bot yang gagal).
-- Footer setiap jawaban: **Sumber: Pusat Bantuan lespri** untuk jawaban FAQ-only, atau **Sumber: data lespri & Pusat Bantuan lespri** bila jawaban memakai blok kondisi data. Keduanya teks biasa, tanpa URL repository.
-- Tampilan chat: pesan pengguna sebagai gelembung kanan, pesan bot sebagai gelembung kiri; area percakapan dapat digulir; input dan tombol **Kirim** di bagian bawah layar.
+- Tombol: **Kirim**, **Buka FAQ**, **Batalkan** (saat memproses), **Coba lagi** (hanya pada gelembung bot yang gagal), **Ajukan pertanyaan lain** (tampilan penuh setelah jawaban, mengganti input & Kirim untuk mereset ke greeting awal).
+- Tidak ada footer `Sumber: ...` pada gelembung jawaban.
+- Tampilan chat: pesan pengguna sebagai gelembung kanan, pesan bot sebagai gelembung kiri; area percakapan dapat digulir; input dan tombol **Kirim** berdampingan di bagian bawah dan tetap terlihat di atas keyboard (tidak perlu menutup keyboard); tombol kirim juga tersedia dari ikon **Send** pada keyboard.
 
 **Mekanisme internal (AI — tidak diungkap ke pengguna):**
 
@@ -995,21 +996,22 @@ ATURAN
    ubah tarif), tolak sopan dan arahkan ke menu aplikasi. Jangan menjalankan aksi.
 6. Jawab dalam bahasa Indonesia, ringkas, langkah demi langkah bila perlu,
    maksimal sekitar 150 kata. Sebut nama menu/tombol persis seperti di FAQ.
-7. Jangan menambahkan baris "Sumber: ..." sendiri; aplikasi menambahkan footer.
+7. Jangan menambahkan baris "Sumber: ..." pada jawaban.
 ```
 
 - **Pesan yang dikirim:** (1) system prompt di atas; (2) pesan konteks `DOKUMEN FAQ (sumber: <URL kanonik>): <isi FAQ.md>`; (3) bila ada, pesan user terpisah `KONDISI DATA APLIKASI ...`; (4) satu pertanyaan pengguna yang sudah di-trim, maks. 500 karakter. Bila `dataContext == null`, urutan/isi sama dengan perilaku lama.
 - Jika provider menolak prompt karena terlalu besar, kirim ulang versi ringkas: daftar isi + maksimal 8 bagian paling relevan (maks. 16 KB). Jika masih gagal, gunakan pencarian FAQ lokal.
-- **Validasi output:** buang pembungkus markdown/HTML berbahaya; tolak jawaban kosong atau > 2.000 karakter (potong dengan elipsis); izinkan hanya tautan ke URL kanonik (tautan lain dihapus); jangan mengeksekusi markdown/HTML; tolak klaim aksi pertama-orang/ketiga ("sudah saya ubah", "telah dihapus", "saya simpan", "saya catat", "sudah dikirim", "saya nonaktifkan", "saya buatkan", dsb.) dan ganti dengan penolakan sopan + arahan menu. Footer **Sumber: Pusat Bantuan lespri** atau **Sumber: data lespri & Pusat Bantuan lespri** dirender aplikasi sesuai status jawaban, bukan disalin dari output model.
+- **Validasi output:** buang pembungkus markdown/HTML berbahaya; tolak jawaban kosong atau > 2.000 karakter (potong dengan elipsis); izinkan hanya tautan ke URL kanonik (tautan lain dihapus); jangan mengeksekusi markdown/HTML; tolak klaim aksi pertama-orang/ketiga ("sudah saya ubah", "telah dihapus", "saya simpan", "saya catat", "sudah dikirim", "saya nonaktifkan", "saya buatkan", dsb.) dan ganti dengan penolakan sopan + arahan menu. Jangan menambahkan baris "Sumber: ..." pada jawaban.
 
 **Alur:**
 
-1. Pengelola menekan floating button ikon chat **Asisten Lespri** di kanan bawah **Dashboard**. Layar chat terbuka dengan greeting awal beserta tombol **Buka FAQ**.
-2. Pengelola mengetik pertanyaan atau kendala (maks. 500 karakter) lalu menekan **Kirim**. Pertanyaan kosong tidak dapat dikirim. Bila pertanyaan tampaknya memuat nomor telepon/email, muncul konfirmasi data pribadi sebelum kirim.
+1. Pengelola menekan floating button ikon chat **Asisten Lespri** di kanan bawah **Dashboard**. Layar chat terbuka dengan **1 greeting awal** sesuai kondisi jaringan (online atau offline), beserta tombol **Buka FAQ**. Saat offline, greeting menyampaikan bahwa layanan otomatis tidak tersedia dan tombol **Kirim** nonaktif.
+2. Pengelola mengetik pertanyaan atau kendala (maks. 500 karakter) di kolom input, lalu menekan **Kirim** di sebelah kanan kolom atau ikon **Send** pada keyboard. Pertanyaan kosong tidak dapat dikirim. Bila pertanyaan tampaknya memuat nomor telepon/email, muncul konfirmasi data pribadi sebelum kirim. Keyboard tidak perlu ditutup untuk mengirim; input dan tombol **Kirim** tetap terlihat di atas keyboard.
 3. Pertanyaan tampil sebagai gelembung kanan. Aplikasi mengirim pertanyaan beserta isi FAQ yang sudah diambil; bila pertanyaan cocok topik data whitelist, blok `KONDISI DATA APLIKASI` juga dikirim sebagai pesan user terpisah. Gelembung bot menampilkan status **Mencari jawaban…** dan tombol **Batalkan**.
-4. Jawaban berhasil tampil sebagai gelembung kiri, ringkas, dengan langkah-langkah dan nama menu/tombol yang persis, diakhiri footer sesuai sumber (**Sumber: Pusat Bantuan lespri** untuk FAQ-only, **Sumber: data lespri & Pusat Bantuan lespri** bila memakai konteks data) dan tombol **Buka FAQ**. Tombol **Coba lagi** tidak ditampilkan pada jawaban yang berhasil.
-5. Jika data tidak ada di konteks, topik di luar whitelist, nama ambigu, atau layanan gagal/timeout/offline, Asisten tidak menebak; ia menjawab FAQ, meminta klarifikasi, atau menampilkan pesan gagal + **Buka FAQ**. Pertanyaan aksi ditolak dan diarahkan ke menu terkait.
-6. Jika offline atau layanan gagal, gelembung bot menampilkan pesan bahwa layanan tidak tersedia dan tombol **Buka FAQ**; pada kegagalan online juga ada tombol **Coba lagi**; tidak ada layar buntu.
+4. Jawaban berhasil tampil sebagai gelembung kiri, ringkas, dengan langkah-langkah dan nama menu/tombol yang persis, **tanpa** baris `Sumber: ...`, dan tombol **Buka FAQ**. Tombol **Coba lagi** tidak ditampilkan pada jawaban yang berhasil.
+5. Setelah pertanyaan dijawab, input dan tombol **Kirim** disembunyikan dan diganti tombol penuh **`Ajukan pertanyaan lain`**. Menekan tombol tersebut mereset layar kembali ke **1 greeting awal** dengan cek ulang status online/offline.
+6. Jika data tidak ada di konteks, topik di luar whitelist, nama ambigu, atau layanan gagal/timeout/offline, Asisten tidak menebak; ia menjawab FAQ, meminta klarifikasi, atau menampilkan pesan gagal + **Buka FAQ**. Pada kegagalan online juga ada tombol **Coba lagi**; tidak ada layar buntu.
+7. Jika offline, greeting awal menyampaikan status offline dan tombol **Buka FAQ**; tombol **Kirim** nonaktif.
 
 **Pencarian FAQ lokal (fallback):**
 
@@ -1025,7 +1027,7 @@ ATURAN
 | Respons bukan teks/JSON rusak | Anggap gagal; tampilkan FAQ lokal |
 | Respons kosong/terlalu panjang | Potong/tolak; tampilkan pesan aman |
 | Prompt terlalu besar/ditolak provider | Kirim ulang versi ringkas (daftar isi + maks. 8 bagian relevan, maks. 16 KB); jika gagal, FAQ lokal |
-| Konteks data gagal/timeout/terlalu besar | FAQ-only tanpa blok data; tidak ada data palsu; footer FAQ-only |
+| Konteks data gagal/timeout/terlalu besar | FAQ-only tanpa blok data; tidak ada data palsu |
 | Database kosong | Blok data jujur “belum ada data”; tidak mengarang angka/nama |
 | Nama ambigu (>1 kandidat) | Kirim daftar kandidat nama/status (tanpa detail keuangan/jadwal) dan minta klarifikasi |
 | Pertanyaan permintaan aksi | Tolak sopan, arahkan ke menu; tidak ada query data dan data tidak berubah |
@@ -1049,7 +1051,7 @@ ATURAN
 - Tidak ada chat-to-SQL, tool calling bebas, akses database penuh, akses lintas perangkat/cloud, pengiriman backup/database, atau analitik/riwayat pertanyaan.
 - Bukan asisten operasional, bukan pengganti dokumentasi lengkap, bukan kanal dukungan manusia/tiket, dan bukan pencatat pertanyaan untuk analitik. FAQ tetap acuan untuk cara/menu/aturan; jawaban yang bertentangan dengan FAQ dianggap salah.
 
-**Kriteria penerimaan:** Asisten Lespri dibuka dari floating button ikon chat di kanan bawah Dashboard, tanpa item Bantuan di menu overflow dan tanpa item FAQ terpisah; chat diawali greeting dengan tombol **Buka FAQ**; FAQ dapat dibaca offline tanpa mengirim data; pertanyaan kondisi data dijawab dengan angka/status yang sama dengan UI dan periode yang dipakai; bila data tidak ada di konteks, Asisten tidak mengarang; pertanyaan aksi ditolak dan diarahkan ke menu; nomor HP, alamat, rekening, nama wali, email, catatan, dan lokasi tidak pernah dikirim; konteks data maksimal 4 KB/10 baris/topik dan pembangunan konteks timeout 500 ms dengan fallback FAQ-only; read-only (checksum DB dan jumlah baris sebelum/sesudah chat identik); kilo.ai adalah satu-satunya penyedia; offline/kegagalan menampilkan Pusat Bantuan lokal; riwayat tidak tersimpan; cache diperbarui maksimal tiap 24 jam dengan aset bawaan; semua copy berbahasa Indonesia dan tidak menyebut AI, penyedia, atau repository.
+**Kriteria penerimaan:** Asisten Lespri dibuka dari floating button ikon chat di kanan bawah Dashboard, tanpa item Bantuan di menu overflow dan tanpa item FAQ terpisah; chat diawali **1 greeting awal** sesuai status online/offline dengan tombol **Buka FAQ** yang jelas terlihat clickable; tidak ada tombol **Buka FAQ** di bawah tombol **Kirim**; jawaban **tanpa** baris `Sumber: ...`; pertanyaan dapat dikirim via ikon **Send** keyboard atau tombol **Kirim** di samping input tanpa menutup keyboard; setelah jawaban, input & **Kirim** diganti tombol **`Ajukan pertanyaan lain`** yang mereset ke greeting awal; FAQ dapat dibaca offline tanpa mengirim data; pertanyaan kondisi data dijawab dengan angka/status yang sama dengan UI dan periode yang dipakai; bila data tidak ada di konteks, Asisten tidak mengarang; pertanyaan aksi ditolak dan diarahkan ke menu; nomor HP, alamat, rekening, nama wali, email, catatan, dan lokasi tidak pernah dikirim; konteks data maksimal 4 KB/10 baris/topik dan pembangunan konteks timeout 500 ms dengan fallback FAQ-only; read-only (checksum DB dan jumlah baris sebelum/sesudah chat identik); kilo.ai adalah satu-satunya penyedia; offline/kegagalan menampilkan Pusat Bantuan lokal; riwayat tidak tersimpan; cache diperbarui maksimal tiap 24 jam dengan aset bawaan; semua copy berbahasa Indonesia dan tidak menyebut AI, penyedia, atau repository.
 
 **Pemeliharaan:** **setiap perubahan pada aplikasi (fitur, menu, alur, aturan, teks tombol) wajib memperbarui [FAQ.md](FAQ.md)** pada commit yang sama — naikkan **Versi dokumen** dan **Terakhir diperbarui** di header FAQ. Jangan mengganti nama atau memindahkan `FAQ.md` tanpa memperbarui `FAQ_RAW_URL`; jaga judul bagian tetap stabil; aset bawaan diperbarui setiap rilis; selaraskan README → FAQ → test case.
 

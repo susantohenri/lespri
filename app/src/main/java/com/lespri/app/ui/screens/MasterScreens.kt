@@ -14,14 +14,18 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -39,6 +43,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -647,31 +653,42 @@ private data class ChatMessage(
     val retryQuestion: String? = null
 )
 
-private const val HELP_GREETING =
-    "Halo! Saya Asisten Lespri. Saya bisa membantu mengatasi masalah aplikasi dan menjawab kondisi data di perangkat, seperti murid yang belum punya jadwal atau tagihan belum lunas. Tanyakan kendala atau kondisi data yang ingin dicek, atau buka FAQ."
+private const val HELP_GREETING_ONLINE =
+    "Halo! Saya Asisten Lespri. Tanyakan kendala atau cara penggunaan aplikasi, atau buka FAQ."
+
+private const val HELP_GREETING_OFFLINE =
+    "Halo! Sedang offline. Fitur ini butuh internet. Buka FAQ untuk mencari jawaban di Pusat Bantuan lokal."
 
 @Composable
 fun HelpScreen(vm: AppViewModel, nav: NavHostController) {
     val context = LocalContext.current
+    val softwareKeyboardController = LocalSoftwareKeyboardController.current
     var question by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(false) }
     var askPersonalConfirm by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     var job by remember { mutableStateOf<Job?>(null) }
-    val online = remember { isOnline(context) }
+    var online by remember { mutableStateOf(isOnline(context)) }
     val scrollState = rememberScrollState()
-    val messages = remember { mutableStateListOf(ChatMessage(ChatRole.Bot, HELP_GREETING, showFaqButton = true)) }
+    val messages = remember { mutableStateListOf<ChatMessage>() }
 
-    LaunchedEffect(online) {
-        if (!online) {
-            messages.add(
-                ChatMessage(
-                    ChatRole.Bot,
-                    "Sedang offline. Fitur ini butuh internet. Buka FAQ untuk mencari jawaban di Pusat Bantuan lokal.",
-                    showFaqButton = true
-                )
-            )
-        }
+    val hasAnswered = messages.any { msg ->
+        msg.role == ChatRole.Bot && !msg.loading && !msg.failed &&
+            msg.text != HELP_GREETING_ONLINE && msg.text != HELP_GREETING_OFFLINE
+    }
+
+    fun resetChat() {
+        val currentOnline = isOnline(context)
+        online = currentOnline
+        messages.clear()
+        question = ""
+        askPersonalConfirm = null
+        val greeting = if (currentOnline) HELP_GREETING_ONLINE else HELP_GREETING_OFFLINE
+        messages.add(ChatMessage(ChatRole.Bot, greeting, showFaqButton = true))
+    }
+
+    LaunchedEffect(Unit) {
+        resetChat()
     }
 
     LaunchedEffect(messages.size, messages.lastOrNull()?.loading) {
@@ -681,6 +698,7 @@ fun HelpScreen(vm: AppViewModel, nav: NavHostController) {
     fun doAsk(q: String) {
         val trimmed = q.trim()
         if (trimmed.isEmpty() || loading) return
+        softwareKeyboardController?.hide()
         messages.add(ChatMessage(ChatRole.User, trimmed))
         val botIndex = messages.size
         messages.add(ChatMessage(ChatRole.Bot, "", loading = true))
@@ -693,7 +711,6 @@ fun HelpScreen(vm: AppViewModel, nav: NavHostController) {
                 ChatMessage(
                     ChatRole.Bot,
                     result.text,
-                    footer = true,
                     usedDataContext = result.usedDataContext,
                     showFaqButton = true
                 )
@@ -705,6 +722,17 @@ fun HelpScreen(vm: AppViewModel, nav: NavHostController) {
                 ChatMessage(ChatRole.Bot, errorText, failed = true, retryQuestion = trimmed)
             }
         }
+    }
+
+    fun onSend() {
+        val q = question.trim()
+        if (q.isEmpty() || loading || !online || vm.helpService.isRateLimited()) return
+        question = ""
+        if (FaqLogic.containsPersonalData(q)) {
+            askPersonalConfirm = q
+            return
+        }
+        doAsk(q)
     }
 
     Column(Modifier.fillMaxSize()) {
@@ -723,7 +751,11 @@ fun HelpScreen(vm: AppViewModel, nav: NavHostController) {
                     onRetry = {
                         val q = msg.retryQuestion
                         if (q != null) {
-                            messages.remove(msg)
+                            val idx = messages.indexOf(msg)
+                            if (idx >= 0) messages.removeAt(idx)
+                            if (idx - 1 >= 0 && messages[idx - 1].role == ChatRole.User && messages[idx - 1].text == q) {
+                                messages.removeAt(idx - 1)
+                            }
                             doAsk(q)
                         }
                     }
@@ -741,29 +773,52 @@ fun HelpScreen(vm: AppViewModel, nav: NavHostController) {
             Modifier
                 .fillMaxWidth()
                 .padding(12.dp)
+                .imePadding()
         ) {
-            AppTextField(
-                "Tulis pertanyaan atau kondisi data yang ingin dicek…",
-                question,
-                { if (it.length <= FaqLogic.CHAT_MAX_QUESTION_CHARS) question = it },
-                singleLine = false,
-                supportingText = "${question.length}/${FaqLogic.CHAT_MAX_QUESTION_CHARS}"
-            )
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Button(
-                    enabled = question.isNotBlank() && !loading && online && !vm.helpService.isRateLimited(),
-                    onClick = {
-                        val q = question
-                        question = ""
-                        if (FaqLogic.containsPersonalData(q)) askPersonalConfirm = q
-                        else doAsk(q)
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text("Kirim") }
-                TextButton(onClick = { nav.navigate("faq") }, modifier = Modifier.fillMaxWidth()) { Text("Buka FAQ") }
+            if (!hasAnswered) {
                 if (loading) {
-                    OutlinedButton(onClick = { job?.cancel(); loading = false; messages.removeAll { it.loading } }, modifier = Modifier.fillMaxWidth()) { Text("Batalkan") }
+                    OutlinedButton(
+                        onClick = {
+                            job?.cancel()
+                            loading = false
+                            messages.removeAll { it.loading }
+                            val last = messages.lastOrNull()
+                            if (last?.role == ChatRole.User) {
+                                question = last.text
+                                messages.removeAt(messages.lastIndex)
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("Batalkan") }
+                } else {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        AppTextField(
+                            "Tulis pertanyaan atau kendala…",
+                            question,
+                            { if (it.length <= FaqLogic.CHAT_MAX_QUESTION_CHARS) question = it },
+                            singleLine = false,
+                            maxLines = 4,
+                            enabled = online && !vm.helpService.isRateLimited(),
+                            modifier = Modifier.weight(1f),
+                            supportingText = "${question.length}/${FaqLogic.CHAT_MAX_QUESTION_CHARS}",
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                            keyboardActions = KeyboardActions(onSend = { onSend() })
+                        )
+                        Button(
+                            enabled = question.isNotBlank() && online && !vm.helpService.isRateLimited(),
+                            onClick = { onSend() }
+                        ) { Text("Kirim") }
+                    }
                 }
+            } else {
+                Button(
+                    onClick = { resetChat() },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("Ajukan pertanyaan lain") }
             }
         }
     }
@@ -802,20 +857,15 @@ private fun ChatBubble(msg: ChatMessage, onFaq: () -> Unit, onRetry: () -> Unit)
                     androidx.compose.material3.LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                 } else {
                     Text(parseMarkdownToAnnotatedString(msg.text), style = MaterialTheme.typography.bodyMedium)
-                    if (msg.footer) {
-                        Spacer(Modifier.height(4.dp))
-                        val footerText = if (msg.usedDataContext) FaqLogic.DATA_SOURCE_FOOTER else FaqLogic.SOURCE_FOOTER
-                        Text(footerText, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
-                    }
                     if (msg.failed) {
                         Spacer(Modifier.height(4.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            TextButton(onClick = onRetry) { Text("Coba lagi") }
-                            TextButton(onClick = onFaq) { Text("Buka FAQ") }
+                            FilledTonalButton(onClick = onRetry) { Text("Coba lagi") }
+                            OutlinedButton(onClick = onFaq) { Text("Buka FAQ") }
                         }
                     } else if (msg.showFaqButton) {
                         Spacer(Modifier.height(4.dp))
-                        TextButton(onClick = onFaq) { Text("Buka FAQ") }
+                        OutlinedButton(onClick = onFaq) { Text("Buka FAQ") }
                     }
                 }
             }

@@ -17,6 +17,10 @@ File ini mencatat semua perubahan aplikasi dan dokumentasi. AI agent wajib mempe
 - Memindahkan matriks risiko, mitigasi, dan wayout operasional (`R-01`–`R-34` dan playbook) ke `KASUS_NYATA.md` bagian 8.
 - Dokumentasi saja; tidak ada perubahan kode aplikasi.
 
+### Pembaruan Halaman Bantuan (Asisten Lespri)
+- **Kode:** `Faq.kt` atur prompt #7 tidak menyebut aplikasi menambahkan footer; `validateAnswer` tetap membuang baris "Sumber: ...". `AndroidManifest.xml` menambahkan `windowSoftInputMode="adjustResize"` pada `MainActivity`; `MainActivity.kt` menyembunyikan bottom navigation pada rute `help`/`faq`; `Common.kt` (`AppTextField`) menambahkan parameter `maxLines`, `keyboardOptions`, `keyboardActions`; `MasterScreens.kt` (`HelpScreen`/`ChatBubble`) diterapkan: 1 greeting awal (online/offline) tanpa penjelasan kemampuan baca data, placeholder "Tulis pertanyaan atau kendala…", tombol `Buka FAQ` diganti `OutlinedButton` (jelas clickable), hapus tombol `Buka FAQ` di bawah `Kirim`, hapus footer `Sumber: ...` pada jawaban, tombol `Coba lagi` diganti `FilledTonalButton`, area input menjadi `Row` sejajar input + `Kirim` dengan `ImeAction.Send` dan `maxLines = 4`, keyboard disembunyikan setelah kirim, serta tombol **`Ajukan pertanyaan lain`** (`resetChat`) yang muncul setelah jawaban untuk mereset ke greeting awal.
+- **Dokumentasi:** README 6.16, FAQ.md bagian 15, dan aset `app/src/main/assets/faq.md` diselaraskan dengan copy/alur baru; versi dokumen FAQ naik ke 2.27 (27 Desember 2026); `FAQ.md` dan aset identik byte-for-byte.
+
 ### Penghapusan EXECUTION_PLAN.md dan UIUX_REVIEW.md
 - Menghapus `EXECUTION_PLAN.md` dan `UIUX_REVIEW.md` beserta referensi aktif ke kedua dokumen tersebut di `README.md`, `PLANNING_PREPAID.md`, dan header `CHANGELOG.md`.
 - Memindahkan ringkasan status rilis/QA, backlog perbaikan UX yang belum dikerjakan, dan item yang menunggu keputusan produk ke bagian **Catatan** di `README.md`.

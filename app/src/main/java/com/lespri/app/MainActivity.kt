@@ -199,41 +199,43 @@ fun AppRoot(vm: AppViewModel) {
             )
         },
         bottomBar = {
-            NavigationBar {
-                for (item in bottomItems) {
-                    val selected = activeTab == item.route
-                    NavigationBarItem(
-                        selected = selected,
-                        onClick = {
-                            if (item.route == "dashboard") {
-                                // Dashboard adalah start destination: jangan simpan/pulihkan state di atasnya,
-                                // agar tab Dashboard tidak memulihkan halaman yang dibuka dari Aksi Cepat.
-                                nav.navigate(item.route) {
-                                    popUpTo(nav.graph.findStartDestination().id) { saveState = false }
-                                    launchSingleTop = true
+            if (baseRoute != "help" && baseRoute != "faq") {
+                NavigationBar {
+                    for (item in bottomItems) {
+                        val selected = activeTab == item.route
+                        NavigationBarItem(
+                            selected = selected,
+                            onClick = {
+                                if (item.route == "dashboard") {
+                                    // Dashboard adalah start destination: jangan simpan/pulihkan state di atasnya,
+                                    // agar tab Dashboard tidak memulihkan halaman yang dibuka dari Aksi Cepat.
+                                    nav.navigate(item.route) {
+                                        popUpTo(nav.graph.findStartDestination().id) { saveState = false }
+                                        launchSingleTop = true
+                                    }
+                                } else {
+                                    nav.navigate(item.route) {
+                                        popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                                        launchSingleTop = true
+                                        restoreState = true
+                                    }
                                 }
-                            } else {
-                                nav.navigate(item.route) {
-                                    popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            }
-                        },
-                        icon = {
-                            Icon(
-                                when (item.route) {
-                                    "dashboard" -> Icons.Default.Home
-                                    "murid" -> Icons.Default.Person
-                                    "tutor" -> Icons.Default.School
-                                    "jadwal" -> Icons.Default.DateRange
-                                    else -> Icons.Default.Payments
-                                },
-                                contentDescription = item.label
-                            )
-                        },
-                        label = { Text(item.label) }
-                    )
+                            },
+                            icon = {
+                                Icon(
+                                    when (item.route) {
+                                        "dashboard" -> Icons.Default.Home
+                                        "murid" -> Icons.Default.Person
+                                        "tutor" -> Icons.Default.School
+                                        "jadwal" -> Icons.Default.DateRange
+                                        else -> Icons.Default.Payments
+                                    },
+                                    contentDescription = item.label
+                                )
+                            },
+                            label = { Text(item.label) }
+                        )
+                    }
                 }
             }
         },
