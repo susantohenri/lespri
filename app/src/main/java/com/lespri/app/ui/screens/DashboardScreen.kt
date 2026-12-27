@@ -36,7 +36,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
+import com.lespri.app.domain.CutiLogic
 import com.lespri.app.domain.Formats
+import com.lespri.app.domain.PengecualianLogic
 import com.lespri.app.domain.ScheduleLogic
 import com.lespri.app.ui.AppViewModel
 import com.lespri.app.ui.AccordionCard
@@ -59,6 +61,8 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
     val murid by vm.murid.collectAsStateWithLifecycle()
     val tutor by vm.tutor.collectAsStateWithLifecycle()
     val presensi by vm.presensi.collectAsStateWithLifecycle()
+    val ketidakhadiran by vm.ketidakhadiran.collectAsStateWithLifecycle()
+    val pengecualian by vm.pengecualian.collectAsStateWithLifecycle()
     val mapel by vm.mapel.collectAsStateWithLifecycle()
     val tagihan by vm.tagihan.collectAsStateWithLifecycle()
     val presensiBelumDibayarHonor by vm.presensiBelumDibayarHonor.collectAsStateWithLifecycle()
@@ -67,6 +71,7 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var nonaktifTarget by remember { mutableStateOf<String?>(null) }
+    var cutiTarget by remember { mutableStateOf<String?>(null) }
     var openSection by rememberSaveable { mutableStateOf(0) }
 
     fun toggleSection(index: Int) {
@@ -145,43 +150,63 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
             }
         }
 
-        // 2. Jadwal hari ini
+        // 2. Jadwal hari ini (occurrence efektif: rutin yang tidak dikecualikan + sesi pengganti)
         val today = LocalDate.now()
         val todayKey = today.toString()
         val now = LocalDateTime.now()
-        val todayList = jadwal.filter { it.hari == today.dayOfWeek.value && it.status == "Aktif" }
-            .sortedBy { it.jamMulai }
-        // Hanya sesi yang sudah berakhir dan bukan sebelum jadwal dibuat yang dihitung "belum presensi",
-        // agar jadwal dibuat setelah sesi hari ini tidak ikut menghitung/menampilkan badge Terlewat.
-        val belumPresensiCount = todayList.count { j ->
+        val todayList = PengecualianLogic.effectiveOccurrencesForDate(jadwal, pengecualian, today)
+        data class TodayItem(
+            val occ: com.lespri.app.domain.SessionOccurrence,
+            val jadwal: com.lespri.app.data.Jadwal,
+            val sesiKey: String,
+            val eligible: Boolean,
+            val ended: Boolean,
+            val ongoing: Boolean,
+            val started: Boolean,
+            val hasPresensi: Boolean,
+            val absenStatus: String?
+        )
+        val todayItems = todayList.mapNotNull { occ ->
+            val j = jadwal.find { it.id == occ.jadwalId } ?: return@mapNotNull null
+            val sesiKey = PengecualianLogic.sesiKeyFor(occ.pengganti, occ.pengecualianId)
             val createdAt = Formats.parseIsoDateTime(j.createdAt)
-            val eligible = ScheduleLogic.occurrenceEndedSinceCreation(j.hari, j.jamSelesai, createdAt, today, now)
-            eligible && !presensi.any { it.jadwalId == j.id && it.tanggal == todayKey }
+            val startTime = Formats.parseTime(occ.jamMulai)
+            val endTime = Formats.parseTime(occ.jamSelesai)
+            val startDt = startTime?.let { LocalDateTime.of(today, it) }
+            val endDt = endTime?.let { LocalDateTime.of(today, it) }
+            val eligible = endDt != null && (createdAt == null || !endDt.isBefore(createdAt))
+            val ended = endDt != null && !endDt.isAfter(now)
+            val ongoing = startDt != null && endDt != null && !now.isBefore(startDt) && now.isBefore(endDt)
+            val started = startDt != null && !now.isBefore(startDt)
+            val hasPresensi = presensi.any { it.jadwalId == j.id && it.tanggal == todayKey && it.sesiKey == sesiKey }
+            val absenStatus = ketidakhadiran.find { it.jadwalId == j.id && it.tanggal == todayKey && it.sesiKey == sesiKey }?.status
+            TodayItem(occ, j, sesiKey, eligible, ended, ongoing, started, hasPresensi, absenStatus)
         }
+        val belumPresensiCount = todayItems.count { it.eligible && it.ended && !it.hasPresensi && it.absenStatus == null }
         AccordionCard(
             title = "Jadwal Hari Ini (${Formats.namaHari(today.dayOfWeek.value)})",
-            summary = "${todayList.size} sesi · $belumPresensiCount belum presensi",
+            summary = "${todayItems.size} sesi · $belumPresensiCount belum presensi",
             expanded = openSection == 1,
             onToggle = { toggleSection(1) }
         ) {
-            if (todayList.isEmpty()) EmptyNotice("Tidak ada jadwal aktif untuk hari ini.")
-            for (j in todayList) {
-                val createdAt = Formats.parseIsoDateTime(j.createdAt)
-                val eligible = ScheduleLogic.occurrenceTodayAfterCreation(j.hari, j.jamSelesai, createdAt, today)
-                val endedEligible = ScheduleLogic.occurrenceEndedSinceCreation(j.hari, j.jamSelesai, createdAt, today, now)
-                val ongoing = ScheduleLogic.occurrenceOngoing(j.hari, j.jamMulai, j.jamSelesai, today, now)
-                val started = ScheduleLogic.occurrenceStarted(j.hari, j.jamMulai, today, now)
-                val hasPresensiHariIni = presensi.any { it.jadwalId == j.id && it.tanggal == todayKey }
+            if (todayItems.isEmpty()) EmptyNotice("Tidak ada jadwal aktif untuk hari ini.")
+            for (item in todayItems) {
+                val occ = item.occ
+                val j = item.jadwal
+                val ex = occ.pengecualianId?.let { id -> pengecualian.find { it.id == id } }
+                val tutorEfektif = if (occ.pengganti && ex != null) PengecualianLogic.effectivePenggantiTutor(j, ex) else j.tutorId
                 val badge = when {
-                    ongoing && eligible -> "Sedang berlangsung"
-                    endedEligible && !hasPresensiHariIni -> "Terlewat"
+                    item.ongoing && item.eligible -> "Sedang berlangsung"
+                    item.absenStatus != null -> item.absenStatus
+                    item.eligible && item.ended && !item.hasPresensi -> "Terlewat"
                     else -> null
                 }
                 val m = murid.find { it.id == j.muridId }
-                val t = tutor.find { it.id == j.tutorId }
+                val t = tutor.find { it.id == tutorEfektif }
+                val asalText = occ.tanggalAsal?.let { " · Sesi pengganti dari ${Formats.tanggalIndonesia(it.toString())}" } ?: ""
                 RowItem(
-                    title = "${Formats.jam(j.jamMulai)}–${Formats.jam(j.jamSelesai)} · ${m?.nama ?: "-"}",
-                    subtitle = "${vm.mapelName(j.mapelId)} · Tutor: ${vm.tutorName(j.tutorId)} · ${j.status}",
+                    title = "${Formats.jam(occ.jamMulai)}–${Formats.jam(occ.jamSelesai)} · ${m?.nama ?: "-"}",
+                    subtitle = (if (occ.pengganti) "Sesi Pengganti · " else "") + "${vm.mapelName(j.mapelId)} · Tutor: ${vm.tutorName(tutorEfektif)} · ${j.status}$asalText",
                     trailing = {
                         Column(horizontalAlignment = androidx.compose.ui.Alignment.End) {
                             if (badge != null) {
@@ -192,13 +217,14 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
                                     color = if (badge == "Terlewat") MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
                                 )
                             }
-                            if (eligible) {
+                            if (item.eligible) {
+                                val sesiKeyParam = if (occ.pengganti) "&sesiKey=${occ.pengecualianId}" else ""
                                 Button(
                                     onClick = {
-                                        nav.navigate("presensi_form?jadwalId=${j.id}&tanggal=$today")
+                                        nav.navigate("presensi_form?jadwalId=${j.id}&tanggal=$todayKey$sesiKeyParam")
                                     },
-                                    enabled = j.status == "Aktif" && endedEligible && !hasPresensiHariIni
-                                ) { Text(if (hasPresensiHariIni) "Sudah diisi" else if (endedEligible) "Isi Presensi" else if (started) "Belum selesai" else "Belum dimulai", maxLines = 1) }
+                                    enabled = j.status == "Aktif" && item.ended && !item.hasPresensi && item.absenStatus == null
+                                ) { Text(if (item.hasPresensi) "Sudah diisi" else if (item.absenStatus != null) "Sudah dicatat" else if (item.ended) "Catat Kehadiran" else if (item.started) "Sesi belum selesai" else "Belum mulai", maxLines = 1) }
                             }
                         }
                     }
@@ -207,7 +233,11 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
                 OutlinedButton(
                     onClick = {
                         scope.launch {
-                            val (link, msg) = vm.reminder30Message(j)
+                            val (link, msg) = vm.reminder30Message(
+                                j,
+                                jamMulaiOverride = if (occ.pengganti) occ.jamMulai else null,
+                                tutorIdOverride = if (occ.pengganti) tutorEfektif else null
+                            )
                             if (link != null) {
                                 try {
                                     context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -219,17 +249,24 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
                             }
                         }
                     },
-                    enabled = j.tutorId != null && phone != null,
+                    enabled = tutorEfektif != null && phone != null,
                     modifier = Modifier.fillMaxWidth()
                 ) { Text("Kirim pengingat WA", maxLines = 1) }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    TextButton(onClick = { nonaktifTarget = j.id }) { Text("Nonaktifkan") }
+                if (occ.pengganti && occ.pengecualianId != null) {
+                    OutlinedButton(
+                        onClick = { nav.navigate("pengecualian_form?jadwalId=${j.id}&id=${occ.pengecualianId}") },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("Ubah Pengganti / Batalkan Sesi", maxLines = 1) }
+                } else {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        TextButton(onClick = { nonaktifTarget = j.id }) { Text("Nonaktifkan") }
+                    }
                 }
             }
-            if (todayList.isNotEmpty()) {
+            if (todayItems.isNotEmpty()) {
                 Spacer(Modifier.height(6.dp))
                 InfoNote(
-                    "Pengingat otomatis butuh izin notifikasi. Tanpa izin, pengingat tidak muncul; pakai tombol Kirim pengingat WA untuk mengirim manual.",
+                    "Izin notifikasi belum aktif, jadi pengingat otomatis tidak muncul. Gunakan tombol Kirim pengingat WA untuk mengirim manual. Sesi yang diliburkan atau dibatalkan tidak ditampilkan di sini.",
                     tone = InfoTone.Neutral
                 )
             }
@@ -287,6 +324,24 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
             }
         }
 
+        // 3b. Cuti berakhir: pengingat aktifkan kembali murid
+        val cutiBerakhir = murid.filter {
+            it.status == CutiLogic.CUTI && CutiLogic.cutiSudahBerakhir(it.cutiKembali, today)
+        }
+        if (cutiBerakhir.isNotEmpty()) {
+            SectionCard("Cuti Sudah Berakhir") {
+                for (k in cutiBerakhir) {
+                    RowItem(
+                        title = k.nama,
+                        subtitle = "Kembali les ${Formats.tanggalIndonesia(k.cutiKembali.orEmpty())}",
+                        trailing = {
+                            Button(onClick = { cutiTarget = k.id }) { Text("Aktifkan Lagi", maxLines = 1) }
+                        }
+                    )
+                }
+            }
+        }
+
         // 4. Peringatan dasar dengan CTA
         if (stats.backupWarning) {
             AccordionCard(
@@ -314,6 +369,15 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
             confirmLabel = "Nonaktifkan",
             onConfirm = { vm.setJadwalStatus(jId, "Nonaktif") },
             onDismiss = { nonaktifTarget = null }
+        )
+    }
+    cutiTarget?.let { mId ->
+        ConfirmDialog(
+            title = "Aktifkan lagi murid?",
+            text = "Murid akan aktif lagi. Jadwal yang dinonaktifkan karena cuti ikut aktif lagi; jadwal yang sudah nonaktif sebelumnya tetap nonaktif. Riwayat kehadiran, tagihan, dan honor tidak berubah.",
+            confirmLabel = "Aktifkan Lagi",
+            onConfirm = { vm.aktifkanKembaliMurid(mId) { cutiTarget = null } },
+            onDismiss = { cutiTarget = null }
         )
     }
 }

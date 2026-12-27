@@ -86,7 +86,7 @@ class HelpQueryPlanner(
             return HelpTopic.Honor
         }
         if (q.contains("murid") && (q.contains("tanpa jadwal") || q.contains("belum punya jadwal") ||
-                q.contains("nonaktif") || q.contains("perhatian"))
+                q.contains("nonaktif") || q.contains("cuti") || q.contains("perhatian"))
         ) {
             return HelpTopic.MuridAttention
         }

@@ -66,6 +66,13 @@ data class JadwalBatchValidation(val days: List<JadwalDayValidation>) {
 
 data class JadwalBatchResult(val ids: List<String>, val hari: List<Int>)
 
+/** Hasil simpan Libur Rentang Tanggal (bulk). */
+data class BatchLiburResult(
+    val dibuat: Int,
+    val dilewati: Int,
+    val jadwalTerdampak: Int
+)
+
 sealed class JadwalBatchSaveOutcome {
     data class Ok(val result: JadwalBatchResult) : JadwalBatchSaveOutcome()
     data class Invalid(val validation: JadwalBatchValidation) : JadwalBatchSaveOutcome()

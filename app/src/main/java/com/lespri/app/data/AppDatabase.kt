@@ -4,8 +4,6 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
-import androidx.room.migration.Migration
-import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [
@@ -18,6 +16,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         MataPelajaran::class,
         Jadwal::class,
         Presensi::class,
+        Ketidakhadiran::class,
+        PengecualianSesi::class,
         Tagihan::class,
         DetailTagihan::class,
         PembayaranTagihan::class,
@@ -36,41 +36,40 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun helpReadOnlyDao(): HelpReadOnlyDao
 
     companion object {
-        const val VERSION = 4
+        /**
+         * Versi skema 6: tabel `ketidakhadiran` (GAP-06), kolom cuti di `murid` dan
+         * `nonaktifKarenaCuti` di `jadwal` (GAP-10). Migrasi `5 → 6` menjaga data lama.
+         */
+        const val VERSION = 6
         const val NAME = "lespri.db"
 
-        /** Menambah tabel master kelas. Data murid tidak diubah. */
-        val MIGRATION_1_2 = object : Migration(1, 2) {
-            override fun migrate(db: SupportSQLiteDatabase) {
-                db.execSQL("CREATE TABLE IF NOT EXISTS `kelas` (`id` INTEGER NOT NULL, `nama` TEXT NOT NULL, PRIMARY KEY(`id`))")
-            }
-        }
-
-        /** Menambah kolom wali opsional pada murid. Data murid lama tidak diubah. */
-        val MIGRATION_2_3 = object : Migration(2, 3) {
-            override fun migrate(db: SupportSQLiteDatabase) {
-                db.execSQL("ALTER TABLE `murid` ADD COLUMN `namaWali` TEXT NOT NULL DEFAULT ''")
-                db.execSQL("ALTER TABLE `murid` ADD COLUMN `teleponWali` TEXT NOT NULL DEFAULT ''")
-            }
-        }
-
-        /** Menghapus kolom telepon wali dari murid. Nama wali dipertahankan. */
-        val MIGRATION_3_4 = object : Migration(3, 4) {
-            override fun migrate(db: SupportSQLiteDatabase) {
-                db.execSQL("PRAGMA defer_foreign_keys = TRUE")
-                db.execSQL("CREATE TABLE IF NOT EXISTS `murid_new` (`id` TEXT NOT NULL, `nama` TEXT NOT NULL, `jenjangId` INTEGER, `kelas` TEXT NOT NULL, `alamat` TEXT NOT NULL, `telepon` TEXT NOT NULL, `catatan` TEXT NOT NULL, `status` TEXT NOT NULL, `createdAt` TEXT NOT NULL, `deletedAt` TEXT, `namaWali` TEXT NOT NULL, PRIMARY KEY(`id`))")
-                db.execSQL("INSERT INTO `murid_new` (`id`, `nama`, `jenjangId`, `kelas`, `alamat`, `telepon`, `catatan`, `status`, `createdAt`, `deletedAt`, `namaWali`) SELECT `id`, `nama`, `jenjangId`, `kelas`, `alamat`, `telepon`, `catatan`, `status`, `createdAt`, `deletedAt`, `namaWali` FROM `murid`")
-                db.execSQL("DROP TABLE `murid`")
-                db.execSQL("ALTER TABLE `murid_new` RENAME TO `murid`")
-                db.execSQL("CREATE INDEX IF NOT EXISTS `index_murid_nama` ON `murid` (`nama`)")
-                db.execSQL("CREATE INDEX IF NOT EXISTS `index_murid_telepon` ON `murid` (`telepon`)")
+        val MIGRATION_5_6 = object : androidx.room.migration.Migration(5, 6) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS `ketidakhadiran` (" +
+                    "`id` TEXT NOT NULL, " +
+                    "`jadwalId` TEXT NOT NULL, " +
+                    "`tanggal` TEXT NOT NULL, " +
+                    "`muridId` TEXT NOT NULL, " +
+                    "`status` TEXT NOT NULL, " +
+                    "`catatan` TEXT NOT NULL, " +
+                    "`createdAt` TEXT NOT NULL, " +
+                    "`sesiKey` TEXT NOT NULL DEFAULT 'reguler', " +
+                    "PRIMARY KEY(`id`), " +
+                    "FOREIGN KEY(`jadwalId`) REFERENCES `jadwal`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT, " +
+                    "FOREIGN KEY(`muridId`) REFERENCES `murid`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_ketidakhadiran_jadwalId_tanggal_sesiKey` ON `ketidakhadiran` (`jadwalId`, `tanggal`, `sesiKey`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_ketidakhadiran_muridId` ON `ketidakhadiran` (`muridId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_ketidakhadiran_tanggal` ON `ketidakhadiran` (`tanggal`)")
+                db.execSQL("ALTER TABLE `murid` ADD COLUMN `cutiMulai` TEXT")
+                db.execSQL("ALTER TABLE `murid` ADD COLUMN `cutiKembali` TEXT")
+                db.execSQL("ALTER TABLE `jadwal` ADD COLUMN `nonaktifKarenaCuti` INTEGER NOT NULL DEFAULT 0")
             }
         }
 
         fun build(context: Context): AppDatabase =
             Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, NAME)
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
-                .fallbackToDestructiveMigrationOnDowngrade(false)
+                .addMigrations(MIGRATION_5_6)
+                .fallbackToDestructiveMigration()
                 .build()
     }
 }

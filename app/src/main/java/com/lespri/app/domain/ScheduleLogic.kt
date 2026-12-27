@@ -216,4 +216,14 @@ object ScheduleLogic {
     }
 }
 
-data class ReminderPlan(val type: String, val tanggal: LocalDate, val waktu: LocalDateTime)
+data class ReminderPlan(
+    val type: String,
+    val tanggal: LocalDate,
+    val waktu: LocalDateTime,
+    val pengganti: Boolean = false,
+    val jamMulai: String = "",
+    val jamSelesai: String = "",
+    val pengecualianId: String? = null,
+    val tanggalAsal: String? = null,
+    val tutorId: String? = null
+)

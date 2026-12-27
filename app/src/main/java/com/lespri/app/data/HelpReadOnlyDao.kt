@@ -65,6 +65,28 @@ interface HelpReadOnlyDao {
 
     @Query(
         """
+        SELECT COUNT(*) FROM jadwal j
+        WHERE j.deletedAt IS NULL AND j.status = 'Aktif' AND j.hari = :hari
+          AND NOT EXISTS (
+              SELECT 1 FROM pengecualian_sesi p
+              WHERE p.jadwalId = j.id AND p.tanggal = :tanggal
+          )
+        """
+    )
+    suspend fun countActiveJadwalEfektif(hari: Int, tanggal: String): Long
+
+    @Query(
+        """
+        SELECT COUNT(*) FROM pengecualian_sesi p
+        JOIN jadwal j ON j.id = p.jadwalId
+        WHERE p.jenis = 'Pindah' AND p.penggantiTanggal = :tanggal
+          AND j.deletedAt IS NULL AND j.status = 'Aktif'
+        """
+    )
+    suspend fun countPenggantiOn(tanggal: String): Long
+
+    @Query(
+        """
         SELECT COUNT(*) FROM presensi p
         WHERE NOT EXISTS (SELECT 1 FROM detail_tagihan d WHERE d.presensiId = p.id)
         """

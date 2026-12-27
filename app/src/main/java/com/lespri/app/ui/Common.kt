@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Warning
+import com.lespri.app.domain.TutorOption
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -745,6 +746,66 @@ fun parseMarkdownToAnnotatedString(markdown: String): AnnotatedString {
         }
     }
     return builder.toAnnotatedString()
+}
+
+/** Dialog pemilih tutor dengan status layak/nonaktif beserta alasannya. */
+@Composable
+fun TutorPickerDialog(
+    title: String = "Pilih Tutor",
+    options: List<TutorOption>,
+    selectedTutorId: String,
+    emptyHint: String,
+    topOptionLabel: String? = null,
+    topOptionEnabled: Boolean = true,
+    topOptionReason: String = "",
+    headerNote: String? = null,
+    onSelect: (tutorId: String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Column(Modifier.heightIn(max = 380.dp).verticalScroll(rememberScrollState())) {
+                if (topOptionLabel != null) {
+                    val selectedTop = selectedTutorId.isBlank()
+                    TextButton(
+                        onClick = { onSelect(""); onDismiss() },
+                        enabled = topOptionEnabled,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            topOptionLabel +
+                                (if (topOptionReason.isNotBlank()) " — $topOptionReason" else "") +
+                                (if (selectedTop) " ✓" else ""),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
+                if (!headerNote.isNullOrBlank()) {
+                    Text(headerNote, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.height(4.dp))
+                }
+                if (options.isEmpty()) {
+                    Text(emptyHint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                for (opt in options) {
+                    val selected = opt.tutorId == selectedTutorId
+                    TextButton(
+                        onClick = { onSelect(opt.tutorId); onDismiss() },
+                        enabled = opt.tersedia,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            opt.nama + (if (opt.alasan.isNotBlank()) " — ${opt.alasan}" else "") + (if (selected) " ✓" else ""),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Tutup") } }
+    )
 }
 
 private fun appendInlineFormattedText(builder: AnnotatedString.Builder, text: String) {

@@ -9,15 +9,18 @@ import com.lespri.app.data.CsvBackup
 import com.lespri.app.data.ImportPreview
 import com.lespri.app.data.ImportReport
 import com.lespri.app.data.Jadwal
+import com.lespri.app.data.Ketidakhadiran
 import com.lespri.app.data.KetersediaanTutor
 import com.lespri.app.data.KompetensiTutor
 import com.lespri.app.data.LespriRepository
 import com.lespri.app.data.Murid
 import com.lespri.app.data.PembayaranHonor
 import com.lespri.app.data.PembayaranTagihan
+import com.lespri.app.data.PengecualianSesi
 import com.lespri.app.data.Presensi
 import com.lespri.app.data.Tagihan
 import com.lespri.app.data.Tutor
+import com.lespri.app.domain.AttendanceLogic
 import com.lespri.app.domain.Billing
 import com.lespri.app.domain.Formats
 import com.lespri.app.domain.JadwalBatchSaveOutcome
@@ -108,6 +111,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val jadwal: StateFlow<List<Jadwal>> = dao.observeJadwal().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val jadwalAny: StateFlow<List<Jadwal>> = dao.observeJadwalAny().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val presensi: StateFlow<List<Presensi>> = dao.observePresensi().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val ketidakhadiran: StateFlow<List<Ketidakhadiran>> = dao.observeKetidakhadiran().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val pengecualian: StateFlow<List<PengecualianSesi>> = dao.observePengecualian().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val presensiBelumDitagih: StateFlow<List<Presensi>> = dao.observePresensiBelumDitagih().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val presensiBelumDibayarHonor: StateFlow<List<Presensi>> = dao.observePresensiBelumDibayarHonor().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val tagihan: StateFlow<List<Tagihan>> = dao.observeTagihan().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -136,7 +141,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     private suspend fun reconcileReminders() {
         try {
-            app.reminderGateway.reconcileAll(dao.getJadwal())
+            app.reminderGateway.reconcileAll(dao.getJadwal(), dao.getPengecualian())
+            app.reminderGateway.reconcileCuti(dao.getAllMuridAny())
         } catch (e: Exception) { /* abaikan */ }
     }
 
@@ -150,6 +156,30 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun tutorById(id: String): Tutor? = tutor.value.find { it.id == id }
     fun tagihanById(id: String): Tagihan? = tagihan.value.find { it.id == id }
     fun presensiById(id: String): Presensi? = presensi.value.find { it.id == id }
+    fun ketidakhadiranById(id: String?): Ketidakhadiran? = if (id == null) null else ketidakhadiran.value.find { it.id == id }
+
+    fun ketidakhadiranFor(
+        jadwalId: String, tanggal: String,
+        sesiKey: String = com.lespri.app.domain.PengecualianLogic.KEY_REGULER
+    ): Ketidakhadiran? = AttendanceLogic.ketidakhadiranFor(ketidakhadiran.value, jadwalId, tanggal, sesiKey)
+
+    fun kehadiranSudahDicatat(
+        jadwalId: String, tanggal: String,
+        sesiKey: String = com.lespri.app.domain.PengecualianLogic.KEY_REGULER
+    ): Boolean = AttendanceLogic.sudahDicatat(presensi.value, ketidakhadiran.value, jadwalId, tanggal, sesiKey)
+
+    // ---------- Pengecualian (GAP-05) ----------
+    fun pengecualianFor(jadwalId: String, tanggal: String): PengecualianSesi? =
+        pengecualian.value.firstOrNull { it.jadwalId == jadwalId && it.tanggal == tanggal }
+
+    fun penggantiById(id: String?): PengecualianSesi? =
+        if (id == null) null else pengecualian.value.firstOrNull { it.id == id }
+
+    fun pengecualianByJadwal(jadwalId: String): List<PengecualianSesi> =
+        pengecualian.value.filter { it.jadwalId == jadwalId }.sortedByDescending { it.tanggal }
+
+    fun penggantiOnDate(tanggal: String): List<PengecualianSesi> =
+        pengecualian.value.filter { it.jenis == com.lespri.app.domain.PengecualianLogic.PINDAH && it.penggantiTanggal == tanggal }
 
     fun totalDibayar(tagihanId: String): Int =
         pembayaranTagihan.value.filter { it.tagihanId == tagihanId }.sumOf { it.nominal }
@@ -288,6 +318,47 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         launchAction { handle(repo.setMuridStatus(id, status)) }
     }
 
+    fun mulaiCutiMurid(id: String, tanggalKembali: String, onDone: () -> Unit = {}) {
+        launchAction(onError = { showSnack(it); onDone() }) {
+            val res = repo.mulaiCutiMurid(id, tanggalKembali)
+            if (res is RepoResult.Ok) {
+                val n = res.data
+                showSnack(if (n == 0) "Cuti dimulai." else "Cuti dimulai. $n jadwal dinonaktifkan sementara.")
+                onDone()
+            } else {
+                handle(res)
+                onDone()
+            }
+        }
+    }
+
+    fun ubahTanggalKembaliCuti(id: String, tanggalBaru: String, onDone: () -> Unit = {}) {
+        launchAction(onError = { showSnack(it); onDone() }) {
+            val res = repo.ubahTanggalKembaliCuti(id, tanggalBaru)
+            if (res is RepoResult.Ok) {
+                showSnack("Tanggal kembali cuti sudah diubah.")
+                onDone()
+            } else {
+                handle(res)
+                onDone()
+            }
+        }
+    }
+
+    fun aktifkanKembaliMurid(id: String, onDone: () -> Unit = {}) {
+        launchAction(onError = { showSnack(it); onDone() }) {
+            val res = repo.aktifkanKembaliMurid(id)
+            if (res is RepoResult.Ok) {
+                val n = res.data
+                showSnack(if (n == 0) "Murid aktif lagi." else "Murid aktif lagi. $n jadwal diaktifkan lagi.")
+                onDone()
+            } else {
+                handle(res)
+                onDone()
+            }
+        }
+    }
+
     fun deleteMurid(id: String, onDone: () -> Unit) {
         launchAction {
             val res = repo.deleteMurid(id)
@@ -375,6 +446,19 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { onResult(repo.getTutorOptionsForDays(days, jamMulai, jamSelesai, mapelId, jenjangId, jadwalId)) }
     }
 
+    fun getTutorOptionsForPengganti(
+        jadwalId: String,
+        tanggalPengganti: String,
+        jamMulai: String,
+        jamSelesai: String,
+        pengecualianId: String? = null,
+        onResult: (List<TutorOption>) -> Unit
+    ) {
+        viewModelScope.launch {
+            onResult(repo.getTutorOptionsForPengganti(jadwalId, tanggalPengganti, jamMulai, jamSelesai, pengecualianId))
+        }
+    }
+
     fun setJadwalStatus(id: String, status: String) {
         launchAction {
             val res = repo.setJadwalStatus(id, status)
@@ -389,13 +473,79 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun savePresensi(
-        presensiId: String?, jadwalId: String, tanggal: String,
-        jamMulai: String, jamSelesai: String, catatan: String, onDone: () -> Unit
+    fun saveKehadiran(
+        jadwalId: String,
+        tanggal: String,
+        sesiKey: String = com.lespri.app.domain.PengecualianLogic.KEY_REGULER,
+        status: String,
+        jamMulai: String = "",
+        jamSelesai: String = "",
+        catatan: String = "",
+        presensiId: String? = null,
+        ketidakhadiranId: String? = null,
+        onDone: () -> Unit
     ) {
         launchAction {
-            val res = repo.savePresensi(presensiId, jadwalId, tanggal, jamMulai, jamSelesai, catatan)
+            val res = repo.saveKehadiran(
+                jadwalId, tanggal, sesiKey, status, jamMulai, jamSelesai, catatan, presensiId, ketidakhadiranId
+            )
+            if (res is RepoResult.Ok) { showSnack("Kehadiran disimpan."); onDone() } else handle(res)
+        }
+    }
+
+    fun savePresensi(
+        presensiId: String?, jadwalId: String, tanggal: String,
+        jamMulai: String, jamSelesai: String, catatan: String,
+        sesiKey: String = com.lespri.app.domain.PengecualianLogic.KEY_REGULER,
+        onDone: () -> Unit
+    ) {
+        launchAction {
+            val res = repo.savePresensi(presensiId, jadwalId, tanggal, jamMulai, jamSelesai, catatan, sesiKey)
             if (res is RepoResult.Ok) { showSnack("Presensi disimpan."); onDone() } else handle(res)
+        }
+    }
+
+    fun savePengecualian(
+        id: String?, jadwalId: String, tanggal: String, jenis: String,
+        penggantiTanggal: String?, penggantiJamMulai: String?, penggantiJamSelesai: String?,
+        penggantiTutorId: String?, penggantiTarif: Int?, penggantiHonor: Int?, penggantiLokasi: String?,
+        catatan: String, onDone: (String?) -> Unit
+    ) {
+        launchAction(onError = { msg -> showSnack(msg); onDone(null) }) {
+            val res = repo.savePengecualian(
+                id, jadwalId, tanggal, jenis, penggantiTanggal, penggantiJamMulai, penggantiJamSelesai,
+                penggantiTutorId, penggantiTarif, penggantiHonor, penggantiLokasi, catatan
+            )
+            if (res is RepoResult.Ok) {
+                showSnack(if (id == null) "Pengaturan sesi disimpan." else "Pengaturan sesi diperbarui.")
+                onDone(res.data)
+            } else {
+                handle(res)
+                onDone(null)
+            }
+        }
+    }
+
+    fun savePengecualianBatch(
+        jadwalIds: List<String>, tanggalMulai: String, tanggalSelesai: String, catatan: String,
+        onDone: (Boolean) -> Unit
+    ) {
+        launchAction(onError = { msg -> showSnack(msg); onDone(false) }) {
+            val res = repo.savePengecualianBatch(jadwalIds, tanggalMulai, tanggalSelesai, catatan)
+            if (res is RepoResult.Ok) {
+                showSnack("${res.data.dibuat} pertemuan ditandai Libur (${res.data.dilewati} dilewati).")
+                onDone(true)
+            } else {
+                handle(res)
+                onDone(false)
+            }
+        }
+    }
+
+    fun deletePengecualian(id: String, onDone: () -> Unit) {
+        launchAction {
+            val res = repo.deletePengecualian(id)
+            if (res is RepoResult.Ok) { showSnack("Pengaturan sesi dihapus."); onDone() } else handle(res)
         }
     }
 
@@ -403,6 +553,24 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         launchAction {
             val res = repo.deletePresensi(id)
             if (res is RepoResult.Ok) { showSnack("Presensi dihapus."); onDone() } else handle(res)
+        }
+    }
+
+    fun saveKetidakhadiran(
+        id: String?, jadwalId: String, tanggal: String, status: String, catatan: String,
+        sesiKey: String = com.lespri.app.domain.PengecualianLogic.KEY_REGULER,
+        onDone: () -> Unit
+    ) {
+        launchAction {
+            val res = repo.saveKetidakhadiran(id, jadwalId, tanggal, status, catatan, sesiKey)
+            if (res is RepoResult.Ok) { showSnack("Kehadiran disimpan."); onDone() } else handle(res)
+        }
+    }
+
+    fun deleteKetidakhadiran(id: String, onDone: () -> Unit) {
+        launchAction {
+            val res = repo.deleteKetidakhadiran(id)
+            if (res is RepoResult.Ok) { showSnack("Catatan kehadiran dihapus."); onDone() } else handle(res)
         }
     }
 
@@ -594,8 +762,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     // ---------- WhatsApp links ----------
-    suspend fun reminder30Message(jadwal: Jadwal): Pair<String?, String> {
-        val tutor = jadwal.tutorId?.let { dao.getTutor(it) }
+    suspend fun reminder30Message(jadwal: Jadwal, jamMulaiOverride: String? = null, tutorIdOverride: String? = null): Pair<String?, String> {
+        val tutor = (tutorIdOverride ?: jadwal.tutorId)?.let { dao.getTutor(it) }
         val murid = dao.getMurid(jadwal.muridId)
         val template = repo.template(com.lespri.app.domain.WaTemplates.KEY_PENGINGAT_30)
         val lokasi = jadwal.lokasi.ifBlank { murid?.alamat ?: "" }
@@ -603,7 +771,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             template,
             mapOf(
                 "{nama_tutor}" to (tutor?.nama ?: ""), "{nama_murid}" to (murid?.nama ?: ""),
-                "{lokasi}" to lokasi, "{jam:menit}" to Formats.jam(jadwal.jamMulai)
+                "{lokasi}" to lokasi, "{jam:menit}" to Formats.jam(jamMulaiOverride ?: jadwal.jamMulai)
             )
         )
         return (tutor?.telepon?.let { Formats.waLink(it, msg) }) to msg
