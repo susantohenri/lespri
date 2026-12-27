@@ -6,7 +6,7 @@
 >
 > **Pemeliharaan:** setiap perubahan pada aplikasi wajib memperbarui dokumen ini pada commit yang sama (naikkan **Versi dokumen** dan **Terakhir diperbarui**).
 
-**Versi dokumen:** 2.29 · **Terakhir diperbarui:** 27 Desember 2026 · **Berlaku untuk:** aplikasi lespri MVP · **Bahasa:** Indonesia
+**Versi dokumen:** 2.30 · **Terakhir diperbarui:** 27 Desember 2026 · **Berlaku untuk:** aplikasi lespri MVP · **Bahasa:** Indonesia
 
 ---
 
@@ -107,7 +107,7 @@ Buat jadwal, tambah murid, catat pembayaran, bayar honor tutor, dan export backu
 
 ### 3.3 Bagaimana jadwal hari ini ditentukan?
 
-Dari **pola `hari` + jam** jadwal berstatus **Aktif**, bukan dari kolom tanggal, dikurangi **pengecualian** yang berlaku hari ini. Jadwal yang sudah ditandai **Libur** atau **Batal** pada tanggal itu tidak tampil. Bila ada **Pindah**, sesi **Sesi Pengganti** tampil pada tanggal pengganti dengan jam pengganti dan penanda **[Sesi Pengganti]** beserta tanggal asal (lihat 7.19–7.21). Jadwal pola hari ini tampil dengan jam, murid, nama tutor (atau **Belum ada tutor**), mapel, dan status.
+Dari **pola `hari` + jam** jadwal berstatus **Aktif**, bukan dari kolom tanggal, dikurangi **pengecualian** yang berlaku hari ini. Jadwal yang sudah ditandai **Libur** atau **Batal** pada tanggal itu tidak tampil. Bila ada **Pindah**, sesi **Sesi Pengganti** tampil pada tanggal pengganti dengan jam pengganti dan penanda **[Sesi Pengganti]** beserta tanggal asal (lihat 7.19–7.21). Jadwal pola hari ini tampil dengan jam, murid, nama tutor (atau **Belum ada tutor** berwarna merah bila kosong), mapel, dan status. Status **Izin**, **Sakit**, **Alpa**, dan **Terlewat** pada badge juga tampil merah agar cepat terlihat.
 
 Di atas daftar tampil ringkasan jumlah sesi dan jumlah yang belum presensi (mis. "12 sesi · 3 belum presensi"). Mengetuk kartu jadwal membuka **Detail Jadwal**. Badge **Sedang berlangsung** tampil saat sesi sedang berjalan, dan **Terlewat** tampil saat sesi sudah berakhir tanpa presensi hari ini. Bila presensi kemunculan hari ini sudah diisi, tombol presensi menjadi **Sudah diisi** dan nonaktif.
 
@@ -181,7 +181,7 @@ Cari berdasarkan nama, telepon, nama wali, atau nama mata pelajaran jadwal murid
 
 ### 4.6 Apa isi halaman detail murid?
 
-Biodata, alamat, telepon, nama wali (bila diisi), status cuti (bila ada), daftar jadwal per mata pelajaran (pola mingguan), ringkasan kehadiran (**Hadir/Izin/Sakit/Alpa**), riwayat kehadiran gabungan (Presensi dan Ketidakhadiran), tagihan, dan riwayat pembayaran. Riwayat pembayaran diakhiri **baris selisih bayar** (`total pembayaran − total tagihan`). Tersedia tombol **Telepon** (membuka pemanggil) dan **Kirim WA** (membuka WhatsApp murid; nonaktif bila nomor tidak valid).
+Biodata, alamat, telepon, nama wali (bila diisi), status cuti (bila ada), daftar jadwal per mata pelajaran (pola mingguan), ringkasan kehadiran (**Hadir/Izin/Sakit/Alpa**), riwayat kehadiran gabungan (Presensi dan Ketidakhadiran), tagihan, dan riwayat pembayaran. Halaman detail (Detail Murid, Detail Tutor, Detail Jadwal, dan Detail Tagihan) memakai kartu **accordion** yang bisa dibuka/ditutup dengan ringkasan di header (bagian pertama terbuka default, tombol aksi utama tetap terlihat di luar accordion). Pada daftar dan detail, tulisan **Belum ada tutor** serta status ketidakhadiran **Izin/Sakit/Alpa** disorot merah agar mudah dikenali. Riwayat pembayaran diakhiri **baris selisih bayar** (`total pembayaran − total tagihan`). Tersedia tombol **Telepon** (membuka pemanggil) dan **Kirim WA** (membuka WhatsApp murid; nonaktif bila nomor tidak valid).
 
 ### 4.7 Apa tombol cepat di detail murid?
 

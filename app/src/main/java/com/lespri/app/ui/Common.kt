@@ -54,17 +54,22 @@ import androidx.compose.material3.TimePickerState
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -93,13 +98,18 @@ fun LespriTheme(content: @Composable () -> Unit) {
 }
 
 @Composable
-fun SectionCard(title: String, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+fun SectionCard(
+    title: String,
+    modifier: Modifier = Modifier,
+    titleColor: Color = Color.Unspecified,
+    content: @Composable () -> Unit
+) {
     Card(
         modifier = modifier.fillMaxWidth().padding(vertical = 4.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
     ) {
         Column(Modifier.padding(12.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = titleColor)
             Spacer(Modifier.height(6.dp))
             content()
         }
@@ -156,6 +166,33 @@ fun AccordionCard(
         }
     }
 }
+
+/**
+ * State accordion eksklusif: hanya satu bagian terbuka; mengetuk bagian yang terbuka menutupnya.
+ * Buat lewat [rememberAccordionState] agar state tersimpan saat rotasi dan kembali dari dialog.
+ */
+@Stable
+class AccordionState(initialIndex: Int = 0) {
+    var openIndex by mutableStateOf(initialIndex)
+        private set
+
+    fun isOpen(index: Int): Boolean = openIndex == index
+
+    fun toggle(index: Int) {
+        openIndex = if (openIndex == index) -1 else index
+    }
+}
+
+/**
+ * Menyimpan state accordion untuk satu layar. [key] adalah identitas entitas (mis. id murid/jadwal);
+ * saat nilainya berubah, state kembali ke bagian pertama.
+ */
+@Composable
+fun rememberAccordionState(key: Any? = Unit, firstIndex: Int = 0): AccordionState =
+    rememberSaveable(
+        key,
+        saver = Saver(save = { it.openIndex }, restore = { AccordionState(it) })
+    ) { AccordionState(firstIndex) }
 
 enum class InfoTone { Neutral, Info, Warning, Error }
 
@@ -238,6 +275,27 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier) {
     )
 }
 
+/**
+ * Membangun [AnnotatedString] dari daftar pasangan (teks, disorotMerah).
+ * Penanda merah ditentukan dari kondisi data, bukan pencocokan string.
+ */
+@Composable
+fun segmentedErrorText(vararg parts: Pair<String, Boolean>): AnnotatedString {
+    val errorColor = MaterialTheme.colorScheme.error
+    return buildAnnotatedString {
+        for ((text, isError) in parts) {
+            if (text.isEmpty()) continue
+            if (isError) {
+                val start = length
+                append(text)
+                addStyle(SpanStyle(color = errorColor), start, length)
+            } else {
+                append(text)
+            }
+        }
+    }
+}
+
 /** Banner error/peringatan/info dengan ikon dan aksi opsional. */
 @Composable
 fun AlertBanner(
@@ -280,6 +338,20 @@ fun ReminderCard(title: String, modifier: Modifier = Modifier, content: @Composa
     }
 }
 
+/** Label nilai dengan opsi warna nilai (mis. merah untuk status penting). */
+@Composable
+fun LabelValue(
+    label: String,
+    value: String,
+    valueColor: Color = Color.Unspecified,
+    modifier: Modifier = Modifier
+) {
+    Row(modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+        Text(label, modifier = Modifier.width(130.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value.ifBlank { "-" }, style = MaterialTheme.typography.bodyMedium, color = valueColor, modifier = Modifier.weight(1f))
+    }
+}
+
 @Composable
 fun EmptyNotice(text: String) {
     Text(
@@ -288,14 +360,6 @@ fun EmptyNotice(text: String) {
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
-}
-
-@Composable
-fun LabelValue(label: String, value: String) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-        Text(label, modifier = Modifier.width(130.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value.ifBlank { "-" }, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-    }
 }
 
 @Composable
@@ -639,7 +703,9 @@ fun RowItem(
     subtitle: String,
     onClick: (() -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
-    subtitleExtra: (@Composable () -> Unit)? = null
+    subtitleExtra: (@Composable () -> Unit)? = null,
+    titleAnnotated: AnnotatedString? = null,
+    subtitleAnnotated: AnnotatedString? = null
 ) {
     Card(
         modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp).then(if (onClick != null) Modifier.clickable { onClick() } else Modifier),
@@ -647,8 +713,16 @@ fun RowItem(
     ) {
         Row(Modifier.padding(10.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
-                if (subtitle.isNotBlank()) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (titleAnnotated != null) {
+                    Text(titleAnnotated, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                } else {
+                    Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                }
+                if (subtitleAnnotated != null) {
+                    if (subtitleAnnotated.isNotBlank()) Text(subtitleAnnotated, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else if (subtitle.isNotBlank()) {
+                    Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 if (subtitleExtra != null) subtitleExtra()
             }
             if (trailing != null) trailing()
@@ -756,6 +830,7 @@ fun TutorPickerDialog(
     selectedTutorId: String,
     emptyHint: String,
     topOptionLabel: String? = null,
+    topOptionAnnotated: AnnotatedString? = null,
     topOptionEnabled: Boolean = true,
     topOptionReason: String = "",
     headerNote: String? = null,
@@ -767,19 +842,29 @@ fun TutorPickerDialog(
         title = { Text(title) },
         text = {
             Column(Modifier.heightIn(max = 380.dp).verticalScroll(rememberScrollState())) {
-                if (topOptionLabel != null) {
+                if (topOptionAnnotated != null || topOptionLabel != null) {
                     val selectedTop = selectedTutorId.isBlank()
+                    val suffix = (if (topOptionReason.isNotBlank()) " — $topOptionReason" else "") +
+                        (if (selectedTop) " ✓" else "")
                     TextButton(
                         onClick = { onSelect(""); onDismiss() },
                         enabled = topOptionEnabled,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(
-                            topOptionLabel +
-                                (if (topOptionReason.isNotBlank()) " — $topOptionReason" else "") +
-                                (if (selectedTop) " ✓" else ""),
-                            modifier = Modifier.fillMaxWidth()
-                        )
+                        if (topOptionAnnotated != null) {
+                            Text(
+                                buildAnnotatedString {
+                                    append(topOptionAnnotated)
+                                    append(suffix)
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        } else {
+                            Text(
+                                (topOptionLabel ?: "") + suffix,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
                     }
                 }
                 if (!headerNote.isNullOrBlank()) {

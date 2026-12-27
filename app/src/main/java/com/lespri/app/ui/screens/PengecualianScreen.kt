@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -43,6 +44,7 @@ import com.lespri.app.ui.EmptyNotice
 import com.lespri.app.ui.InfoNote
 import com.lespri.app.ui.InfoTone
 import com.lespri.app.ui.LabelValue
+import com.lespri.app.ui.segmentedErrorText
 import com.lespri.app.ui.ScreenColumn
 import com.lespri.app.ui.SectionCard
 import com.lespri.app.ui.TimeField
@@ -178,7 +180,7 @@ fun PengecualianFormScreen(
             LabelValue("Jadwal", "${Formats.namaHari(j.hari)} ${Formats.jam(j.jamMulai)}–${Formats.jam(j.jamSelesai)}")
             LabelValue("Murid", m?.nama ?: "-")
             LabelValue("Mata pelajaran", vm.mapelName(j.mapelId))
-            LabelValue("Tutor", vm.tutorName(j.tutorId))
+            LabelValue("Tutor", vm.tutorName(j.tutorId), valueColor = if (j.tutorId == null) MaterialTheme.colorScheme.error else Color.Unspecified)
         }
         if (existing == null && j.status != "Aktif") {
             AlertBanner("Jadwal ini nonaktif. Aktifkan jadwal dulu untuk mengatur libur, batal, atau pindah.", tone = InfoTone.Warning)
@@ -231,13 +233,17 @@ fun PengecualianFormScreen(
             )
             Spacer(Modifier.height(6.dp))
             Text("Pengaturan Sesi Pengganti (opsional)", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-            val tutorLabel = if (penggantiTutorId.isBlank()) {
-                "Ikut jadwal (${vm.tutorName(j.tutorId)})"
+            val tutorButtonText = if (penggantiTutorId.isBlank()) {
+                segmentedErrorText(
+                    "Tutor pengganti: Ikut jadwal (" to false,
+                    vm.tutorName(j.tutorId) to (j.tutorId == null),
+                    ")" to false
+                )
             } else {
-                vm.tutorName(penggantiTutorId)
+                segmentedErrorText("Tutor pengganti: ${vm.tutorName(penggantiTutorId)}" to false)
             }
             OutlinedButton(onClick = { showTutorPicker = true }, modifier = Modifier.fillMaxWidth()) {
-                Text("Tutor pengganti: $tutorLabel")
+                Text(tutorButtonText)
             }
             if (!penggantiWaktuValid) {
                 Text(
@@ -321,6 +327,11 @@ fun PengecualianFormScreen(
             selectedTutorId = penggantiTutorId,
             emptyHint = if (penggantiWaktuValid) "Belum ada data tutor." else "Isi tanggal dan jam pengganti yang benar dulu untuk melihat kelayakan tutor.",
             topOptionLabel = "Ikut jadwal (${vm.tutorName(j.tutorId)})",
+            topOptionAnnotated = segmentedErrorText(
+                "Ikut jadwal (" to false,
+                vm.tutorName(j.tutorId) to (j.tutorId == null),
+                ")" to false
+            ),
             topOptionEnabled = ikutJadwalLayak,
             topOptionReason = ikutJadwalAlasan,
             onSelect = { penggantiTutorId = it },
@@ -414,7 +425,14 @@ fun LiburRentangScreen(vm: AppViewModel, nav: NavHostController) {
                     Checkbox(checked = checked, onCheckedChange = { selectedIds = if (it) selectedIds + j.id else selectedIds - j.id })
                     Column(Modifier.weight(1f)) {
                         Text("${Formats.namaHari(j.hari)} ${Formats.jam(j.jamMulai)}–${Formats.jam(j.jamSelesai)} · ${m?.nama ?: "-"}", style = MaterialTheme.typography.bodyMedium)
-                        Text("${vm.mapelName(j.mapelId)} · Tutor: ${vm.tutorName(j.tutorId)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            segmentedErrorText(
+                                "${vm.mapelName(j.mapelId)} · Tutor: " to false,
+                                vm.tutorName(j.tutorId) to (j.tutorId == null)
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             }

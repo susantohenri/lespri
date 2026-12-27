@@ -34,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -42,8 +43,10 @@ import androidx.navigation.NavHostController
 import com.lespri.app.data.Presensi
 import com.lespri.app.data.Tagihan
 import com.lespri.app.domain.Billing
+import com.lespri.app.domain.DetailRingkasan
 import com.lespri.app.domain.Formats
 import com.lespri.app.domain.WaTemplates
+import com.lespri.app.ui.AccordionCard
 import com.lespri.app.ui.AlertBanner
 import com.lespri.app.ui.AppTextField
 import com.lespri.app.ui.AppViewModel
@@ -61,6 +64,8 @@ import com.lespri.app.ui.SectionCard
 import com.lespri.app.ui.SectionLabel
 import com.lespri.app.ui.SummaryBlock
 import com.lespri.app.ui.WaSender
+import com.lespri.app.ui.rememberAccordionState
+import com.lespri.app.ui.segmentedErrorText
 import java.time.LocalDate
 
 @Composable
@@ -184,7 +189,14 @@ private fun BuatTagihanTab(vm: AppViewModel, nav: NavHostController) {
                     })
                     Column(Modifier.weight(1f)) {
                         Text("${Formats.tanggalIndonesia(p.tanggal)} · ${vm.mapelName(p.mapelId)}", style = MaterialTheme.typography.bodyMedium)
-                        Text("Tutor: ${vm.tutorName(p.tutorId)} · ${Formats.rupiah(p.tarifMurid)}", style = MaterialTheme.typography.bodySmall)
+                        Text(
+                            segmentedErrorText(
+                                "Tutor: " to false,
+                                vm.tutorName(p.tutorId) to (p.tutorId == null),
+                                " · ${Formats.rupiah(p.tarifMurid)}" to false
+                            ),
+                            style = MaterialTheme.typography.bodySmall
+                        )
                     }
                 }
             }
@@ -410,7 +422,7 @@ private fun HonorTutorTab(vm: AppViewModel, nav: NavHostController) {
     for ((tId, items) in grouped) {
         val groupIds = items.map { it.id }.toSet()
         val allGroupSelected = groupIds.isNotEmpty() && selected.containsAll(groupIds)
-        SectionCard(vm.tutorName(tId)) {
+        SectionCard(vm.tutorName(tId), titleColor = if (tId == null) MaterialTheme.colorScheme.error else Color.Unspecified) {
             if (tId != null && (selectedTutor == null || selectedTutor == tId)) {
                 FilledTonalButton(onClick = {
                     if (allGroupSelected) {
@@ -449,7 +461,7 @@ private fun HonorTutorTab(vm: AppViewModel, nav: NavHostController) {
     }
     if (selected.isNotEmpty()) {
         SectionCard("Ringkasan Pembayaran Honor") {
-            LabelValue("Tutor", vm.tutorName(selectedTutor))
+            LabelValue("Tutor", vm.tutorName(selectedTutor), valueColor = if (selectedTutor == null) MaterialTheme.colorScheme.error else Color.Unspecified)
             LabelValue("Jumlah sesi", selectedList.size.toString())
             LabelValue("Total honor sesi terpilih", Formats.rupiah(totalSelected))
             Button(onClick = { showPay = true }, modifier = Modifier.fillMaxWidth()) { Text("Bayar honor") }
@@ -526,19 +538,10 @@ fun TagihanDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
     // Tagihan Lunas: aksi pembayaran baru tidak diperlukan, tetapi koreksi dan share tetap tersedia.
     val canPay = status != Billing.STATUS_LUNAS
     val phoneValid = Formats.normalizePhone(phone) != null
+    val acc = rememberAccordionState(id)
 
     ScreenColumn {
-        SectionCard("Tagihan ${t.nomor}") {
-            LabelValue("Murid", m?.nama ?: "-")
-            LabelValue("Periode", "${Formats.tanggalIndonesia(t.periodeMulai)} – ${Formats.tanggalIndonesia(t.periodeAkhir)}")
-            LabelValue("Tanggal tagihan", Formats.tanggalIndonesia(t.createdAt))
-            LabelValue("Total", Formats.rupiah(t.total))
-            LabelValue("Dibayar", Formats.rupiah(paid))
-            LabelValue("Sisa tagihan", Formats.rupiah(sisa))
-            LabelValue("Status bayar", status)
-            LabelValue("Catatan", t.catatan)
-        }
-
+        // Aksi utama di luar accordion agar tetap terlihat saat semua bagian tertutup.
         if (canPay) {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Button(onClick = { showPay = true }, modifier = Modifier.fillMaxWidth()) { Text("Catat Pembayaran") }
@@ -592,19 +595,50 @@ fun TagihanDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
             modifier = Modifier.fillMaxWidth()
         ) { Text("Bagikan teks tagihan") }
 
-        SectionCard("Rincian per Pertemuan") {
+        AccordionCard(
+            title = "Tagihan ${t.nomor}",
+            summary = DetailRingkasan.tagihanDetail(status, Formats.rupiah(sisa)),
+            expanded = acc.isOpen(0),
+            onToggle = { acc.toggle(0) }
+        ) {
+            LabelValue("Murid", m?.nama ?: "-")
+            LabelValue("Periode", "${Formats.tanggalIndonesia(t.periodeMulai)} – ${Formats.tanggalIndonesia(t.periodeAkhir)}")
+            LabelValue("Tanggal tagihan", Formats.tanggalIndonesia(t.createdAt))
+            LabelValue("Total", Formats.rupiah(t.total))
+            LabelValue("Dibayar", Formats.rupiah(paid))
+            LabelValue("Sisa tagihan", Formats.rupiah(sisa))
+            LabelValue("Status bayar", status)
+            LabelValue("Catatan", t.catatan)
+        }
+
+        AccordionCard(
+            title = "Rincian per Pertemuan",
+            summary = DetailRingkasan.rincianPertemuan(details.size),
+            expanded = acc.isOpen(1),
+            onToggle = { acc.toggle(1) }
+        ) {
             if (details.isEmpty()) EmptyNotice("Tidak ada rincian.")
             for (d in details) {
                 val p = presensi.find { it.id == d.presensiId }
                 RowItem(
                     title = "${p?.let { Formats.tanggalIndonesia(it.tanggal) } ?: "-"} · ${vm.mapelName(p?.mapelId)}",
                     subtitle = "Tutor: ${vm.tutorName(p?.tutorId)} · Tarif ${Formats.rupiah(d.nilaiPertemuan)}",
+                    subtitleAnnotated = segmentedErrorText(
+                        "Tutor: " to false,
+                        vm.tutorName(p?.tutorId) to (p != null && p.tutorId == null),
+                        " · Tarif ${Formats.rupiah(d.nilaiPertemuan)}" to false
+                    ),
                     trailing = { Text(Formats.rupiah(d.subtotal), fontWeight = FontWeight.SemiBold) }
                 )
             }
         }
 
-        SectionCard("Riwayat Pembayaran") {
+        AccordionCard(
+            title = "Riwayat Pembayaran",
+            summary = DetailRingkasan.riwayatPembayaran(payments.size, Formats.rupiah(paid)),
+            expanded = acc.isOpen(2),
+            onToggle = { acc.toggle(2) }
+        ) {
             if (payments.isEmpty()) EmptyNotice("Belum ada pembayaran.")
             var cumulative = 0
             for (pay in payments) {

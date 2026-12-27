@@ -77,6 +77,8 @@
 
 ### Detail Murid
 
+Bagian pada Detail Murid memakai kartu **accordion** (**Biodata** terbuka default; bagian lain tertutup dengan ringkasan di header), sementara tombol aksi utama **Buat Jadwal** dan **Buat Tagihan** tetap terlihat di luar accordion. Teks **Belum ada tutor** dan status **Izin/Sakit/Alpa** disorot merah.
+
 | Kontrol | Jenis | Contoh nyata | Hasil |
 |---|---|---|---|
 | **Ubah** | Tombol | Nomor WA Andi ganti. Tekan **Ubah**, edit, simpan. | Form Ubah Murid terbuka. |
@@ -114,6 +116,8 @@
 | **Simpan** | Tombol | Simpan tutor baru. | Tutor tersimpan Aktif; layar pindah ke detail tutor. |
 
 ### Detail Tutor
+
+Bagian pada Detail Tutor memakai kartu **accordion** (**Biodata** terbuka default; bagian lain tertutup dengan ringkasan di header), sementara tombol **Bayar honor** tetap terlihat di luar accordion.
 
 | Kontrol | Jenis | Contoh nyata | Hasil |
 |---|---|---|---|
@@ -173,6 +177,8 @@ Halaman Jadwal kini satu daftar untuk semua jadwal (Aktif dan Nonaktif), urut ha
 
 ### Detail Jadwal
 
+Bagian pada Detail Jadwal memakai kartu **accordion** (**Detail Jadwal** terbuka default; bagian lain tertutup dengan ringkasan di header), sementara tombol aksi utama tetap terlihat di luar accordion. Teks **Belum ada tutor** dan status **Izin/Sakit/Alpa** disorot merah.
+
 | Kontrol | Jenis | Contoh nyata | Hasil |
 |---|---|---|---|
 | **Isi Presensi ...** | Tombol | Sesi terakhir sudah lewat. | Form presensi terbuka untuk kemunculan terakhir. Tombol hanya tampil bila bisa diisi (Aktif, ada sesi berakhir, belum ada presensi); jika tidak, tersembunyi. |
@@ -222,6 +228,8 @@ Tab memakai chip: **Buat Tagihan**, **Tagihan Murid**, **Honor Tutor**.
 | **Hapus filter** / **Tutup** | Tombol | Reset filter dari Dashboard. | Filter direset / banner ditutup. |
 
 ### Detail Tagihan
+
+Bagian pada Detail Tagihan memakai kartu **accordion** (**Tagihan {nomor}** terbuka default; bagian lain tertutup dengan ringkasan di header), sementara tombol **Catat Pembayaran**, **Kirim tagihan WA**, dan **Bagikan teks tagihan** tetap terlihat di luar accordion.
 
 | Kontrol | Jenis | Contoh nyata | Hasil |
 |---|---|---|---|

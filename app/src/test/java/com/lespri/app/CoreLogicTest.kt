@@ -2,6 +2,7 @@ package com.lespri.app
 
 import com.lespri.app.domain.Billing
 import com.lespri.app.domain.CsvUtil
+import com.lespri.app.domain.DetailRingkasan
 import com.lespri.app.domain.FaqLogic
 import com.lespri.app.domain.Formats
 import com.lespri.app.domain.JadwalInfo
@@ -421,5 +422,33 @@ Buka Jadwal lalu tekan Isi Presensi setelah sesi berakhir.
     @Test fun reminderPlanTypes() {
         val p = ReminderPlan("rem30", LocalDate.of(2026, 6, 15), LocalDateTime.now())
         assertEquals("rem30", p.type)
+    }
+
+    @Test fun ringkasanAccordionDetail() {
+        assertEquals("Belum ada jadwal", DetailRingkasan.jadwal(0, 0))
+        assertEquals("3 jadwal · 2 aktif", DetailRingkasan.jadwal(3, 2))
+        assertEquals("Hadir 5 · Izin 1 · Sakit 0 · Alpa 2", DetailRingkasan.kehadiran(5, 1, 0, 2))
+        assertEquals("Belum ada riwayat", DetailRingkasan.riwayat(0))
+        assertEquals("4 catatan", DetailRingkasan.riwayat(4))
+        assertEquals("Belum ada tagihan", DetailRingkasan.tagihan(0, 0))
+        assertEquals("2 tagihan · 1 belum lunas", DetailRingkasan.tagihan(2, 1))
+        assertEquals("Tidak ada yang cocok", DetailRingkasan.jadwalCocok(0))
+        assertEquals("2 jadwal cocok", DetailRingkasan.jadwalCocok(2))
+        assertEquals("Belum ada pembayaran", DetailRingkasan.pembayaranHonor(0))
+        assertEquals("Belum ada", DetailRingkasan.pengecualian(0))
+        assertEquals("2 pengecualian", DetailRingkasan.pengecualian(2))
+        assertEquals("Lunas", DetailRingkasan.tagihanDetail("Lunas", "Rp0"))
+        assertEquals("Sebagian · Sisa Rp50.000", DetailRingkasan.tagihanDetail("Sebagian", "Rp50.000"))
+        assertEquals("Belum ada pembayaran", DetailRingkasan.riwayatPembayaran(0, "Rp0"))
+        assertEquals("2 pembayaran · Dibayar Rp100.000", DetailRingkasan.riwayatPembayaran(2, "Rp100.000"))
+    }
+
+    @Test fun isTidakHadirStatus() {
+        assertTrue(com.lespri.app.domain.AttendanceLogic.isTidakHadir("Izin"))
+        assertTrue(com.lespri.app.domain.AttendanceLogic.isTidakHadir("Sakit"))
+        assertTrue(com.lespri.app.domain.AttendanceLogic.isTidakHadir("Alpa"))
+        assertFalse(com.lespri.app.domain.AttendanceLogic.isTidakHadir("Hadir"))
+        assertFalse(com.lespri.app.domain.AttendanceLogic.isTidakHadir(""))
+        assertFalse(com.lespri.app.domain.AttendanceLogic.isTidakHadir("Terlewat"))
     }
 }

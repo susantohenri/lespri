@@ -4,10 +4,22 @@ File ini mencatat semua perubahan aplikasi dan dokumentasi. AI agent wajib mempe
 
 ## 27 Desember 2026
 
-### Rencana Simpan Isian Form Saat Pindah Menu
-- Tambah `PLAN_SIMPAN_ISIAN_FORM.md`: analisis akar penyebab reset (semua field memakai `remember`; tab Dashboard/menu overflow memakai `saveState=false`), perilaku yang diharapkan, inventaris state Prioritas 1–3 (Murid, Tutor, Jadwal, Kehadiran, Pengaturan Sesi, Libur Rentang, Buat Tagihan, Honor, dialog Keuangan/Detail, Pesan WhatsApp, Reset, Backup/Import, master), rancangan dua lapis (`rememberSaveable` + draft `AppViewModel`), kunci draft dan aturan pembersihan, keputusan produk, execution plan gelombang A–G, matriks verifikasi manual 360 dp, dan definisi selesai.
-- README bagian 15: tambah tautan `PLAN_SIMPAN_ISIAN_FORM.md`.
-- Tidak ada perubahan kode aplikasi; FAQ dan screenshot tidak berubah karena bukan perubahan perilaku aplikasi. Rencana belum dieksekusi.
+### Eksekusi Accordion Halaman Detail (Prioritas 1) dan Sorotan Merah Status Penting
+- **Accordion Halaman Detail (`PLAN_ACCORDION_HALAMAN.md` selesai):**
+  - `Common.kt` & `DetailRingkasan.kt`: tambah `AccordionState`, `rememberAccordionState(key)`, dan helper ringkasan header murni di domain.
+  - `MuridScreens.kt` (`MuridDetailScreen`), `TutorScreens.kt` (`TutorDetailScreen`), `JadwalScreens.kt` (`JadwalDetailScreen`), `KeuanganScreens.kt` (`TagihanDetailScreen`): seluruh bagian detail memakai `AccordionCard` eksklusif (bagian pertama terbuka default, ringkasan tampil di header saat tertutup) dan tombol aksi utama tetap berada di luar accordion.
+- **Sorotan Merah Status Penting (`PLAN_WARNA_STATUS_PENTING.md` selesai):**
+  - `AttendanceLogic.kt`: tambah `isTidakHadir(status)` untuk menandai `Izin`, `Sakit`, dan `Alpa` berbasis data.
+  - `Common.kt`: tambah `segmentedErrorText(...)`, `titleColor` pada `SectionCard`, `valueColor` pada `LabelValue`, `titleAnnotated`/`subtitleAnnotated` pada `RowItem`, serta `topOptionAnnotated` pada `TutorPickerDialog`.
+  - `DashboardScreen.kt`, `JadwalScreens.kt`, `MuridScreens.kt`, `KeuanganScreens.kt`, `PengecualianScreen.kt`: teks **Belum ada tutor** (`tutorId == null`) disorot `MaterialTheme.colorScheme.error` pada baris jadwal, presensi, detail, Buat Tagihan, judul kelompok & ringkasan Honor Tutor, Pengaturan Sesi (termasuk `Ikut jadwal (Belum ada tutor)`), dan Libur Beberapa Tanggal; status **Izin/Sakit/Alpa** disorot merah pada badge Dashboard, judul baris Jadwal/Sesi Pengganti, Riwayat Kehadiran (Detail Jadwal & Detail Murid), dan angka > 0 pada Ringkasan Kehadiran Detail Murid.
+- **Tes & Verifikasi:** tambah unit test `ringkasanAccordionDetail` dan `isTidakHadirStatus` di `CoreLogicTest.kt`; `./gradlew :app:compileDebugKotlin :app:testDebugUnitTest :app:assembleDebug` lulus (`BUILD SUCCESSFUL`). Uji manual emulator 360 dp (matriks D-M1..7 dan V-B1..V-E2) belum dijalankan pada sesi ini.
+- **Dokumentasi:** perbarui `README.md` (6.1, 6.2, 6.3, 6.7, 6.10, 6.11, dan hapus tautan rencana di bagian 15), `FAQ.md` + `app/src/main/assets/faq.md` (versi 2.30, identik byte-for-byte), `KASUS_NYATA.md`, serta hapus `PLAN_ACCORDION_HALAMAN.md` dan `PLAN_WARNA_STATUS_PENTING.md`.
+
+### Rencana Simpan Isian Form dan Jawaban Asisten Saat Pindah Menu
+- Perbarui `PLAN_SIMPAN_ISIAN_FORM.md` sesuai batasan: isian form dipertahankan hanya ketika berpindah melalui menu bawah atau titik tiga kanan atas; tidak menambah dialog/banner/prompt; jawaban terakhir Asisten Lespri tetap ada saat keluar/masuk halaman dan hanya diganti/dihilangkan ketika pertanyaan baru dikirim; Import/Export sepenuhnya dikecualikan.
+- Rencana kini memuat inventaris form yang tercakup, state Asisten, solusi in-memory yang dipicu navigasi menu, execution plan A–D, dan matriks verifikasi manual 360 dp.
+- README bagian 15: perbarui deskripsi tautan `PLAN_SIMPAN_ISIAN_FORM.md`.
+- Tidak ada perubahan kode aplikasi; rencana belum dieksekusi.
 
 ### Dashboard Jadwal Hari Ini: Hapus Nonaktifkan dan Tautkan Kartu ke Detail Jadwal
 - **Kode:** `DashboardScreen.kt` menghapus tombol **Nonaktifkan** (beserta state/dialog konfirmasi terkait) pada kartu **Jadwal Hari Ini**, dan menambahkan `onClick` pada `RowItem` untuk membuka `jadwal_detail/{id}` tanpa mengganggu tombol **Catat Kehadiran**.

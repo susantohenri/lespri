@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -32,7 +33,9 @@ import androidx.navigation.NavHostController
 import com.lespri.app.domain.AttendanceLogic
 import com.lespri.app.domain.Billing
 import com.lespri.app.domain.CutiLogic
+import com.lespri.app.domain.DetailRingkasan
 import com.lespri.app.domain.Formats
+import com.lespri.app.ui.AccordionCard
 import com.lespri.app.ui.AppTextField
 import com.lespri.app.ui.AppViewModel
 import com.lespri.app.ui.ChipRow
@@ -51,6 +54,8 @@ import com.lespri.app.ui.ScreenWithFab
 import com.lespri.app.ui.SectionCard
 import com.lespri.app.ui.WaSender
 import com.lespri.app.ui.jenjangKelasLabel
+import com.lespri.app.ui.rememberAccordionState
+import com.lespri.app.ui.segmentedErrorText
 import java.time.LocalDate
 
 @Composable
@@ -255,9 +260,48 @@ fun MuridDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
     val bayarIds = tagihanMurid.map { it.id }.toSet()
     val totalTagihan = tagihanMurid.sumOf { it.total }
     val totalBayar = pembayaran.filter { it.tagihanId in bayarIds }.sumOf { it.nominal }
+    val acc = rememberAccordionState(id)
+    val biodataSummary = listOf(
+        if (m.status == CutiLogic.CUTI) CutiLogic.CUTI else m.status,
+        jenjangKelasLabel(vm.jenjangName(m.jenjangId), m.kelas)
+    ).filter { it.isNotBlank() }.joinToString(" · ")
+    val belumLunasCount = tagihanMurid.count { t ->
+        Billing.statusBayar(t.total, pembayaran.filter { it.tagihanId == t.id }.sumOf { it.nominal }) != Billing.STATUS_LUNAS
+    }
 
     ScreenColumn {
-        SectionCard("Biodata") {
+        // Aksi utama di luar accordion agar tetap terlihat saat semua bagian tertutup.
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Button(
+                onClick = {
+                    if (m.status != CutiLogic.AKTIF) vm.showSnack(blokirJadwalMessage)
+                    else nav.navigate("jadwal_form?muridId=${m.id}")
+                },
+                enabled = m.status == CutiLogic.AKTIF,
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Buat Jadwal") }
+            if (m.status != CutiLogic.AKTIF) {
+                Text(
+                    blokirJadwalMessage,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
+            if (bisaDitagih) Button(onClick = {
+                vm.keuanganTab.value = 0
+                vm.buatTagihanFilterMurid.value = m.id
+                vm.buatTagihanSejak.value = ""
+                vm.buatTagihanSampai.value = ""
+                vm.setFromDashboard(null)
+                nav.navigate("keuangan")
+            }, modifier = Modifier.fillMaxWidth()) { Text("Buat Tagihan") }
+        }
+        AccordionCard(
+            title = "Biodata",
+            summary = biodataSummary,
+            expanded = acc.isOpen(0),
+            onToggle = { acc.toggle(0) }
+        ) {
             LabelValue("Nama", m.nama)
             LabelValue("Jenjang", vm.jenjangName(m.jenjangId))
             LabelValue("Kelas", m.kelas)
@@ -335,51 +379,48 @@ fun MuridDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
                 ) { Text("Kirim WA", maxLines = 1) }
             }
         }
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Button(
-                onClick = {
-                    if (m.status != CutiLogic.AKTIF) vm.showSnack(blokirJadwalMessage)
-                    else nav.navigate("jadwal_form?muridId=${m.id}")
-                },
-                enabled = m.status == CutiLogic.AKTIF,
-                modifier = Modifier.fillMaxWidth()
-            ) { Text("Buat Jadwal") }
-            if (m.status != CutiLogic.AKTIF) {
-                Text(
-                    blokirJadwalMessage,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error
-                )
-            }
-            if (bisaDitagih) Button(onClick = {
-                vm.keuanganTab.value = 0
-                vm.buatTagihanFilterMurid.value = m.id
-                vm.buatTagihanSejak.value = ""
-                vm.buatTagihanSampai.value = ""
-                vm.setFromDashboard(null)
-                nav.navigate("keuangan")
-            }, modifier = Modifier.fillMaxWidth()) { Text("Buat Tagihan") }
-        }
-
-        SectionCard("Daftar Jadwal") {
+        AccordionCard(
+            title = "Daftar Jadwal",
+            summary = DetailRingkasan.jadwal(jadwalMurid.size, jadwalAktifCount),
+            expanded = acc.isOpen(1),
+            onToggle = { acc.toggle(1) }
+        ) {
             if (jadwalMurid.isEmpty()) EmptyNotice("Belum ada jadwal untuk murid ini.")
             for (j in jadwalMurid.sortedWith(compareBy({ it.hari }, { it.jamMulai }))) {
+                val cutiSuffix = if (j.nonaktifKarenaCuti) " karena cuti" else ""
                 RowItem(
                     title = "${Formats.namaHari(j.hari)} ${Formats.jam(j.jamMulai)}–${Formats.jam(j.jamSelesai)} · ${vm.mapelName(j.mapelId)}",
-                    subtitle = "Tutor: ${vm.tutorName(j.tutorId)} · Tarif ${Formats.rupiah(j.tarifMurid)} · Honor ${Formats.rupiah(j.honorTutor)} · ${j.status}" + if (j.nonaktifKarenaCuti) " karena cuti" else "",
+                    subtitle = "Tutor: ${vm.tutorName(j.tutorId)} · Tarif ${Formats.rupiah(j.tarifMurid)} · Honor ${Formats.rupiah(j.honorTutor)} · ${j.status}$cutiSuffix",
+                    subtitleAnnotated = segmentedErrorText(
+                        "Tutor: " to false,
+                        vm.tutorName(j.tutorId) to (j.tutorId == null),
+                        " · Tarif ${Formats.rupiah(j.tarifMurid)} · Honor ${Formats.rupiah(j.honorTutor)} · ${j.status}$cutiSuffix" to false
+                    ),
                     onClick = { nav.navigate("jadwal_detail/${j.id}") }
                 )
             }
         }
 
-        SectionCard("Ringkasan Kehadiran") {
+        AccordionCard(
+            title = "Ringkasan Kehadiran",
+            summary = DetailRingkasan.kehadiran(
+                ringkasanKehadiran.hadir, ringkasanKehadiran.izin, ringkasanKehadiran.sakit, ringkasanKehadiran.alpa
+            ),
+            expanded = acc.isOpen(2),
+            onToggle = { acc.toggle(2) }
+        ) {
             LabelValue("Hadir", ringkasanKehadiran.hadir.toString())
-            LabelValue("Izin", ringkasanKehadiran.izin.toString())
-            LabelValue("Sakit", ringkasanKehadiran.sakit.toString())
-            LabelValue("Alpa", ringkasanKehadiran.alpa.toString())
+            LabelValue("Izin", ringkasanKehadiran.izin.toString(), valueColor = if (ringkasanKehadiran.izin > 0) MaterialTheme.colorScheme.error else Color.Unspecified)
+            LabelValue("Sakit", ringkasanKehadiran.sakit.toString(), valueColor = if (ringkasanKehadiran.sakit > 0) MaterialTheme.colorScheme.error else Color.Unspecified)
+            LabelValue("Alpa", ringkasanKehadiran.alpa.toString(), valueColor = if (ringkasanKehadiran.alpa > 0) MaterialTheme.colorScheme.error else Color.Unspecified)
         }
 
-        SectionCard("Riwayat Kehadiran") {
+        AccordionCard(
+            title = "Riwayat Kehadiran",
+            summary = DetailRingkasan.riwayat(presensiMurid.size + ketidakhadiranMurid.size),
+            expanded = acc.isOpen(3),
+            onToggle = { acc.toggle(3) }
+        ) {
             if (presensiMurid.isEmpty() && ketidakhadiranMurid.isEmpty()) {
                 EmptyNotice("Belum ada riwayat kehadiran untuk murid ini.")
             }
@@ -393,6 +434,11 @@ fun MuridDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
                     RowItem(
                         title = "${Formats.tanggalIndonesia(p.tanggal)} · Hadir · ${vm.mapelName(p.mapelId)}",
                         subtitle = "Tutor: ${vm.tutorName(p.tutorId)} · ${Formats.rupiah(p.tarifMurid)} · ${p.catatan.ifBlank { "Tanpa catatan" }}",
+                        subtitleAnnotated = segmentedErrorText(
+                            "Tutor: " to false,
+                            vm.tutorName(p.tutorId) to (p.tutorId == null),
+                            " · ${Formats.rupiah(p.tarifMurid)} · ${p.catatan.ifBlank { "Tanpa catatan" }}" to false
+                        ),
                         onClick = { nav.navigate("presensi_form?jadwalId=${p.jadwalId}&presensiId=${p.id}&tanggal=${p.tanggal}") }
                     )
                 } else {
@@ -400,6 +446,10 @@ fun MuridDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
                     val j = vm.jadwalAny.value.find { it.id == k.jadwalId }
                     RowItem(
                         title = "${Formats.tanggalIndonesia(k.tanggal)} · ${k.status}",
+                        titleAnnotated = segmentedErrorText(
+                            Formats.tanggalIndonesia(k.tanggal) to false,
+                            " · ${k.status}" to AttendanceLogic.isTidakHadir(k.status)
+                        ),
                         subtitle = "${j?.let { vm.mapelName(it.mapelId) } ?: "-"} · ${k.catatan.ifBlank { "Tanpa catatan" }}",
                         onClick = { nav.navigate("presensi_form?jadwalId=${k.jadwalId}&tanggal=${k.tanggal}&sesiKey=${k.sesiKey}&ketidakhadiranId=${k.id}") }
                     )
@@ -407,7 +457,12 @@ fun MuridDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
             }
         }
 
-        SectionCard("Tagihan dan Pembayaran") {
+        AccordionCard(
+            title = "Tagihan dan Pembayaran",
+            summary = DetailRingkasan.tagihan(tagihanMurid.size, belumLunasCount),
+            expanded = acc.isOpen(4),
+            onToggle = { acc.toggle(4) }
+        ) {
             if (tagihanMurid.isEmpty()) EmptyNotice("Belum ada tagihan.")
             for (t in tagihanMurid) {
                 val paid = pembayaran.filter { it.tagihanId == t.id }.sumOf { it.nominal }

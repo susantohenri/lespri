@@ -35,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
+import com.lespri.app.domain.AttendanceLogic
 import com.lespri.app.domain.CutiLogic
 import com.lespri.app.domain.Formats
 import com.lespri.app.domain.PengecualianLogic
@@ -43,6 +44,7 @@ import com.lespri.app.ui.AppViewModel
 import com.lespri.app.ui.AccordionCard
 import com.lespri.app.ui.ConfirmDialog
 import com.lespri.app.ui.EmptyNotice
+import com.lespri.app.ui.segmentedErrorText
 import com.lespri.app.ui.InfoNote
 import com.lespri.app.ui.InfoTone
 import com.lespri.app.ui.LabelValue
@@ -202,9 +204,15 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
                 val m = murid.find { it.id == j.muridId }
                 val t = tutor.find { it.id == tutorEfektif }
                 val asalText = occ.tanggalAsal?.let { " · Sesi pengganti dari ${Formats.tanggalIndonesia(it.toString())}" } ?: ""
+                val subtitleText = (if (occ.pengganti) "Sesi Pengganti · " else "") + "${vm.mapelName(j.mapelId)} · Tutor: ${vm.tutorName(tutorEfektif)} · ${j.status}$asalText"
                 RowItem(
                     title = "${Formats.jam(occ.jamMulai)}–${Formats.jam(occ.jamSelesai)} · ${m?.nama ?: "-"}",
-                    subtitle = (if (occ.pengganti) "Sesi Pengganti · " else "") + "${vm.mapelName(j.mapelId)} · Tutor: ${vm.tutorName(tutorEfektif)} · ${j.status}$asalText",
+                    subtitle = subtitleText,
+                    subtitleAnnotated = segmentedErrorText(
+                        ((if (occ.pengganti) "Sesi Pengganti · " else "") + "${vm.mapelName(j.mapelId)} · Tutor: ") to false,
+                        vm.tutorName(tutorEfektif) to (tutorEfektif == null),
+                        " · ${j.status}$asalText" to false
+                    ),
                     onClick = { nav.navigate("jadwal_detail/${j.id}") },
                     trailing = {
                         Column(horizontalAlignment = androidx.compose.ui.Alignment.End) {
@@ -213,7 +221,7 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
                                     badge,
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = if (badge == "Terlewat") MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+                                    color = if (badge == "Terlewat" || AttendanceLogic.isTidakHadir(badge)) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
                                 )
                             }
                             if (item.eligible) {

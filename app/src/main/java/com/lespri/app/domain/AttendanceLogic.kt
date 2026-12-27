@@ -22,6 +22,8 @@ object AttendanceLogic {
 
     fun isHadir(status: String): Boolean = status == HADIR
 
+    fun isTidakHadir(status: String): Boolean = validStatus(status)
+
     fun labelStatus(status: String): String = status
 
     data class RingkasanKehadiran(

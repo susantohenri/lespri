@@ -29,12 +29,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
+import com.lespri.app.domain.DetailRingkasan
 import com.lespri.app.domain.Formats
 import com.lespri.app.domain.JadwalInfo
 import com.lespri.app.domain.JadwalInput
 import com.lespri.app.domain.ScheduleLogic
 import com.lespri.app.domain.TutorMatchInput
 import com.lespri.app.domain.TutorMatcher
+import com.lespri.app.ui.AccordionCard
 import com.lespri.app.ui.AppTextField
 import com.lespri.app.ui.AppViewModel
 import com.lespri.app.ui.ChipRow
@@ -51,8 +53,8 @@ import com.lespri.app.ui.addOneHour
 import com.lespri.app.ui.RowItem
 import com.lespri.app.ui.ScreenColumn
 import com.lespri.app.ui.ScreenWithFab
-import com.lespri.app.ui.SectionCard
 import com.lespri.app.ui.WaSender
+import com.lespri.app.ui.rememberAccordionState
 import java.time.LocalDate
 import java.time.LocalDateTime
 
@@ -219,6 +221,8 @@ fun TutorDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
     val jadwalTutor = jadwal.filter { it.tutorId == id && it.status == "Aktif" }
     val phone = Formats.normalizePhone(t.telepon)
     val adaHonorBelumDibayar = presensiBelumDibayarHonor.any { it.tutorId == id }
+    val paymentsHonor = pembayaranHonor.filter { it.tutorId == id }.sortedBy { it.tanggal }
+    val acc = rememberAccordionState(id)
 
     // Jadwal cocok diassign
     val now = LocalDateTime.now()
@@ -242,7 +246,25 @@ fun TutorDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
     } else emptyList()
 
     ScreenColumn {
-        SectionCard("Biodata") {
+        // Aksi utama di luar accordion agar tetap terlihat saat semua bagian tertutup.
+        if (adaHonorBelumDibayar) {
+            Button(onClick = {
+                vm.keuanganTab.value = 2
+                vm.honorFilterTutor.value = t.id
+                vm.honorFilterAwal.value = ""
+                vm.honorFilterAkhir.value = ""
+                vm.setFromDashboard(null)
+                nav.navigate("keuangan")
+            }, modifier = Modifier.fillMaxWidth()) { Text("Bayar honor") }
+        } else {
+            Text("Tidak ada honor belum dibayar untuk tutor ini.", style = MaterialTheme.typography.bodySmall)
+        }
+        AccordionCard(
+            title = "Biodata",
+            summary = t.status,
+            expanded = acc.isOpen(0),
+            onToggle = { acc.toggle(0) }
+        ) {
             LabelValue("Nama", t.nama)
             LabelValue("Status", t.status)
             LabelValue("Telepon", t.telepon)
@@ -265,20 +287,12 @@ fun TutorDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
                 }
             }
         }
-        if (adaHonorBelumDibayar) {
-            Button(onClick = {
-                vm.keuanganTab.value = 2
-                vm.honorFilterTutor.value = t.id
-                vm.honorFilterAwal.value = ""
-                vm.honorFilterAkhir.value = ""
-                vm.setFromDashboard(null)
-                nav.navigate("keuangan")
-            }, modifier = Modifier.fillMaxWidth()) { Text("Bayar honor") }
-        } else {
-            Text("Tidak ada honor belum dibayar untuk tutor ini.", style = MaterialTheme.typography.bodySmall)
-        }
-
-        SectionCard("Kompetensi") {
+        AccordionCard(
+            title = "Kompetensi",
+            summary = DetailRingkasan.kompetensi(kompetensi.size),
+            expanded = acc.isOpen(1),
+            onToggle = { acc.toggle(1) }
+        ) {
             if (kompetensi.isEmpty()) EmptyNotice("Belum ada kompetensi.")
             for (k in kompetensi) {
                 RowItem(
@@ -290,7 +304,12 @@ fun TutorDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
             OutlinedButton(onClick = { showAddKompetensi = true }) { Text("Tambah Kompetensi") }
         }
 
-        SectionCard("Ketersediaan") {
+        AccordionCard(
+            title = "Ketersediaan",
+            summary = DetailRingkasan.ketersediaan(ketersediaan.size),
+            expanded = acc.isOpen(2),
+            onToggle = { acc.toggle(2) }
+        ) {
             if (ketersediaan.isEmpty()) EmptyNotice("Belum ada slot ketersediaan.")
             for (k in ketersediaan) {
                 RowItem(
@@ -302,7 +321,12 @@ fun TutorDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
             OutlinedButton(onClick = { showAddKetersediaan = true }) { Text("Tambah Ketersediaan") }
         }
 
-        SectionCard("Jadwal yang Cocok") {
+        AccordionCard(
+            title = "Jadwal yang Cocok",
+            summary = DetailRingkasan.jadwalCocok(matchRows.size),
+            expanded = acc.isOpen(3),
+            onToggle = { acc.toggle(3) }
+        ) {
             if (t.status != "Aktif") EmptyNotice("Tutor nonaktif tidak dapat rekomendasi jadwal.")
             else if (matchRows.isEmpty()) EmptyNotice("Tidak ada jadwal yang cocok untuk tutor ini.")
             for ((j, res, nextDate) in matchRows) {
@@ -315,7 +339,12 @@ fun TutorDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
             }
         }
 
-        SectionCard("Jadwal Mendatang") {
+        AccordionCard(
+            title = "Jadwal Mendatang",
+            summary = DetailRingkasan.jadwalMendatang(jadwalTutor.size),
+            expanded = acc.isOpen(4),
+            onToggle = { acc.toggle(4) }
+        ) {
             if (jadwalTutor.isEmpty()) EmptyNotice("Belum ada jadwal untuk tutor ini.")
             for (j in jadwalTutor.sortedWith(compareBy({ it.hari }, { it.jamMulai }))) {
                 val m = murid.find { it.id == j.muridId }
@@ -327,8 +356,13 @@ fun TutorDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
             }
         }
 
-        SectionCard("Riwayat Honor") {
-            val payments = pembayaranHonor.filter { it.tutorId == id }.sortedBy { it.tanggal }
+        AccordionCard(
+            title = "Riwayat Honor",
+            summary = DetailRingkasan.pembayaranHonor(paymentsHonor.size),
+            expanded = acc.isOpen(5),
+            onToggle = { acc.toggle(5) }
+        ) {
+            val payments = paymentsHonor
             if (payments.isEmpty()) EmptyNotice("Belum ada pembayaran honor.")
             if (payments.isNotEmpty() && phone == null) {
                 Text(
