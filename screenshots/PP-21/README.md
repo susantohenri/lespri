@@ -5,7 +5,7 @@ Sumber: [PAIN_POINTS.md](../PAIN_POINTS.md) — bagian **PP-21** (dokumen v1.4, 
 
 ## Layar dan state yang perlu diambil
 
-menu **⋮** → **Export-Import Data** dengan kartu **Export Backup (ZIP)** (tombol **Export Backup (ZIP)**, **Bagikan Backup**) dan kartu **Import Backup (ZIP)** (tombol **Pilih File Backup**); **Dashboard** bagian **Peringatan** berisi **"Backup terakhir lebih dari 7 hari atau belum pernah dibuat."** dan tombol **Export backup**; dialog **Pratinjau Import** (bagian **Ringkasan data**, **Potensi masalah**, **Penjelasan mode**, tombol **Gabungkan data (tambahkan/perbarui)** dan **Ganti semua data dengan isi backup**); dialog **Ganti semua data dengan isi backup?**; dialog **Import Berhasil**/**Import Gagal**; opsional pemilih lokasi file sistem saat menyimpan ZIP.
+menu **⋮** → **Backup & Pulihkan Data** dengan kartu **Backup Data** (tombol **Backup Data**, **Bagikan Backup**) dan kartu **Pulihkan dari Backup** (tombol **Pilih File Backup**); **Dashboard** bagian **Peringatan** berisi **"Backup terakhir lebih dari 7 hari atau belum pernah dibuat."** dan tombol **Backup sekarang**; dialog **Pratinjau Pemulihan** (bagian **Ringkasan data**, **Potensi masalah**, **Penjelasan mode**, tombol **Gabungkan data** dan **Ganti semua data dengan isi backup**); dialog **Ganti semua data dengan isi backup?**; dialog **Import Berhasil**/**Import Gagal**; opsional pemilih lokasi file sistem saat menyimpan ZIP.
 
 ## Konvensi file
 

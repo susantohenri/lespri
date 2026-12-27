@@ -5,7 +5,7 @@ Sumber: [PAIN_POINTS.md](../PAIN_POINTS.md) — bagian **PP-15** (dokumen v1.2, 
 
 ## Layar dan state yang perlu diambil
 
-menu **⋮** → **Pesan WhatsApp** dengan kartu template **Tagihan** dan **Konfirmasi pembayaran murid** (field **Template**, **Pratinjau**, **Placeholder tersedia**, tombol **Simpan**/**Kembalikan default**); **Detail Tagihan** dengan tombol **Kirim tagihan WA** dan tombol per record **Kirim konfirmasi pembayaran WA**; **Tagihan Murid** dengan tombol **Kirim WA**; banner **Nomor WhatsApp murid tidak valid. Aksi WhatsApp dinonaktifkan sampai nomor diperbaiki.** dengan tombol nonaktif; opsional layar compose WhatsApp setelah tautan `wa.me` terbuka (di luar aplikasi).
+menu **⋮** → **Pesan WhatsApp** dengan kartu template **Tagihan** dan **Konfirmasi pembayaran murid** (field **Template**, **Pratinjau**, **Kode yang bisa dipakai**, tombol **Simpan**/**Kembalikan ke bawaan**); **Detail Tagihan** dengan tombol **Kirim tagihan WA** dan tombol per record **Kirim konfirmasi pembayaran WA**; **Tagihan Murid** dengan tombol **Kirim WA**; banner **Nomor WhatsApp murid tidak valid. Aksi WhatsApp dinonaktifkan sampai nomor diperbaiki.** dengan tombol nonaktif; opsional layar compose WhatsApp setelah tautan `wa.me` terbuka (di luar aplikasi).
 
 ## Konvensi file
 

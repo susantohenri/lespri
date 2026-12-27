@@ -214,7 +214,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             try {
                 block()
             } catch (e: Exception) {
-                onError(e.message ?: "Terjadi kesalahan.")
+                onError(e.message ?: "Ada masalah. Coba lagi.")
             } finally {
                 _busy.value = false
             }
@@ -437,12 +437,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun setTemplate(key: String, value: String) {
         launchAction {
             val res = repo.setTemplate(key, value)
-            if (res is RepoResult.Ok) showSnack("Template disimpan.") else handle(res)
+            if (res is RepoResult.Ok) showSnack("Pesan disimpan.") else handle(res)
         }
     }
 
     fun restoreTemplate(key: String) {
-        launchAction { repo.restoreDefaultTemplate(key); showSnack("Template dikembalikan ke default.") }
+        launchAction { repo.restoreDefaultTemplate(key); showSnack("Pesan dikembalikan ke bawaan.") }
     }
 
     fun acceptDisclosure() {
@@ -453,7 +453,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun exportBackupTo(uri: Uri, onDone: (Boolean) -> Unit = {}) {
         launchAction {
             if (!repo.hasEnoughStorage(2L * 1024 * 1024)) {
-                showSnack("Penyimpanan hampir penuh. Kosongkan ruang lalu coba lagi.")
+                showSnack("Ruang penyimpanan HP hampir penuh. Hapus file yang tidak perlu, lalu coba lagi.")
                 onDone(false); return@launchAction
             }
             val res = csvBackup.exportZip()
@@ -461,13 +461,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 try {
                     val bytes = res.data
                     val stream = getApplication<Application>().contentResolver.openOutputStream(uri)
-                    if (stream == null) { showSnack("Lokasi penyimpanan tidak dapat ditulis."); onDone(false); return@launchAction }
+                    if (stream == null) { showSnack("File tidak bisa disimpan ke lokasi itu. Coba pilih lokasi lain."); onDone(false); return@launchAction }
                     stream.use { it.write(bytes) }
                     repo.setSetting(LespriRepository.KEY_LAST_BACKUP, repo.nowIso())
-                    showSnack("Backup ZIP berhasil disimpan.")
+                    showSnack("Backup berhasil disimpan.")
                     onDone(true)
                 } catch (e: Exception) {
-                    showSnack("Gagal menulis file backup: ${e.message ?: "penyimpanan penuh"}")
+                    showSnack("Backup gagal disimpan. Coba lagi, atau pilih lokasi lain.")
                     onDone(false)
                 }
             } else {
@@ -490,13 +490,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         launchAction {
             try {
                 val stream = getApplication<Application>().contentResolver.openOutputStream(uri)
-                if (stream == null) { showSnack("Lokasi penyimpanan tidak dapat ditulis."); onDone(false); return@launchAction }
+                if (stream == null) { showSnack("File tidak bisa disimpan ke lokasi itu. Coba pilih lokasi lain."); onDone(false); return@launchAction }
                 stream.use { it.write(bytes) }
                 repo.setSetting(LespriRepository.KEY_LAST_BACKUP, repo.nowIso())
-                showSnack("Backup ZIP berhasil disimpan.")
+                showSnack("Backup berhasil disimpan.")
                 onDone(true)
             } catch (e: Exception) {
-                showSnack("Gagal menulis file backup: ${e.message ?: "penyimpanan penuh"}")
+                showSnack("Backup gagal disimpan. Coba lagi, atau pilih lokasi lain.")
                 onDone(false)
             }
         }
@@ -505,7 +505,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun shareBackup(onResult: (android.net.Uri?) -> Unit) {
         launchAction {
             if (!repo.hasEnoughStorage(2L * 1024 * 1024)) {
-                showSnack("Penyimpanan hampir penuh. Kosongkan ruang lalu coba lagi.")
+                showSnack("Ruang penyimpanan HP hampir penuh. Hapus file yang tidak perlu, lalu coba lagi.")
                 onResult(null); return@launchAction
             }
             val res = csvBackup.exportZip()
@@ -520,7 +520,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     repo.setSetting(LespriRepository.KEY_LAST_BACKUP, repo.nowIso())
                     onResult(uri)
                 } catch (e: Exception) {
-                    showSnack("Gagal menyiapkan file backup: ${e.message ?: "kesalahan"}")
+                    showSnack("Backup gagal dibuat. Coba lagi.")
                     onResult(null)
                 }
             } else {
@@ -533,9 +533,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         launchAction {
             try {
                 val bytes = getApplication<Application>().contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                if (bytes == null) { showSnack("File tidak dapat dibaca."); onResult(null) } else onResult(bytes)
+                if (bytes == null) { showSnack("File backup tidak bisa dibuka. Pastikan file .zip berasal dari Lespri."); onResult(null) } else onResult(bytes)
             } catch (e: Exception) {
-                showSnack("File tidak dapat dibaca: ${e.message ?: "kesalahan"}")
+                showSnack("File backup tidak bisa dibuka. Pastikan file .zip berasal dari Lespri.")
                 onResult(null)
             }
         }
@@ -553,7 +553,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun runImport(bytes: ByteArray, restore: Boolean, onResult: (ImportReport) -> Unit) {
         launchAction {
             if (!repo.hasEnoughStorage(bytes.size.toLong() * 2)) {
-                onResult(ImportReport(false, "Penyimpanan hampir penuh. Kosongkan ruang lalu coba lagi."))
+                onResult(ImportReport(false, "Ruang penyimpanan HP hampir penuh. Hapus file yang tidak perlu, lalu coba lagi."))
                 return@launchAction
             }
             if (restore) {
@@ -564,11 +564,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                         val f = java.io.File(repo.dataDir(), "lespri_restore_backup.zip")
                         f.writeBytes(backup.data)
                     } catch (e: Exception) {
-                        onResult(ImportReport(false, "Backup otomatis sebelum restore gagal. Restore dibatalkan."))
+                        onResult(ImportReport(false, "Pemulihan dibatalkan karena backup pengaman gagal dibuat. Data lama tidak berubah."))
                         return@launchAction
                     }
                 } else {
-                    onResult(ImportReport(false, "Backup otomatis sebelum restore gagal. Restore dibatalkan."))
+                    onResult(ImportReport(false, "Pemulihan dibatalkan karena backup pengaman gagal dibuat. Data lama tidak berubah."))
                     return@launchAction
                 }
             }
@@ -584,7 +584,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun resetData(onDone: () -> Unit) {
         launchAction {
             if (!repo.hasEnoughStorage(2L * 1024 * 1024)) {
-                showSnack("Penyimpanan hampir penuh. Kosongkan ruang lalu coba lagi.")
+                showSnack("Ruang penyimpanan HP hampir penuh. Hapus file yang tidak perlu, lalu coba lagi.")
                 return@launchAction
             }
             repo.resetAll()

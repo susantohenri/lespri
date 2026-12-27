@@ -5,7 +5,7 @@ Sumber: [PAIN_POINTS.md](../PAIN_POINTS.md) — bagian **PP-02** (dokumen v1.2, 
 
 ## Layar dan state yang perlu diambil
 
-**Dashboard** → **Jadwal Hari Ini** dengan badge **Terlewat** dan tombol **Isi Presensi** (serta badge **Sedang berlangsung** bila ada); form **Isi Presensi** dengan **Snapshot Sesi (otomatis dari Jadwal)** terisi; dialog **Nonaktifkan jadwal?** dari tombol **Nonaktifkan**; detail jadwal dengan tombol **Isi Presensi [tanggal]** dan bagian **Presensi dan Catatan Pertemuan**.
+**Dashboard** → **Jadwal Hari Ini** dengan badge **Terlewat** dan tombol **Isi Presensi** (serta badge **Sedang berlangsung** bila ada); form **Isi Presensi** dengan **Data Sesi (diambil otomatis dari Jadwal)** terisi; dialog **Nonaktifkan jadwal?** dari tombol **Nonaktifkan**; detail jadwal dengan tombol **Isi Presensi [tanggal]** dan bagian **Presensi dan Catatan Pertemuan**.
 
 ## Konvensi file
 

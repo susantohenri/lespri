@@ -5,7 +5,7 @@ Sumber: [PAIN_POINTS.md](../PAIN_POINTS.md) — bagian **PP-01** (dokumen v1.2, 
 
 ## Layar dan state yang perlu diambil
 
-**Dashboard** penuh dari atas (kartu **Aksi Cepat**, **Jadwal Hari Ini**, dan **Perlu Ditindaklanjuti** terbuka dengan angka masing-masing); salah satu halaman tujuan dari tombol **Kelola**, mis. **Keuangan → Tagihan Murid** dengan banner **Tujuan: Keuangan → Tagihan Murid** dan filter awal **Belum Lunas**; opsional **Dashboard** kondisi database kosong dengan kartu **Belum ada data?**.
+**Dashboard** penuh dari atas (kartu **Aksi Cepat**, **Jadwal Hari Ini**, dan **Perlu Dikerjakan** terbuka dengan angka masing-masing); salah satu halaman tujuan dari tombol **Kelola**, mis. **Keuangan → Tagihan Murid** dengan banner **Dari Dashboard: Keuangan → Tagihan Murid** dan filter awal **Belum Lunas**; opsional **Dashboard** kondisi database kosong dengan kartu **Belum ada data?**.
 
 ## Konvensi file
 

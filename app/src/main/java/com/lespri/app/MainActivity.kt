@@ -132,13 +132,13 @@ fun AppRoot(vm: AppViewModel) {
     val title = when (baseRoute) {
         "dashboard" -> "Dashboard"
         "murid" -> "Murid"
-        "murid_form" -> "Form Murid"
+        "murid_form" -> "Tambah/Ubah Murid"
         "murid_detail" -> "Detail Murid"
         "tutor" -> "Tutor"
-        "tutor_form" -> "Form Tutor"
+        "tutor_form" -> "Tambah/Ubah Tutor"
         "tutor_detail" -> "Detail Tutor"
         "jadwal" -> "Jadwal"
-        "jadwal_form" -> "Form Jadwal"
+        "jadwal_form" -> "Tambah/Ubah Jadwal"
         "jadwal_detail" -> "Detail Jadwal"
         "jenjang" -> "Jenjang"
         "kelas" -> "Kelas"
@@ -147,7 +147,7 @@ fun AppRoot(vm: AppViewModel) {
         "tagihan_detail" -> "Detail Tagihan"
         "mapel" -> "Mata Pelajaran"
         "wa" -> "Pesan WhatsApp"
-        "csv" -> "Export-Import Data"
+        "csv" -> "Backup & Pulihkan Data"
         "settings" -> "Pengaturan"
         "reset" -> "Reset Data"
         "faq" -> "FAQ"
@@ -182,7 +182,7 @@ fun AppRoot(vm: AppViewModel) {
                             "Jenjang" to "jenjang",
                             "Kelas" to "kelas",
                             "Pesan WhatsApp" to "wa",
-                            "Export-Import Data" to "csv",
+                            "Backup & Pulihkan Data" to "csv",
                             "Pengaturan" to "settings"
                         )
                         for ((label, route) in items) {

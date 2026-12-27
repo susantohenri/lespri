@@ -69,16 +69,16 @@ Contoh alur singkat:
 
 | Kalau calon klien bilang… | Bicarakan fitur ini | Bukti singkat yang boleh disebut |
 |---|---|---|
-| "Data tercecer, tidak tahu prioritas hari ini" | Dashboard | Jadwal hari ini dan daftar **Perlu ditindaklanjuti** yang menaut ke halaman kerja |
+| "Data tercecer, tidak tahu prioritas hari ini" | Dashboard | Jadwal hari ini dan daftar **Perlu Dikerjakan** yang menaut ke halaman kerja |
 | "Sesi sudah lewat tapi lupa dicatat" | Presensi + Dashboard | Badge **Terlewat** dan tombol isi presensi setelah sesi selesai |
 | "Jadwal bentrok dan tutor tidak tersedia" | Jadwal + ketersediaan tutor | Validasi bentrok tutor/murid dan ketersediaan; konflik tidak bisa di-override |
-| "Cari tutor pengganti lama" | Data tutor + **Jadwal cocok diassign** | Filter kompetensi, ketersediaan, domisili, dan bentrok |
+| "Cari tutor pengganti lama" | Data tutor + **Jadwal yang Cocok** | Filter kompetensi, ketersediaan, domisili, dan bentrok |
 | "Tutor lupa jadwal" | Pengingat lokal + template WhatsApp | Notifikasi pengingat lokal dan tombol buka chat WA manual |
 | "Tarif berubah mengacaukan tagihan lama" | Snapshot Presensi | Tarif dan honor tersimpan saat Presensi disimpan |
 | "Lupa menagih atau menagih manual" | Buat Tagihan + Tagihan Murid | Tagihan dibuat dari sesi terlaksana; status bayar otomatis; cicilan didukung |
 | "Honor tutor dobel atau sengketa" | Honor Tutor | Pembayaran honor per sesi, pencegahan bayar ganda, snapshot tutor |
 | "Tidak tahu margin per pertemuan" | Detail jadwal | Ringkasan margin per pertemuan |
-| "Takut data hilang saat ganti HP" | Export-Import Data | Backup/restore ZIP berisi CSV per entitas dan pengingat backup |
+| "Takut data hilang saat ganti HP" | Backup & Pulihkan Data | Backup/restore ZIP berisi CSV per entitas dan pengingat backup |
 | "Sering offline" | Seluruh aplikasi inti | Aplikasi offline-first, data lokal di perangkat |
 | "Bingung cara pakai" | FAQ + Asisten Lespri | FAQ lokal offline; Asisten Lespri read-only opsional dan butuh internet |
 
@@ -517,9 +517,9 @@ Jangan demo semua menu. Pilih 2–3 layar sesuai pain utama calon klien.
 |---|---|---|
 | Lupa mencatat sesi/tagihan | Dashboard → isi Presensi → Buat Tagihan → Tagihan Murid | Presensi jadi dasar tagihan; status bayar dan cicilan terlihat |
 | Honor dobel/sengketa | Tutor/Jadwal → Presensi → Honor Tutor | Snapshot honor per sesi, bayar per sesi, tidak bisa bayar ganda |
-| Jadwal bentrok/cari tutor | Jadwal → pilih tutor → Tutor → Jadwal cocok diassign | Validasi ketersediaan/bentrok dan kecocokan tutor |
-| Tidak tahu prioritas | Dashboard → Perlu ditindaklanjuti → halaman kerja | Angka menaut ke filter kerja yang jelas |
-| Takut data hilang | Export-Import Data → Export | Backup ZIP lengkap berisi CSV per entitas; pengingat backup |
+| Jadwal bentrok/cari tutor | Jadwal → pilih tutor → Tutor → Jadwal yang Cocok | Validasi ketersediaan/bentrok dan kecocokan tutor |
+| Tidak tahu prioritas | Dashboard → Perlu Dikerjakan → halaman kerja | Angka menaut ke filter kerja yang jelas |
+| Takut data hilang | Backup & Pulihkan Data → Export | Backup ZIP lengkap berisi CSV per entitas; pengingat backup |
 
 **Tips demo:**
 

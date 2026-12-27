@@ -13,3 +13,5 @@ onboarding/input/*
 !onboarding/input/.gitkeep
 onboarding/output/*
 !onboarding/output/.gitkeep
+tools/__pycache__/
+

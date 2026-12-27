@@ -46,7 +46,7 @@ open class HelpContextBuilder(
     private fun formatSnapshot(snapshot: HelpSnapshot): String {
         val title = when (snapshot.topic) {
             HelpTopic.DashboardSummary -> "Ringkasan Dashboard"
-            HelpTopic.MuridAttention -> "Murid Perlu Ditindaklanjuti"
+            HelpTopic.MuridAttention -> "Murid perlu dikerjakan"
             HelpTopic.Tagihan -> "Tagihan"
             HelpTopic.PresensiBelumDitagih -> "Presensi Belum Ditagih"
             HelpTopic.Honor -> "Honor Tutor"
@@ -62,7 +62,7 @@ open class HelpContextBuilder(
             sb.appendLine("- ${sanitizeText(line)}")
         }
         if (snapshot.truncated) {
-            sb.appendLine("- Catatan: daftar dipotong; lihat aplikasi untuk data lengkap.")
+            sb.appendLine("- Daftar dipersingkat. Buka aplikasi untuk melihat semuanya.")
         }
         return sb.toString()
     }
@@ -80,7 +80,7 @@ open class HelpContextBuilder(
         val lines = body.lines().toMutableList()
         while (lines.isNotEmpty()) {
             lines.removeAt(lines.lastIndex)
-            val candidate = (header + lines.joinToString("\n") + "\n- Catatan: sebagian data dipotong.\n").trim() + "\n"
+            val candidate = (header + lines.joinToString("\n") + "\n- Daftar dipersingkat.\n").trim() + "\n"
             if (candidate.toByteArray(UTF_8).size <= MAX_CONTEXT_BYTES) return candidate
         }
         return null

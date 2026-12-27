@@ -5,7 +5,7 @@ Sumber: [PAIN_POINTS.md](../PAIN_POINTS.md) — bagian **PP-14** (dokumen v1.2, 
 
 ## Layar dan state yang perlu diambil
 
-**Detail Tagihan** dengan **Riwayat Pembayaran** dan catatan audit larangan hapus; dialog **Catat Pembayaran** dengan label **Nominal (boleh negatif)** terisi nominal koreksi negatif; peringatan kelebihan bayar beserta checkbox **Saya memahami kelebihan bersifat final.**; **Detail Tagihan** setelah koreksi yang menampilkan record asli dan record negatif di **Riwayat Pembayaran** serta **Selisih bayar**.
+**Detail Tagihan** dengan **Riwayat Pembayaran** dan catatan audit larangan hapus; dialog **Catat Pembayaran** dengan label **Nominal (pakai tanda minus, mis. -50000)** terisi nominal koreksi negatif; peringatan kelebihan bayar beserta checkbox **Saya mengerti kelebihan bayar tidak bisa dikembalikan.**; **Detail Tagihan** setelah koreksi yang menampilkan record asli dan record negatif di **Riwayat Pembayaran** serta **Selisih bayar**.
 
 ## Konvensi file
 

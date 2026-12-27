@@ -1,6 +1,6 @@
 # Dokumentasi Screenshot lespri
 
-**Status:** 25 Desember 2026 · **Sumber:** [PAIN_POINTS.md](PAIN_POINTS.md) v1.2 · **Terakhir diperbarui:** 25 Desember 2026
+**Status:** 27 Desember 2026 · **Sumber:** [PAIN_POINTS.md](PAIN_POINTS.md) v1.5 · **Terakhir diperbarui:** 27 Desember 2026
 
 Dokumen ini merangkum seluruh hal yang berkaitan dengan pembuatan, penyimpanan, dan pembaruan tangkapan layar untuk konten promosi lespri. Tujuannya agar proses ini bisa diulang oleh orang lain (atau oleh agen AI lain) tanpa menebak struktur, konvensi, atau urutan langkah.
 
@@ -90,7 +90,7 @@ Aturan tambahan:
 | `PP-22` | 3 | `PP-22-01-dashboard-normal-tanpa-login.png`, `PP-22-02-asisten-offline-bubble.png`, `PP-22-03-faq-cari-di-faq.png` |
 | `PP-23` | 3 | `PP-23-01-asisten-lespri-offline.png`, `PP-23-02-faq-daftar-isi.png`, `PP-23-03-asisten-greeting.png` |
 
-Total: 60 gambar, semuanya 1080x1920 (9:16). Screenshot PP-21-01 memperlihatkan judul kartu ZIP dan PP-21-02 memperlihatkan pemilih arsip ZIP; keduanya diverifikasi pada resolusi tersebut.
+Total: 60 gambar, semuanya 1080x1920 (9:16). Pada 27 Desember 2026, 22 screenshot yang memuat label/pesan yang berubah diambil ulang: PP-01-01–04, PP-02-02, PP-04-01–02, PP-05-03, PP-06-02, PP-11-02, PP-12-01–02, PP-14-01, PP-18-02, PP-19-01–02, PP-21-01–04, PP-22-02, dan PP-23-01. Screenshot PP-21-01 memperlihatkan menu **Backup & Pulihkan Data** dan PP-21-02 memperlihatkan kartu **Backup Data**; keduanya diverifikasi pada resolusi tersebut.
 
 Beberapa gambar sengaja dipakai/diadaptasi antar folder karena state-nya sama (mis. `PP-11-02`, `PP-14-02`, `PP-15-01`, `PP-15-02`, `PP-19-02`). Kalau layar sumber berubah, perbarui semua folder yang memakainya, bukan hanya satu.
 

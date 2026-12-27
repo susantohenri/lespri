@@ -5,7 +5,7 @@ Sumber: [PAIN_POINTS.md](../PAIN_POINTS.md) — bagian **PP-18** (dokumen v1.2, 
 
 ## Layar dan state yang perlu diambil
 
-**Keuangan → Honor Tutor** dengan sesi honor `Rp0` tercentang dan tombol **Bayar honor**; dialog **Bayar Honor** dengan **Nominal** `0`; detail tutor **Riwayat Honor** yang menampilkan pembayaran dan **Selisih**; dialog **Catat pembayaran koreksi honor** dengan **Pembayaran asli**, field **Nominal koreksi (boleh negatif)**, **Tanggal koreksi**, dan **Catatan alasan**; dialog **Bayar Honor** dengan peringatan kelebihan dan checkbox **Saya memahami kelebihan bersifat final.**; baris **Kirim WA koreksi** setelah koreksi.
+**Keuangan → Honor Tutor** dengan sesi honor `Rp0` tercentang dan tombol **Bayar honor**; dialog **Bayar Honor** dengan **Nominal** `0`; detail tutor **Riwayat Honor** yang menampilkan pembayaran dan **Selisih**; dialog **Koreksi honor** dengan **Pembayaran sebelumnya**, field **Nominal koreksi (pakai tanda minus, mis. -50000)**, **Tanggal koreksi**, dan **Catatan alasan**; dialog **Bayar Honor** dengan peringatan kelebihan dan checkbox **Saya mengerti kelebihan bayar tidak bisa dikembalikan.**; baris **Kirim WA koreksi** setelah koreksi.
 
 ## Konvensi file
 

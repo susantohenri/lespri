@@ -102,7 +102,7 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
             vm.setFromDashboard("honor")
             nav.navigate("keuangan")
         })
-        if (adaData) add("Export Backup" to { nav.navigate("csv") })
+        if (adaData) add("Backup Data" to { nav.navigate("csv") })
     }
 
     val tindakanCount = listOf(
@@ -112,9 +112,9 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
         stats.muridTanpaJadwal
     ).count { it > 0 } + if (stats.honorTerutang != 0) 1 else 0
     val tindakanSummary = if (tindakanCount == 0) {
-        "Tidak ada yang perlu ditindaklanjuti"
+        "Tidak ada yang perlu dikerjakan"
     } else {
-        "$tindakanCount butuh tindakan"
+        "$tindakanCount perlu dikerjakan"
     }
 
     ScreenColumn {
@@ -122,7 +122,7 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
         if (quickActions.isNotEmpty()) {
             AccordionCard(
                 title = "Aksi Cepat",
-                summary = "${quickActions.size} aksi tersedia",
+                summary = "${quickActions.size} aksi",
                 expanded = openSection == 0,
                 onToggle = { toggleSection(0) }
             ) {
@@ -136,11 +136,11 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
 
         if (isEmptyDb) {
             SectionCard("Belum ada data?") {
-                Text("Database masih kosong. Tambah murid pertama atau import file backup (ZIP) untuk memulai.")
+                Text("Belum ada data. Tambah murid pertama atau pulihkan dari file backup.")
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = { nav.navigate("murid_form") }) { Text("Tambah Murid") }
-                    OutlinedButton(onClick = { nav.navigate("csv") }) { Text("Import Backup (ZIP)") }
+                    OutlinedButton(onClick = { nav.navigate("csv") }) { Text("Pulihkan dari Backup") }
                 }
             }
         }
@@ -212,10 +212,10 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
                                 try {
                                     context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                                 } catch (e: Exception) {
-                                    vm.showSnack("WhatsApp tidak tersedia. Pesan: $msg")
+                                    vm.showSnack("WhatsApp tidak bisa dibuka. Salin pesan ini lalu kirim manual: $msg")
                                 }
                             } else {
-                                vm.showSnack("Nomor WhatsApp tutor tidak valid atau tutor belum diisi.")
+                                vm.showSnack("Nomor WhatsApp tutor belum ada atau tidak valid. Lengkapi di data tutor.")
                             }
                         }
                     },
@@ -229,7 +229,7 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
             if (todayList.isNotEmpty()) {
                 Spacer(Modifier.height(6.dp))
                 InfoNote(
-                    "Tanpa izin notifikasi, pengingat otomatis tidak muncul. Tombol Kirim pengingat WA membuka WhatsApp tutor secara manual.",
+                    "Pengingat otomatis butuh izin notifikasi. Tanpa izin, pengingat tidak muncul; pakai tombol Kirim pengingat WA untuk mengirim manual.",
                     tone = InfoTone.Neutral
                 )
             }
@@ -237,7 +237,7 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
 
         // 3. Perlu ditindaklanjuti
         AccordionCard(
-            title = "Perlu Ditindaklanjuti",
+            title = "Perlu Dikerjakan",
             summary = tindakanSummary,
             expanded = openSection == 2,
             onToggle = { toggleSection(2) }
@@ -258,7 +258,7 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
                 vm.setFromDashboard("tagihan")
                 nav.navigate("keuangan")
             }
-            FollowUpRow("Honor tutor terutang", Formats.rupiah(stats.honorTerutang), "Kelola") {
+            FollowUpRow("Honor tutor belum dibayar", Formats.rupiah(stats.honorTerutang), "Kelola") {
                 vm.keuanganTab.value = 2
                 vm.honorFilterTutor.value = "Semua"
                 vm.honorFilterAwal.value = ""
@@ -299,7 +299,7 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
                     Column(Modifier.padding(10.dp)) {
                         Text("Backup terakhir lebih dari 7 hari atau belum pernah dibuat.", fontWeight = FontWeight.SemiBold)
                         Spacer(Modifier.height(4.dp))
-                        Button(onClick = { nav.navigate("csv") }) { Text("Export backup") }
+                        Button(onClick = { nav.navigate("csv") }) { Text("Backup sekarang") }
                     }
                 }
             }

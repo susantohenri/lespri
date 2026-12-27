@@ -5,7 +5,7 @@ Sumber: [PAIN_POINTS.md](../PAIN_POINTS.md) — bagian **PP-04** (dokumen v1.2, 
 
 ## Layar dan state yang perlu diambil
 
-detail tutor dengan kartu **Kompetensi**, **Ketersediaan**, dan **Jadwal Cocok diassign** (menampilkan alasan, **Skor**, tanggal berikutnya, tombol **Assign**); dialog **Assign tutor?**; dialog **Tambah Kompetensi**/**Tambah Ketersediaan**; **Dashboard** → **Jadwal Aktif tanpa tutor** → **Kelola** yang membuka tab **Jadwal** dengan banner **Filter awal dari Dashboard** dan tombol **Atur Tutor**.
+detail tutor dengan kartu **Kompetensi**, **Ketersediaan**, dan **Jadwal yang Cocok** (menampilkan alasan, **Skor**, tanggal berikutnya, tombol **Tetapkan**); dialog **Tetapkan tutor?**; dialog **Tambah Kompetensi**/**Tambah Ketersediaan**; **Dashboard** → **Jadwal Aktif tanpa tutor** → **Kelola** yang membuka tab **Jadwal** dengan banner **Filter awal dari Dashboard** dan tombol **Atur Tutor**.
 
 ## Konvensi file
 

@@ -91,7 +91,7 @@ fun JadwalScreen(vm: AppViewModel, nav: NavHostController) {
 
     ScreenWithFab("Tambah Jadwal", { nav.navigate("jadwal_form") }) {
         if (fromDash == "jadwal") {
-            SectionCard("Tujuan: Jadwal (Daftar)") {
+            SectionCard("Dari Dashboard: Jadwal") {
                 Text("Filter awal dari Dashboard: Status Aktif · Tutor Belum ada tutor.")
                 Spacer(Modifier.height(6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -100,13 +100,13 @@ fun JadwalScreen(vm: AppViewModel, nav: NavHostController) {
                         vm.jadwalFilterTutor.value = "Semua"
                         vm.jadwalFilterTanpaTutor.value = false
                     }) { Text("Hapus filter") }
-                    OutlinedButton(onClick = { vm.clearFromDashboard() }) { Text("Tutup tujuan") }
+                    OutlinedButton(onClick = { vm.clearFromDashboard() }) { Text("Tutup") }
                 }
             }
         }
         val filterSummary = "Filter aktif: Hari $fHari · Tutor ${if (fTutor == "NONE") "Belum ada tutor" else if (fTutor == "Semua") "Semua" else vm.tutorName(fTutor)} · Status $fStatus"
         Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-            OutlinedButton(onClick = { showFilter = !showFilter }) { Text(if (showFilter) "Tutup filter" else "Filter ($activeFilterCount)") }
+            OutlinedButton(onClick = { showFilter = !showFilter }) { Text(if (showFilter) "Tutup" else "Filter ($activeFilterCount)") }
             if (!showFilter && activeFilterCount > 0) {
                 Text(filterSummary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(start = 8.dp))
             }
@@ -140,7 +140,7 @@ fun JadwalScreen(vm: AppViewModel, nav: NavHostController) {
             }
             val mapelOptions = listOf("Semua" to "Semua") + mapel.map { it.id to it.nama }
             SearchableDropdownField("Mapel", mapelOptions, fMapel, { vm.jadwalFilterMapel.value = it })
-            if (fTanpaTutor) Text("Filter tambahan: hanya jadwal tanpa tutor", style = MaterialTheme.typography.bodySmall)
+            if (fTanpaTutor) Text("Hanya jadwal tanpa tutor", style = MaterialTheme.typography.bodySmall)
         }
 
         if (shown.isEmpty()) EmptyNotice("Tidak ada jadwal yang cocok.")
@@ -401,10 +401,10 @@ fun JadwalFormScreen(vm: AppViewModel, nav: NavHostController, id: String?, pref
                 Column {
                     TextButton(onClick = { tutorId = ""; tutorNama = "Belum ada tutor"; showTutorPicker = false }) { Text("Belum ada tutor (kosongkan)") }
                     if (selectedHari.size > 1) {
-                        Text("Ketersediaan dicek untuk: ${Formats.namaHariList(selectedHari.toList())}.", style = MaterialTheme.typography.bodySmall)
+                        Text("Ketersediaan diperiksa untuk: ${Formats.namaHariList(selectedHari.toList())}.", style = MaterialTheme.typography.bodySmall)
                     }
                     if (tutorOptions.isEmpty()) {
-                        Text("Pilih hari dan jam yang valid terlebih dahulu untuk melihat ketersediaan tutor.", style = MaterialTheme.typography.bodySmall)
+                        Text("Isi hari dan jam yang benar dulu untuk melihat ketersediaan tutor.", style = MaterialTheme.typography.bodySmall)
                     }
                     for (opt in tutorOptions) {
                         val selected = opt.tutorId == tutorId
@@ -526,7 +526,7 @@ fun JadwalDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
     if (confirmDelete) {
         ConfirmDialog(
             title = "Hapus jadwal?",
-            text = "Jadwal tanpa presensi dihapus permanen. Jadwal berpresensi diarsipkan. Seluruh pengingat dibatalkan.",
+            text = "Jadwal yang belum punya presensi akan dihapus permanen. Jadwal yang sudah punya presensi akan disimpan di riwayat. Semua pengingatnya dibatalkan.",
             confirmLabel = "Hapus",
             onConfirm = { vm.deleteJadwal(j.id) { nav.popBackStack() } },
             onDismiss = { confirmDelete = false },
@@ -563,7 +563,7 @@ fun PresensiFormScreen(vm: AppViewModel, nav: NavHostController, jadwalId: Strin
 
     ScreenColumn {
         Text(if (existing == null) "Isi Presensi" else "Presensi", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        SectionCard("Snapshot Sesi (otomatis dari Jadwal)") {
+        SectionCard("Data Sesi (diambil otomatis dari Jadwal)") {
             LabelValue("Tanggal sesi", Formats.tanggalIndonesiaPanjang(tanggal))
             LabelValue("Murid", existing?.let { vm.muridName(it.muridId) } ?: (m?.nama ?: "-"))
             LabelValue("Mata pelajaran", vm.mapelName(existing?.mapelId ?: j.mapelId))
@@ -573,14 +573,14 @@ fun PresensiFormScreen(vm: AppViewModel, nav: NavHostController, jadwalId: Strin
             if (existing == null) {
                 Spacer(Modifier.height(6.dp))
                 InfoNote(
-                    "Snapshot diambil otomatis saat presensi disimpan dan tidak dapat diubah lewat form koreksi.",
+                    "Data sesi diambil otomatis saat presensi disimpan dan tidak dapat diubah lewat form koreksi.",
                     tone = InfoTone.Neutral
                 )
             }
         }
         if (locked) {
             AlertBanner(
-                text = "Presensi terkunci karena sudah masuk tagihan atau pembayaran honor. Koreksi sisi tagihan lewat pembayaran koreksi, koreksi sisi honor lewat pembayaran koreksi honor, lalu catat penjelasan di luar aplikasi.",
+                text = "Presensi ini sudah dipakai di tagihan atau pembayaran honor, jadi tidak bisa diubah. Jika ada yang salah, gunakan pembayaran koreksi (tagihan) atau koreksi honor. Lalu catat penjelasan di luar aplikasi.",
                 tone = InfoTone.Warning
             )
         }
@@ -590,7 +590,7 @@ fun PresensiFormScreen(vm: AppViewModel, nav: NavHostController, jadwalId: Strin
         AppTextField("Catatan", catatan, { catatan = it }, singleLine = false)
         Spacer(Modifier.height(8.dp))
         if (locked) {
-            Text("Data tidak dapat diubah.", style = MaterialTheme.typography.bodySmall)
+            Text("Data ini tidak bisa diubah.", style = MaterialTheme.typography.bodySmall)
         } else {
             Button(onClick = {
                 vm.savePresensi(existing?.id, jadwalId, tanggal, jamMulai.trim(), jamSelesai.trim(), catatan) {
@@ -608,7 +608,7 @@ fun PresensiFormScreen(vm: AppViewModel, nav: NavHostController, jadwalId: Strin
     if (confirmDelete && existing != null) {
         ConfirmDialog(
             title = "Hapus presensi?",
-            text = "Hapus Presensi adalah koreksi salah input, bukan pembatalan sesi. Record Presensi dihapus dan kemunculan kembali dianggap belum diisi. Jika snapshot salah, perbaiki jadwal lalu isi ulang.",
+            text = "Ini untuk memperbaiki salah input, bukan membatalkan sesi. Data presensi dihapus dan sesi itu tampil lagi sebagai belum diisi. Jika data dari jadwal yang salah, perbaiki jadwal lalu isi ulang.",
             confirmLabel = "Hapus",
             onConfirm = { vm.deletePresensi(existing.id) { nav.popBackStack() } },
             onDismiss = { confirmDelete = false },

@@ -4,6 +4,14 @@ File ini mencatat semua perubahan aplikasi dan dokumentasi. AI agent wajib mempe
 
 ## 27 Desember 2026
 
+### Eksekusi Audit Pesan UI dan Pedoman Pesan
+- **Kode UI:** menerapkan saran [AUDIT_PESAN_UI_TARGET_USER.md](AUDIT_PESAN_UI_TARGET_USER.md) — mengganti jargon (record, relasi, dirujuk, diarsipkan, snapshot, database, transaksi, checksum, ID, batch, piutang, terutang, jejak audit, selisih bayar positif, Assign, Export/Import, placeholder, default) dengan bahasa pengelola les; pesan error tidak lagi membocorkan "kesalahan database"; dialog hapus/presensi/koreksi dijelaskan dengan bahasa sehari-hari; label menu menjadi **Backup & Pulihkan Data**, **Backup Data**, **Pulihkan dari Backup**, **Perlu Dikerjakan**, **Honor tutor belum dibayar**, **Tetapkan tutor**, **Kembalikan ke bawaan**, **Kode yang bisa dipakai**, dan **Kebijakan Privasi**.
+- **UI backup:** detail teknis ZIP/CSV/checksum dipindah ke bagian **Info file backup**; laporan gagal pulihkan dibatasi maksimal 3 masalah utama; judul form menjadi **Tambah/Ubah Murid**, **Tambah/Ubah Tutor**, **Tambah/Ubah Jadwal**.
+- **Pesan Asisten dan template:** label **Honor belum dibayar**, **Murid perlu dikerjakan**, pesan offline yang lebih singkat, dan template pengingat akhir sesi yang lebih jelas; tes `HelpLogicTest.kt` disesuaikan.
+- **Dokumentasi:** README bagian 17 **Pedoman Pesan UI** ditambahkan (aturan penulisan, padanan istilah wajib, label baku); FAQ + `app/src/main/assets/faq.md` naik ke versi 2.26 dan identik; README, PAIN_POINTS (v1.5), KASUS_NYATA, panduan pitching, `wireframe.html`, dan README tiap pain point diselaraskan dengan label baru.
+- **Screenshot:** 22 bukti visual yang memuat teks berubah diambil ulang pada emulator 1080x1920 (PP-01, PP-02-02, PP-04, PP-05-03, PP-06-02, PP-11-02, PP-12, PP-14-01, PP-18-02, PP-19, PP-21, PP-22-02, PP-23-01); inventaris di DOKUMENTASI_SCREENSHOT dan screenshots/README diperbarui.
+- **Verifikasi:** `./gradlew testDebugUnitTest assembleDebug` lulus (BUILD SUCCESSFUL, 1 menit 2 detik; hanya peringatan ikon deprecated di MainActivity.kt); `FAQ.md` identik dengan aset aplikasi. Uji manual seluruh alur di perangkat tidak dijalankan.
+
 ### Penghapusan TEST_CASES.md dan Konsolidasi Mitigasi ke KASUS_NYATA.md
 - Menghapus `TEST_CASES.md` beserta referensi aktifnya di `README.md`, `PLANNING_PREPAID.md`, dan `PLAN_EKSEKUSI_GAP06.md`.
 - Memindahkan matriks risiko, mitigasi, dan wayout operasional (`R-01`–`R-34` dan playbook) ke `KASUS_NYATA.md` bagian 8.

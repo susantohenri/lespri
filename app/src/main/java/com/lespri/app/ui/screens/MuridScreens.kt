@@ -82,7 +82,7 @@ fun MuridListScreen(vm: AppViewModel, nav: NavHostController) {
 
     ScreenWithFab("Tambah Murid", { nav.navigate("murid_form") }) {
         if (fromDash == "murid") {
-            SectionCard("Tujuan: Murid") {
+            SectionCard("Dari Dashboard: Murid") {
                 Text("Filter awal dari Dashboard: Status Aktif · Belum punya jadwal.")
                 Spacer(Modifier.height(6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -91,13 +91,13 @@ fun MuridListScreen(vm: AppViewModel, nav: NavHostController) {
                         vm.muridFilterJadwal.value = "Semua"
                         vm.muridSearch.value = ""
                     }) { Text("Hapus filter") }
-                    OutlinedButton(onClick = { vm.clearFromDashboard() }) { Text("Tutup tujuan") }
+                    OutlinedButton(onClick = { vm.clearFromDashboard() }) { Text("Tutup") }
                 }
             }
         }
         AppTextField("Cari nama/telepon/wali/mapel", search, { vm.muridSearch.value = it }, clearable = true)
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            OutlinedButton(onClick = { showFilter = !showFilter }) { Text(if (showFilter) "Tutup filter" else "Filter ($activeFilterCount)") }
+            OutlinedButton(onClick = { showFilter = !showFilter }) { Text(if (showFilter) "Tutup" else "Filter ($activeFilterCount)") }
             if (!showFilter && activeFilterCount > 0) {
                 Text(
                     "Aktif: Status $fStatus · Jenjang ${if (fJenjang == "Semua") "Semua" else vm.jenjangName(fJenjang.toIntOrNull())} · Kelas $fKelas · Jadwal $fJadwal",
@@ -118,7 +118,7 @@ fun MuridListScreen(vm: AppViewModel, nav: NavHostController) {
         if (showFilter) {
             Text("Status", style = MaterialTheme.typography.labelMedium)
             ChipRow(listOf("Semua" to "Semua", "Aktif" to "Aktif", "Nonaktif" to "Nonaktif"), fStatus, { vm.muridFilterStatus.value = it })
-            Text("Kepemilikan jadwal", style = MaterialTheme.typography.labelMedium)
+            Text("Status jadwal", style = MaterialTheme.typography.labelMedium)
             ChipRow(listOf("Semua" to "Semua", "Sudah punya" to "Sudah punya", "Belum punya" to "Belum punya"), fJadwal, { vm.muridFilterJadwal.value = it })
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 val jOptions = listOf("Semua" to "Semua") + jenjang.map { it.id.toString() to it.nama }
@@ -264,7 +264,7 @@ fun MuridDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
                         try {
                             context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:${m.telepon.trim()}")))
                         } catch (e: Exception) {
-                            vm.showSnack("Aplikasi telepon tidak tersedia.")
+                            vm.showSnack("Tidak ada aplikasi telepon di HP ini.")
                         }
                     },
                     enabled = m.telepon.isNotBlank(),
@@ -358,7 +358,7 @@ fun MuridDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
     if (confirmDelete) {
         ConfirmDialog(
             title = "Hapus murid?",
-            text = "Murid tanpa relasi dihapus permanen. Murid dengan relasi atau transaksi diarsipkan.",
+            text = "Murid yang belum punya riwayat jadwal/tagihan akan dihapus permanen. Murid yang masih punya riwayat akan disimpan di riwayat agar tagihan dan honor lama tetap utuh.",
             confirmLabel = "Hapus",
             onConfirm = { vm.deleteMurid(m.id) { nav.popBackStack() } },
             onDismiss = { confirmDelete = false }

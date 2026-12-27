@@ -5,7 +5,7 @@ Sumber: [PAIN_POINTS.md](../PAIN_POINTS.md) — bagian **PP-16** (dokumen v1.2, 
 
 ## Layar dan state yang perlu diambil
 
-**Keuangan → Honor Tutor** dengan filter **Tutor**/**Tanggal sesi awal**/**Tanggal sesi akhir**, daftar sesi per tutor tercentang, dan kartu **Ringkasan Pembayaran Honor** dengan tombol **Bayar honor**; dialog **Bayar Honor** berisi **Tutor**, **Rekening**, dan total sesi terpilih; detail tutor bagian **Riwayat Honor** setelah dibayar; **Dashboard** → **Honor tutor terutang** → **Kelola** dengan banner **Tujuan: Keuangan → Honor Tutor**; tampilan kosong **"Tidak ada sesi terlaksana yang belum dibayar honor-nya untuk filter ini."** setelah lunas.
+**Keuangan → Honor Tutor** dengan filter **Tutor**/**Tanggal sesi awal**/**Tanggal sesi akhir**, daftar sesi per tutor tercentang, dan kartu **Ringkasan Pembayaran Honor** dengan tombol **Bayar honor**; dialog **Bayar Honor** berisi **Tutor**, **Rekening**, dan total sesi terpilih; detail tutor bagian **Riwayat Honor** setelah dibayar; **Dashboard** → **Honor tutor belum dibayar** → **Kelola** dengan banner **Dari Dashboard: Keuangan → Honor Tutor**; tampilan kosong **"Tidak ada sesi terlaksana yang belum dibayar honor-nya untuk filter ini."** setelah lunas.
 
 ## Konvensi file
 

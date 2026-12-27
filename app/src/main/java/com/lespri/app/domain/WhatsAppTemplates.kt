@@ -11,7 +11,7 @@ object WaTemplates {
     const val DEFAULT_PENGINGAT_30 =
         "halo kak {nama_tutor}, jangan lupa hari ini jam {jam:menit} ada jadwal mengajar {nama_murid} di {lokasi}"
     const val DEFAULT_PENGINGAT_AKHIR =
-        "halo kak {nama_tutor}, setelah selesai sesi, jangan lupa absen sesuai format"
+        "halo kak {nama_tutor}, sesi {nama_murid} sudah selesai. Jangan lupa absen sesuai format."
     const val DEFAULT_TAGIHAN =
         "halo kak, tagihan les {nama_murid} periode {tanggal_awal} sampai {tanggal_akhir} sebesar {total} sudah terbit. Nomor tagihan: {nomor_invoice}. Terima kasih."
     const val DEFAULT_KONFIRMASI_BAYAR =
@@ -32,10 +32,10 @@ object WaTemplates {
             "Pengingat 30 menit sebelum sesi",
             DEFAULT_PENGINGAT_30,
             listOf(
-                "{nama_tutor}" to "nama tutor pada jadwal",
-                "{nama_murid}" to "nama murid pada jadwal",
-                "{lokasi}" to "teks Lokasi Belajar jadwal (default alamat murid bila tidak diubah)",
-                "{jam:menit}" to "jam mulai jadwal format 24 jam HH:mm, misalnya 15:30"
+                "{nama_tutor}" to "Nama tutor di jadwal",
+                "{nama_murid}" to "Nama murid di jadwal",
+                "{lokasi}" to "Lokasi belajar di jadwal (pakai alamat murid bila tidak diubah)",
+                "{jam:menit}" to "Jam mulai jadwal (24 jam, mis. 15:30)"
             )
         ),
         TemplateDef(
@@ -43,10 +43,10 @@ object WaTemplates {
             "Pengingat saat sesi selesai",
             DEFAULT_PENGINGAT_AKHIR,
             listOf(
-                "{nama_tutor}" to "nama tutor pada jadwal",
-                "{nama_murid}" to "nama murid pada jadwal",
-                "{lokasi}" to "teks Lokasi Belajar jadwal (default alamat murid bila tidak diubah)",
-                "{jam:menit}" to "jam mulai jadwal format 24 jam HH:mm, misalnya 15:30"
+                "{nama_tutor}" to "Nama tutor di jadwal",
+                "{nama_murid}" to "Nama murid di jadwal",
+                "{lokasi}" to "Lokasi belajar di jadwal (pakai alamat murid bila tidak diubah)",
+                "{jam:menit}" to "Jam mulai jadwal (24 jam, mis. 15:30)"
             )
         ),
         TemplateDef(
@@ -54,11 +54,11 @@ object WaTemplates {
             "Tagihan",
             DEFAULT_TAGIHAN,
             listOf(
-                "{nama_murid}" to "nama murid pada tagihan",
-                "{nomor_invoice}" to "nomor invoice tagihan",
-                "{tanggal_awal}" to "tanggal sesi pertama pada tagihan, format tanggal Indonesia",
-                "{tanggal_akhir}" to "tanggal sesi terakhir pada tagihan, format tanggal Indonesia",
-                "{total}" to "total tagihan dalam Rupiah, misalnya Rp1.200.000"
+                "{nama_murid}" to "Nama murid di tagihan",
+                "{nomor_invoice}" to "Nomor tagihan",
+                "{tanggal_awal}" to "Tanggal sesi pertama pada tagihan (format tanggal Indonesia)",
+                "{tanggal_akhir}" to "Tanggal sesi terakhir pada tagihan (format tanggal Indonesia)",
+                "{total}" to "Total tagihan dalam Rupiah (mis. Rp1.200.000)"
             )
         ),
         TemplateDef(
@@ -66,11 +66,11 @@ object WaTemplates {
             "Konfirmasi pembayaran murid",
             DEFAULT_KONFIRMASI_BAYAR,
             listOf(
-                "{nama_murid}" to "nama murid pada tagihan",
-                "{nomor_invoice}" to "nomor invoice tagihan",
-                "{nominal}" to "nominal pembayaran yang dicatat, dalam Rupiah",
-                "{tanggal_bayar}" to "tanggal pembayaran pada record, format tanggal Indonesia",
-                "{sisa_tagihan}" to "sisa tagihan setelah pembayaran ini; Rp0 jika sudah lunas atau lebih bayar"
+                "{nama_murid}" to "Nama murid di tagihan",
+                "{nomor_invoice}" to "Nomor tagihan",
+                "{nominal}" to "Nominal pembayaran yang dicatat, dalam Rupiah",
+                "{tanggal_bayar}" to "Tanggal pembayaran (format tanggal Indonesia)",
+                "{sisa_tagihan}" to "Sisa tagihan setelah pembayaran ini (Rp0 jika sudah lunas atau lebih bayar)"
             )
         ),
         TemplateDef(
@@ -78,12 +78,12 @@ object WaTemplates {
             "Konfirmasi honor tutor",
             DEFAULT_KONFIRMASI_HONOR,
             listOf(
-                "{nama_tutor}" to "nama tutor pada pembayaran honor",
-                "{jumlah_sesi}" to "jumlah sesi dalam pembayaran honor",
-                "{tanggal_awal}" to "tanggal sesi paling awal dalam pembayaran",
-                "{tanggal_akhir}" to "tanggal sesi paling akhir dalam pembayaran",
-                "{total}" to "total pembayaran honor setelah koreksi dalam Rupiah",
-                "{tanggal_bayar}" to "tanggal pembayaran honor, format tanggal Indonesia"
+                "{nama_tutor}" to "Nama tutor pada pembayaran honor",
+                "{jumlah_sesi}" to "Jumlah sesi dalam pembayaran honor",
+                "{tanggal_awal}" to "Tanggal sesi paling awal dalam pembayaran",
+                "{tanggal_akhir}" to "Tanggal sesi paling akhir dalam pembayaran",
+                "{total}" to "Total pembayaran honor setelah koreksi, dalam Rupiah",
+                "{tanggal_bayar}" to "Tanggal pembayaran honor (format tanggal Indonesia)"
             )
         )
     )
