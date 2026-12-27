@@ -6,7 +6,7 @@
 >
 > **Pemeliharaan:** setiap perubahan pada aplikasi wajib memperbarui dokumen ini pada commit yang sama (naikkan **Versi dokumen** dan **Terakhir diperbarui**).
 
-**Versi dokumen:** 2.27 · **Terakhir diperbarui:** 27 Desember 2026 · **Berlaku untuk:** aplikasi lespri MVP · **Bahasa:** Indonesia
+**Versi dokumen:** 2.28 · **Terakhir diperbarui:** 27 Desember 2026 · **Berlaku untuk:** aplikasi lespri MVP · **Bahasa:** Indonesia
 
 ---
 
@@ -129,11 +129,11 @@ Setiap halaman tujuan menampilkan baris tujuan di bagian atas dan aksi penyelesa
 
 ### 3.9 Bagaimana tombol presensi di Dashboard bekerja?
 
-Tombol kehadiran memakai status: **Belum dimulai** (belum jam mulai), **Belum selesai** (sesi berjalan), dan **Catat Kehadiran** (sesi sudah berakhir dan belum ada status kehadiran hari ini); hanya **Catat Kehadiran** yang aktif dan membuka form. Form memilih status **Hadir / Izin / Sakit / Alpa**. Bila kehadiran sudah tersimpan, tombol berubah menjadi **Sudah diisi** (Hadir) atau **Sudah dicatat** (Izin/Sakit/Alpa) dan nonaktif. Badge **Terlewat** dan angka **belum presensi** tidak menghitung kemunculan yang berstatus Izin/Sakit/Alpa.
+Tombol kehadiran memakai status: **Belum mulai** (belum jam mulai), **Sesi belum selesai** (sesi berjalan), dan **Catat Kehadiran** (sesi sudah berakhir dan belum ada status kehadiran hari ini); hanya **Catat Kehadiran** yang aktif dan membuka form. Form memilih status **Hadir / Izin / Sakit / Alpa** (Alpa = tidak hadir tanpa keterangan). Bila kehadiran sudah tersimpan, tombol berubah menjadi **Sudah diisi** (Hadir) atau **Sudah dicatat** (Izin/Sakit/Alpa) dan nonaktif. Badge **Terlewat** dan angka **belum presensi** tidak menghitung sesi yang berstatus Izin/Sakit/Alpa.
 
-Untuk **Sesi Pengganti**, kartu juga punya aksi **Catat Kehadiran** (setelah jam pengganti selesai) serta **Pindah lagi / Batal** untuk mengubah pengganti atau membatalkannya (lihat 7.23).
+Untuk **Sesi Pengganti**, kartu juga punya aksi **Catat Kehadiran** (setelah jam pengganti selesai) serta **Ubah Pengganti / Batalkan Sesi** untuk mengubah pengganti atau membatalkannya (lihat 7.23).
 
-Kartu **Cuti Berakhir** muncul di Dashboard bila tanggal kembali murid berstatus **Cuti** sudah tiba atau lewat, dengan tombol **Aktifkan Kembali**.
+Kartu **Cuti Sudah Berakhir** muncul di Dashboard bila tanggal kembali les murid berstatus **Cuti** sudah tiba atau lewat, dengan tombol **Aktifkan Lagi**.
 
 ### 3.5 Kapan peringatan backup muncul?
 
@@ -157,7 +157,7 @@ Nama, jenjang (SD/SMP/SMA), kelas (dropdown dari data master kelas), alamat/loka
 
 ### 4.2 Mengapa tidak ada input status di form tambah/ubah murid?
 
-Murid baru otomatis **Aktif**. Status hanya diubah lewat aksi eksplisit pada detail murid: **Nonaktifkan**/**Aktifkan**, atau **Cuti Sementara** (khusus murid **Aktif**).
+Murid baru otomatis **Aktif**. Status hanya diubah lewat aksi eksplisit pada detail murid: **Nonaktifkan**/**Aktifkan**, atau **Mulai Cuti** (khusus murid **Aktif**).
 
 ### 4.3 Apa yang terjadi jika murid dinonaktifkan?
 
@@ -169,11 +169,11 @@ Tidak. Jadwal tetap **Nonaktif** dan harus diaktifkan manual selama murid bersta
 
 ### 4.4a Bagaimana cara mencatat cuti sementara murid?
 
-Buka detail murid **Aktif** → **Cuti Sementara** → pilih **Tanggal kembali** (wajib setelah hari ini) → **Mulai Cuti**. Semua jadwal **Aktif** murid dinonaktifkan sementara; jadwal yang sudah **Nonaktif** manual tidak ikut aktif kembali. Selama cuti, murid tidak dapat dibuatkan jadwal baru dan jadwalnya tidak dapat diaktifkan. Tombol **Aktifkan Kembali** (dari detail murid atau kartu **Cuti Berakhir** di Dashboard) mengembalikan murid ke **Aktif** dan hanya mengaktifkan jadwal yang dinonaktifkan karena cuti. Tombol **Ubah Tanggal Kembali** mengubah tanggal kembali selama cuti; **Nonaktifkan** mengakhiri cuti dan menjadikan murid **Nonaktif**. Aplikasi juga menjadwalkan notifikasi lokal **Cuti berakhir** pada pukul 08.00 tanggal kembali bila izin notifikasi aktif. Riwayat presensi, tagihan, dan pembayaran lampau tidak berubah.
+Buka detail murid **Aktif** → **Mulai Cuti** → pilih **Tanggal kembali les** (wajib setelah hari ini) → **Mulai Cuti**. Semua jadwal **Aktif** murid dinonaktifkan sementara; jadwal yang sudah nonaktif sebelumnya tidak ikut aktif lagi. Selama cuti, murid tidak dapat dibuatkan jadwal baru dan jadwalnya tidak dapat diaktifkan. Tombol **Aktifkan Lagi** (dari detail murid atau kartu **Cuti Sudah Berakhir** di Dashboard) mengembalikan murid ke **Aktif** dan hanya mengaktifkan jadwal yang dinonaktifkan karena cuti. Tombol **Ubah Tanggal Kembali Les** mengubah tanggal kembali selama cuti; **Nonaktifkan** mengakhiri cuti dan menjadikan murid **Nonaktif**. Aplikasi juga menjadwalkan notifikasi lokal **Cuti sudah berakhir** pada pukul 08.00 tanggal kembali bila izin notifikasi aktif. Riwayat kehadiran, tagihan, dan pembayaran lampau tidak berubah.
 
 ### 4.4b Apa beda Cuti dan Nonaktif?
 
-**Cuti** adalah jeda sementara dengan tanggal kembali; jadwal yang dinonaktifkan karena cuti aktif kembali otomatis saat murid diaktifkan kembali. **Nonaktif** adalah status tanpa tanggal kembali; saat murid diaktifkan, jadwal tetap **Nonaktif** dan harus diaktifkan manual.
+**Cuti** adalah jeda sementara dengan tanggal kembali les; jadwal yang dinonaktifkan karena cuti aktif lagi otomatis saat murid diaktifkan lagi. **Nonaktif** adalah status tanpa tanggal kembali les; saat murid diaktifkan, jadwal tetap **Nonaktif** dan harus diaktifkan satu per satu.
 
 ### 4.5 Bagaimana cara mencari murid?
 
@@ -297,11 +297,11 @@ Sistem memblokir simpan. Konflik jadwal tidak dapat di-override; ubah hari/jam j
 
 ### 7.5 Apa arti "mengubah jadwal = reschedule"?
 
-Perubahan berlaku untuk **semua kemunculan berikutnya**. Untuk mengecualikan **satu pertemuan** tanpa mengubah pola, buka detail jadwal → **Atur Pengecualian** (lihat 7.6 dan 7.19).
+Perubahan berlaku untuk **semua sesi berikutnya**. Untuk mengatur **satu pertemuan** tanpa mengubah pola, buka detail jadwal → **Atur Libur / Batal / Pindah** (lihat 7.6 dan 7.19).
 
 ### 7.6 Bagaimana jika satu tanggal libur?
 
-Buka **Jadwal** → buka detail jadwal → **Atur Pengecualian** → pilih tanggal → pilih **Libur** → **Simpan**. Kemunculan pada tanggal itu hilang dari Dashboard, daftar jadwal, dan hitungan belum presensi, pengingatnya dibatalkan, dan pola mingguan tidak berubah. Untuk meliburkan banyak tanggal sekaligus, pakai **Libur Rentang Tanggal** (lihat 7.24). Tidak ada presensi, tagihan, atau honor untuk tanggal libur.
+Buka **Jadwal** → buka detail jadwal → **Atur Libur / Batal / Pindah** → pilih tanggal → pilih **Libur** → **Simpan**. Sesi pada tanggal itu hilang dari Dashboard, daftar jadwal, dan hitungan belum presensi, pengingatnya dibatalkan, dan pola mingguan tidak berubah. Untuk meliburkan banyak tanggal sekaligus, pakai **Libur Beberapa Tanggal** (lihat 7.24). Tidak ada catatan kehadiran, tagihan, atau honor untuk tanggal libur.
 
 ### 7.7 Bagaimana menghentikan les yang sudah selesai?
 
@@ -349,39 +349,39 @@ Tidak. Setelah kemunculan ditandai **Libur** atau **Batal**, pengingat 30 menit 
 
 ### 7.19 Bagaimana meliburkan atau membatalkan satu pertemuan?
 
-Buka detail jadwal → **Atur Pengecualian** → pilih tanggal → pilih **Libur** (mis. tanggal merah) atau **Batal** (mis. murid/orang tua membatalkan) → isi catatan bila perlu → **Simpan**. Catatan tampil di daftar pengecualian dan riwayat. Libur dan Batal sama-sama menghapus kemunculan pada tanggal itu tanpa mengubah pola jadwal, tetapi riwayatnya menyimpan jenis masing-masing. Tanggal yang sudah lewat, sudah ber-presensi, atau sudah masuk tagihan/honor ditolak.
+Buka detail jadwal → **Atur Libur / Batal / Pindah** → pilih tanggal → pilih **Libur** (mis. tanggal merah) atau **Batal** (mis. murid/orang tua membatalkan) → isi catatan bila perlu → **Simpan**. Catatan tampil di daftar pengaturan sesi dan riwayat. Libur dan Batal sama-sama menghapus sesi pada tanggal itu tanpa mengubah pola jadwal, tetapi riwayatnya menyimpan jenis masing-masing. Tanggal yang sudah lewat, sudah punya catatan kehadiran, atau sudah masuk tagihan/honor ditolak.
 
 ### 7.20 Bagaimana memindah satu pertemuan ke tanggal/jam lain?
 
-Buka detail jadwal → **Atur Pengecualian** → pilih tanggal asal → pilih **Pindah** → isi **Tanggal pengganti**, **Jam mulai**, dan **Jam selesai**, lalu **Simpan**. Tanggal asal tidak menghasilkan sesi; sesi pengganti tampil pada tanggal/jam pengganti di Dashboard dan daftar jadwal dengan penanda **Sesi Pengganti**. Tanggal pengganti harus setelah hari ini, tidak sama dengan tanggal asal, jam selesai harus setelah jam mulai, dan tidak boleh bentrok dengan jadwal tutor atau murid lain. Bila jam pengganti tidak beririsan dengan kemunculan rutin di hari itu, tanggal pengganti boleh jatuh di hari pola yang sama. Bila bentrok, simpan ditolak dan tidak ada data yang berubah.
+Buka detail jadwal → **Atur Libur / Batal / Pindah** → pilih tanggal asal → pilih **Pindah** → isi **Tanggal pengganti**, **Jam mulai**, dan **Jam selesai**, lalu **Simpan**. Tanggal asal tidak menghasilkan sesi; sesi pengganti tampil pada tanggal/jam pengganti di Dashboard dan daftar jadwal dengan penanda **Sesi Pengganti**. Tanggal pengganti harus setelah hari ini, tidak sama dengan tanggal asal, jam selesai harus setelah jam mulai, dan tidak boleh bentrok dengan jadwal tutor atau murid lain. Bila jam pengganti tidak bentrok dengan sesi rutin di hari itu, tanggal pengganti boleh jatuh di hari yang sama dengan jadwal rutin. Bila bentrok, simpan ditolak dan tidak ada data yang berubah.
 
-### 7.21 Bagaimana jika sesi pengganti jatuh di hari pola yang sama (rapel 2 sesi)?
+### 7.21 Bagaimana jika sesi pengganti jatuh di hari yang sama dengan jadwal rutin (dua sesi di hari sama)?
 
-Diperbolehkan selama jam pengganti tidak beririsan dengan jam rutin. Contoh: jadwal rutin Senin 16:00–17:30, sesi Senin 5 Jan dipindah ke Senin 12 Jan 14:00–15:00. Pada 12 Jan, Dashboard menampilkan **dua** sesi: rutin 16:00–17:30 dan Sesi Pengganti 14:00–15:00. Masing-masing diisi presensi sendiri dan disimpan terpisah; tagihan, honor, serta pengingat keduanya juga terpisah dan tidak saling menimpa.
+Diperbolehkan selama jam pengganti tidak bentrok dengan jam rutin. Contoh: jadwal rutin Senin 16:00–17:30, sesi Senin 5 Jan dipindah ke Senin 12 Jan 14:00–15:00. Pada 12 Jan, Dashboard menampilkan **dua** sesi: rutin 16:00–17:30 dan Sesi Pengganti 14:00–15:00. Masing-masing diisi kehadirannya sendiri dan disimpan terpisah; tagihan, honor, serta pengingat keduanya juga terpisah dan tidak saling menimpa.
 
 ### 7.22 Kapan saya boleh memakai tutor, tarif, honor, atau lokasi pengganti?
 
-Saat membuat **Pindah**, bagian **Pengaturan pengganti (opsional)** boleh diisi: tutor pengganti, tarif murid pengganti, honor tutor pengganti, dan lokasi pengganti. Field yang dikosongkan memakai nilai jadwal. Tutor pengganti harus tutor **Aktif**, berkompetensi untuk mapel dan jenjang murid, tersedia pada jam pengganti, dan tidak bentrok dengan jadwal lain. Tarif/honor pengganti tidak boleh negatif dan tidak boleh diisi untuk **Libur** atau **Batal**. Nilai ini dipakai untuk pengingat, presensi, tagihan, dan honor sesi pengganti; tanggal asal tetap tanpa tagihan/honor.
+Saat membuat **Pindah**, bagian **Pengaturan Sesi Pengganti (opsional)** boleh diisi: tutor pengganti, tarif murid pengganti, honor tutor pengganti, dan lokasi pengganti. Isian yang dikosongkan mengikuti nilai jadwal. Tutor pengganti harus tutor **Aktif**, mengajar mapel dan jenjang murid tersebut, tersedia pada jam pengganti, dan tidak bentrok dengan jadwal lain. Tarif/honor pengganti tidak boleh negatif dan tidak boleh diisi untuk **Libur** atau **Batal**. Nilai ini dipakai untuk pengingat, catatan kehadiran, tagihan, dan honor sesi pengganti; tanggal asal tetap tanpa tagihan/honor.
 
 ### 7.23 Bagaimana memindah lagi atau membatalkan sesi pengganti?
 
-Pada kartu **Sesi Pengganti** di Dashboard atau daftar jadwal, tekan **Pindah lagi / Batal**. Form pengecualian asal terbuka; ubah tanggal/jam pengganti, atau ganti jenis menjadi **Libur** atau **Batal**. Perubahan tersimpan, riwayat perubahan tampil di detail jadwal, dan pengingat dijadwalkan ulang. Perubahan atau hapus ditolak bila sesi pengganti sudah ber-presensi atau pengecualian terkunci. Bila sudah ada presensi, sesi pengganti dan pengecualian terkunci: hapus presensi lebih dulu selama belum masuk tagihan/honor.
+Pada kartu **Sesi Pengganti** di Dashboard atau daftar jadwal, tekan **Ubah Pengganti / Batalkan Sesi**. Form pengaturan sesi asal terbuka; ubah tanggal/jam pengganti, atau ganti jenis menjadi **Libur** atau **Batal**. Perubahan tersimpan dan pengingat disesuaikan. Perubahan atau hapus ditolak bila sesi pengganti sudah punya catatan kehadiran atau pengaturan sesi terkunci. Bila sudah dicatat Hadir, hapus catatan kehadiran dulu selama belum masuk tagihan/honor.
 
 ### 7.24 Bagaimana meliburkan semua kelas seorang tutor?
 
-Buka **Jadwal** → **Libur Rentang Tanggal** → pilih tanggal mulai dan selesai → pada **Cakupan Jadwal** pilih **Pilih Sebagian** → pilih **Filter Tutor** → tekan **Pilih semua jadwal tutor ini** (atau centang jadwal satu per satu) → periksa pratinjau jumlah dibuat dan dilewati → **Simpan**. Aplikasi membuat **Libur** untuk semua pertemuan jadwal terpilih pada rentang itu, melewati tanggal yang sudah ber-presensi, dan membatalkan pengingat terkait. Pilihan **Semua Jadwal Aktif** berlaku untuk semua jadwal aktif. Pengecualian hasil batch tetap dapat diedit atau dihapus satu per satu.
+Buka **Jadwal** → **Libur Beberapa Tanggal** → pilih tanggal mulai dan selesai → pada **Berlaku untuk** pilih **Pilih jadwal tertentu** → pilih **Pilih tutor** → tekan **Pilih semua jadwal tutor ini** (atau centang jadwal satu per satu) → periksa pratinjau jumlah dibuat dan dilewati → **Simpan**. Aplikasi membuat **Libur** untuk semua pertemuan jadwal terpilih pada rentang itu, melewati tanggal yang sudah punya catatan kehadiran atau pengaturan sesi, dan membatalkan pengingat terkait. Pilihan **Semua jadwal aktif** berlaku untuk semua jadwal aktif. Pengaturan hasil simpan sekaligus ini tetap dapat diubah atau dihapus satu per satu.
 
-### 7.25 Bagaimana pengingat bekerja untuk pengecualian?
+### 7.25 Bagaimana pengingat bekerja untuk pengaturan sesi?
 
-Tanggal **Libur/Batal** tidak mendapat pengingat. **Pindah** mendapat pengingat 30 menit sebelum jam pengganti dan pengingat saat jam pengganti selesai; bila tutor pengganti diisi, pengingat dikirim ke tutor pengganti. Saat tanggal pengganti sama dengan hari pola, pengingat rutin dan pengganti memakai nama pekerjaan berbeda sehingga tidak saling menimpa. Mengubah atau menghapus jadwal atau pengecualian langsung membatalkan antrean lama dan menjadwalkan ulang.
+Tanggal **Libur/Batal** tidak mendapat pengingat. **Pindah** mendapat pengingat 30 menit sebelum jam pengganti dan pengingat saat jam pengganti selesai; bila tutor pengganti diisi, pengingat dikirim ke tutor pengganti. Saat tanggal pengganti sama dengan jadwal rutin, pengingat rutin dan pengganti memakai antrean berbeda sehingga tidak saling menimpa. Mengubah atau menghapus jadwal atau pengaturan sesi langsung membatalkan antrean lama dan menyesuaikan ulang.
 
-### 7.26 Bagaimana mengubah atau menghapus pengecualian?
+### 7.26 Bagaimana mengubah atau menghapus pengaturan sesi?
 
-Buka detail jadwal, pilih pengecualian yang ada, lalu ubah atau hapus (tombol **Hapus**). Setelah dihapus, kemunculan rutin kembali muncul dan pengingat dijadwalkan lagi. Pengecualian tidak dapat diubah atau dihapus setelah ada Presensi sesi pengganti, atau setelah datanya terkunci karena masuk tagihan/honor. Pengecualian juga tetap tersimpan sebagai riwayat bila jadwal dihapus (jadwal di-soft-delete).
+Buka detail jadwal, pilih pengaturan sesi yang ada, lalu ubah atau hapus (tombol **Hapus Pengaturan Sesi**). Setelah dihapus, sesi rutin kembali muncul dan pengingat disesuaikan lagi. Pengaturan sesi tidak bisa diubah atau dihapus setelah ada catatan kehadiran pada sesi pengganti, atau setelah sesi pengganti masuk tagihan atau pembayaran honor. Pengaturan sesi tetap tersimpan di riwayat bila jadwal dihapus.
 
-### 7.27 Apakah pengecualian memengaruhi tagihan dan honor?
+### 7.27 Apakah pengaturan sesi memengaruhi tagihan dan honor?
 
-Ya. Tanggal **Libur/Batal/Pindah** tidak menghasilkan tagihan atau honor untuk kemunculan rutinnya. Tagihan dan honor hanya berasal dari **Presensi** sesi yang benar-benar terlaksana, termasuk presensi **Sesi Pengganti** yang memakai snapshot tarif/honor jadwal atau nilai pengganti bila diisi. Karena pengecualian tidak mengubah pola, tagihan dan honor bulan berikutnya otomatis kembali normal.
+Ya. Tanggal **Libur/Batal/Pindah** tidak menghasilkan tagihan atau honor untuk sesi rutinnya. Tagihan dan honor hanya berasal dari catatan kehadiran **Hadir** pada sesi yang benar-benar terlaksana, termasuk **Sesi Pengganti** yang memakai data sesi (diambil otomatis dari jadwal) atau nilai pengganti bila diisi. Karena pengaturan sesi tidak mengubah pola, tagihan dan honor bulan berikutnya otomatis kembali normal.
 
 ### 7.18 Bisakah membuat jadwal untuk beberapa hari sekaligus?
 
@@ -413,7 +413,7 @@ Tidak. Satu kemunculan hanya punya satu presensi. Kuncinya `(jadwal_id, tanggal,
 
 ### 8.6 Bagaimana mengoreksi presensi yang salah?
 
-Selama presensi **belum masuk tagihan** dan **belum dibayar honor**, presensi dapat diubah (jam aktual dan catatan) atau dihapus. Hapus Presensi adalah koreksi salah input, bukan pembatalan sesi; kemunculan dapat diisi ulang. Untuk mengubah **Hadir** menjadi **Izin/Sakit/Alpa** (atau sebaliknya), hapus status lama lebih dulu; satu kemunculan hanya boleh punya satu status. Status **Izin/Sakit/Alpa** dapat diubah status/catatannya atau dihapus kapan saja (bukan transaksi keuangan).
+Selama presensi **belum masuk tagihan** dan **belum dibayar honor**, presensi dapat diubah (status, jam aktual, dan catatan) atau dihapus. Hapus Presensi adalah koreksi salah input, bukan pembatalan sesi; sesi dapat diisi ulang. Untuk mengubah **Hadir** menjadi **Izin/Sakit/Alpa** (atau sebaliknya), cukup pilih status baru di form kehadiran lalu tekan **Simpan Perubahan** (selama belum masuk tagihan/honor). Status **Izin/Sakit/Alpa** dapat diubah status/catatannya atau dihapus kapan saja (bukan transaksi keuangan).
 
 ### 8.7 Mengapa presensi tidak bisa diubah/dihapus?
 
@@ -636,7 +636,7 @@ Buka **Pengaturan → Reset Data**. Alurnya: unduh backup ZIP lengkap (berisi CS
 
 ### 13.3 Apa saja yang dihapus saat reset?
 
-Semua murid, tutor, mapel, jadwal, presensi, ketidakhadiran, pengecualian sesi, tagihan, pembayaran, pembayaran honor, koreksi pembayaran honor, dan pengaturan. Termasuk record soft-deleted. ID dan nomor urut direset; jenjang SD/SMP/SMA dan kelas 1–12 diisi ulang oleh seeder; template kembali default.
+Semua data murid, tutor, mapel, jadwal, kehadiran, pengaturan sesi, tagihan, pembayaran, honor, koreksi honor, dan pengaturan. Data yang tersimpan di riwayat juga dihapus. Nomor urut direset; jenjang SD/SMP/SMA dan kelas 1–12 diisi ulang otomatis; pesan WhatsApp kembali ke bawaan.
 
 ### 13.4 Apakah reset bisa dibatalkan?
 
@@ -756,12 +756,12 @@ Asisten akan menampilkan daftar kandidat (nama, status, dan jenjang/kelas bila t
 | Tutor tidak bisa dipilih | Tidak ada slot ketersediaan yang mencakup hari dan jam jadwal | Ubah hari/jam, pilih tutor lain, atau perbarui ketersediaan tutor; jadwal boleh tanpa tutor atau dinonaktifkan sementara |
 | Muncul "Tutor tidak tersedia pada waktu jadwal" | Hari/jam diubah sehingga keluar dari slot ketersediaan | Kembalikan waktu, pilih tutor lain, atau perbarui ketersediaan; nonaktifkan jadwal bila perlu; ketersediaan tidak dapat di-override |
 | Jadwal bentrok | Tutor atau murid sudah punya jadwal pada hari dan jam yang tumpang tindih | Ubah waktu jadwal atau pilih tutor lain, atau nonaktifkan salah satu jadwal; konflik tidak dapat di-override |
-| Sesi tidak terselenggara (murid berhalangan) | Sesi batal, misalnya murid sakit | Buka detail jadwal → **Atur Pengecualian** → pilih tanggal → **Libur** atau **Batal** (lihat 7.19). Jangan isi presensi tanggal itu; pola jadwal tidak berubah |
-| Pertemuan perlu dipindah ke tanggal/jam lain | Murid berhalangan pada hari jadwal, atau perlu rapel | Buka detail jadwal → **Atur Pengecualian** → pilih tanggal asal → **Pindah** → isi tanggal/jam pengganti (lihat 7.20). Sesi pengganti muncul di Dashboard dan bisa diisi presensi (8.12) |
-| Tidak bisa simpan Pindah: bentrok atau tanggal lampau | Tanggal/jam pengganti tidak valid, bentrok dengan jadwal tutor/murid lain, atau tidak tersedia | Pilih tanggal setelah hari ini, jam setelah jam mulai, dan jam yang tidak beririsan dengan jadwal lain; bila di hari pola yang sama, pilih jam yang tidak beririsan dengan jam rutin; atau pilih tutor pengganti lain |
-| Presensi ditolak pada tanggal libur | Tanggal itu sudah ditandai Libur/Batal/Pindah | Isi presensi lewat **Sesi Pengganti** bila jenisnya Pindah; untuk Libur/Batal tidak perlu presensi. Hapus pengecualian dulu hanya bila kemunculan sebenarnya terlaksana |
-| Presensi tidak bisa diisi dua kali di hari yang sama | Sesi rutin dan sesi pengganti (rapel) tampil bersamaan | Isi masing-masing lewat kartu/barisnya sendiri; keduanya punya presensi terpisah (lihat 7.21) |
-| Pengecualian tidak bisa diubah atau dihapus | Sudah ada Presensi sesi pengganti, atau datanya terkunci karena masuk tagihan/honor | Hapus presensi sesi pengganti lebih dulu selama belum dirujuk; setelah dirujuk, data terkunci dan koreksi lewat pembayaran koreksi |
+| Sesi tidak terselenggara (murid berhalangan) | Sesi batal, misalnya murid sakit | Buka detail jadwal → **Atur Libur / Batal / Pindah** → pilih tanggal → **Libur** atau **Batal** (lihat 7.19). Jangan isi kehadiran tanggal itu; pola jadwal tidak berubah |
+| Pertemuan perlu dipindah ke tanggal/jam lain | Murid berhalangan pada hari jadwal, atau perlu dua sesi di hari yang sama | Buka detail jadwal → **Atur Libur / Batal / Pindah** → pilih tanggal asal → **Pindah** → isi tanggal/jam pengganti (lihat 7.20). Sesi pengganti muncul di Dashboard dan bisa diisi kehadiran (8.12) |
+| Tidak bisa simpan Pindah: bentrok atau tanggal lampau | Tanggal/jam pengganti tidak valid, bentrok dengan jadwal tutor/murid lain, atau tutor tidak tersedia | Pilih tanggal setelah hari ini, jam setelah jam mulai, dan jam yang tidak bentrok dengan jadwal lain; bila di hari yang sama dengan jadwal rutin, pilih jam yang tidak bentrok; atau pilih tutor pengganti lain |
+| Kehadiran ditolak pada tanggal libur | Tanggal itu sudah ditandai Libur/Batal/Pindah | Isi kehadiran lewat **Sesi Pengganti** bila jenisnya Pindah; untuk Libur/Batal tidak perlu kehadiran. Hapus pengaturan sesi dulu hanya bila sesi sebenarnya terlaksana |
+| Kehadiran tidak bisa diisi dua kali di hari yang sama | Sesi rutin dan sesi pengganti tampil bersamaan | Isi masing-masing lewat kartu/barisnya sendiri; keduanya punya catatan kehadiran terpisah (lihat 7.21) |
+| Pengaturan sesi tidak bisa diubah atau dihapus | Sudah ada catatan kehadiran sesi pengganti, atau datanya terkunci karena masuk tagihan/honor | Hapus catatan kehadiran sesi pengganti lebih dulu selama belum masuk tagihan/honor; setelah masuk tagihan/honor, data terkunci dan koreksi lewat pembayaran koreksi |
 | Backup lama ditolak saat import | Versi skema backup lebih rendah dari skema aplikasi (di bawah 5) | Backup tidak bisa diimpor ke skema baru. Buat backup baru dari aplikasi versi ini; data lama perlu dimasukkan ulang |
 | Sesi tidak muncul di Buat Tagihan | Belum ada Presensi, sudah masuk tagihan lain, atau di luar filter | Isi Presensi setelah sesi berakhir; cek tagihan yang sudah ada dan filter Sejak–Hingga |
 | Presensi tidak bisa diubah/dihapus | Sudah dirujuk tagihan atau pembayaran honor | Sebelum dirujuk: ubah atau hapus lalu isi ulang. Setelah dirujuk: gunakan pembayaran koreksi untuk sisi tagihan, pembayaran koreksi honor untuk sisi honor, dan catat penjelasan di luar aplikasi; jangan hapus transaksi |
@@ -787,11 +787,11 @@ Asisten akan menampilkan daftar kandidat (nama, status, dan jenjang/kelas bila t
 | Tidak bisa mengirim data ke layanan bantuan otomatis (data pribadi) | Data pribadi tidak boleh dikirim | Batalkan pengiriman; gunakan Pulihkan dari Backup lokal atau input manual; simpan backup di lokasi aman dan jangan bagikan tanpa perlindungan |
 | "Belum ada data?" tidak muncul | Database tidak benar-benar kosong | Ini perilaku benar; empty state hanya untuk database kosong |
 | Jadwal tidak tampil di daftar jadwal | Filter Status/Hari/Tutor/Murid/Mapel masih aktif | Hapus filter di halaman Jadwal atau pilih **Semua**; cek status jadwal |
-| Tidak bisa mengaktifkan jadwal | Murid berstatus Nonaktif atau Cuti | Bila Nonaktif: aktifkan murid lebih dulu lalu aktifkan jadwal manual. Bila Cuti: akhiri cuti lewat **Aktifkan Kembali**; jadwal berpenanda cuti aktif otomatis |
-| Jadwal tidak bisa dibuat saat murid Cuti | Selama cuti murid tidak dapat dibuatkan jadwal baru | Akhiri cuti lebih dulu atau pilih murid berstatus Aktif |
-| Kehadiran Izin/Sakit/Alpa tidak bisa disimpan | Kemunculan sudah punya Presensi, tanggal dikecualikan, atau sesi belum berakhir | Hapus Presensi lebih dulu untuk mengganti status, isi setelah sesi berakhir, atau hapus pengecualian tanggal tersebut |
-| Status kehadiran tidak ditemukan di Dashboard | Kemunculan sudah berstatus Izin/Sakit/Alpa | Badge **Terlewat** tidak muncul dan tombol menjadi **Sudah dicatat**; buka riwayat kehadiran di detail jadwal/murid untuk mengubah atau menghapus |
-| Notifikasi **Cuti berakhir** tidak muncul | Izin notifikasi ditolak atau tanggal kembali masih di masa depan | Kartu **Cuti Berakhir** di Dashboard tetap muncul saat tanggal kembali tiba; buka Dashboard untuk mengaktifkan kembali |
+| Tidak bisa mengaktifkan jadwal | Murid berstatus Nonaktif atau Cuti | Bila Nonaktif: aktifkan murid lebih dulu lalu aktifkan jadwal satu per satu. Bila Cuti: akhiri cuti lewat **Aktifkan Lagi**; jadwal yang dinonaktifkan karena cuti aktif otomatis |
+| Jadwal tidak bisa dibuat saat murid Cuti | Selama cuti murid tidak dapat dibuatkan jadwal baru | Akhiri cuti lebih dulu lewat **Aktifkan Lagi** atau pilih murid berstatus Aktif |
+| Kehadiran Izin/Sakit/Alpa tidak bisa disimpan | Sesi sudah dicatat Hadir, tanggal diliburkan/dibatalkan, atau sesi belum berakhir | Hapus catatan Hadir lebih dulu untuk mengganti status, isi setelah sesi berakhir, atau hapus pengaturan sesi tanggal tersebut |
+| Status kehadiran tidak ditemukan di Dashboard | Sesi sudah berstatus Izin/Sakit/Alpa | Badge **Terlewat** tidak muncul dan tombol menjadi **Sudah dicatat**; buka riwayat kehadiran di detail jadwal/murid untuk mengubah atau menghapus |
+| Notifikasi **Cuti sudah berakhir** tidak muncul | Izin notifikasi ditolak atau tanggal kembali les masih di masa depan | Kartu **Cuti Sudah Berakhir** di Dashboard tetap muncul saat tanggal kembali tiba; buka Dashboard untuk mengaktifkan lagi |
 | Murid nonaktif tidak muncul di pembuatan jadwal | Hanya murid Aktif yang tampil di dropdown | Aktifkan murid lebih dulu; murid nonaktif tidak dapat dibuatkan jadwal baru |
 | Tutor nonaktif membuat jadwal jadi tanpa tutor | Menonaktifkan tutor melepas semua jadwalnya | Jadwal tampil **Belum ada tutor** dan masuk Dashboard **Jadwal Aktif tanpa tutor**; aktifkan tutor atau assign tutor pengganti |
 | Tombol kehadiran tidak muncul atau nonaktif | Jadwal Nonaktif, sesi hari ini belum berakhir, kehadiran sudah dicatat (Hadir/Izin/Sakit/Alpa), atau jadwal dibuat setelah sesi berakhir | Buka detail jadwal: aktifkan jadwal bila Nonaktif, tunggu jam selesai sesi, atau cek riwayat presensi. Penjelasan lengkap di FAQ 8.11; jadwal dan Presensi lampau tetap tampil di riwayat murid dan tutor |

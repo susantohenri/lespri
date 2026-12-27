@@ -18,6 +18,10 @@ object AttendanceLogic {
 
     fun validStatus(status: String): Boolean = status in VALID_STATUS
 
+    fun validPilihanStatus(status: String): Boolean = status in PILIHAN_STATUS
+
+    fun isHadir(status: String): Boolean = status == HADIR
+
     fun labelStatus(status: String): String = status
 
     data class RingkasanKehadiran(

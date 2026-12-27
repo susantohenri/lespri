@@ -123,7 +123,7 @@ fun MuridListScreen(vm: AppViewModel, nav: NavHostController) {
         if (showFilter) {
             Text("Status", style = MaterialTheme.typography.labelMedium)
             ChipRow(listOf("Semua" to "Semua", "Aktif" to "Aktif", "Cuti" to "Cuti", "Nonaktif" to "Nonaktif"), fStatus, { vm.muridFilterStatus.value = it })
-            Text("Status jadwal", style = MaterialTheme.typography.labelMedium)
+            Text("Status murid", style = MaterialTheme.typography.labelMedium)
             ChipRow(listOf("Semua" to "Semua", "Sudah punya" to "Sudah punya", "Belum punya" to "Belum punya"), fJadwal, { vm.muridFilterJadwal.value = it })
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 val jOptions = listOf("Semua" to "Semua") + jenjang.map { it.id.toString() to it.nama }
@@ -151,7 +151,7 @@ fun MuridListScreen(vm: AppViewModel, nav: NavHostController) {
                             onClick = {
                                 if (m.status != "Aktif") {
                                     vm.showSnack(
-                                        if (m.status == CutiLogic.CUTI) "Murid Cuti. Akhiri cuti lebih dulu untuk membuat jadwal."
+                                        if (m.status == CutiLogic.CUTI) "Murid sedang cuti. Akhiri cuti lewat tombol Aktifkan Lagi di detail murid dulu untuk membuat jadwal."
                                         else "Murid Nonaktif. Aktifkan murid lebih dulu untuk membuat jadwal."
                                     )
                                     return@Button
@@ -247,9 +247,9 @@ fun MuridDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
     val ringkasanKehadiran = AttendanceLogic.ringkasanKehadiran(presensiMurid.size, ketidakhadiranMurid)
     val jadwalAktifCount = jadwalMurid.count { it.status == "Aktif" }
     val blokirJadwalMessage = if (m.status == CutiLogic.CUTI) {
-        "Murid Cuti. Akhiri cuti lebih dulu untuk membuat jadwal."
+        "Murid sedang cuti. Akhiri cuti lewat tombol Aktifkan Lagi di detail murid dulu untuk membuat jadwal."
     } else {
-        "Murid Nonaktif. Aktifkan murid lebih dulu untuk membuat jadwal."
+        "Murid nonaktif. Aktifkan murid lebih dulu untuk membuat jadwal."
     }
     val tagihanMurid = tagihan.filter { it.muridId == id }.sortedBy { it.createdAt }
     val bayarIds = tagihanMurid.map { it.id }.toSet()
@@ -267,8 +267,8 @@ fun MuridDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
             LabelValue("Catatan", m.catatan)
             LabelValue("Status", if (m.status == CutiLogic.CUTI) CutiLogic.labelCuti(m.cutiKembali) else m.status)
             if (m.status == CutiLogic.CUTI) {
-                LabelValue("Cuti mulai", m.cutiMulai?.let { Formats.tanggalIndonesia(it) } ?: "-")
-                LabelValue("Tanggal kembali", m.cutiKembali?.let { Formats.tanggalIndonesia(it) } ?: "-")
+                LabelValue("Mulai cuti", m.cutiMulai?.let { Formats.tanggalIndonesia(it) } ?: "-")
+                LabelValue("Kembali les", m.cutiKembali?.let { Formats.tanggalIndonesia(it) } ?: "-")
             }
             Spacer(Modifier.height(6.dp))
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -298,19 +298,19 @@ fun MuridDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
                             showCutiDialog = true
                         },
                         modifier = Modifier.fillMaxWidth()
-                    ) { Text("Cuti Sementara") }
+                    ) { Text("Mulai Cuti") }
                 }
                 if (m.status == CutiLogic.CUTI) {
-                    Button(onClick = { confirmAktifKembali = true }, modifier = Modifier.fillMaxWidth()) { Text("Aktifkan Kembali") }
+                    Button(onClick = { confirmAktifKembali = true }, modifier = Modifier.fillMaxWidth()) { Text("Aktifkan Lagi") }
                     OutlinedButton(
                         onClick = {
                             tanggalKembali = m.cutiKembali.orEmpty()
                             showUbahKembali = true
                         },
                         modifier = Modifier.fillMaxWidth()
-                    ) { Text("Ubah Tanggal Kembali") }
+                    ) { Text("Ubah Tanggal Kembali Les") }
                     InfoNote(
-                        "Murid sedang Cuti. Jadwal yang dinonaktifkan karena cuti akan aktif kembali saat murid diaktifkan kembali.",
+                        "Murid sedang cuti. Jadwal yang dinonaktifkan karena cuti akan aktif lagi saat murid diaktifkan kembali.",
                         tone = InfoTone.Info
                     )
                 }
@@ -444,9 +444,9 @@ fun MuridDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
             title = { Text("Cuti Sementara") },
             text = {
                 Column {
-                    DateField("Tanggal kembali", tanggalKembali, { tanggalKembali = it })
+                    DateField("Tanggal kembali les", tanggalKembali, { tanggalKembali = it })
                     Text(
-                        "$jadwalAktifCount jadwal Aktif murid ini akan dinonaktifkan sementara. Jadwal yang sudah Nonaktif manual tidak ikut aktif kembali.",
+                        "$jadwalAktifCount jadwal aktif akan dinonaktifkan selama cuti. Jadwal yang sudah nonaktif sebelumnya tetap nonaktif.",
                         style = MaterialTheme.typography.bodySmall
                     )
                     if (error != null) {
@@ -468,10 +468,10 @@ fun MuridDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
         val error = CutiLogic.validasiUbahTanggalKembali(tanggalKembali, m.cutiMulai, LocalDate.now())
         AlertDialog(
             onDismissRequest = { showUbahKembali = false },
-            title = { Text("Ubah Tanggal Kembali") },
+            title = { Text("Ubah Tanggal Kembali Les") },
             text = {
                 Column {
-                    DateField("Tanggal kembali", tanggalKembali, { tanggalKembali = it })
+                    DateField("Tanggal kembali les", tanggalKembali, { tanggalKembali = it })
                     if (error != null) {
                         Spacer(Modifier.height(4.dp))
                         Text(error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
@@ -489,9 +489,9 @@ fun MuridDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
     }
     if (confirmAktifKembali) {
         ConfirmDialog(
-            title = "Aktifkan kembali murid?",
-            text = "Murid kembali Aktif. Jadwal yang dinonaktifkan karena cuti akan aktif kembali; jadwal Nonaktif manual tetap Nonaktif.",
-            confirmLabel = "Aktifkan Kembali",
+            title = "Aktifkan lagi murid?",
+            text = "Murid akan aktif lagi. Jadwal yang dinonaktifkan karena cuti ikut aktif lagi; jadwal yang sudah nonaktif sebelumnya tetap nonaktif. Riwayat kehadiran, tagihan, dan honor tidak berubah.",
+            confirmLabel = "Aktifkan Lagi",
             onConfirm = { vm.aktifkanKembaliMurid(m.id) { confirmAktifKembali = false } },
             onDismiss = { confirmAktifKembali = false }
         )
@@ -499,7 +499,7 @@ fun MuridDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
     if (confirmNonaktifCuti) {
         ConfirmDialog(
             title = "Nonaktifkan murid?",
-            text = "Status Cuti berakhir dan murid menjadi Nonaktif. Semua jadwal tetap Nonaktif dan diaktifkan manual saat murid diaktifkan lagi.",
+            text = "Cuti diakhiri dan murid menjadi Nonaktif. Semua jadwal tetap nonaktif dan bisa diaktifkan satu per satu setelah murid aktif kembali.",
             confirmLabel = "Nonaktifkan",
             onConfirm = { vm.setMuridStatus(m.id, CutiLogic.NONAKTIF) },
             onDismiss = { confirmNonaktifCuti = false }

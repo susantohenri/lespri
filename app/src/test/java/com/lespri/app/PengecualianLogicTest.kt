@@ -1,7 +1,9 @@
 package com.lespri.app
 
 import com.lespri.app.data.Jadwal
+import com.lespri.app.data.Ketidakhadiran
 import com.lespri.app.data.PengecualianSesi
+import com.lespri.app.data.Presensi
 import com.lespri.app.domain.PengecualianLogic
 import com.lespri.app.domain.ScheduleLogic
 import org.junit.Assert.assertEquals
@@ -261,5 +263,42 @@ class PengecualianLogicTest {
             baru, LocalDate.of(2027, 1, 1), LocalDate.of(2027, 1, 25)
         )
         assertEquals(listOf(LocalDate.of(2027, 1, 11), LocalDate.of(2027, 1, 18), LocalDate.of(2027, 1, 25)), dates2)
+    }
+
+    @Test
+    fun tanggalSesiTerdekatMelewatiYangSudahDiprosesDanMenghormatiCreatedAt() {
+        val j = jadwal(hari = 1, createdAt = "2027-01-04T08:00:00") // Senin
+        val today = LocalDate.of(2027, 1, 4) // Senin
+
+        // Hari ini cocok dan kosong -> pilih hari ini
+        assertEquals(
+            LocalDate.of(2027, 1, 4),
+            PengecualianLogic.tanggalSesiTerdekatYangBisaDiproses(j, emptyList(), emptyList(), emptyList(), today)
+        )
+
+        // 4 Jan ada pengecualian, 11 Jan ada Presensi, 18 Jan ada Ketidakhadiran reguler -> pilih 25 Jan
+        val ex = listOf(libur(tanggal = "2027-01-04"))
+        val pre = listOf(
+            Presensi(
+                id = "PRE-1", jadwalId = j.id, tanggal = "2027-01-11", muridId = j.muridId,
+                mapelId = j.mapelId, tutorId = j.tutorId, tarifMurid = j.tarifMurid, honorTutor = j.honorTutor,
+                createdAt = "2027-01-11T18:00:00", sesiKey = PengecualianLogic.KEY_REGULER
+            )
+        )
+        val khd = listOf(
+            Ketidakhadiran(
+                id = "KHD-1", jadwalId = j.id, tanggal = "2027-01-18", muridId = j.muridId,
+                status = "Izin", catatan = "", createdAt = "2027-01-18T18:00:00", sesiKey = PengecualianLogic.KEY_REGULER
+            )
+        )
+        assertEquals(
+            LocalDate.of(2027, 1, 25),
+            PengecualianLogic.tanggalSesiTerdekatYangBisaDiproses(j, ex, pre, khd, today)
+        )
+
+        // Semua kandidat dalam batas 2 minggu terblokir -> null
+        assertNull(
+            PengecualianLogic.tanggalSesiTerdekatYangBisaDiproses(j, ex, pre, khd, today, maxMinggu = 2)
+        )
     }
 }

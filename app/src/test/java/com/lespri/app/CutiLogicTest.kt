@@ -48,7 +48,7 @@ class CutiLogicTest {
     }
 
     @Test fun labelCuti() {
-        assertTrue(CutiLogic.labelCuti("2027-01-31").startsWith("Cuti s.d."))
+        assertTrue(CutiLogic.labelCuti("2027-01-31").startsWith("Cuti sampai"))
         assertEquals("Cuti", CutiLogic.labelCuti(null))
     }
 }

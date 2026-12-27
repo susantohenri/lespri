@@ -1,7 +1,9 @@
 package com.lespri.app.domain
 
 import com.lespri.app.data.Jadwal
+import com.lespri.app.data.Ketidakhadiran
 import com.lespri.app.data.PengecualianSesi
+import com.lespri.app.data.Presensi
 import java.time.LocalDate
 import java.time.LocalDateTime
 
@@ -272,6 +274,49 @@ object PengecualianLogic {
             d = d.plusDays(1)
         }
         return result
+    }
+
+    /** True bila tanggal sesi reguler valid dan belum terpakai oleh pengaturan sesi, Presensi, atau Ketidakhadiran. */
+    fun tanggalSesiBisaDiproses(
+        jadwal: Jadwal,
+        date: LocalDate,
+        pengecualian: List<PengecualianSesi>,
+        presensi: List<Presensi>,
+        ketidakhadiran: List<Ketidakhadiran>
+    ): Boolean {
+        if (jadwal.deletedAt != null || jadwal.hari !in 1..7) return false
+        if (date.dayOfWeek.value != jadwal.hari) return false
+        val createdDate = Formats.parseIsoDateTime(jadwal.createdAt)?.toLocalDate()
+        if (createdDate != null && date.isBefore(createdDate)) return false
+        val iso = date.toString()
+        if (pengecualian.any { it.jadwalId == jadwal.id && it.tanggal == iso }) return false
+        if (presensi.any { it.jadwalId == jadwal.id && it.tanggal == iso }) return false
+        if (ketidakhadiran.any { it.jadwalId == jadwal.id && it.tanggal == iso && it.sesiKey == KEY_REGULER }) return false
+        return true
+    }
+
+    /**
+     * Cari tanggal sesi terdekat (>= today) yang masih bisa diatur di Pengaturan Sesi.
+     * Melewati tanggal yang sudah punya pengecualian, Presensi, atau Ketidakhadiran reguler.
+     */
+    fun tanggalSesiTerdekatYangBisaDiproses(
+        jadwal: Jadwal,
+        pengecualian: List<PengecualianSesi>,
+        presensi: List<Presensi>,
+        ketidakhadiran: List<Ketidakhadiran>,
+        today: LocalDate,
+        maxMinggu: Int = 104
+    ): LocalDate? {
+        if (jadwal.deletedAt != null || jadwal.hari !in 1..7) return null
+        val daysAhead = ((jadwal.hari - today.dayOfWeek.value) + 7) % 7
+        var candidate = today.plusDays(daysAhead.toLong())
+        for (i in 0 until maxMinggu) {
+            if (tanggalSesiBisaDiproses(jadwal, candidate, pengecualian, presensi, ketidakhadiran)) {
+                return candidate
+            }
+            candidate = candidate.plusWeeks(1)
+        }
+        return null
     }
 }
 

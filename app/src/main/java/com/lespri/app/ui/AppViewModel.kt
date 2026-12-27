@@ -336,7 +336,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         launchAction(onError = { showSnack(it); onDone() }) {
             val res = repo.ubahTanggalKembaliCuti(id, tanggalBaru)
             if (res is RepoResult.Ok) {
-                showSnack("Tanggal kembali cuti diperbarui.")
+                showSnack("Tanggal kembali cuti sudah diubah.")
                 onDone()
             } else {
                 handle(res)
@@ -350,7 +350,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             val res = repo.aktifkanKembaliMurid(id)
             if (res is RepoResult.Ok) {
                 val n = res.data
-                showSnack(if (n == 0) "Murid kembali Aktif." else "Murid kembali Aktif. $n jadwal diaktifkan kembali.")
+                showSnack(if (n == 0) "Murid aktif lagi." else "Murid aktif lagi. $n jadwal diaktifkan lagi.")
                 onDone()
             } else {
                 handle(res)
@@ -446,6 +446,19 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { onResult(repo.getTutorOptionsForDays(days, jamMulai, jamSelesai, mapelId, jenjangId, jadwalId)) }
     }
 
+    fun getTutorOptionsForPengganti(
+        jadwalId: String,
+        tanggalPengganti: String,
+        jamMulai: String,
+        jamSelesai: String,
+        pengecualianId: String? = null,
+        onResult: (List<TutorOption>) -> Unit
+    ) {
+        viewModelScope.launch {
+            onResult(repo.getTutorOptionsForPengganti(jadwalId, tanggalPengganti, jamMulai, jamSelesai, pengecualianId))
+        }
+    }
+
     fun setJadwalStatus(id: String, status: String) {
         launchAction {
             val res = repo.setJadwalStatus(id, status)
@@ -457,6 +470,26 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         launchAction {
             val res = repo.deleteJadwal(id)
             if (res is RepoResult.Ok) { showSnack(res.data); onDone() } else handle(res)
+        }
+    }
+
+    fun saveKehadiran(
+        jadwalId: String,
+        tanggal: String,
+        sesiKey: String = com.lespri.app.domain.PengecualianLogic.KEY_REGULER,
+        status: String,
+        jamMulai: String = "",
+        jamSelesai: String = "",
+        catatan: String = "",
+        presensiId: String? = null,
+        ketidakhadiranId: String? = null,
+        onDone: () -> Unit
+    ) {
+        launchAction {
+            val res = repo.saveKehadiran(
+                jadwalId, tanggal, sesiKey, status, jamMulai, jamSelesai, catatan, presensiId, ketidakhadiranId
+            )
+            if (res is RepoResult.Ok) { showSnack("Kehadiran disimpan."); onDone() } else handle(res)
         }
     }
 
@@ -484,7 +517,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 penggantiTutorId, penggantiTarif, penggantiHonor, penggantiLokasi, catatan
             )
             if (res is RepoResult.Ok) {
-                showSnack(if (id == null) "Pengecualian disimpan." else "Pengecualian diperbarui.")
+                showSnack(if (id == null) "Pengaturan sesi disimpan." else "Pengaturan sesi diperbarui.")
                 onDone(res.data)
             } else {
                 handle(res)
@@ -512,7 +545,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun deletePengecualian(id: String, onDone: () -> Unit) {
         launchAction {
             val res = repo.deletePengecualian(id)
-            if (res is RepoResult.Ok) { showSnack("Pengecualian dihapus."); onDone() } else handle(res)
+            if (res is RepoResult.Ok) { showSnack("Pengaturan sesi dihapus."); onDone() } else handle(res)
         }
     }
 
@@ -530,14 +563,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     ) {
         launchAction {
             val res = repo.saveKetidakhadiran(id, jadwalId, tanggal, status, catatan, sesiKey)
-            if (res is RepoResult.Ok) { showSnack("Status kehadiran disimpan."); onDone() } else handle(res)
+            if (res is RepoResult.Ok) { showSnack("Kehadiran disimpan."); onDone() } else handle(res)
         }
     }
 
     fun deleteKetidakhadiran(id: String, onDone: () -> Unit) {
         launchAction {
             val res = repo.deleteKetidakhadiran(id)
-            if (res is RepoResult.Ok) { showSnack("Ketidakhadiran dihapus."); onDone() } else handle(res)
+            if (res is RepoResult.Ok) { showSnack("Catatan kehadiran dihapus."); onDone() } else handle(res)
         }
     }
 

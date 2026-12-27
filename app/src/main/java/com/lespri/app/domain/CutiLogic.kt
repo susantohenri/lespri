@@ -47,9 +47,9 @@ object CutiLogic {
         return !kembali.isAfter(today)
     }
 
-    /** Label status cuti untuk daftar/detail, mis. `Cuti s.d. 31 Jan 2027`. */
+    /** Label status cuti untuk daftar/detail, mis. `Cuti sampai 31 Jan 2027`. */
     fun labelCuti(cutiKembali: String?): String {
         val kembali = parseDate(cutiKembali) ?: return CUTI
-        return "Cuti s.d. ${Formats.tanggalIndonesia(kembali.toString())}"
+        return "Cuti sampai ${Formats.tanggalIndonesia(kembali.toString())}"
     }
 }

@@ -203,10 +203,10 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
                 }
                 val m = murid.find { it.id == j.muridId }
                 val t = tutor.find { it.id == tutorEfektif }
-                val asalText = occ.tanggalAsal?.let { " · Pindahan dari ${Formats.tanggalIndonesia(it.toString())}" } ?: ""
+                val asalText = occ.tanggalAsal?.let { " · Sesi pengganti dari ${Formats.tanggalIndonesia(it.toString())}" } ?: ""
                 RowItem(
-                    title = (if (occ.pengganti) "[Sesi Pengganti] " else "") + "${Formats.jam(occ.jamMulai)}–${Formats.jam(occ.jamSelesai)} · ${m?.nama ?: "-"}",
-                    subtitle = "${vm.mapelName(j.mapelId)} · Tutor: ${vm.tutorName(tutorEfektif)} · ${j.status}$asalText",
+                    title = "${Formats.jam(occ.jamMulai)}–${Formats.jam(occ.jamSelesai)} · ${m?.nama ?: "-"}",
+                    subtitle = (if (occ.pengganti) "Sesi Pengganti · " else "") + "${vm.mapelName(j.mapelId)} · Tutor: ${vm.tutorName(tutorEfektif)} · ${j.status}$asalText",
                     trailing = {
                         Column(horizontalAlignment = androidx.compose.ui.Alignment.End) {
                             if (badge != null) {
@@ -224,7 +224,7 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
                                         nav.navigate("presensi_form?jadwalId=${j.id}&tanggal=$todayKey$sesiKeyParam")
                                     },
                                     enabled = j.status == "Aktif" && item.ended && !item.hasPresensi && item.absenStatus == null
-                                ) { Text(if (item.hasPresensi) "Sudah diisi" else if (item.absenStatus != null) "Sudah dicatat" else if (item.ended) "Catat Kehadiran" else if (item.started) "Belum selesai" else "Belum dimulai", maxLines = 1) }
+                                ) { Text(if (item.hasPresensi) "Sudah diisi" else if (item.absenStatus != null) "Sudah dicatat" else if (item.ended) "Catat Kehadiran" else if (item.started) "Sesi belum selesai" else "Belum mulai", maxLines = 1) }
                             }
                         }
                     }
@@ -256,7 +256,7 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
                     OutlinedButton(
                         onClick = { nav.navigate("pengecualian_form?jadwalId=${j.id}&id=${occ.pengecualianId}") },
                         modifier = Modifier.fillMaxWidth()
-                    ) { Text("Pindah lagi / Batal", maxLines = 1) }
+                    ) { Text("Ubah Pengganti / Batalkan Sesi", maxLines = 1) }
                 } else {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                         TextButton(onClick = { nonaktifTarget = j.id }) { Text("Nonaktifkan") }
@@ -266,7 +266,7 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
             if (todayItems.isNotEmpty()) {
                 Spacer(Modifier.height(6.dp))
                 InfoNote(
-                    "Pengingat otomatis butuh izin notifikasi. Tanpa izin, pengingat tidak muncul; pakai tombol Kirim pengingat WA untuk mengirim manual. Jadwal rutin yang dikecualikan hari ini tidak tampil di sini.",
+                    "Izin notifikasi belum aktif, jadi pengingat otomatis tidak muncul. Gunakan tombol Kirim pengingat WA untuk mengirim manual. Sesi yang diliburkan atau dibatalkan tidak ditampilkan di sini.",
                     tone = InfoTone.Neutral
                 )
             }
@@ -329,13 +329,13 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
             it.status == CutiLogic.CUTI && CutiLogic.cutiSudahBerakhir(it.cutiKembali, today)
         }
         if (cutiBerakhir.isNotEmpty()) {
-            SectionCard("Cuti Berakhir") {
+            SectionCard("Cuti Sudah Berakhir") {
                 for (k in cutiBerakhir) {
                     RowItem(
                         title = k.nama,
-                        subtitle = "Tanggal kembali ${Formats.tanggalIndonesia(k.cutiKembali.orEmpty())}",
+                        subtitle = "Kembali les ${Formats.tanggalIndonesia(k.cutiKembali.orEmpty())}",
                         trailing = {
-                            Button(onClick = { cutiTarget = k.id }) { Text("Aktifkan Kembali", maxLines = 1) }
+                            Button(onClick = { cutiTarget = k.id }) { Text("Aktifkan Lagi", maxLines = 1) }
                         }
                     )
                 }
@@ -373,9 +373,9 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
     }
     cutiTarget?.let { mId ->
         ConfirmDialog(
-            title = "Aktifkan kembali murid?",
-            text = "Murid kembali Aktif. Jadwal yang dinonaktifkan karena cuti akan aktif kembali; jadwal Nonaktif manual tetap Nonaktif.",
-            confirmLabel = "Aktifkan Kembali",
+            title = "Aktifkan lagi murid?",
+            text = "Murid akan aktif lagi. Jadwal yang dinonaktifkan karena cuti ikut aktif lagi; jadwal yang sudah nonaktif sebelumnya tetap nonaktif. Riwayat kehadiran, tagihan, dan honor tidak berubah.",
+            confirmLabel = "Aktifkan Lagi",
             onConfirm = { vm.aktifkanKembaliMurid(mId) { cutiTarget = null } },
             onDismiss = { cutiTarget = null }
         )

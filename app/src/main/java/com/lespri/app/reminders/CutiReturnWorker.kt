@@ -16,8 +16,8 @@ class CutiReturnWorker(appContext: Context, params: WorkerParameters) : Coroutin
         val app = applicationContext as? LespriApp ?: return@withContext Result.failure()
         val murid = app.repository.dao.getMurid(muridId) ?: return@withContext Result.success()
         if (murid.status != CutiLogic.CUTI || murid.cutiKembali != tanggal) return@withContext Result.success()
-        val title = "Cuti berakhir"
-        val message = "Cuti ${murid.nama} berakhir. Buka Dashboard untuk mengaktifkan kembali murid."
+        val title = "Cuti sudah berakhir"
+        val message = "Cuti ${murid.nama} sudah berakhir. Buka Dashboard untuk mengaktifkan kembali murid."
         NotificationHelper.show(applicationContext, notifId(muridId), title, message, null)
         Result.success()
     }

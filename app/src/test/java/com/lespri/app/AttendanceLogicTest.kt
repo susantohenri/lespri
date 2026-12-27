@@ -33,6 +33,17 @@ class AttendanceLogicTest {
         assertFalse(AttendanceLogic.validStatus("Batal"))
     }
 
+    @Test fun validPilihanStatusMenerimaSemuaStatusKehadiran() {
+        assertTrue(AttendanceLogic.validPilihanStatus("Hadir"))
+        assertTrue(AttendanceLogic.validPilihanStatus("Izin"))
+        assertTrue(AttendanceLogic.validPilihanStatus("Sakit"))
+        assertTrue(AttendanceLogic.validPilihanStatus("Alpa"))
+        assertFalse(AttendanceLogic.validPilihanStatus(""))
+        assertFalse(AttendanceLogic.validPilihanStatus("Libur"))
+        assertTrue(AttendanceLogic.isHadir("Hadir"))
+        assertFalse(AttendanceLogic.isHadir("Izin"))
+    }
+
     @Test fun ringkasanKehadiranMenghitungHadirDariPresensi() {
         val list = listOf(absen("KHD-1", "Izin"), absen("KHD-2", "Sakit"), absen("KHD-3", "Sakit"), absen("KHD-4", "Alpa"))
         val r = AttendanceLogic.ringkasanKehadiran(3, list)
