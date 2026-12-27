@@ -183,7 +183,7 @@ class CsvBackup(db: AppDatabase) {
             }
             RepoResult.Ok(bytes.toByteArray())
         } catch (e: Exception) {
-            RepoResult.Err("Gagal membuat backup CSV: ${e.message ?: "kesalahan tidak dikenal"}")
+            RepoResult.Err("Backup gagal dibuat. Coba lagi.")
         }
     }
 
@@ -210,7 +210,7 @@ class CsvBackup(db: AppDatabase) {
                     var total = 0
                     while (n > 0) {
                         total += n
-                        if (total > 50 * 1024 * 1024) throw IllegalStateException("File backup terlalu besar.")
+                        if (total > 50 * 1024 * 1024) throw IllegalStateException("File backup terlalu besar untuk dibuka.")
                         out.write(buf, 0, n)
                         n = zip.read(buf)
                     }
@@ -226,11 +226,11 @@ class CsvBackup(db: AppDatabase) {
     private fun parseRows(text: String, requiredHeaders: List<String>): Pair<List<Map<String, String>>, List<String>> {
         val errors = mutableListOf<String>()
         val all = CsvUtil.parse(text)
-        if (all.isEmpty()) return emptyList<Map<String, String>>() to listOf("File CSV kosong.")
+        if (all.isEmpty()) return emptyList<Map<String, String>>() to listOf("File backup kosong atau tidak lengkap.")
         val header = all.first().map { it.trim() }
         val missing = requiredHeaders.filter { it !in header }
         if (missing.isNotEmpty()) {
-            errors.add("Kolom wajib tidak ditemukan: ${missing.joinToString(", ")}")
+            errors.add("File backup tidak lengkap. Coba file backup lain.")
             return emptyList<Map<String, String>>() to errors
         }
         val rows = all.drop(1).mapIndexed { idx, cols ->
@@ -266,13 +266,13 @@ class CsvBackup(db: AppDatabase) {
         return try {
             val files = unzip(zipBytes)
             val issues = mutableListOf<String>()
-            if (FILE_METADATA !in files) return RepoResult.Err("File metadata.csv tidak ditemukan. Backup tidak dikenali.")
+            if (FILE_METADATA !in files) return RepoResult.Err("File backup rusak atau tidak lengkap. Coba file backup lain.")
             val metaRows = CsvUtil.parse(files[FILE_METADATA]!!).drop(1)
             val meta = metaRows.associate { it.getOrElse(0) { "" } to it.getOrElse(1) { "" } }
             val schemaVersion = meta["schema_version"]?.toIntOrNull()
-                ?: return RepoResult.Err("Versi skema tidak ditemukan di metadata.")
+                ?: return RepoResult.Err("File backup rusak atau tidak lengkap. Coba file backup lain.")
             if (schemaVersion > AppDatabase.VERSION) {
-                return RepoResult.Err("Versi skema backup ($schemaVersion) lebih baru dari aplikasi (${AppDatabase.VERSION}). Update aplikasi terlebih dahulu.")
+                return RepoResult.Err("File backup berasal dari versi aplikasi yang lebih baru. Update aplikasi terlebih dahulu.")
             }
             if (schemaVersion < 5) {
                 return RepoResult.Err("Backup versi skema lama ($schemaVersion) tidak didukung lagi. Buat backup baru dari aplikasi versi ini.")
@@ -283,13 +283,13 @@ class CsvBackup(db: AppDatabase) {
             if (expectedChecksum != null) {
                 val joined = TABLES.filter { it in files }.joinToString("\n") { files[it]!! }
                 val actual = CsvUtil.sha256(joined.toByteArray(Charsets.UTF_8))
-                if (actual != expectedChecksum) issues.add("Checksum tidak cocok. File mungkin berubah atau rusak.")
+                if (actual != expectedChecksum) issues.add("File backup rusak atau tidak lengkap.")
             }
             val missing = TABLES.filter {
                 it != FILE_JENJANG && it != FILE_KELAS && it !in files &&
                     !(it == FILE_KETIDAKHIRAN && schemaVersion < 6)
             }
-            if (missing.isNotEmpty()) issues.add("File tidak lengkap: ${missing.joinToString(", ")}")
+            if (missing.isNotEmpty()) issues.add("File backup tidak lengkap.")
             val counts = LinkedHashMap<String, Int>()
             for (table in TABLES) {
                 files[table]?.let { counts[table] = (CsvUtil.parse(it).size - 1).coerceAtLeast(0) }
@@ -297,7 +297,7 @@ class CsvBackup(db: AppDatabase) {
             val softDeleted = meta["soft_deleted_count"]?.toIntOrNull() ?: 0
             RepoResult.Ok(ImportPreview(schemaVersion, appVersion, exportedAt, counts, softDeleted, issues))
         } catch (e: Exception) {
-            RepoResult.Err("File backup tidak dapat dibaca: ${e.message ?: "format tidak dikenal"}")
+            RepoResult.Err("File backup tidak bisa dibuka.")
         }
     }
 
@@ -305,12 +305,12 @@ class CsvBackup(db: AppDatabase) {
         return try {
             val files = unzip(zipBytes)
             val errors = mutableListOf<String>()
-            if (FILE_METADATA !in files) return ImportReport(false, "File metadata.csv tidak ditemukan.", listOf("metadata.csv tidak ada"))
+            if (FILE_METADATA !in files) return ImportReport(false, "File backup rusak atau tidak lengkap. Coba file backup lain.", listOf("Daftar isi file backup tidak ditemukan."))
             val meta = CsvUtil.parse(files[FILE_METADATA]!!).drop(1).associate { it.getOrElse(0) { "" } to it.getOrElse(1) { "" } }
             val schemaVersion = meta["schema_version"]?.toIntOrNull()
-            if (schemaVersion == null) return ImportReport(false, "Versi skema tidak ditemukan.", listOf("schema_version tidak valid"))
+            if (schemaVersion == null) return ImportReport(false, "File backup rusak atau tidak lengkap. Coba file backup lain.", listOf("Versi file backup tidak terbaca."))
             if (schemaVersion > AppDatabase.VERSION) {
-                return ImportReport(false, "Versi backup lebih baru dari aplikasi. Update aplikasi terlebih dahulu.", listOf("versi skema $schemaVersion tidak didukung"))
+                return ImportReport(false, "File backup berasal dari versi aplikasi yang lebih baru. Update aplikasi terlebih dahulu.", listOf("Versi file backup ($schemaVersion) belum didukung aplikasi ini."))
             }
             if (schemaVersion < 5) {
                 return ImportReport(false, "Backup versi skema lama ($schemaVersion) tidak didukung lagi. Buat backup baru dari aplikasi versi ini.", listOf("versi skema $schemaVersion tidak didukung"))
@@ -319,7 +319,7 @@ class CsvBackup(db: AppDatabase) {
             if (expectedChecksum != null) {
                 val joined = TABLES.filter { it in files }.joinToString("\n") { files[it]!! }
                 if (CsvUtil.sha256(joined.toByteArray(Charsets.UTF_8)) != expectedChecksum) {
-                    return ImportReport(false, "File backup rusak (checksum tidak cocok).", listOf("checksum tidak cocok"))
+                    return ImportReport(false, "File backup rusak atau tidak lengkap.", listOf("Isi file backup tidak cocok dengan data aslinya."))
                 }
             }
             for (table in TABLES) {
@@ -327,7 +327,7 @@ class CsvBackup(db: AppDatabase) {
                     !(table == FILE_KETIDAKHIRAN && schemaVersion < 6)
                 ) errors.add("File $table tidak ditemukan.")
             }
-            if (errors.isNotEmpty()) return ImportReport(false, "Struktur backup tidak lengkap.", errors)
+            if (errors.isNotEmpty()) return ImportReport(false, "File backup tidak lengkap. Coba file backup lain.", errors)
 
             // Parse every table
             val muridRows = parseRows(files[FILE_MURID]!!, listOf("id", "nama", "jenjang_id", "kelas", "alamat", "telepon", "catatan", "status", "created_at", "deleted_at"))
@@ -366,7 +366,7 @@ class CsvBackup(db: AppDatabase) {
                 detailTagihanRows, bayarRows, honorRows, detailHonorRows, koreksiRows, settingRows
             ).flatMap { it.second }
             errors.addAll(parseErrors)
-            if (errors.isNotEmpty()) return ImportReport(false, "Format CSV tidak valid.", errors.take(20))
+            if (errors.isNotEmpty()) return ImportReport(false, "Ada data yang tidak cocok di file backup. Data tidak diubah.", errors.take(20))
 
             val muridList = mutableListOf<Murid>()
             val muridIds = mutableSetOf<String>()
@@ -821,7 +821,7 @@ class CsvBackup(db: AppDatabase) {
             }
 
             if (errors.isNotEmpty()) {
-                return ImportReport(false, "Validasi gagal. Tidak ada data yang diubah.", errors.distinct().take(30))
+                return ImportReport(false, "Backup tidak bisa dipulihkan karena ada data yang tidak cocok. Data lama tidak berubah.", errors.distinct().take(30))
             }
 
             database.withTransaction {
@@ -870,10 +870,10 @@ class CsvBackup(db: AppDatabase) {
                 "pembayaran" to bayarList.size, "honor" to honorList.size, "pengecualian_sesi" to pengecualianList.size,
                 "ketidakhadiran" to ketidakhadiranList.size
             )
-            val msg = if (restore) "Restore berhasil. Seluruh data diganti dengan isi backup." else "Import gabung berhasil."
+            val msg = if (restore) "Data berhasil dipulihkan dari backup." else "Data berhasil ditambahkan dari backup."
             ImportReport(true, msg, emptyList(), counts)
         } catch (e: Exception) {
-            ImportReport(false, "Import gagal: ${e.message ?: "kesalahan database"}. Database tidak diubah.", listOf(e.message ?: "error"))
+            ImportReport(false, "Pemulihan gagal. Data lama tidak berubah.", listOf(e.message ?: "Terjadi kesalahan saat memulihkan."))
         }
     }
 }

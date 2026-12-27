@@ -80,7 +80,7 @@ fun TutorListScreen(vm: AppViewModel, nav: NavHostController) {
     ScreenWithFab("Tambah Tutor", { nav.navigate("tutor_form") }) {
         AppTextField("Cari nama/telepon", search, { vm.tutorSearch.value = it }, clearable = true)
         Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-            OutlinedButton(onClick = { showFilter = !showFilter }) { Text(if (showFilter) "Tutup filter" else "Filter ($activeFilterCount)") }
+            OutlinedButton(onClick = { showFilter = !showFilter }) { Text(if (showFilter) "Tutup" else "Filter ($activeFilterCount)") }
             if (!showFilter && activeFilterCount > 0) {
                 Text(
                     "Aktif: Status $fStatus · Mapel ${if (fMapel == "Semua") "Semua" else vm.mapelName(fMapel)} · Jenjang ${if (fJenjang == "Semua") "Semua" else vm.jenjangName(fJenjang.toIntOrNull())}",
@@ -302,15 +302,15 @@ fun TutorDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
             OutlinedButton(onClick = { showAddKetersediaan = true }) { Text("Tambah Ketersediaan") }
         }
 
-        SectionCard("Jadwal Cocok diassign") {
-            if (t.status != "Aktif") EmptyNotice("Tutor Nonaktif tidak memiliki rekomendasi.")
+        SectionCard("Jadwal yang Cocok") {
+            if (t.status != "Aktif") EmptyNotice("Tutor nonaktif tidak dapat rekomendasi jadwal.")
             else if (matchRows.isEmpty()) EmptyNotice("Tidak ada jadwal yang cocok untuk tutor ini.")
             for ((j, res, nextDate) in matchRows) {
                 val m = murid.find { it.id == j.muridId }
                 RowItem(
                     title = "${Formats.namaHari(j.hari)} ${Formats.jam(j.jamMulai)}–${Formats.jam(j.jamSelesai)} · ${m?.nama ?: "-"}",
                     subtitle = "${vm.mapelName(j.mapelId)} · ${vm.jenjangName(m?.jenjangId)} · Skor ${res.skor} · ${res.alasan.joinToString(", ")} · Berikutnya ${Formats.tanggalIndonesia(nextDate.toString())}",
-                    trailing = { Button(onClick = { assignTarget = j to res }) { Text("Assign") } }
+                    trailing = { Button(onClick = { assignTarget = j to res }) { Text("Tetapkan") } }
                 )
             }
         }
@@ -332,7 +332,7 @@ fun TutorDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
             if (payments.isEmpty()) EmptyNotice("Belum ada pembayaran honor.")
             if (payments.isNotEmpty() && phone == null) {
                 Text(
-                    "Nomor WhatsApp tutor tidak valid. Tombol konfirmasi WA dinonaktifkan sampai nomor diperbaiki.",
+                    "Nomor WhatsApp tutor belum ada atau tidak valid. Perbaiki nomor di data tutor untuk mengirim WA.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error
                 )
@@ -401,7 +401,7 @@ fun TutorDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
             if (payments.isNotEmpty()) {
                 Spacer(Modifier.height(8.dp))
                 InfoNote(
-                    text = "Pembayaran honor dan koreksinya tidak dapat dihapus untuk menjaga jejak audit. Salah input nominal dikoreksi lewat Catat pembayaran koreksi honor (record baru; record asli dan detail sesi tetap tersimpan).",
+                    text = "Pembayaran honor tidak bisa dihapus agar riwayat tetap jelas. Jika nominalnya salah, gunakan Catat pembayaran koreksi honor. Catatan lama dan rincian sesi tetap tersimpan.",
                     tone = InfoTone.Warning,
                     icon = Icons.Default.Lock
                 )
@@ -440,7 +440,7 @@ fun TutorDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
     if (confirmDelete) {
         ConfirmDialog(
             title = "Hapus tutor?",
-            text = "Tutor tanpa relasi dihapus permanen. Tutor dengan relasi diarsipkan tanpa menghapus riwayat honor dan jadwal.",
+            text = "Tutor yang belum punya riwayat jadwal/tagihan akan dihapus permanen. Tutor yang masih punya riwayat akan disimpan di riwayat; honor dan jadwalnya tetap ada.",
             confirmLabel = "Hapus",
             onConfirm = { vm.deleteTutor(t.id) { nav.popBackStack() } },
             onDismiss = { confirmDelete = false }
@@ -518,21 +518,21 @@ fun TutorDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
     assignTarget?.let { (j, res) ->
         val m = murid.find { it.id == j.muridId }
         ConfirmDialog(
-            title = "Assign tutor?",
+            title = "Tetapkan tutor?",
             text = "Jadwal: ${Formats.namaHari(j.hari)} ${Formats.jam(j.jamMulai)}–${Formats.jam(j.jamSelesai)}\nMurid: ${m?.nama ?: "-"}\nMapel: ${vm.mapelName(j.mapelId)}\nTutor: ${t.nama}\nAlasan: ${res.alasan.joinToString(", ")}",
-            confirmLabel = "Assign",
+            confirmLabel = "Tetapkan",
             onConfirm = {
                 val input = JadwalInput(
                     id = j.id, muridId = j.muridId, mapelId = j.mapelId, tutorId = t.id,
                     hari = j.hari, jamMulai = j.jamMulai, jamSelesai = j.jamSelesai,
                     tarifMurid = j.tarifMurid, honorTutor = j.honorTutor, lokasi = j.lokasi,
-                    catatan = j.catatan, alasanPerubahan = "Assign tutor ${t.nama}"
+                    catatan = j.catatan, alasanPerubahan = "Tetapkan tutor ${t.nama}"
                 )
                 vm.checkJadwal(input) { validation ->
                     if (validation.errors.isNotEmpty()) {
                         vm.showSnack(validation.errors.first())
                     } else if (validation.hasConflict) {
-                        vm.showSnack("Assign dibatalkan: jadwal bentrok dengan jadwal tutor lain.")
+                        vm.showSnack("Tutor tidak jadi ditetapkan karena jadwalnya bentrok.")
                     } else {
                         vm.saveJadwal(input) { _ -> }
                     }
@@ -549,20 +549,20 @@ fun TutorDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
         var catatan by remember { mutableStateOf("") }
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { koreksiTarget = null },
-            title = { Text("Catat pembayaran koreksi honor") },
+            title = { Text("Koreksi honor") },
             text = {
                 Column {
-                    if (ph != null) Text("Pembayaran asli: ${Formats.tanggalIndonesia(ph.tanggal)} sebesar ${Formats.rupiah(ph.total)}")
-                    AppTextField("Nominal koreksi (boleh negatif)", nominalText, { nominalText = it }, required = true)
+                    if (ph != null) Text("Pembayaran sebelumnya: ${Formats.tanggalIndonesia(ph.tanggal)} sebesar ${Formats.rupiah(ph.total)}")
+                    AppTextField("Nominal koreksi (pakai tanda minus, mis. -50000)", nominalText, { nominalText = it }, required = true)
                     DateField("Tanggal koreksi", tanggal, { tanggal = it })
                     AppTextField("Catatan alasan", catatan, { catatan = it })
-                    Text("Record asli dan detail sesi tetap tersimpan; sesi tidak kembali ke daftar belum dibayar.", style = MaterialTheme.typography.bodySmall)
+                    Text("Pembayaran sebelumnya dan rincian sesi tetap tersimpan. Sesi ini tidak muncul lagi di daftar belum dibayar.", style = MaterialTheme.typography.bodySmall)
                 }
             },
             confirmButton = {
                 Button(onClick = {
                     val nominal = Formats.parseSignedRupiah(nominalText)
-                    if (nominal == null || nominal == 0) { vm.showSnack("Nominal koreksi tidak valid."); return@Button }
+                    if (nominal == null || nominal == 0) { vm.showSnack("Nominal belum benar. Periksa lagi."); return@Button }
                     vm.addKoreksiHonor(phId, nominal, tanggal, catatan)
                     koreksiTarget = null
                 }) { Text("Simpan") }

@@ -66,7 +66,7 @@ class LespriRepository(
     suspend fun template(key: String): String = getSettingOrDefault(key, WaTemplates.def(key).default)
     suspend fun restoreDefaultTemplate(key: String) = setSetting(key, WaTemplates.def(key).default)
     suspend fun setTemplate(key: String, value: String): RepoResult<Unit> {
-        if (value.isBlank()) return RepoResult.Err("Template tidak boleh kosong.")
+        if (value.isBlank()) return RepoResult.Err("Pesan tidak boleh kosong.")
         setSetting(key, value)
         return RepoResult.Ok(Unit)
     }
@@ -113,19 +113,19 @@ class LespriRepository(
                 }
             }
         } catch (e: Exception) {
-            RepoResult.Err("Gagal menyimpan jenjang: ${e.message ?: "kesalahan database"}")
+            RepoResult.Err("Data jenjang belum tersimpan. Coba lagi. Jika masih gagal, tutup lalu buka ulang aplikasi.")
         }
     }
 
     suspend fun deleteJenjang(id: Int): RepoResult<Unit> {
         val refs = dao.countMuridByJenjangAny(id) + dao.countKompetensiByJenjangAny(id)
         if (refs > 0)
-            return RepoResult.Err("Jenjang masih dirujuk murid atau kompetensi tutor sehingga tidak dapat dihapus.")
+            return RepoResult.Err("Jenjang ini masih dipakai murid atau kompetensi tutor, jadi belum bisa dihapus.")
         return try {
             dao.deleteJenjang(id)
             RepoResult.Ok(Unit)
         } catch (e: Exception) {
-            RepoResult.Err("Jenjang tidak dapat dihapus karena masih dirujuk.")
+            RepoResult.Err("Jenjang masih dipakai, jadi belum bisa dihapus.")
         }
     }
 
@@ -165,7 +165,7 @@ class LespriRepository(
                 }
             }
         } catch (e: Exception) {
-            RepoResult.Err("Gagal menyimpan kelas: ${e.message ?: "kesalahan database"}")
+            RepoResult.Err("Data kelas belum tersimpan. Coba lagi. Jika masih gagal, tutup lalu buka ulang aplikasi.")
         }
     }
 
@@ -177,7 +177,7 @@ class LespriRepository(
             dao.deleteKelas(id)
             RepoResult.Ok(Unit)
         } catch (e: Exception) {
-            RepoResult.Err("Kelas tidak dapat dihapus karena masih dirujuk.")
+            RepoResult.Err("Kelas masih dipakai, jadi belum bisa dihapus.")
         }
     }
 
@@ -201,7 +201,7 @@ class LespriRepository(
                 }
             }
         } catch (e: Exception) {
-            RepoResult.Err("Gagal menyimpan mata pelajaran: ${e.message ?: "kesalahan database"}")
+            RepoResult.Err("Data mata pelajaran belum tersimpan. Coba lagi. Jika masih gagal, tutup lalu buka ulang aplikasi.")
         }
     }
 
@@ -216,12 +216,12 @@ class LespriRepository(
 
     suspend fun deleteMapel(id: String): RepoResult<Unit> {
         val refs = dao.countJadwalAnyByMapel(id) + dao.countKompetensiAnyByMapel(id)
-        if (refs > 0) return RepoResult.Err("Mata pelajaran masih dirujuk jadwal atau kompetensi tutor sehingga tidak dapat dihapus.")
+        if (refs > 0) return RepoResult.Err("Mapel ini masih dipakai di jadwal atau kompetensi tutor, jadi belum bisa dihapus.")
         return try {
             dao.hardDeleteMapel(id)
             RepoResult.Ok(Unit)
         } catch (e: Exception) {
-            RepoResult.Err("Mata pelajaran tidak dapat dihapus karena masih dirujuk.")
+            RepoResult.Err("Mapel masih dipakai, jadi belum bisa dihapus.")
         }
     }
 
@@ -257,7 +257,7 @@ class LespriRepository(
                 }
             }
         } catch (e: Exception) {
-            RepoResult.Err("Gagal menyimpan murid: ${e.message ?: "kesalahan database"}")
+            RepoResult.Err("Data murid belum tersimpan. Coba lagi. Jika masih gagal, tutup lalu buka ulang aplikasi.")
         }
     }
 
@@ -287,7 +287,7 @@ class LespriRepository(
                 reminderGateway?.cancelCutiReturn(id)
             }
         } catch (e: Exception) {
-            RepoResult.Err("Gagal mengubah status murid: ${e.message ?: "kesalahan database"}")
+            RepoResult.Err("Status murid belum tersimpan. Coba lagi. Jika masih gagal, tutup lalu buka ulang aplikasi.")
         }
     }
 
@@ -300,14 +300,14 @@ class LespriRepository(
                     val jadwalList = dao.getJadwal().filter { it.muridId == id }
                     dao.softDeleteMurid(id, nowIso())
                     jadwalList.forEach { reminderGateway?.cancelForJadwal(it.id) }
-                    RepoResult.Ok("Murid diarsipkan karena memiliki relasi data.")
+                    RepoResult.Ok("Murid disimpan di riwayat karena masih punya jadwal atau tagihan.")
                 } else {
                     dao.hardDeleteMurid(id)
                     RepoResult.Ok("Murid dihapus permanen.")
                 }
             }.also { reminderGateway?.cancelCutiReturn(id) }
         } catch (e: Exception) {
-            RepoResult.Err("Gagal menghapus murid: ${e.message ?: "kesalahan database"}")
+            RepoResult.Err("Data murid belum dihapus. Coba lagi. Jika masih gagal, tutup lalu buka ulang aplikasi.")
         }
     }
 
@@ -399,7 +399,7 @@ class LespriRepository(
                 }
             }
         } catch (e: Exception) {
-            RepoResult.Err("Gagal menyimpan tutor: ${e.message ?: "kesalahan database"}")
+            RepoResult.Err("Data tutor belum tersimpan. Coba lagi. Jika masih gagal, tutup lalu buka ulang aplikasi.")
         }
     }
 
@@ -416,7 +416,7 @@ class LespriRepository(
                 RepoResult.Ok(Unit)
             }
         } catch (e: Exception) {
-            RepoResult.Err("Gagal mengubah status tutor: ${e.message ?: "kesalahan database"}")
+            RepoResult.Err("Status tutor belum tersimpan. Coba lagi. Jika masih gagal, tutup lalu buka ulang aplikasi.")
         }
     }
 
@@ -430,14 +430,14 @@ class LespriRepository(
                     dao.softDeleteTutor(id, nowIso())
                     dao.deassignTutor(id)
                     jadwalList.forEach { reminderGateway?.cancelForJadwal(it.id) }
-                    RepoResult.Ok("Tutor diarsipkan karena memiliki relasi data.")
+                    RepoResult.Ok("Tutor disimpan di riwayat karena masih punya jadwal atau tagihan.")
                 } else {
                     dao.hardDeleteTutor(id)
                     RepoResult.Ok("Tutor dihapus permanen.")
                 }
             }
         } catch (e: Exception) {
-            RepoResult.Err("Gagal menghapus tutor: ${e.message ?: "kesalahan database"}")
+            RepoResult.Err("Data tutor belum dihapus. Coba lagi. Jika masih gagal, tutup lalu buka ulang aplikasi.")
         }
     }
 
@@ -451,7 +451,7 @@ class LespriRepository(
                 RepoResult.Ok(Unit)
             }
         } catch (e: Exception) {
-            RepoResult.Err("Gagal menambah kompetensi: ${e.message ?: "kesalahan database"}")
+            RepoResult.Err("Data kompetensi belum tersimpan. Coba lagi. Jika masih gagal, tutup lalu buka ulang aplikasi.")
         }
     }
 
@@ -459,7 +459,7 @@ class LespriRepository(
         dao.hardDeleteKompetensi(id)
         RepoResult.Ok(Unit)
     } catch (e: Exception) {
-        RepoResult.Err("Gagal menghapus kompetensi.")
+        RepoResult.Err("Kompetensi belum terhapus. Coba lagi.")
     }
 
     suspend fun addKetersediaan(tutorId: String, hari: Int, jamMulai: String, jamSelesai: String): RepoResult<Unit> {
@@ -472,7 +472,7 @@ class LespriRepository(
                 RepoResult.Ok(Unit)
             }
         } catch (e: Exception) {
-            RepoResult.Err("Gagal menambah ketersediaan: ${e.message ?: "kesalahan database"}")
+            RepoResult.Err("Data ketersediaan belum tersimpan. Coba lagi. Jika masih gagal, tutup lalu buka ulang aplikasi.")
         }
     }
 
@@ -480,7 +480,7 @@ class LespriRepository(
         dao.hardDeleteKetersediaan(id)
         RepoResult.Ok(Unit)
     } catch (e: Exception) {
-        RepoResult.Err("Gagal menghapus ketersediaan.")
+        RepoResult.Err("Ketersediaan belum terhapus. Coba lagi.")
     }
 
     // ---------- Jadwal ----------
@@ -535,7 +535,7 @@ class LespriRepository(
                         it.mapelId == input.mapelId && it.jenjangId == jenjangId
                     }
                     if (!kompeten) {
-                        errors.add("Tutor tidak berkompetensi untuk mapel dan jenjang murid ini.")
+                        errors.add("Tutor ini belum punya kompetensi untuk mapel dan jenjang murid ini.")
                     }
                 }
             }
@@ -555,12 +555,12 @@ class LespriRepository(
             return JadwalBatchValidation(listOf(JadwalDayValidation(0, listOf("Hari wajib dipilih."))))
         }
         if (inputs.any { it.id != null }) {
-            return JadwalBatchValidation(inputs.map { JadwalDayValidation(it.hari, listOf("Batch hanya untuk jadwal baru.")) })
+            return JadwalBatchValidation(inputs.map { JadwalDayValidation(it.hari, listOf("Simpan beberapa hari sekaligus hanya untuk jadwal baru.")) })
         }
         val dup = inputs.groupBy { it.hari }.filterValues { it.size > 1 }.keys
         if (dup.isNotEmpty()) {
             return JadwalBatchValidation(inputs.map {
-                JadwalDayValidation(it.hari, if (it.hari in dup) listOf("Hari tidak boleh duplikat dalam satu batch.") else emptyList())
+                JadwalDayValidation(it.hari, if (it.hari in dup) listOf("Hari yang dipilih tidak boleh sama.") else emptyList())
             })
         }
         return null
@@ -628,7 +628,7 @@ class LespriRepository(
             }
             outcome
         } catch (e: Exception) {
-            JadwalBatchSaveOutcome.Err("Gagal menyimpan jadwal: ${e.message ?: "kesalahan database"}")
+            JadwalBatchSaveOutcome.Err("Data jadwal belum tersimpan. Coba lagi. Jika masih gagal, tutup lalu buka ulang aplikasi.")
         }
     }
 
@@ -767,7 +767,7 @@ class LespriRepository(
             reconcileJadwal(id)
             RepoResult.Ok(id)
         } catch (e: Exception) {
-            RepoResult.Err("Gagal menyimpan jadwal: ${e.message ?: "kesalahan database"}")
+            RepoResult.Err("Data jadwal belum tersimpan. Coba lagi. Jika masih gagal, tutup lalu buka ulang aplikasi.")
         }
     }
 
@@ -794,7 +794,7 @@ class LespriRepository(
                 if (it is RepoResult.Ok) reconcileJadwal(jadwalId)
             }
         } catch (e: Exception) {
-            RepoResult.Err("Gagal mengubah status jadwal: ${e.message ?: "kesalahan database"}")
+            RepoResult.Err("Status jadwal belum tersimpan. Coba lagi. Jika masih gagal, tutup lalu buka ulang aplikasi.")
         }
     }
 
@@ -806,14 +806,14 @@ class LespriRepository(
             db.withTransaction {
                 if (hasPresensi || hasPengecualian || hasKetidakhadiran) {
                     dao.softDeleteJadwal(jadwalId, nowIso())
-                    RepoResult.Ok("Jadwal diarsipkan karena memiliki riwayat kehadiran atau pengecualian.")
+                    RepoResult.Ok("Jadwal disimpan di riwayat karena sudah punya presensi atau pengecualian.")
                 } else {
                     dao.hardDeleteJadwal(jadwalId)
                     RepoResult.Ok("Jadwal dihapus permanen.")
                 }
             }.also { reminderGateway?.cancelForJadwal(jadwalId) }
         } catch (e: Exception) {
-            RepoResult.Err("Gagal menghapus jadwal: ${e.message ?: "kesalahan database"}")
+            RepoResult.Err("Data jadwal belum dihapus. Coba lagi. Jika masih gagal, tutup lalu buka ulang aplikasi.")
         }
     }
 
@@ -1118,7 +1118,7 @@ class LespriRepository(
     ): RepoResult<String> {
         if (jamMulaiAktual.isNotBlank() && jamSelesaiAktual.isNotBlank() &&
             !ScheduleLogic.validTimeRange(jamMulaiAktual, jamSelesaiAktual)
-        ) return RepoResult.Err("Jam selesai aktual harus setelah jam mulai aktual.")
+        ) return RepoResult.Err("Jam selesai harus setelah jam mulai.")
         return try {
             db.withTransaction {
                 val jadwal = dao.getJadwalById(jadwalId)
@@ -1153,10 +1153,10 @@ class LespriRepository(
                         honor = PengecualianLogic.effectivePenggantiHonor(jadwal, pengganti)
                     } else {
                         if (date.dayOfWeek.value != jadwal.hari) {
-                            return@withTransaction RepoResult.Err("Tanggal sesi harus jatuh pada hari jadwal.")
+                            return@withTransaction RepoResult.Err("Tanggal sesi harus sesuai hari jadwal.")
                         }
                         end = Formats.parseTime(jadwal.jamSelesai)
-                            ?: return@withTransaction RepoResult.Err("Jam selesai jadwal tidak valid.")
+                            ?: return@withTransaction RepoResult.Err("Jam selesai harus setelah jam mulai.")
                         tutorId = jadwal.tutorId
                         tarif = jadwal.tarifMurid
                         honor = jadwal.honorTutor
@@ -1191,7 +1191,7 @@ class LespriRepository(
                     val existing = dao.getPresensiById(presensiId)
                         ?: return@withTransaction RepoResult.Err("Presensi tidak ditemukan.")
                     if (dao.countPresensiInTagihan(presensiId) > 0 || dao.countPresensiInHonor(presensiId) > 0) {
-                        return@withTransaction RepoResult.Err("Presensi terkunci karena sudah masuk tagihan atau pembayaran honor.")
+                        return@withTransaction RepoResult.Err("Presensi ini sudah dipakai di tagihan atau pembayaran honor, jadi tidak bisa diubah atau dihapus.")
                     }
                     dao.updatePresensi(
                         existing.copy(
@@ -1202,7 +1202,7 @@ class LespriRepository(
                 }
             }
         } catch (e: Exception) {
-            RepoResult.Err("Gagal menyimpan presensi: ${e.message ?: "kesalahan database"}")
+            RepoResult.Err("Data presensi belum tersimpan. Coba lagi. Jika masih gagal, tutup lalu buka ulang aplikasi.")
         }
     }
 
@@ -1212,13 +1212,13 @@ class LespriRepository(
                 val existing = dao.getPresensiById(presensiId)
                     ?: return@withTransaction RepoResult.Err("Presensi tidak ditemukan.")
                 if (dao.countPresensiInTagihan(presensiId) > 0 || dao.countPresensiInHonor(presensiId) > 0) {
-                    return@withTransaction RepoResult.Err("Presensi terkunci karena sudah masuk tagihan atau pembayaran honor.")
+                    return@withTransaction RepoResult.Err("Presensi ini sudah dipakai di tagihan atau pembayaran honor, jadi tidak bisa diubah atau dihapus.")
                 }
                 dao.deletePresensi(presensiId)
                 RepoResult.Ok(Unit)
             }
         } catch (e: Exception) {
-            RepoResult.Err("Gagal menghapus presensi: ${e.message ?: "kesalahan database"}")
+            RepoResult.Err("Data presensi belum dihapus. Coba lagi. Jika masih gagal, tutup lalu buka ulang aplikasi.")
         }
     }
 
@@ -1352,7 +1352,7 @@ class LespriRepository(
                 RepoResult.Ok(tagihan)
             }
         } catch (e: Exception) {
-            RepoResult.Err("Gagal menerbitkan tagihan: ${e.message ?: "kesalahan database"}")
+            RepoResult.Err("Tagihan belum tersimpan. Coba lagi. Jika masih gagal, tutup lalu buka ulang aplikasi.")
         }
     }
 
@@ -1371,7 +1371,7 @@ class LespriRepository(
                 RepoResult.Ok(item)
             }
         } catch (e: Exception) {
-            RepoResult.Err("Gagal menyimpan pembayaran: ${e.message ?: "kesalahan database"}")
+            RepoResult.Err("Pembayaran belum tersimpan. Coba lagi. Jika masih gagal, tutup lalu buka ulang aplikasi.")
         }
     }
 
@@ -1392,7 +1392,7 @@ class LespriRepository(
                     dao.getPresensiById(id) ?: return@withTransaction RepoResult.Err("Presensi tidak ditemukan.")
                 }
                 if (presensiList.any { it.tutorId != tutorId }) {
-                    return@withTransaction RepoResult.Err("Sesi lintas tutor tidak dapat dibayar dalam satu pembayaran.")
+                    return@withTransaction RepoResult.Err("Sesi dari tutor berbeda tidak bisa dibayar sekaligus. Pilih sesi satu tutor saja.")
                 }
                 if (presensiList.any { dao.countPresensiInHonor(it.id) > 0 }) {
                     return@withTransaction RepoResult.Err("Satu sesi hanya boleh dibayar satu kali.")
@@ -1408,7 +1408,7 @@ class LespriRepository(
                 RepoResult.Ok(ph)
             }
         } catch (e: Exception) {
-            RepoResult.Err("Gagal menyimpan pembayaran honor: ${e.message ?: "kesalahan database"}")
+            RepoResult.Err("Pembayaran honor belum tersimpan. Coba lagi. Jika masih gagal, tutup lalu buka ulang aplikasi.")
         }
     }
 
@@ -1429,7 +1429,7 @@ class LespriRepository(
                 RepoResult.Ok(item)
             }
         } catch (e: Exception) {
-            RepoResult.Err("Gagal menyimpan koreksi honor: ${e.message ?: "kesalahan database"}")
+            RepoResult.Err("Koreksi honor belum tersimpan. Coba lagi. Jika masih gagal, tutup lalu buka ulang aplikasi.")
         }
     }
 

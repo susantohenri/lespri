@@ -5,7 +5,7 @@ Sumber: [PAIN_POINTS.md](../PAIN_POINTS.md) — bagian **PP-17** (dokumen v1.2, 
 
 ## Layar dan state yang perlu diambil
 
-form **Ubah Jadwal** setelah tutor diganti; detail jadwal dengan tutor baru dan bagian **Presensi dan Catatan Pertemuan** yang masih menampilkan snapshot tutor lama; form **Isi Presensi** dengan **Snapshot Sesi (otomatis dari Jadwal)**; **Keuangan → Honor Tutor** yang mengelompokkan sesi di bawah tutor snapshot; detail tutor pengganti bagian **Riwayat Honor**.
+form **Ubah Jadwal** setelah tutor diganti; detail jadwal dengan tutor baru dan bagian **Presensi dan Catatan Pertemuan** yang masih menampilkan snapshot tutor lama; form **Isi Presensi** dengan **Data Sesi (diambil otomatis dari Jadwal)**; **Keuangan → Honor Tutor** yang mengelompokkan sesi di bawah tutor snapshot; detail tutor pengganti bagian **Riwayat Honor**.
 
 ## Konvensi file
 

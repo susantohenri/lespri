@@ -134,13 +134,13 @@ fun AppRoot(vm: AppViewModel) {
     val title = when (baseRoute) {
         "dashboard" -> "Dashboard"
         "murid" -> "Murid"
-        "murid_form" -> "Form Murid"
+        "murid_form" -> "Tambah/Ubah Murid"
         "murid_detail" -> "Detail Murid"
         "tutor" -> "Tutor"
-        "tutor_form" -> "Form Tutor"
+        "tutor_form" -> "Tambah/Ubah Tutor"
         "tutor_detail" -> "Detail Tutor"
         "jadwal" -> "Jadwal"
-        "jadwal_form" -> "Form Jadwal"
+        "jadwal_form" -> "Tambah/Ubah Jadwal"
         "jadwal_detail" -> "Detail Jadwal"
         "jenjang" -> "Jenjang"
         "kelas" -> "Kelas"
@@ -151,7 +151,7 @@ fun AppRoot(vm: AppViewModel) {
         "tagihan_detail" -> "Detail Tagihan"
         "mapel" -> "Mata Pelajaran"
         "wa" -> "Pesan WhatsApp"
-        "csv" -> "Export-Import Data"
+        "csv" -> "Backup & Pulihkan Data"
         "settings" -> "Pengaturan"
         "reset" -> "Reset Data"
         "faq" -> "FAQ"
@@ -186,7 +186,7 @@ fun AppRoot(vm: AppViewModel) {
                             "Jenjang" to "jenjang",
                             "Kelas" to "kelas",
                             "Pesan WhatsApp" to "wa",
-                            "Export-Import Data" to "csv",
+                            "Backup & Pulihkan Data" to "csv",
                             "Pengaturan" to "settings"
                         )
                         for ((label, route) in items) {
@@ -203,41 +203,43 @@ fun AppRoot(vm: AppViewModel) {
             )
         },
         bottomBar = {
-            NavigationBar {
-                for (item in bottomItems) {
-                    val selected = activeTab == item.route
-                    NavigationBarItem(
-                        selected = selected,
-                        onClick = {
-                            if (item.route == "dashboard") {
-                                // Dashboard adalah start destination: jangan simpan/pulihkan state di atasnya,
-                                // agar tab Dashboard tidak memulihkan halaman yang dibuka dari Aksi Cepat.
-                                nav.navigate(item.route) {
-                                    popUpTo(nav.graph.findStartDestination().id) { saveState = false }
-                                    launchSingleTop = true
+            if (baseRoute != "help" && baseRoute != "faq") {
+                NavigationBar {
+                    for (item in bottomItems) {
+                        val selected = activeTab == item.route
+                        NavigationBarItem(
+                            selected = selected,
+                            onClick = {
+                                if (item.route == "dashboard") {
+                                    // Dashboard adalah start destination: jangan simpan/pulihkan state di atasnya,
+                                    // agar tab Dashboard tidak memulihkan halaman yang dibuka dari Aksi Cepat.
+                                    nav.navigate(item.route) {
+                                        popUpTo(nav.graph.findStartDestination().id) { saveState = false }
+                                        launchSingleTop = true
+                                    }
+                                } else {
+                                    nav.navigate(item.route) {
+                                        popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                                        launchSingleTop = true
+                                        restoreState = true
+                                    }
                                 }
-                            } else {
-                                nav.navigate(item.route) {
-                                    popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            }
-                        },
-                        icon = {
-                            Icon(
-                                when (item.route) {
-                                    "dashboard" -> Icons.Default.Home
-                                    "murid" -> Icons.Default.Person
-                                    "tutor" -> Icons.Default.School
-                                    "jadwal" -> Icons.Default.DateRange
-                                    else -> Icons.Default.Payments
-                                },
-                                contentDescription = item.label
-                            )
-                        },
-                        label = { Text(item.label) }
-                    )
+                            },
+                            icon = {
+                                Icon(
+                                    when (item.route) {
+                                        "dashboard" -> Icons.Default.Home
+                                        "murid" -> Icons.Default.Person
+                                        "tutor" -> Icons.Default.School
+                                        "jadwal" -> Icons.Default.DateRange
+                                        else -> Icons.Default.Payments
+                                    },
+                                    contentDescription = item.label
+                                )
+                            },
+                            label = { Text(item.label) }
+                        )
+                    }
                 }
             }
         },

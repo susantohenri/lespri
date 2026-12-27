@@ -336,7 +336,7 @@ class HelpDataReader(
             "${mask.name(g.tutorId, "tutor")} - ${g.sessions} sesi - total ${rupiah(g.total)} - pembayaran terakhir: $last"
         }
         val facts = listOf(
-            HelpFact("Honor terutang", rupiah(filtered.sumOf { it.honorTutor.toInt().toLong() })),
+            HelpFact("Honor belum dibayar", rupiah(filtered.sumOf { it.honorTutor.toInt().toLong() })),
             HelpFact("Jumlah sesi", filtered.size.toString()),
             HelpFact("Jumlah tutor", groups.size.toString()),
             HelpFact("Periode", periodLabel)

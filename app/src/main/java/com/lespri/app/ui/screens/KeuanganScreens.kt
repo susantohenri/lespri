@@ -121,7 +121,7 @@ private fun BuatTagihanTab(vm: AppViewModel, nav: NavHostController) {
     val periode = Billing.periodeTagihan(selectedList.map { it.tanggal })
 
     if (fromDash == "presensi") {
-        SectionCard("Tujuan: Keuangan → Buat Tagihan") {
+        SectionCard("Dari Dashboard: Keuangan → Buat Tagihan") {
             Text("Filter awal dari Dashboard: Murid Semua murid · Status sesi Belum ditagih · Sejak–Hingga kosong.")
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 OutlinedButton(onClick = {
@@ -129,7 +129,7 @@ private fun BuatTagihanTab(vm: AppViewModel, nav: NavHostController) {
                     vm.buatTagihanSejak.value = ""
                     vm.buatTagihanSampai.value = ""
                 }) { Text("Hapus filter") }
-                OutlinedButton(onClick = { vm.clearFromDashboard() }) { Text("Tutup tujuan") }
+                OutlinedButton(onClick = { vm.clearFromDashboard() }) { Text("Tutup") }
             }
         }
     }
@@ -148,7 +148,7 @@ private fun BuatTagihanTab(vm: AppViewModel, nav: NavHostController) {
         }, modifier = Modifier.fillMaxWidth()) { Text("Hapus filter") }
     }
     if (filtered.isEmpty()) {
-        EmptyNotice("Belum ada record Presensi (sesi terlaksana) yang siap ditagih untuk murid dan rentang tanggal tersebut. Isi presensi lebih dulu setelah kemunculan sesi berakhir.")
+        EmptyNotice("Belum ada sesi terlaksana yang bisa ditagih untuk murid dan tanggal ini. Isi presensi dulu setelah sesi selesai.")
     }
     val grouped = filtered.groupBy { it.muridId }
     for ((mId, items) in grouped) {
@@ -266,7 +266,7 @@ private fun TagihanMuridTab(vm: AppViewModel, nav: NavHostController) {
     val context = LocalContext.current
 
     if (fromDash == "tagihan") {
-        SectionCard("Tujuan: Keuangan → Tagihan Murid") {
+        SectionCard("Dari Dashboard: Keuangan → Tagihan Murid") {
             Text("Filter awal dari Dashboard: Status bayar Belum Lunas · Murid Semua murid · Cari kosong.")
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 OutlinedButton(onClick = {
@@ -274,7 +274,7 @@ private fun TagihanMuridTab(vm: AppViewModel, nav: NavHostController) {
                     vm.tagihanFilterMurid.value = "Semua"
                     vm.tagihanSearch.value = ""
                 }) { Text("Hapus filter") }
-                OutlinedButton(onClick = { vm.clearFromDashboard() }) { Text("Tutup tujuan") }
+                OutlinedButton(onClick = { vm.clearFromDashboard() }) { Text("Tutup") }
             }
         }
     }
@@ -315,8 +315,8 @@ private fun TagihanMuridTab(vm: AppViewModel, nav: NavHostController) {
     )
     if (filtered.isNotEmpty()) {
         val totalSisa = filtered.sumOf { Billing.sisaTagihan(it.total, paidMap[it.id] ?: 0) }
-        SummaryBlock(title = "Ringkasan Piutang") {
-            LabelValue("Total sisa piutang", Formats.rupiah(totalSisa))
+        SummaryBlock(title = "Ringkasan Tagihan Belum Dibayar") {
+            LabelValue("Total sisa tagihan", Formats.rupiah(totalSisa))
             LabelValue("Jumlah tagihan", "${filtered.size} tagihan")
         }
     }
@@ -379,7 +379,7 @@ private fun HonorTutorTab(vm: AppViewModel, nav: NavHostController) {
     val totalSelected = selectedList.sumOf { it.honorTutor }
 
     if (fromDash == "honor") {
-        SectionCard("Tujuan: Keuangan → Honor Tutor") {
+        SectionCard("Dari Dashboard: Keuangan → Honor Tutor") {
             Text("Filter awal dari Dashboard: Status honor Belum dibayar · Tutor Semua tutor · Tanggal sesi kosong (semua tanggal).")
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 OutlinedButton(onClick = {
@@ -387,7 +387,7 @@ private fun HonorTutorTab(vm: AppViewModel, nav: NavHostController) {
                     vm.honorFilterAwal.value = ""
                     vm.honorFilterAkhir.value = ""
                 }) { Text("Hapus filter") }
-                OutlinedButton(onClick = { vm.clearFromDashboard() }) { Text("Tutup tujuan") }
+                OutlinedButton(onClick = { vm.clearFromDashboard() }) { Text("Tutup") }
             }
         }
     }
@@ -405,7 +405,7 @@ private fun HonorTutorTab(vm: AppViewModel, nav: NavHostController) {
             vm.honorFilterAkhir.value = ""
         }, modifier = Modifier.fillMaxWidth()) { Text("Hapus filter") }
     }
-    if (filtered.isEmpty()) EmptyNotice("Tidak ada sesi terlaksana yang belum dibayar honor-nya untuk filter ini.")
+    if (filtered.isEmpty()) EmptyNotice("Tidak ada sesi terlaksana yang belum dibayar honornya untuk filter ini.")
     val grouped = filtered.groupBy { it.tutorId }
     for ((tId, items) in grouped) {
         val groupIds = items.map { it.id }.toSet()
@@ -475,13 +475,13 @@ private fun HonorTutorTab(vm: AppViewModel, nav: NavHostController) {
                     AppTextField("Nominal", nominalText, { nominalText = it.filter { c -> c.isDigit() } }, required = true, numeric = true)
                     DateField("Tanggal bayar", tanggal, { tanggal = it })
                     if (isOver) {
-                        Text("Nominal lebih besar dari total honor sesi. Kelebihan tercatat sebagai selisih bayar positif dan tidak dapat dikembalikan lewat aplikasi.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                        Text("Nominal lebih besar dari total honor sesi. Kelebihannya hanya dicatat sebagai kelebihan bayar dan tidak bisa dikembalikan lewat aplikasi.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(checked = confirmOver, onCheckedChange = { confirmOver = it })
-                            Text("Saya memahami kelebihan bersifat final.", style = MaterialTheme.typography.bodySmall)
+                            Text("Saya mengerti kelebihan bayar tidak bisa dikembalikan.", style = MaterialTheme.typography.bodySmall)
                         }
                     }
-                    if (nominal == null) Text("Nominal tidak valid.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    if (nominal == null) Text("Nominal belum benar. Periksa lagi.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 }
             },
             confirmButton = {
@@ -563,7 +563,7 @@ fun TagihanDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
             if (!phoneValid) {
                 Spacer(Modifier.height(6.dp))
                 AlertBanner(
-                    text = "Nomor WhatsApp murid tidak valid. Aksi WhatsApp dinonaktifkan sampai nomor diperbaiki.",
+                    text = "Nomor WhatsApp murid belum ada atau tidak valid. Perbaiki nomor di data murid untuk mengirim WA.",
                     tone = InfoTone.Error
                 )
             }
@@ -647,7 +647,7 @@ fun TagihanDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
                 }
                 Spacer(Modifier.height(8.dp))
                 InfoNote(
-                    text = "Pembayaran yang sudah tercatat tidak dapat dihapus untuk menjaga jejak audit dan akuntabilitas. Koreksi dicatat sebagai record baru lewat Catat Pembayaran dengan nominal negatif; record asli tetap tersimpan dan catatan bersifat opsional.",
+                    text = "Pembayaran yang sudah tercatat tidak bisa dihapus agar riwayat uang tetap jelas. Untuk mengoreksi, catat pembayaran baru dengan nominal minus lewat Catat Pembayaran. Catatan lama tetap tersimpan, dan catatan alasan boleh dikosongkan.",
                     tone = InfoTone.Warning,
                     icon = Icons.Default.Lock
                 )
@@ -669,15 +669,15 @@ fun TagihanDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
             text = {
                 Column {
                     Text("Sisa tagihan: ${Formats.rupiah(sisa)}")
-                    AppTextField("Nominal (boleh negatif)", nominalText, { nominalText = it }, required = true)
+                    AppTextField("Nominal (pakai tanda minus, mis. -50000)", nominalText, { nominalText = it }, required = true)
                     DateField("Tanggal pembayaran", tanggal, { tanggal = it })
                     AppTextField("Catatan (opsional)", catatan, { catatan = it })
-                    Text("Nominal negatif dicatat sebagai record koreksi; catatan alasan tidak wajib.", style = MaterialTheme.typography.bodySmall)
+                    Text("Nominal minus dicatat sebagai koreksi. Catatan alasan boleh dikosongkan.", style = MaterialTheme.typography.bodySmall)
                     if (isOver) {
-                        Text("Nominal lebih besar dari sisa tagihan. Kelebihan tercatat sebagai selisih bayar positif dan tidak dapat dikoreksi atau dikembalikan lewat aplikasi.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                        Text("Nominal lebih besar dari sisa tagihan. Kelebihannya hanya dicatat sebagai kelebihan bayar dan tidak bisa dikembalikan atau dikoreksi lewat aplikasi.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(checked = confirmOver, onCheckedChange = { confirmOver = it })
-                            Text("Saya memahami kelebihan bersifat final.", style = MaterialTheme.typography.bodySmall)
+                            Text("Saya mengerti kelebihan bayar tidak bisa dikembalikan.", style = MaterialTheme.typography.bodySmall)
                         }
                     }
                     if (nominal == null || nominal == 0) Text("Nominal tidak boleh kosong atau 0.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)

@@ -33,15 +33,15 @@
 | **Tambah Murid** (Aksi Cepat) | Tombol | Ada murid baru dari rekomendasi tetangga. Tekan **Tambah Murid**. | Form murid baru terbuka. Selalu tampil. |
 | **Tambah Tutor** (Aksi Cepat) | Tombol | Bu Sari (tutor baru) siap mengajar. Tekan **Tambah Tutor**. | Form tutor baru terbuka. Selalu tampil. |
 | **Catat Pembayaran** (Aksi Cepat) | Tombol | Orang tua Andi transfer cicilan Rp100.000. Tekan **Catat Pembayaran**. | Keuangan → Tagihan Murid terbuka dengan filter **Belum Lunas**. Hanya tampil bila ada tagihan belum lunas. |
-| **Bayar Honor Tutor** (Aksi Cepat) | Tombol | Akhir pekan, Bu Rina membayar honor Pak Budi. Tekan **Bayar Honor Tutor**. | Keuangan → Honor Tutor dengan filter semua tutor belum dibayar. Hanya tampil bila ada honor terutang. |
-| **Export Backup** (Aksi Cepat) | Tombol | Sebelum reset/ganti HP. Tekan **Export Backup**. | Layar Export-Import Data terbuka. Hanya tampil bila ada data. |
+| **Bayar Honor Tutor** (Aksi Cepat) | Tombol | Akhir pekan, Bu Rina membayar honor Pak Budi. Tekan **Bayar Honor Tutor**. | Keuangan → Honor Tutor dengan filter semua tutor belum dibayar. Hanya tampil bila ada honor belum dibayar. |
+| **Backup Data** (Aksi Cepat) | Tombol | Sebelum reset/ganti HP. Tekan **Backup Data**. | Layar Backup & Pulihkan Data terbuka. Hanya tampil bila ada data. |
 | **Isi Presensi** (Jadwal Hari Ini) | Tombol | Les Andi jam 15:00–16:00 sudah selesai. Tekan **Isi Presensi**. | Form presensi terbuka dengan snapshot sesi. Sebelum jam mulai, tombol **Belum dimulai**; selama sesi berjalan **Belum selesai** (keduanya nonaktif). |
 | **Nonaktifkan** (Jadwal Hari Ini) | Tombol | Andi berhenti les mulai bulan depan. Tekan **Nonaktifkan**, lalu konfirmasi. | Dialog konfirmasi muncul; **Batal** tidak mengubah apa pun; setelah konfirmasi status jadwal jadi **Nonaktif**, jadwal hilang dari Jadwal Hari Ini, pengingat dibatalkan. |
 | **Kirim pengingat WA** (Jadwal Hari Ini) | Tombol | Pengingat otomatis tidak muncul. Tekan **Kirim pengingat WA**. | WhatsApp tutor terbuka dengan pesan pengingat siap kirim. Nonaktif bila tutor kosong/nomor tidak valid. |
-| **Kelola** (per baris Perlu Ditindaklanjuti) | Tombol | Angka "Presensi belum ditagih" 12. Tekan **Kelola**. | Keuangan → Buat Tagihan terbuka dengan filter awal dan semua sesi belum ditagih. |
-| **Export backup** (Peringatan) | Tombol | Backup terakhir >7 hari. Tekan **Export backup**. | Layar Export-Import Data terbuka. |
-| **Tambah Murid** / **Import CSV** (kondisi kosong) | Tombol | Baru instal aplikasi. Tekan **Tambah Murid** atau **Import CSV**. | Form murid baru atau layar import terbuka. |
-| **⋮** | Menu overflow | Mau buka Mata Pelajaran/Jenjang/Kelas/Pesan WhatsApp/Export-Import Data/Pengaturan. | Pilih salah satu item menu. |
+| **Kelola** (per baris Perlu Dikerjakan) | Tombol | Angka "Presensi belum ditagih" 12. Tekan **Kelola**. | Keuangan → Buat Tagihan terbuka dengan filter awal dan semua sesi belum ditagih. |
+| **Backup sekarang** (Peringatan) | Tombol | Backup terakhir >7 hari. Tekan **Backup sekarang**. | Layar Backup & Pulihkan Data terbuka. |
+| **Tambah Murid** / **Pulihkan dari Backup** (kondisi kosong) | Tombol | Baru instal aplikasi. Tekan **Tambah Murid** atau **Pulihkan dari Backup**. | Form murid baru atau layar import terbuka. |
+| **⋮** | Menu overflow | Mau buka Mata Pelajaran/Jenjang/Kelas/Pesan WhatsApp/Backup & Pulihkan Data/Pengaturan. | Pilih salah satu item menu. |
 | **Asisten Lespri** (floating button ikon chat) | Floating button | Mau bertanya cara memakai atau mengatasi kendala di aplikasi. Tekan ikon chat di kanan bawah Dashboard. | Layar chat **Asisten Lespri** terbuka dengan greeting dan tombol **Buka FAQ**. Hanya tampil di Dashboard. |
 
 ---
@@ -58,7 +58,7 @@
 | **Jenjang** | Dropdown | Tampilkan murid SD saja. Pilih `SD`. | Daftar hanya murid jenjang SD. |
 | **Kelas** | Dropdown | Cari murid kelas 4. Pilih `4`. | Daftar hanya murid kelas 4. |
 | **Hapus filter** | Tombol | Kembali lihat semua murid. | Semua filter dan pencarian di halaman itu dihapus (bukan hanya filter dari Dashboard). |
-| **Tutup tujuan** | Tombol | Selesai menindaklanjuti murid tanpa jadwal. | Banner tujuan Dashboard ditutup. |
+| **Tutup** | Tombol | Selesai menindaklanjuti murid tanpa jadwal. | Banner tujuan Dashboard ditutup. |
 | **Buat Jadwal** (di baris murid, saat dibuka dari Dashboard) | Tombol | Andi belum punya jadwal. Tekan **Buat Jadwal**. | Form jadwal terbuka dengan murid Andi sudah terpilih. |
 | Baris murid | Tombol baris | Lihat biodata dan riwayat Andi. | Layar Detail Murid terbuka. |
 | **+** | Floating button | Tambah murid baru. | Form Tambah Murid terbuka. |
@@ -126,7 +126,7 @@
 | **Hapus** (di baris kompetensi) | Tombol teks | Kompetensi salah input. | Kompetensi dihapus. |
 | **Tambah Ketersediaan** | Tombol | Pak Budi bisa mengajar Senin 14:00–17:00. | Dialog: pilih **Hari** Senin, **Jam mulai** 14:00, **Jam selesai** otomatis 15:00 lalu ubah ke 17:00, **Simpan**. |
 | **Hapus** (di baris ketersediaan) | Tombol teks | Slot Senin sudah tidak dipakai. | Slot ketersediaan dihapus. |
-| **Assign** (di Jadwal Cocok diassign) | Tombol | Pak Budi cocok mengajar jadwal Selasa 10:00 tanpa tutor. Tekan **Assign**, konfirmasi. | Tutor ditetapkan ke jadwal tersebut. |
+| **Tetapkan** (di Jadwal yang Cocok) | Tombol | Pak Budi cocok mengajar jadwal Selasa 10:00 tanpa tutor. Tekan **Tetapkan**, konfirmasi. | Tutor ditetapkan ke jadwal tersebut. |
 | **Kirim konfirmasi honor WA** / **(koreksi)** | Tombol teks | Kirim bukti pembayaran honor ke Pak Budi. | WhatsApp Pak Budi terbuka dengan pesan konfirmasi. |
 | **Catat pembayaran koreksi honor** | Tombol | Nominal honor sebelumnya salah ketik. | Dialog: isi **Nominal koreksi (boleh negatif)** dan **Catatan alasan**, **Simpan**. Record asli tetap. |
 
@@ -145,7 +145,7 @@ Halaman Jadwal kini satu daftar untuk semua jadwal (Aktif dan Nonaktif), urut ha
 | **Tutor** | Dropdown | Cari jadwal yang belum punya tutor. Pilih `Belum ada tutor`. | Daftar hanya jadwal tanpa tutor. |
 | **Murid** | Dropdown | Lihat semua jadwal Andi. Pilih `Andi Saputra`. | Daftar hanya jadwal Andi. |
 | **Mapel** | Dropdown | Lihat jadwal Matematika. | Daftar hanya jadwal Matematika. |
-| **Hapus filter** / **Tutup tujuan** | Tombol | Bersihkan filter dari Dashboard. | Filter direset / banner tujuan ditutup. |
+| **Hapus filter** / **Tutup** | Tombol | Bersihkan filter dari Dashboard. | Filter direset / banner tujuan ditutup. |
 | **Atur Tutor** (di baris) | Tombol | Jadwal Selasa belum ada tutor. Tekan **Atur Tutor**. | Form ubah jadwal terbuka. |
 | **Isi Presensi** / **Sudah diisi** / **Belum selesai** / **Belum dimulai** | Tombol | Jadwal aktif hari ini. Setelah sesi selesai, tekan **Isi Presensi**. | Form presensi terbuka. Bila sudah diisi, tombol **Sudah diisi** nonaktif; bila sesi belum dimulai, tombol **Belum dimulai**; selama berjalan **Belum selesai** (keduanya nonaktif). Di halaman daftar jadwal, baris hari ini yang juga butuh **Atur Tutor** menampilkan kedua tombol. |
 | Baris jadwal | Tombol baris | Lihat margin dan detail jadwal. | Layar Detail Jadwal terbuka. |
@@ -208,7 +208,7 @@ Tab memakai chip: **Buat Tagihan**, **Tagihan Murid**, **Honor Tutor**.
 | Checkbox sesi | Kotak centang | Centang 4 sesi Matematika Andi. | Subtotal, total, dan periode terisi otomatis. Bila pindah murid, pilihan murid sebelumnya dikosongkan. |
 | **Catatan** | Input teks | `Tagihan November`. | Catatan tersimpan di tagihan. |
 | **Terbitkan Tagihan** | Tombol | Terbitkan tagihan untuk sesi terpilih. | Tagihan baru dibuat (status Belum Bayar); layar pindah ke Detail Tagihan. |
-| **Hapus filter** / **Tutup tujuan** | Tombol | Kembalikan filter dari Dashboard. | Filter direset / banner ditutup. |
+| **Hapus filter** / **Tutup** | Tombol | Kembalikan filter dari Dashboard. | Filter direset / banner ditutup. |
 
 ### Tagihan Murid
 
@@ -219,7 +219,7 @@ Tab memakai chip: **Buat Tagihan**, **Tagihan Murid**, **Honor Tutor**.
 | **Cari nomor invoice/nama murid** | Input teks | Cari `INV-2026-0001` atau `andi`. | Daftar menyaring invoice atau nama. |
 | Baris tagihan | Tombol baris | Buka tagihan Andi. | Detail Tagihan terbuka. |
 | **+** | Floating button | Mau membuat tagihan baru. | Pindah ke tab **Buat Tagihan**. |
-| **Hapus filter** / **Tutup tujuan** | Tombol | Reset filter dari Dashboard. | Filter direset / banner ditutup. |
+| **Hapus filter** / **Tutup** | Tombol | Reset filter dari Dashboard. | Filter direset / banner ditutup. |
 
 ### Detail Tagihan
 
@@ -260,13 +260,13 @@ Tab memakai chip: **Buat Tagihan**, **Tagihan Murid**, **Honor Tutor**.
 |---|---|---|---|
 | **Template** (kolom teks) | Input teks (banyak baris) | Ubah kata-kata pesan tagihan. | Pratinjau di bawah ikut berubah. |
 | **Simpan** | Tombol | Simpan perubahan template. | Template tersimpan untuk pesan berikutnya. |
-| **Kembalikan default** | Tombol | Kembali ke template bawaan. Tekan **Kembalikan default**, lalu konfirmasi. | Dialog konfirmasi muncul; **Batal** mempertahankan isi editor; konfirmasi mengembalikan template ke bawaan. |
+| **Kembalikan ke bawaan** | Tombol | Kembali ke template bawaan. Tekan **Kembalikan ke bawaan**, lalu konfirmasi. | Dialog konfirmasi muncul; **Batal** mempertahankan isi editor; konfirmasi mengembalikan template ke bawaan. |
 
-### ⋮ → Export-Import Data
+### ⋮ → Backup & Pulihkan Data
 
 | Kontrol | Jenis | Contoh nyata | Hasil |
 |---|---|---|---|
-| **Export Backup CSV** | Tombol | Backup akhir bulan. | Pilih lokasi file; file ZIP backup dibuat. |
+| **Backup Data** | Tombol | Backup akhir bulan. | Pilih lokasi file; file ZIP backup dibuat. |
 | **Bagikan Backup** | Tombol | Kirim backup ke laptop lewat aplikasi lain. | Menu bagikan Android terbuka. |
 | **Pilih File Backup** | Tombol | Restore data di HP baru. | Pilih file; dialog **Pratinjau Import** muncul. |
 | **Gabung** | Tombol | Tambahkan data baru dari backup ke data sekarang. | Import digabung; data dengan ID sama dilewati/diperbarui. |
@@ -292,9 +292,9 @@ Tab memakai chip: **Buat Tagihan**, **Tagihan Murid**, **Honor Tutor**.
 
 | Kontrol | Jenis | Contoh nyata | Hasil |
 |---|---|---|---|
-| **Buka Privacy Policy** | Tombol | Lihat kebijakan privasi. | Browser membuka tautan privacy policy. |
+| **Buka Kebijakan Privasi** | Tombol | Lihat kebijakan privasi. | Browser membuka tautan privacy policy. |
 | **Reset data** | Tombol | Mulai periode baru setelah backup. | Layar Reset Data terbuka. |
-| **Buat file backup CSV** | Tombol | Siapkan backup sebelum reset. | File backup dibuat di memori, ukuran tampil. |
+| **Buat Backup** | Tombol | Siapkan backup sebelum reset. | File backup ZIP dibuat di memori, ukuran tampil. |
 | **Simpan file cadangan** | Tombol | Simpan file backup ke penyimpanan HP. | Pilih lokasi; status tersimpan tampil. |
 | **Lanjut** | Tombol | Lanjut ke konfirmasi reset. | Langkah konfirmasi tampil. |
 | **Konfirmasi** (ketik `RESET`) | Input teks | Pengelola mengetik `RESET`. | Tombol **Reset Sekarang** aktif hanya bila teks tepat. |
@@ -321,12 +321,12 @@ Tab memakai chip: **Buat Tagihan**, **Tagihan Murid**, **Honor Tutor**.
 | Form Jadwal | **DateField** & **TimeField** | Input | Pilih tanggal 23 Des 2026 dan jam 15:30. | Tanggal tampil "23 Des 2026" (data tetap ISO); field jam menampilkan "Format 24 jam, mis. 15:30". |
 | Keuangan → Buat Tagihan | **Pilih semua** | Tombol | Murid punya 10 sesi belum ditagih. | Semua sesi murid aktif tercentang; tombol berubah **Kosongkan pilihan**; tombol tidak tampil untuk murid lain saat satu murid aktif dipilih. |
 | Keuangan → Buat Tagihan | Dialog **Tagihan diterbitkan** | Dialog | Tagihan satu murid berhasil terbit. | Pilih **Lanjut ke murid berikutnya** (filter Murid pindah) atau **Selesai** (buka detail tagihan). |
-| Keuangan → Tagihan Murid | **Total sisa piutang** | Teks | Filter Belum Lunas aktif. | Total sisa dari hasil filter tampil di atas daftar. |
+| Keuangan → Tagihan Murid | **Total sisa tagihan** | Teks | Filter Belum Lunas aktif. | Total sisa dari hasil filter tampil di atas daftar. |
 | Keuangan → Tagihan Murid | **Kirim WA** | Tombol | Pengingat tagihan untuk baris belum lunas. | WhatsApp murid terbuka dengan template tagihan; nonaktif bila nomor tidak valid. |
 | Keuangan → Honor Tutor | **Pilih semua** | Tombol | Bayar 8 sesi satu tutor. | Semua sesi tutor aktif tercentang; tombol berubah **Kosongkan pilihan**. |
 | Detail Tagihan | **Bagikan teks tagihan** | Tombol | Kirim ringkasan ke aplikasi lain. | Menu bagikan Android terbuka dengan teks tagihan. |
-| Export-Import Data | **Export Backup (ZIP)** / **Gabungkan data (tambahkan/perbarui)** / **Ganti semua data dengan isi backup** | Tombol | Backup atau pulihkan data. | Label ramah pengguna; pratinjau memakai **Data terarsip**, bukan "soft-deleted". |
-| Pengaturan | **Buka Privacy Policy** | Tombol | Buka kebijakan privasi. | Browser terbuka; URL mentah tidak ditampilkan. |
+| Backup & Pulihkan Data | **Backup Data** / **Gabungkan data** / **Ganti semua data dengan isi backup** | Tombol | Backup atau pulihkan data. | Label ramah pengguna; pratinjau memakai **Data terarsip**, bukan "soft-deleted". |
+| Pengaturan | **Buka Kebijakan Privasi** | Tombol | Buka kebijakan privasi. | Browser terbuka; URL mentah tidak ditampilkan. |
 | Pesan WhatsApp | **Simpan semua** | Tombol | Ubah dua template lalu simpan sekaligus. | Kartu berubah menampilkan **Belum disimpan**; **Simpan semua** menyimpan semua perubahan. |
 
 ---
@@ -435,7 +435,69 @@ Kasus #10 rencana GAP-05 (aksi cepat pengecualian dari Dashboard) tidak dicakup.
 
 ---
 
-## 8. Catatan
+## 8. Mitigasi Risiko dan Wayout Operasional
+
+Tabel dan panduan berikut merangkum **risiko operasional, contoh kasus nyata, mitigasi di aplikasi, serta langkah wayout** saat alur normal gagal.
+
+### 8.1 Matriks Risiko, Mitigasi, dan Wayout
+
+| ID | Risiko | Contoh kasus nyata | Dampak | Mitigasi di produk | Wayout operasional |
+| --- | --- | --- | --- | --- | --- |
+| R-01 | Tutor berhalangan/tidak tersedia | Tutor sakit mendadak H-1, padahal jadwal Selasa 16.00 sudah dibuat dan wali murid sudah diberi tahu. | Jadwal kosong, layanan terganggu | Cek ketersediaan saat memilih tutor; tutor tidak cocok disabled; jadwal boleh tanpa tutor; tabel Jadwal yang Cocok; ganti tutor | Pilih tutor lain, ubah pola hari/jam jadwal, nonaktifkan jadwal bila perlu, atau koordinasi manual dengan tutor |
+| R-02 | Tutor lupa jadwal atau pengingat gagal | Tutor tidak datang karena tidak melihat jadwal; pengingat 30 menit tidak muncul akibat notifikasi diblokir. | Sesi terlambat, presensi tidak tercatat | Dua pengingat WorkManager; aksi notifikasi **Chat tutor** dan **Salin pesan**; tombol **Kirim pengingat WA** di Dashboard | Buka Dashboard, tekan **Kirim pengingat WA**, atau salin pesan lalu kirim manual; cek izin notifikasi/battery optimization |
+| R-03 | Sesi tidak terselenggara | Murid demam dan sesi dibatalkan; presensi sengaja tidak diisi agar tidak masuk tagihan/honor. | Tagihan/honor tidak jelas | Presensi hanya untuk sesi terselenggara dan setelah kemunculan berakhir; tanpa presensi tidak ditagih dan tidak dihitung honor; tidak ada status batal; kemunculan berikutnya tetap mengikuti pola | Jangan isi presensi; nonaktifkan jadwal atau ubah pola jadwal (hari/jam) untuk jadwal berikutnya; tidak ada jadwal pengganti ad-hoc |
+| R-04 | Jadwal murid/tutor bentrok | Pengelola membuat jadwal murid A dan murid B pada jam yang sama untuk tutor yang sama. | Layanan gagal, tutor/murid tidak datang | Deteksi konflik otomatis; simpan ditolak; konflik tidak dapat di-override; pada batch multi-hari satu bentrok membatalkan seluruh batch dan pesan menyebut hari | Ubah waktu/tutor atau nonaktifkan salah satu jadwal |
+| R-05 | Ketersediaan tutor tidak cocok | Tutor hanya tersedia Senin 08.00-12.00, lalu pengelola mengubah jadwal menjadi Selasa 08.00-09.00. | Jadwal tidak dapat dipenuhi | Validasi hari dan jam; tutor disabled **Tidak tersedia pada waktu ini** (multi-hari: **Tidak tersedia pada <hari>**); edit mismatch diblokir dengan pesan exact; tidak dapat override; batch multi-hari all-or-nothing | Ubah hari/jam jadwal atau pilih tutor lain; perbarui ketersediaan tutor bila jadwal rutin memang berubah |
+| R-06 | Pembayaran murid terlambat | Wali murid baru membayar Rp200.000 dari tagihan Rp450.000; sisa Rp250.000 ditagih bertahap. | Arus kas terganggu | Daftar tagihan belum lunas; cicilan; **Kirim tagihan WA**; **Kirim konfirmasi pembayaran WA** | Catat cicilan, kirim tagihan ulang lewat WA, follow-up manual; jangan hapus pembayaran |
+| R-07 | Salah input pembayaran | Pengelola mengetik nominal Rp50.000 padahal transfer Rp500.000, dan konfirmasi WA sudah terkirim ke wali. | Saldo/status salah, sengketa | Pembayaran tidak dapat dihapus; koreksi lewat nominal negatif di **Catat Pembayaran**; status dihitung ulang dari seluruh record; audit trail | Catat pembayaran koreksi, verifikasi sisa/status, kirim konfirmasi baru; jangan menghapus record asli |
+| R-08 | Sengketa atau salah honor | Tutor mengklaim 4 sesi, padahal hanya 3 sesi berpresensi pada periode yang dibayarkan. | Kepercayaan tutor turun | Rincian sesi, pembayaran per sesi, rekening tampil, konfirmasi honor WA, pembayaran tidak dapat dihapus + **pembayaran koreksi honor** | Verifikasi sebelum simpan; jika sudah terlanjur, tunjukkan riwayat + bukti WA; catat **pembayaran koreksi honor** untuk salah input nominal; jangan hapus record; eskalasi bila sengketa sesi |
+| R-09 | Data hilang/perangkat rusak | HP pengelola hilang/rusak dan backup terakhir sudah lebih dari dua minggu. | Operasional lumpuh | Export CSV lengkap, metadata/checksum, pengingat backup, restore tervalidasi, migrasi dengan backup-restore otomatis | Restore backup terakhir ke perangkat baru; jika belum ada backup, input ulang dari catatan manual/WhatsApp |
+| R-10 | Backup/restore gagal atau korup | File backup CSV terpotong saat dipindah ke laptop, lalu import gagal di tengah proses. | Data tidak dapat dipulihkan | Pratinjau, validasi skema/relasi, rollback transaksi, backup otomatis sebelum restore | Gunakan backup sebelumnya; cek versi/file; jangan restore paksa; perbaiki CSV secara manual lalu import ulang |
+| R-11 | Layanan Bantuan gagal/timeout | kilo.ai timeout saat pengelola mengirim pertanyaan ke Asisten Lespri. | Asisten Lespri tidak menjawab | kilo.ai adalah satu-satunya penyedia; fallback Pusat Bantuan lokal lewat **Buka FAQ**; tanpa API key; tidak ada data selain pertanyaan + FAQ publik + ringkasan whitelist yang dikirim | Coba lagi saat jaringan stabil; gunakan **Buka FAQ** |
+| R-13 | Nomor WhatsApp tidak valid | Nomor wali ditulis "0812 abc" atau kosong, sehingga tombol konfirmasi pembayaran tidak bisa dibuka. | Pesan tidak terkirim | Normalisasi nomor; tombol WA disabled dengan alasan; placeholder nomor | Perbaiki nomor di data murid/tutor; salin pesan manual; kirim melalui WhatsApp dari perangkat lain |
+| R-14 | WhatsApp tidak terpasang/offline | Ponsel pengelola tidak memasang WhatsApp, sehingga tautan wa.me gagal dibuka. | Komunikasi gagal | Tidak auto-send; aksi **Salin pesan**; error jelas | Salin pesan lalu kirim manual via SMS/telepon/perangkat lain; cek koneksi |
+| R-15 | Izin notifikasi ditolak/Doze/force-stop | Izin notifikasi ditolak saat instalasi, sehingga pengingat 30 menit tidak pernah muncul. | Pengingat tidak muncul | Penjelasan izin; Dashboard tetap punya **Kirim pengingat WA**; WorkManager dijadwalkan ulang | Aktifkan izin notifikasi, matikan battery optimization, buka aplikasi, gunakan pengingat manual Dashboard |
+| R-16 | Storage penuh | Sisa penyimpanan 90 MB saat Reset Data, sehingga backup otomatis gagal dibuat. | Export/import/reset gagal | Pemeriksaan ruang sebelum operasi; tampilkan error jelas dan batalkan operasi; database tidak berubah; tidak ada file parsial; tidak ada solusi otomatis lain | Kosongkan ruang lalu coba lagi |
+| R-17 | Zona waktu/tanggal berubah | Perangkat dibawa ke WITA; jadwal 08.00 WIB terlihat bergeser saat dibuka di zona waktu baru. | Tanggal/tagihan/pengingat bergeser | Simpan ISO 8601; tampilan lokal; pengingat dijadwalkan ulang saat jadwal diubah | Periksa tanggal setelah perubahan zona; ubah jadwal/pengingat bila perlu; samakan timezone perangkat |
+| R-18 | Duplikasi tagihan/honor | Tombol terbitkan tagihan tertekan dua kali cepat, sehingga dua tagihan dibuat dari record Presensi yang sama. | Piutang/honor ganda | Constraint unik satu Presensi satu tagihan dan satu Presensi satu honor (`presensi_id`); keunikan `(jadwal_id, tanggal)`; transaksi; idempotensi | Audit daftar; jangan hapus transaksi; untuk pembayaran gunakan koreksi; eskalasi honor |
+| R-19 | Duplikasi data saat import | File backup CSV berisi dua baris "Budi" dengan nomor telepon sama; import menggandakan murid. | Database ganda | Validasi ID, deteksi duplikat, pratinjau, mode Gabung | Pilih skip/update; bersihkan CSV; import ulang; restore backup bila perlu |
+| R-20 | Soft-deleted muncul kembali | Murid lama yang sudah dihapus muncul lagi di daftar setelah restore backup. | Data arsip tercampur data aktif | Query hanya record aktif; export menyertakan `deleted_at`; import mempertahankan `deleted_at` | Import ulang dengan `deleted_at`; verifikasi export; jangan pakai arsip untuk transaksi baru |
+| R-21 | Formula injection/file berbahaya | Sel CSV dari ekspor sistem lain berisi "=HYPERLINK(...)" lalu ikut diimpor. | Eksekusi perintah di spreadsheet | Sanitasi sel CSV; validasi file | Tolak file mencurigakan; buka file hanya di lingkungan aman; gunakan CSV bersih |
+| R-22 | Privasi data bocor | File backup berisi nomor HP dan tagihan dibagikan ke grup WhatsApp tanpa perlindungan; atau pertanyaan data memuat data pribadi. | Data murid/tutor/keuangan terekspos | Data lokal; Bantuan hanya mengirim pertanyaan + FAQ publik + ringkasan kondisi data relevan untuk topik whitelist; nomor HP/alamat/rekening/nama wali/email/catatan/lokasi/database penuh tidak pernah dikirim; alias untuk nama tanpa penyebutan; konfirmasi data pribadi; WA manual; tanpa auto-send; tanpa kredensial admin | Batalkan permintaan Bantuan; gunakan CSV lokal/manual; simpan backup di lokasi aman; jangan bagikan file tanpa perlindungan |
+| R-23 | Reset data tidak sengaja | Pengelola menekan Reset Data karena mengira tombol itu hanya menghapus filter daftar. | Data hilang permanen | Backup otomatis, konfirmasi ganda, ketik `RESET`, peringatan tidak dapat dibatalkan | Batalkan; jika sudah terjadi, restore backup otomatis/terakhir; tanpa backup data tidak dapat dipulihkan |
+| R-24 | Aplikasi crash saat transaksi | Aplikasi tertutup saat menyimpan tagihan 40 sesi, sehingga proses berhenti di tengah. | Data setengah masuk | Semua operasi transaksi dalam database transaction; rollback | Buka ulang aplikasi, verifikasi data, ulangi aksi; restore backup jika database rusak |
+| R-25 | Volume data besar | Bimbel memiliki 2.000 jadwal mingguan dan ribuan Presensi setahun; daftar dan filter terasa lambat di perangkat low-end. | Aplikasi lambat | Indeks, transaksi, filter hari/rentang tanggal sesi, pemrosesan bertahap untuk import/export | Gunakan filter hari/status/tanggal sesi, export CSV, reset setelah backup untuk memulai periode baru |
+| R-26 | Double submit satu perangkat | Pengelola menekan tombol simpan pembayaran dua kali cepat pada ponsel yang sama; pembayaran simultan dari dua perangkat tidak berlaku karena aplikasi satu perangkat. | Tagihan/pembayaran/honor ganda | Unique constraint, transaksi, tombol dinonaktifkan saat proses | Refresh daftar, verifikasi record, ulangi hanya jika belum tercatat; eskalasi bila ganda |
+| R-27 | Salah tarif/honor | Tarif murid diisi Rp200.000 padahal seharusnya Rp250.000; tagihan sudah terbit dan dikirim. | Margin dan tagihan salah | Input tarif/honor saat buat jadwal; Presensi menyimpan snapshot tarif/honor; validasi nominal | Edit jadwal untuk kemunculan berikutnya; transaksi lama tidak berubah karena snapshot Presensi; koreksi pembayaran untuk murid; koreksi pembayaran honor untuk sisi honor |
+| R-28 | Nama murid/tutor duplikat | Ada dua murid bernama "Budi" di jenjang berbeda; pengelola salah pilih saat membuat tagihan. | Salah pilih data | Pencarian nama/telepon; detail menampilkan jenjang/kelas/domisili | Verifikasi telepon/kelas/domisili pada detail sebelum transaksi; tambahkan pembeda di catatan |
+| R-29 | Status/cascade tidak konsisten | Murid dinonaktifkan, tetapi jadwalnya masih tampil sebagai aktif di agenda; tutor dinonaktifkan tetapi jadwalnya masih menunjuk tutor tersebut. | Jadwal aktif untuk murid nonaktif atau tutor nonaktif | Status hanya Aktif/Nonaktif; nonaktif murid cascade ke jadwal dan murid tidak dapat dibuatkan jadwal baru; nonaktif tutor melepas semua jadwal (`tutor_id` kosong); aktivasi jadwal butuh murid aktif | Nonaktifkan/aktifkan jadwal manual; cek daftar jadwal murid; assign tutor pengganti |
+| R-30 | Kehilangan relasi saat hapus | Tutor dihapus padahal memiliki riwayat honor; riwayat pembayaran harus tetap dapat diaudit. | Riwayat/keuangan rusak | Hard delete hanya tanpa relasi; soft delete dengan relasi; mapel dirujuk diblokir; export menyertakan arsip | Restore backup/import; jangan edit database langsung; gunakan arsip untuk audit |
+| R-31 | Kelebihan/kekurangan bayar tidak sengaja | Pengelola mengetik nominal lebih besar dari sisa tagihan atau total honor, lalu menyetujui peringatan; kelebihan tidak dapat dikembalikan lewat aplikasi dan koreksi hanya untuk salah input. | Selisih kas dan sengketa | Form prefill jumlah seharusnya; konfirmasi peringatan eksplisit sebelum simpan; selisih bayar ditampilkan di akhir riwayat detail Murid/Tutor | Selesaikan selisih manual di luar aplikasi dengan bukti tertulis; jangan menghapus record; gunakan pembayaran koreksi tagihan/honor hanya untuk salah input |
+| R-32 | Salah input Presensi | Pengelola memilih kemunculan/tanggal yang salah atau mengisi jam aktual keliru; Presensi terlanjur menjadi dasar tagihan/honor. | Data presensi, tagihan, atau honor salah | Presensi dapat diubah (jam aktual/Catatan) atau dihapus hanya sebelum dirujuk `DetailTagihan`/`DetailPembayaranHonor`; setelah dirujuk terkunci; hapus bukan pembatalan sesi; koreksi uang lewat pembayaran koreksi tagihan/honor | Sebelum dirujuk: ubah atau hapus lalu isi ulang dari kemunculan yang benar; setelah dirujuk: koreksi sisi tagihan lewat pembayaran koreksi, koreksi sisi honor lewat pembayaran koreksi honor, jangan hapus transaksi |
+| R-33 | Jawaban Bantuan salah/kedaluwarsa | FAQ berubah, cache lama dipakai; layanan menjawab fitur yang tidak ada; data berubah setelah snapshot; konteks data gagal/timeout; nama ambigu; atau pertanyaan aksi. | Pengelola salah langkah/angka | Sumber kanonik tunggal; cache 24 jam + refresh; aset FAQ bawaan per rilis; instruksi FAQ + data context dihitung di perangkat; footer sesuai sumber; validasi output dan penolakan klaim aksi; fallback FAQ-only; UI tanpa URL/AI; read-only; setiap perubahan aplikasi memperbarui FAQ.md | Buka **Buka FAQ** di chat **Asisten Lespri** dan cocokkan dengan menu aplikasi; untuk angka kondisi data, buka menu terkait dan verifikasi periode/filter; jangan melakukan transaksi berdasarkan jawaban Asisten Lespri; laporkan pertanyaan+jawaban tanpa data pribadi |
+| R-34 | Migrasi database gagal saat update | Versi baru mengubah skema; migrasi berhenti di tengah atau kolom hilang. | Data hilang setelah update | Backup database otomatis sebelum migrasi; migrasi transaksional sekali jalan; restore otomatis bila gagal; versi skema dicatat; data/relasi diverifikasi | Update ulang setelah ruang cukup; jika tetap gagal, data kembali ke versi lama; restore backup CSV bila diperlukan |
+
+### 8.2 Wayout Playbook Operasional
+
+- **Pembayaran tagihan salah input:** Jangan hapus pembayaran (demi audit trail, kesesuaian konfirmasi WA, dan status turunan). Buka detail tagihan → **Catat Pembayaran** → isi **nominal negatif** (atau nominal penyesuaian) + catatan alasan → simpan agar sisa & status dihitung ulang.
+- **Honor tutor sudah dibayar tetapi salah:** Jangan hapus record pembayaran honor. Buka riwayat honor tutor → **Catat pembayaran koreksi honor** (record `PembayaranHonorKoreksi` baru, positif/negatif) + catatan alasan. `DetailPembayaranHonor` dan status sesi tetap; kirim **Kirim konfirmasi honor WA** dengan total terbaru.
+- **Tutor tidak tersedia saat mengubah jadwal:** Ubah hari/jam agar masuk slot ketersediaan, pilih tutor lain, perbarui data **Ketersediaan** tutor, atau kosongkan tutor / nonaktifkan jadwal sementara. Ketersediaan tidak dapat di-override.
+- **Jadwal bentrok:** Ubah waktu jadwal, pilih tutor lain, ubah pola hari/jam, atau nonaktifkan salah satu jadwal. Konflik tidak dapat di-override.
+- **Sesi tidak terselenggara:** Jangan mengisi presensi. Biarkan jadwal aktif untuk minggu berikutnya (atau nonaktifkan sementara / ubah pola jadwal).
+- **Pengingat tidak muncul:** Cek izin notifikasi & battery optimization, pastikan tidak di-force-stop, atau gunakan tombol **Kirim pengingat WA** di **Jadwal Hari Ini** pada Dashboard.
+- **Nomor WA invalid / WhatsApp tidak terpasang:** Perbaiki nomor di data murid/tutor (`0812...`, `+62...`, `62...`), atau gunakan **Salin pesan** lalu kirim manual lewat SMS/telepon/perangkat lain.
+- **Backup/restore gagal atau duplikasi import:** Jangan menimpa backup baik terakhir; cek ruang penyimpanan; periksa pratinjau duplikat dan pilih mode **Gabung** atau bersihkan CSV sebelum import ulang.
+- **Reset data tidak sengaja:** Restore backup otomatis yang dibuat sebelum reset atau backup manual terakhir; tanpa backup data tidak dapat dipulihkan.
+- **Storage penuh:** Kosongkan ruang penyimpanan terlebih dahulu lalu ulangi aksi; operasi dibatalkan tanpa mengubah database dan tanpa file parsial.
+- **Soft-deleted muncul kembali:** Pastikan file backup mempertahankan `deleted_at`; perbaiki CSV dan import ulang; jangan aktifkan arsip untuk transaksi baru.
+- **Kelebihan bayar (tagihan atau honor):** Jika konfirmasi lebih bayar sudah disetujui, jangan hapus record; selesaikan kelebihan manual di luar aplikasi dengan bukti tertulis. Pembayaran koreksi hanya untuk salah input.
+- **Salah input Presensi:** Sebelum dirujuk tagihan/honor: **Ubah** jam/catatan atau **Hapus Presensi** lalu isi ulang. Setelah dirujuk: Presensi terkunci; koreksi uang lewat pembayaran koreksi tagihan/honor.
+- **Bantuan salah atau tidak tersedia:** Tekan **Buka FAQ** di chat **Asisten Lespri** untuk membaca Pusat Bantuan lokal; untuk data aktual, verifikasi langsung di menu terkait (mis. **Keuangan → Tagihan Murid**).
+- **Update aplikasi atau migrasi gagal:** Aplikasi otomatis membuat backup sebelum migrasi dan me-restore bila migrasi gagal; pastikan ruang cukup sebelum update, atau restore backup CSV terakhir bila perlu.
+
+---
+
+## 9. Catatan
 
 - Semua contoh disusun dari membaca kode; belum diuji langsung di perangkat.
 - Beberapa tombol nonaktif sesuai kondisi data: misalnya **Isi Presensi** sebelum sesi selesai, **Kirim ... WA** bila nomor tidak valid, dan **Reset Sekarang** sebelum teks `RESET` benar.

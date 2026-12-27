@@ -5,7 +5,7 @@ Sumber: [PAIN_POINTS.md](../PAIN_POINTS.md) — bagian **PP-10** (dokumen v1.2, 
 
 ## Layar dan state yang perlu diambil
 
-detail tutor **Aktif** dengan tombol **Nonaktifkan**; dialog **Nonaktifkan tutor?**; detail tutor **Nonaktif** dengan **Jadwal Cocok diassign** berisi **"Tutor Nonaktif tidak memiliki rekomendasi."** dan **Riwayat Honor** tetap tampil; **Dashboard** → **Jadwal Aktif tanpa tutor** → **Kelola** yang membuka tab **Jadwal** dengan banner filter dan tombol **Atur Tutor**; detail jadwal dengan tutor **Belum ada tutor** dan banner pengingat tidak dijadwalkan.
+detail tutor **Aktif** dengan tombol **Nonaktifkan**; dialog **Nonaktifkan tutor?**; detail tutor **Nonaktif** dengan **Jadwal yang Cocok** berisi **"Tutor Nonaktif tidak memiliki rekomendasi."** dan **Riwayat Honor** tetap tampil; **Dashboard** → **Jadwal Aktif tanpa tutor** → **Kelola** yang membuka tab **Jadwal** dengan banner filter dan tombol **Atur Tutor**; detail jadwal dengan tutor **Belum ada tutor** dan banner pengingat tidak dijadwalkan.
 
 ## Konvensi file
 

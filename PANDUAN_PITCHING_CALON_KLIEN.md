@@ -2,7 +2,7 @@
 
 > **Untuk:** pemilik/operator lespri yang melakukan pendekatan ke calon klien.
 > **Acuan kebenaran fitur:** [README.md](README.md) dan [FAQ.md](FAQ.md). Bahasa manfaat mengacu ke [PAIN_POINTS.md](PAIN_POINTS.md). Jangan menjanjikan fitur yang belum ada di README/FAQ.
-> **Versi dokumen:** 1.0 · **Terakhir diperbarui:** 25 Desember 2026 · **Bahasa:** Indonesia
+> **Versi dokumen:** 1.1 · **Terakhir diperbarui:** 27 Desember 2026 · **Bahasa:** Indonesia
 
 ---
 
@@ -18,7 +18,7 @@ Lespri adalah aplikasi Android **offline-first** untuk pengelola les privat atau
 
 1. **Tahu apa yang harus dikerjakan hari ini** — Dashboard menampilkan jadwal hari ini dan hal yang perlu ditindaklanjuti.
 2. **Tagihan dan honor tidak dobel** — tagihan dan honor dihitung dari Presensi sesi yang benar-benar tercatat.
-3. **Data ada di ponsel sendiri** — aplikasi tetap jalan tanpa internet, dan data bisa dibackup lewat export/import CSV.
+3. **Data ada di ponsel sendiri** — aplikasi tetap jalan tanpa internet, dan data bisa dibackup lewat arsip ZIP berisi CSV per entitas.
 
 Jangan membuka obrolan dengan daftar semua fitur. Cukup sampaikan inti di atas, lalu **cari tahu masalah calon klien dulu**.
 
@@ -69,16 +69,16 @@ Contoh alur singkat:
 
 | Kalau calon klien bilang… | Bicarakan fitur ini | Bukti singkat yang boleh disebut |
 |---|---|---|
-| "Data tercecer, tidak tahu prioritas hari ini" | Dashboard | Jadwal hari ini dan daftar **Perlu ditindaklanjuti** yang menaut ke halaman kerja |
+| "Data tercecer, tidak tahu prioritas hari ini" | Dashboard | Jadwal hari ini dan daftar **Perlu Dikerjakan** yang menaut ke halaman kerja |
 | "Sesi sudah lewat tapi lupa dicatat" | Presensi + Dashboard | Badge **Terlewat** dan tombol isi presensi setelah sesi selesai |
 | "Jadwal bentrok dan tutor tidak tersedia" | Jadwal + ketersediaan tutor | Validasi bentrok tutor/murid dan ketersediaan; konflik tidak bisa di-override |
-| "Cari tutor pengganti lama" | Data tutor + **Jadwal cocok diassign** | Filter kompetensi, ketersediaan, domisili, dan bentrok |
+| "Cari tutor pengganti lama" | Data tutor + **Jadwal yang Cocok** | Filter kompetensi, ketersediaan, domisili, dan bentrok |
 | "Tutor lupa jadwal" | Pengingat lokal + template WhatsApp | Notifikasi pengingat lokal dan tombol buka chat WA manual |
 | "Tarif berubah mengacaukan tagihan lama" | Snapshot Presensi | Tarif dan honor tersimpan saat Presensi disimpan |
 | "Lupa menagih atau menagih manual" | Buat Tagihan + Tagihan Murid | Tagihan dibuat dari sesi terlaksana; status bayar otomatis; cicilan didukung |
 | "Honor tutor dobel atau sengketa" | Honor Tutor | Pembayaran honor per sesi, pencegahan bayar ganda, snapshot tutor |
 | "Tidak tahu margin per pertemuan" | Detail jadwal | Ringkasan margin per pertemuan |
-| "Takut data hilang saat ganti HP" | Export-Import Data | Backup/restore CSV lengkap dan pengingat backup |
+| "Takut data hilang saat ganti HP" | Backup & Pulihkan Data | Backup/restore ZIP berisi CSV per entitas dan pengingat backup |
 | "Sering offline" | Seluruh aplikasi inti | Aplikasi offline-first, data lokal di perangkat |
 | "Bingung cara pakai" | FAQ + Asisten Lespri | FAQ lokal offline; Asisten Lespri read-only opsional dan butuh internet |
 
@@ -92,7 +92,7 @@ Contoh alur singkat:
 - Paket prabayar/kuota sesi, diskon, biaya di luar sesi, jatuh tempo otomatis, atau laporan bulanan/laba-rugi.
 - Invoice/kuitansi PDF, multi-wali, PIN aplikasi, atau portal untuk orang tua/tutor.
 - Aplikasi mengirim WhatsApp otomatis. Pengingat lokal membuka tautan WA dan pesan dikirim manual oleh pengelola.
-- Import Excel otomatis di dalam aplikasi. Yang tersedia adalah Import CSV; migrasi dari spreadsheet bisa dibantu sebagai layanan onboarding terpisah.
+- Import Excel otomatis di dalam aplikasi. Yang tersedia adalah import backup ZIP berisi CSV per entitas; migrasi dari spreadsheet bisa dibantu sebagai layanan onboarding terpisah.
 
 Kalau calon klien membutuhkan salah satu hal di atas sebagai syarat mutlak, akui terus terang bahwa itu belum tersedia. Lebih baik kehilangan prospek daripada menjanjikan fitur yang tidak ada.
 
@@ -257,7 +257,7 @@ Fokus ke risiko keuangan dan operasional:
 1. "Sekarang ada berapa admin yang input data, dan datanya ada di mana?"
 2. "Kalau ada murid belum bayar atau honor tutor dobel, bagaimana cara ketahuannya?"
 3. "Kalau ponsel yang dipakai admin rusak, data terakhir aman di mana?"
-4. Baru jembatani ke Dashboard, tagihan dari Presensi, honor per sesi, margin, dan backup CSV.
+4. Baru jembatani ke Dashboard, tagihan dari Presensi, honor per sesi, margin, dan backup ZIP berisi CSV per entitas.
 
 **Jalur B — Pilot terbatas satu admin**
 
@@ -407,11 +407,11 @@ Prinsipnya: **akui → klarifikasi → jawab jujur → arahkan ke langkah kecil*
 | "Sudah cukup pakai Excel/buku" | "Boleh, banyak yang mulai dari situ. Bagian mana yang paling sering bikin repot atau makan waktu?" |
 | "Berapa harganya?" | Kalau ada daftar harga resmi, jawab jujur dan singkat. Kalau belum, jangan mengarang: "Tergantung kebutuhan; sebelum saya kirim opsi yang pas, boleh saya paham dulu [jumlah murid/tutor dan kebutuhan]." |
 | "Tutor/orang tua bisa pakai juga?" | "Belum, aplikasi ini hanya untuk pengelola. Tutor dan orang tua tidak punya akun; komunikasi tetap lewat WhatsApp/manual." |
-| "Pindah data dari Excel ribet?" | "Aplikasinya punya export/import CSV, dan migrasi data bisa dibantu disiapkan terpisah. Boleh saya lihat struktur catatan yang sekarang?" |
+| "Pindah data dari Excel ribet?" | "Aplikasinya punya backup ZIP berisi CSV per entitas, dan migrasi data dari spreadsheet bisa dibantu disiapkan terpisah. Boleh saya lihat struktur catatan yang sekarang?" |
 | "Bisa kirim WhatsApp otomatis?" | "Belum. Pengingat lokal dan tombol WA membuka draft pesan, lalu dikirim manual oleh pengelola." |
 | "Bisa batal/pindah satu sesi? Murid izin/sakit?" | "Fitur khusus itu belum ada di versi sekarang. Yang bisa: sesi yang tidak jadi cukup tidak diisi presensi, jadi tidak ditagih dan tidak dihitung honor. Kalau fitur batal/izin wajib untuk operasional Bapak/Ibu, saya jujur belum bisa memenuhinya." |
-| "Ada laporan bulanan/laba-rugi/PDF?" | "Belum ada laporan keuangan lengkap atau PDF. Dashboard fokus ke daftar kerja dan transaksi; data bisa diekspor CSV untuk diolah lanjut." |
-| "Takut data hilang" | "Data tersimpan lokal di ponsel dan bisa dibackup lewat export CSV. Justru karena tidak cloud, backup rutin tetap penting dan aplikasi mengingatkan bila backup sudah lama." |
+| "Ada laporan bulanan/laba-rugi/PDF?" | "Belum ada laporan keuangan lengkap atau PDF. Dashboard fokus ke daftar kerja dan transaksi; backup ZIP berisi CSV per entitas bisa diolah lanjut di spreadsheet." |
+| "Takut data hilang" | "Data tersimpan lokal di ponsel dan bisa dibackup lewat arsip ZIP berisi CSV per entitas. Justru karena tidak cloud, backup rutin tetap penting dan aplikasi mengingatkan bila backup sudah lama." |
 | "Butuh multi-admin/cloud" | "Itu belum tersedia. Kalau syaratnya banyak admin real-time di banyak perangkat, lespri belum cocok sekarang." |
 | "Mahal/tidak ada budget" | Jangan defensif. Tanya: "Kalau boleh tahu, yang jadi pertimbangan utama harga atau waktunya belum pas?" Jangan memberi diskon yang tidak resmi. |
 | "Nanti dulu" | "Baik, tidak apa-apa. Boleh saya kabari lagi [hari] dengan satu ringkasan yang relevan?" |
@@ -517,9 +517,9 @@ Jangan demo semua menu. Pilih 2–3 layar sesuai pain utama calon klien.
 |---|---|---|
 | Lupa mencatat sesi/tagihan | Dashboard → isi Presensi → Buat Tagihan → Tagihan Murid | Presensi jadi dasar tagihan; status bayar dan cicilan terlihat |
 | Honor dobel/sengketa | Tutor/Jadwal → Presensi → Honor Tutor | Snapshot honor per sesi, bayar per sesi, tidak bisa bayar ganda |
-| Jadwal bentrok/cari tutor | Jadwal → pilih tutor → Tutor → Jadwal cocok diassign | Validasi ketersediaan/bentrok dan kecocokan tutor |
-| Tidak tahu prioritas | Dashboard → Perlu ditindaklanjuti → halaman kerja | Angka menaut ke filter kerja yang jelas |
-| Takut data hilang | Export-Import Data → Export | Backup CSV lengkap; pengingat backup |
+| Jadwal bentrok/cari tutor | Jadwal → pilih tutor → Tutor → Jadwal yang Cocok | Validasi ketersediaan/bentrok dan kecocokan tutor |
+| Tidak tahu prioritas | Dashboard → Perlu Dikerjakan → halaman kerja | Angka menaut ke filter kerja yang jelas |
+| Takut data hilang | Backup & Pulihkan Data → Export | Backup ZIP lengkap berisi CSV per entitas; pengingat backup |
 
 **Tips demo:**
 
@@ -573,10 +573,9 @@ Format: **Akui → Klarifikasi → Jawab → Langkah kecil.**
 | Objection | Contoh respons |
 |---|---|
 | "Pakai Excel sudah cukup." | "Boleh, Excel memang fleksibel. Bagian mana yang paling sering merepotkan—mencatat sesi, menghitung honor, atau mengecek yang belum bayar?" |
-| "Takut ribet pindah data." | "Wajar. lespri punya import/export CSV, dan untuk pindah data bisa dibantu bertahap. Boleh lihat struktur data yang sekarang untuk menilai seberapa ribet?" |
-| "Tutor/orang tua nanti sulit pakai." | "Tutor dan orang tua tidak perlu pakai aplikasi; yang pakai hanya pengelola. Komunikasi tetap lewat WhatsApp/manual." |
-| "Takut data hilang." | "Data tersimpan lokal dan bisa dibackup CSV. Karena tidak cloud, backup rutin tetap penting; aplikasi juga mengingatkan bila backup sudah lama. Saya bisa tunjukkan alur export-nya." |
-| "Nanti kalau butuh laporan bulanan?" | "Saat ini belum ada laporan bulanan/laba-rugi di aplikasi. Data transaksi bisa diekspor CSV untuk diolah di spreadsheet. Kalau laporan bulanan wajib, saya jujur itu belum tersedia." |
+| "Takut ribet pindah data." | "Wajar. lespri punya backup ZIP berisi CSV per entitas, dan untuk pindah data bisa dibantu bertahap. Boleh lihat struktur data yang sekarang untuk menilai seberapa ribet?" |
+| "Takut data hilang." | "Data tersimpan lokal dan bisa dibackup dalam arsip ZIP berisi CSV per entitas. Karena tidak cloud, backup rutin tetap penting; aplikasi juga mengingatkan bila backup sudah lama. Saya bisa tunjukkan alur export-nya." |
+| "Nanti kalau butuh laporan bulanan?" | "Saat ini belum ada laporan bulanan/laba-rugi di aplikasi. Backup ZIP berisi CSV per entitas bisa diolah di spreadsheet. Kalau laporan bulanan wajib, saya jujur itu belum tersedia." |
 | "Butuh multi-admin." | "Belum ada multi-user/cloud. Kalau beberapa admin harus kerja bersamaan di banyak perangkat, lespri belum cocok. Untuk satu admin di satu perangkat, kita bisa lihat apakah alurnya tetap membantu." |
 | "Mahal." | "Boleh tahu yang jadi pertimbangan utama harga atau waktunya belum tepat? Kalau soal harga, saya tidak bisa mengarang diskon; saya bisa bantu lihat apakah manfaatnya sebanding untuk masalah [pain] yang tadi disebut." |
 | "Nanti dulu." | "Baik. Boleh saya kabari lagi [hari] dengan satu ringkasan yang relevan? Kalau belum pas, saya tidak akan terus mengirim pesan." |
@@ -623,7 +622,7 @@ Nilai inti: satu aplikasi Android offline untuk jadwal, presensi, tagihan, honor
 Pembuka: izin + konteks + satu pertanyaan tentang proses sekarang.
 Discovery: 3 pertanyaan — proses sekarang di mana, pain paling sering apa, siapa yang memutuskan.
 Jembatan: pilih maksimal 2 fitur yang menjawab pain, bukan daftar semua menu.
-Bukti: Dashboard, Presensi → Tagihan, Honor Tutor, backup CSV.
+Bukti: Dashboard, Presensi → Tagihan, Honor Tutor, backup ZIP berisi CSV per entitas.
 Batasan: satu admin, satu perangkat, tanpa login/cloud; tanpa auto-send WA; fitur batal/izin/cuti/klasikal/paket/laporan lengkap belum ada.
 Penutup: minta 10 menit demo dengan data contoh, lalu satu pertanyaan tentang langkah berikutnya.
 ```

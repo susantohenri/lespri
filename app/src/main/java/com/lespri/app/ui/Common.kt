@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandLess
@@ -307,7 +309,10 @@ fun AppTextField(
     enabled: Boolean = true,
     modifier: Modifier = Modifier,
     supportingText: String? = null,
-    clearable: Boolean = false
+    clearable: Boolean = false,
+    maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
+    keyboardOptions: KeyboardOptions? = null,
+    keyboardActions: KeyboardActions = KeyboardActions.Default
 ) {
     OutlinedTextField(
         value = value,
@@ -315,12 +320,14 @@ fun AppTextField(
         enabled = enabled,
         label = { Text(if (required) "$label *" else label) },
         singleLine = singleLine,
+        maxLines = maxLines,
         modifier = modifier.fillMaxWidth().padding(vertical = 4.dp),
-        keyboardOptions = when {
+        keyboardOptions = keyboardOptions ?: when {
             numeric -> KeyboardOptions(keyboardType = KeyboardType.Number)
             phone -> KeyboardOptions(keyboardType = KeyboardType.Phone)
             else -> KeyboardOptions.Default
         },
+        keyboardActions = keyboardActions,
         supportingText = supportingText?.let { { Text(it) } },
         trailingIcon = if (clearable && value.isNotEmpty() && enabled) {
             {

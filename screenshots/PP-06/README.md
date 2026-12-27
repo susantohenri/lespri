@@ -5,7 +5,7 @@ Sumber: [PAIN_POINTS.md](../PAIN_POINTS.md) — bagian **PP-06** (dokumen v1.2, 
 
 ## Layar dan state yang perlu diambil
 
-form **Ubah Jadwal** dengan **Tarif murid**/**Honor tutor** yang sudah diubah; form **Isi Presensi** dengan **Snapshot Sesi (otomatis dari Jadwal)**; detail jadwal bagian **Presensi dan Catatan Pertemuan** yang menampilkan tarif/honor snapshot lama; opsional **Detail Tagihan** dan detail tutor bagian **Riwayat Honor** yang memakai nilai snapshot lama.
+form **Ubah Jadwal** dengan **Tarif murid**/**Honor tutor** yang sudah diubah; form **Isi Presensi** dengan **Data Sesi (diambil otomatis dari Jadwal)**; detail jadwal bagian **Presensi dan Catatan Pertemuan** yang menampilkan tarif/honor snapshot lama; opsional **Detail Tagihan** dan detail tutor bagian **Riwayat Honor** yang memakai nilai snapshot lama.
 
 ## Konvensi file
 

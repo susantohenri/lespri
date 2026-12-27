@@ -5,7 +5,7 @@ Sumber: [PAIN_POINTS.md](../PAIN_POINTS.md) — bagian **PP-07** (dokumen v1.2, 
 
 ## Layar dan state yang perlu diambil
 
-detail jadwal bagian **Presensi dan Catatan Pertemuan**; form presensi yang bisa diubah dengan tombol **Simpan Perubahan** dan **Hapus Presensi**; dialog **Hapus presensi?**; form presensi terkunci dengan banner **Presensi terkunci karena sudah masuk tagihan atau pembayaran honor...** dan teks **Data tidak dapat diubah.**; untuk koreksi setelah terkunci: **Detail Tagihan** dengan dialog **Catat Pembayaran** bernominal negatif, dan detail tutor bagian **Riwayat Honor** dengan **Catat pembayaran koreksi honor**.
+detail jadwal bagian **Presensi dan Catatan Pertemuan**; form presensi yang bisa diubah dengan tombol **Simpan Perubahan** dan **Hapus Presensi**; dialog **Hapus presensi?**; form presensi terkunci dengan banner **Presensi ini sudah dipakai di tagihan atau pembayaran honor, jadi tidak bisa diubah...** dan teks **Data ini tidak bisa diubah.**; untuk koreksi setelah terkunci: **Detail Tagihan** dengan dialog **Catat Pembayaran** bernominal negatif, dan detail tutor bagian **Riwayat Honor** dengan **Catat pembayaran koreksi honor**.
 
 ## Konvensi file
 

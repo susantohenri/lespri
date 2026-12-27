@@ -100,7 +100,7 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
         <span class="target-btn" onclick="goto('murid')">Tambah Murid</span>
         <span class="target-btn" onclick="goto('pembayaran-tagihan')">Catat Pembayaran</span>
         <span class="target-btn" onclick="goto('honor-tutor')">Bayar Honor Tutor</span>
-        <span class="target-btn" onclick="goto('export-import')">Export Backup</span>
+        <span class="target-btn" onclick="goto('export-import')">Backup Data</span>
       </div>
       <div class="section-title">Jadwal Hari Ini</div>
       <div class="card">
@@ -113,20 +113,20 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
           <div class="badge">Aktif</div>
         </div>
       </div>
-      <div class="section-title">Perlu Ditindaklanjuti</div>
+      <div class="section-title">Perlu Dikerjakan</div>
       <div class="card">
         <div class="list-item"><div><div>Presensi belum ditagih</div><div style="font-size:0.65rem;color:#666">→ Buat Tagihan • Filter awal: Murid Semua, Status Belum ditagih, tanggal kosong</div></div><span class="target-btn" onclick="goto('buat-tagihan')">Buat Tagihan</span></div>
         <div class="list-item"><div><div>Tagihan belum lunas</div><div style="font-size:0.65rem;color:#666">→ Tagihan Murid • Filter awal: Status bayar Belum Lunas, Murid Semua, Cari kosong</div></div><span class="target-btn" onclick="goto('tagihan-murid')">Tagihan Murid</span></div>
-        <div class="list-item"><div><div>Honor tutor terutang (Presensi belum dibayar)</div><div style="font-size:0.65rem;color:#666">→ Honor Tutor • Filter awal: Status Belum dibayar, Tutor Semua, tanggal kosong</div></div><span class="target-btn" onclick="goto('honor-tutor')">Bayar Honor</span></div>
+        <div class="list-item"><div><div>Honor tutor belum dibayar (Presensi belum dibayar)</div><div style="font-size:0.65rem;color:#666">→ Honor Tutor • Filter awal: Status Belum dibayar, Tutor Semua, tanggal kosong</div></div><span class="target-btn" onclick="goto('honor-tutor')">Bayar Honor</span></div>
         <div class="list-item"><div><div>Jadwal Aktif tanpa tutor</div><div style="font-size:0.65rem;color:#666">→ Jadwal (Daftar) • Filter awal: Status Aktif, Tutor Belum ada tutor</div></div><span class="target-btn" onclick="goto('jadwal')">Atur Tutor</span></div>
         <div class="list-item"><div><div>Murid Aktif tanpa jadwal</div><div style="font-size:0.65rem;color:#666">→ Murid • Filter awal: Status Aktif, Jadwal Belum punya jadwal</div></div><span class="target-btn" onclick="goto('murid')">Lihat Murid</span></div>
       </div>
       <p style="font-size:0.65rem;color:#777;margin:4px 0">Setiap angka menaut ke halaman kerja dengan baris <b>tujuan halaman</b> dan <b>filter awal</b> yang tampil sebagai chip aktif; filter dapat diubah/dihapus, tidak disimpan permanen, dan jumlah baris sama dengan angka di Dashboard.</p>
       <div class="section-title">Peringatan Dasar</div>
       <div class="card">
-        <div class="list-item"><div>Backup terakhir &gt;7 hari</div><span class="target-btn" onclick="goto('export-import')">Export Backup</span></div>
+        <div class="list-item"><div>Backup terakhir &gt;7 hari</div><span class="target-btn" onclick="goto('export-import')">Backup Data</span></div>
       </div>
-      <div class="empty">Belum ada data? <br><span class="target-btn" onclick="goto('murid')">Tambah Murid</span> <span class="target-btn" onclick="goto('export-import')">Import CSV</span></div>
+      <div class="empty">Belum ada data? <br><span class="target-btn" onclick="goto('murid')">Tambah Murid</span> <span class="target-btn" onclick="goto('export-import')">Pulihkan dari Backup</span></div>
       <p style="font-size:0.65rem;color:#888;text-align:center">Empty state hanya tampil otomatis jika database benar-benar kosong (deteksi otomatis), bukan karena satu daftar kosong.</p>
     </div>
     <div class="navbar">
@@ -251,17 +251,17 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
       <div class="section-title">Ketersediaan (Slot Rutin Mingguan)</div>
       <div class="list-item"><div>Senin 08:00-12:00</div></div>
       <div class="list-item"><div>Rabu 14:00-17:00</div></div>
-      <div class="section-title">Jadwal Cocok diAssign</div>
+      <div class="section-title">Jadwal yang Cocok</div>
       <div class="card">
         <div class="list-item">
           <div><div><b>Pola Senin 08:00-09:00</b> <span style="font-size:0.7rem;color:#666">(berikutnya 15 Juni)</span></div><div style="font-size:0.75rem">Andi • Matematika • SD • Jl. Merdeka No. 10</div><div style="font-size:0.7rem;color:#666">Kompeten • Slot tersedia • Tidak bentrok • Domisili cocok (+20)</div></div>
-          <span class="target-btn" onclick="goto('jadwal')">Assign</span>
+          <span class="target-btn" onclick="goto('jadwal')">Tetapkan</span>
         </div>
         <div class="list-item">
           <div><div><b>Pola Selasa 10:00-11:00</b> <span style="font-size:0.7rem;color:#666">(berikutnya 16 Juni)</span></div><div style="font-size:0.75rem">Siti • Bahasa Inggris • SMP • Jl. Melati No. 3</div><div style="font-size:0.7rem;color:#666">Kompeten • Slot tersedia • Tidak bentrok • Domisili belum terverifikasi (+0)</div></div>
-          <span class="target-btn" onclick="goto('jadwal')">Assign</span>
+          <span class="target-btn" onclick="goto('jadwal')">Tetapkan</span>
         </div>
-        <div class="empty" style="padding:12px 0">Tidak ada jadwal yang cocok diassign</div>
+        <div class="empty" style="padding:12px 0">Tidak ada jadwal yang cocok</div>
       </div>
       <div class="section-title">Jadwal Mendatang</div>
       <div class="list-item"><div>Pola Senin 08:00-09:00 • Andi • Matematika • berikutnya 15 Juni</div></div>
@@ -653,13 +653,13 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
 </div>
 <!-- ===== EXPORT-IMPORT ===== -->
 <div class="screen-card" id="export-import">
-  <div class="screen-name">Export-Import Data</div>
+  <div class="screen-name">Backup & Pulihkan Data</div>
   <div class="phone">
-    <header-bar><span>Export-Import Data</span><div class="overflow">&#8942;</div></header-bar>
+    <header-bar><span>Backup & Pulihkan Data</span><div class="overflow">&#8942;</div></header-bar>
     <div class="phone-screen">
-      <div class="section-title">Export Backup</div>
-      <div class="list-item"><div>Export CSV (semua entitas)</div><span class="target-btn">Export</span></div>
-      <div class="section-title">Import Backup CSV</div>
+      <div class="section-title">Backup Data</div>
+      <div class="list-item"><div>Backup berisi semua data aplikasi, termasuk riwayat</div><span class="target-btn">Backup Data</span></div>
+      <div class="section-title">Pulihkan dari Backup</div>
       <div class="list-item"><div>Pilih file backup dari perangkat</div><span class="target-btn">Pilih File</span></div>
       <p style="font-size:0.7rem;color:#666;margin-top:12px">Backup mencakup: murid, tutor, kompetensi, ketersediaan, mapel, jadwal, presensi, tagihan, pembayaran, honor, koreksi honor, pengaturan.</p>
     </div>
@@ -717,7 +717,7 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
       <div class="list-item"><div>Tagihan dan Pembayaran</div><span class="link">Buka</span></div>
       <div class="list-item"><div>Honor Tutor</div><span class="link">Buka</span></div>
       <div class="list-item"><div>WhatsApp</div><span class="link">Buka</span></div>
-      <div class="list-item"><div>Export-Import dan Reset</div><span class="link">Buka</span></div>
+      <div class="list-item"><div>Backup & Pulihkan Data dan Reset</div><span class="link">Buka</span></div>
       <div class="list-item"><div>Bantuan di Aplikasi</div><span class="link">Buka</span></div>
       <p style="font-size:0.7rem;color:#666;margin-top:8px">FAQ adalah acuan. Untuk bertanya dengan bahasa sendiri, buka <b>Bantuan</b> dari menu overflow. FAQ tidak memanggil layanan bantuan dan tidak mengirim data.</p>
     </div>
@@ -731,7 +731,7 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
     <header-bar><span>Pengaturan</span><div class="overflow">&#8942;</div></header-bar>
     <div class="phone-screen">
       <div class="list-item"><div>Versi Aplikasi</div><span class="badge">1.0.0 (skema 1)</span></div>
-      <div class="list-item"><div>Privacy Policy</div><a class="link" href="https://susantohenri.github.io/privacy-policy" target="_blank" rel="noopener">https://susantohenri.github.io/privacy-policy</a></div>
+      <div class="list-item"><div>Kebijakan Privasi</div><a class="link" href="https://susantohenri.github.io/privacy-policy" target="_blank" rel="noopener">https://susantohenri.github.io/privacy-policy</a></div>
       <div style="margin-top:20px;border-top:1px solid #999;padding-top:12px;">
         <span class="target-btn" onclick="goto('reset-data')" style="color:#900;border-color:#900">Reset Data</span>
       </div>
@@ -780,10 +780,10 @@ header-bar { display: flex; justify-content: space-between; align-items: center;
     <div class="phone-screen">
       <div class="card">
         <div style="font-weight:bold">Peringatan: Semua data akan dihapus permanen</div>
-        <div style="font-size:0.75rem;color:#666;margin-top:6px">Buat cadangan CSV terlebih dahulu sebelum mereset.</div>
+        <div style="font-size:0.75rem;color:#666;margin-top:6px">Buat cadangan ZIP terlebih dahulu sebelum mereset.</div>
       </div>
       <div style="margin-top:12px;">
-        <span class="target-btn" onclick="goto('export-import')">Download CSV Backup Terakhir</span>
+        <span class="target-btn" onclick="goto('export-import')">Unduh Backup (ZIP)</span>
       </div>
       <div style="margin-top:12px;">
         <div class="label">Ketik "RESET" untuk konfirmasi</div>
@@ -966,7 +966,7 @@ function closeDropdowns(){
     '  <button class="dropdown-item" onclick="goto(\'mata-pelajaran\'); closeDropdowns()">Mata Pelajaran</button>' +
     '  <button class="dropdown-item" onclick="goto(\'pesan-whatsapp\'); closeDropdowns()">Pesan WhatsApp</button>' +
     '  <div class="dropdown-divider"></div>' +
-    '  <button class="dropdown-item" onclick="goto(\'export-import\'); closeDropdowns()">Export-Import Data</button>' +
+    '  <button class="dropdown-item" onclick="goto(\'export-import\'); closeDropdowns()">Backup & Pulihkan Data</button>' +
     '  <button class="dropdown-item" onclick="goto(\'tanya-ai\'); closeDropdowns()">Bantuan</button>' +
     '  <button class="dropdown-item" onclick="goto(\'pengaturan\'); closeDropdowns()">Pengaturan</button>' +
     '</div>';

@@ -9,7 +9,7 @@ object WaSender {
     fun open(context: Context, phone: String, message: String, onError: (String) -> Unit) {
         val link = Formats.waLink(phone, message)
         if (link == null) {
-            onError("Nomor WhatsApp tidak valid. Aksi WhatsApp dinonaktifkan sampai nomor diperbaiki.")
+            onError("Nomor WhatsApp belum ada atau tidak valid. Perbaiki dulu di data murid/tutor.")
             return
         }
         try {

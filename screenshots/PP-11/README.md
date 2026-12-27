@@ -5,7 +5,7 @@ Sumber: [PAIN_POINTS.md](../PAIN_POINTS.md) — bagian **PP-11** (dokumen v1.2, 
 
 ## Layar dan state yang perlu diambil
 
-**Keuangan → Buat Tagihan** dengan filter **Murid**/**Sejak**/**Hingga**, sesi belum ditagih tercentang, dan kartu **Ringkasan Tagihan**; dialog **Tagihan diterbitkan** (tombol **Lanjut ke murid berikutnya**/**Selesai**); **Dashboard** → **Presensi belum ditagih** → **Kelola** yang membuka **Buat Tagihan** dengan banner **Tujuan: Keuangan → Buat Tagihan**; kondisi daftar kosong setelah sesi ditagih.
+**Keuangan → Buat Tagihan** dengan filter **Murid**/**Sejak**/**Hingga**, sesi belum ditagih tercentang, dan kartu **Ringkasan Tagihan**; dialog **Tagihan diterbitkan** (tombol **Lanjut ke murid berikutnya**/**Selesai**); **Dashboard** → **Presensi belum ditagih** → **Kelola** yang membuka **Buat Tagihan** dengan banner **Dari Dashboard: Keuangan → Buat Tagihan**; kondisi daftar kosong setelah sesi ditagih.
 
 ## Konvensi file
 

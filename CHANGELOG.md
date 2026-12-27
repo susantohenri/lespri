@@ -1,6 +1,37 @@
 # Changelog — lespri
 
-File ini mencatat semua perubahan setelah eksekusi [EXECUTION_PLAN.md](EXECUTION_PLAN.md). AI agent wajib memperbarui file ini untuk setiap perubahan.
+File ini mencatat semua perubahan aplikasi dan dokumentasi. AI agent wajib memperbarui file ini untuk setiap perubahan.
+
+## 27 Desember 2026
+
+### Eksekusi Audit Pesan UI dan Pedoman Pesan
+- **Kode UI:** menerapkan saran [AUDIT_PESAN_UI_TARGET_USER.md](AUDIT_PESAN_UI_TARGET_USER.md) — mengganti jargon (record, relasi, dirujuk, diarsipkan, snapshot, database, transaksi, checksum, ID, batch, piutang, terutang, jejak audit, selisih bayar positif, Assign, Export/Import, placeholder, default) dengan bahasa pengelola les; pesan error tidak lagi membocorkan "kesalahan database"; dialog hapus/presensi/koreksi dijelaskan dengan bahasa sehari-hari; label menu menjadi **Backup & Pulihkan Data**, **Backup Data**, **Pulihkan dari Backup**, **Perlu Dikerjakan**, **Honor tutor belum dibayar**, **Tetapkan tutor**, **Kembalikan ke bawaan**, **Kode yang bisa dipakai**, dan **Kebijakan Privasi**.
+- **UI backup:** detail teknis ZIP/CSV/checksum dipindah ke bagian **Info file backup**; laporan gagal pulihkan dibatasi maksimal 3 masalah utama; judul form menjadi **Tambah/Ubah Murid**, **Tambah/Ubah Tutor**, **Tambah/Ubah Jadwal**.
+- **Pesan Asisten dan template:** label **Honor belum dibayar**, **Murid perlu dikerjakan**, pesan offline yang lebih singkat, dan template pengingat akhir sesi yang lebih jelas; tes `HelpLogicTest.kt` disesuaikan.
+- **Dokumentasi:** README bagian 17 **Pedoman Pesan UI** ditambahkan (aturan penulisan, padanan istilah wajib, label baku); FAQ + `app/src/main/assets/faq.md` naik ke versi 2.26 dan identik; README, PAIN_POINTS (v1.5), KASUS_NYATA, panduan pitching, `wireframe.html`, dan README tiap pain point diselaraskan dengan label baru.
+- **Screenshot:** 22 bukti visual yang memuat teks berubah diambil ulang pada emulator 1080x1920 (PP-01, PP-02-02, PP-04, PP-05-03, PP-06-02, PP-11-02, PP-12, PP-14-01, PP-18-02, PP-19, PP-21, PP-22-02, PP-23-01); inventaris di DOKUMENTASI_SCREENSHOT dan screenshots/README diperbarui.
+- **Verifikasi:** `./gradlew testDebugUnitTest assembleDebug` lulus (BUILD SUCCESSFUL, 1 menit 2 detik; hanya peringatan ikon deprecated di MainActivity.kt); `FAQ.md` identik dengan aset aplikasi. Uji manual seluruh alur di perangkat tidak dijalankan.
+
+### Penghapusan TEST_CASES.md dan Konsolidasi Mitigasi ke KASUS_NYATA.md
+- Menghapus `TEST_CASES.md` beserta referensi aktifnya di `README.md`, `PLANNING_PREPAID.md`, dan `PLAN_EKSEKUSI_GAP06.md`.
+- Memindahkan matriks risiko, mitigasi, dan wayout operasional (`R-01`–`R-34` dan playbook) ke `KASUS_NYATA.md` bagian 8.
+- Dokumentasi saja; tidak ada perubahan kode aplikasi.
+
+### Pembaruan Halaman Bantuan (Asisten Lespri)
+- **Kode:** `Faq.kt` atur prompt #7 tidak menyebut aplikasi menambahkan footer; `validateAnswer` tetap membuang baris "Sumber: ...". `AndroidManifest.xml` menambahkan `windowSoftInputMode="adjustResize"` pada `MainActivity`; `MainActivity.kt` menyembunyikan bottom navigation pada rute `help`/`faq`; `Common.kt` (`AppTextField`) menambahkan parameter `maxLines`, `keyboardOptions`, `keyboardActions`; `MasterScreens.kt` (`HelpScreen`/`ChatBubble`) diterapkan: 1 greeting awal (online/offline) tanpa penjelasan kemampuan baca data, placeholder "Tulis pertanyaan atau kendala…", tombol `Buka FAQ` diganti `OutlinedButton` (jelas clickable), hapus tombol `Buka FAQ` di bawah `Kirim`, hapus footer `Sumber: ...` pada jawaban, tombol `Coba lagi` diganti `FilledTonalButton`, area input menjadi `Row` sejajar input + `Kirim` dengan `ImeAction.Send` dan `maxLines = 4`, keyboard disembunyikan setelah kirim, serta tombol **`Ajukan pertanyaan lain`** (`resetChat`) yang muncul setelah jawaban untuk mereset ke greeting awal.
+- **Dokumentasi:** README 6.16, FAQ.md bagian 15, dan aset `app/src/main/assets/faq.md` diselaraskan dengan copy/alur baru; versi dokumen FAQ naik ke 2.27 (27 Desember 2026); `FAQ.md` dan aset identik byte-for-byte.
+
+### Penghapusan EXECUTION_PLAN.md dan UIUX_REVIEW.md
+- Menghapus `EXECUTION_PLAN.md` dan `UIUX_REVIEW.md` beserta referensi aktif ke kedua dokumen tersebut di `README.md`, `PLANNING_PREPAID.md`, dan header `CHANGELOG.md`.
+- Memindahkan ringkasan status rilis/QA, backlog perbaikan UX yang belum dikerjakan, dan item yang menunggu keputusan produk ke bagian **Catatan** di `README.md`.
+- Dokumentasi saja; tidak ada perubahan kode aplikasi.
+
+## 27 Desember 2026
+
+### Label Backup ZIP pada UI dan Dokumentasi
+- **UI:** `DashboardScreen.kt` menyebut file backup ZIP pada empty state dan tombolnya; `MasterScreens.kt` memakai judul **Export Backup (ZIP)** / **Import Backup (ZIP)** serta label ZIP pada Reset Data. Notifikasi ekspor sukses dan pesan gagal membuat arsip juga menyebut ZIP.
+- **Dokumentasi:** FAQ dan aset aplikasi dinaikkan ke versi 2.25; README, TEST_CASES, KASUS_NYATA, PAIN_POINTS, panduan pitching, panduan screenshot PP-21, inventaris screenshot, dan `wireframe.html` kini menjelaskan arsip ZIP berisi CSV per entitas.
+- **Verifikasi:** `./gradlew testDebugUnitTest assembleDebug --rerun-tasks` lulus (BUILD SUCCESSFUL, 1 menit 9 detik). Pada emulator 360 dp, empty state dan kartu Export/Import tidak memotong label ZIP; `(ZIP)` pada tombol Dashboard membungkus ke baris kedua. `FAQ.md` identik dengan aset aplikasi, screenshot PP-21-01/02 terverifikasi 1080×1920, dan `git diff --check` bersih. Peringatan compile hanya menyangkut ikon deprecated yang sudah ada di `MainActivity.kt`.
 
 ## 27 Desember 2026
 

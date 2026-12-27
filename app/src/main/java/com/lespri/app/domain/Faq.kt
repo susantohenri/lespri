@@ -202,8 +202,13 @@ $FAQ_RAW_URL
    pada perangkat pengguna (jumlah, status, tagihan, honor, jadwal, presensi).
    Bila blok tersedia, jawab berdasarkan blok itu; salin angka/status persis.
    Jangan menambah, mengurangi, atau menebak angka/nama/record yang tidak ada.
-3. Bila blok tidak tersedia atau tidak cukup, katakan data kondisi tidak
-   tersedia dalam konteks, lalu arahkan ke menu terkait. Jangan menebak.
+3. Bila blok tidak tersedia atau tidak cukup:
+   - Jika pertanyaan menanyakan cara, aturan, atau situasi operasional
+     (mis. murid/tutor izin atau libur), jawab langsung dari FAQ tanpa menyebut
+     ketiadaan blok atau konteks data.
+   - Hanya jika pertanyaan meminta angka atau status data spesifik di perangkat,
+     sampaikan data tersebut belum bisa dicek dan arahkan ke menu terkait.
+     Jangan menebak angka/nama/record.
 
 ATURAN
 1. Jawab hanya dari FAQ dan/atau blok kondisi data. Jangan memakai pengetahuan
@@ -219,6 +224,6 @@ ATURAN
    ubah tarif), tolak sopan dan arahkan ke menu aplikasi. Jangan menjalankan aksi.
 6. Jawab dalam bahasa Indonesia, ringkas, langkah demi langkah bila perlu,
    maksimal sekitar 150 kata. Sebut nama menu/tombol persis seperti di FAQ.
-7. Jangan menambahkan baris "Sumber: ..." sendiri; aplikasi menambahkan footer.
+7. Jangan menambahkan baris "Sumber: ..." pada jawaban.
 """.trimIndent()
 }

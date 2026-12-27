@@ -5,7 +5,7 @@ Sumber: [PAIN_POINTS.md](../PAIN_POINTS.md) — bagian **PP-12** (dokumen v1.2, 
 
 ## Layar dan state yang perlu diambil
 
-**Dashboard** bagian **Perlu Ditindaklanjuti** baris **Tagihan belum lunas**; **Keuangan → Tagihan Murid** dengan chip **Belum Lunas** aktif, **Ringkasan Piutang** berisi **Total sisa piutang** dan **Jumlah tagihan**, serta tombol **Kirim WA**; filter **Belum Bayar**/**Sebagian**/**Lunas** atau pencarian **Cari nomor invoice/nama murid**; **Detail Tagihan** dengan **Riwayat Pembayaran** dan **Ringkasan Pembayaran**.
+**Dashboard** bagian **Perlu Dikerjakan** baris **Tagihan belum lunas**; **Keuangan → Tagihan Murid** dengan chip **Belum Lunas** aktif, **Ringkasan Tagihan Belum Dibayar** berisi **Total sisa tagihan** dan **Jumlah tagihan**, serta tombol **Kirim WA**; filter **Belum Bayar**/**Sebagian**/**Lunas** atau pencarian **Cari nomor invoice/nama murid**; **Detail Tagihan** dengan **Riwayat Pembayaran** dan **Ringkasan Pembayaran**.
 
 ## Konvensi file
 

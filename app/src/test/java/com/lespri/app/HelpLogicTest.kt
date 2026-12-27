@@ -156,7 +156,7 @@ class HelpLogicTest {
         )
         val text = snapshot.facts.joinToString("\n") { "${it.label}: ${it.value}" } +
             snapshot.lines.joinToString("\n")
-        assertTrue(text.contains("Honor terutang: Rp60.000"))
+        assertTrue(text.contains("Honor belum dibayar: Rp60.000"))
         assertTrue(text.contains("Jumlah sesi: 3"))
         assertTrue(text.contains("Jumlah tutor: 2"))
         assertTrue(text.contains("Tutor 1"))
@@ -172,7 +172,7 @@ class HelpLogicTest {
         )
         val specificText = specific.facts.joinToString("\n") { "${it.label}: ${it.value}" } +
             specific.lines.joinToString("\n")
-        assertTrue(specificText.contains("Honor terutang: Rp50.000"))
+        assertTrue(specificText.contains("Honor belum dibayar: Rp50.000"))
         assertTrue(specificText.contains("Pak Budi"))
         assertFalse(specificText.contains("Ana"))
     }

@@ -14,14 +14,18 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -39,6 +43,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -99,7 +105,7 @@ fun MapelScreen(vm: AppViewModel, nav: NavHostController) {
             val refKomp = kompetensiAny.count { it.mapelId == m.id }
             RowItem(
                 title = m.nama,
-                subtitle = "Dirujuk $refJadwal jadwal · $refKomp kompetensi",
+                subtitle = "Dipakai di $refJadwal jadwal · $refKomp kompetensi",
                 trailing = {
                     Row {
                         TextButton(onClick = { editTarget = m }) { Text("Ubah") }
@@ -129,7 +135,7 @@ fun MapelScreen(vm: AppViewModel, nav: NavHostController) {
         AlertDialog(
             onDismissRequest = { deleteTarget = null },
             title = { Text("Hapus mata pelajaran?") },
-            text = { Text("Mapel tanpa relasi dihapus permanen. Mapel yang masih dirujuk jadwal atau kompetensi tidak dapat dihapus.") },
+            text = { Text("Mapel yang belum dipakai di jadwal atau kompetensi tutor akan dihapus permanen. Mapel yang masih dipakai belum bisa dihapus.") },
             confirmButton = { DangerButton("Hapus", onClick = { vm.deleteMapel(m.id) { deleteTarget = null } }) },
             dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text("Batal") } }
         )
@@ -166,7 +172,7 @@ fun JenjangScreen(vm: AppViewModel, nav: NavHostController) {
             val refKomp = kompetensiAny.count { it.jenjangId == j.id }
             RowItem(
                 title = j.nama,
-                subtitle = "Dirujuk $refMurid murid · $refKomp kompetensi",
+                subtitle = "Dipakai $refMurid murid · $refKomp kompetensi",
                 trailing = {
                     Row {
                         TextButton(onClick = { editTarget = j }) { Text("Ubah") }
@@ -196,7 +202,7 @@ fun JenjangScreen(vm: AppViewModel, nav: NavHostController) {
         AlertDialog(
             onDismissRequest = { deleteTarget = null },
             title = { Text("Hapus jenjang?") },
-            text = { Text("Jenjang tanpa relasi dihapus permanen. Jenjang yang masih dirujuk murid atau kompetensi tutor tidak dapat dihapus.") },
+            text = { Text("Jenjang yang belum dipakai murid atau kompetensi tutor akan dihapus permanen. Jenjang yang masih dipakai belum bisa dihapus.") },
             confirmButton = { DangerButton("Hapus", onClick = { vm.deleteJenjang(j.id) { deleteTarget = null } }) },
             dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text("Batal") } }
         )
@@ -262,7 +268,7 @@ fun KelasScreen(vm: AppViewModel, nav: NavHostController) {
         AlertDialog(
             onDismissRequest = { deleteTarget = null },
             title = { Text("Hapus kelas?") },
-            text = { Text("Kelas tanpa relasi dihapus permanen. Kelas yang masih dipakai murid (termasuk murid nonaktif) tidak dapat dihapus.") },
+            text = { Text("Kelas yang belum dipakai murid akan dihapus permanen. Kelas yang masih dipakai murid (termasuk murid nonaktif) belum bisa dihapus.") },
             confirmButton = { DangerButton("Hapus", onClick = { vm.deleteKelas(k.id) { deleteTarget = null } }) },
             dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text("Batal") } }
         )
@@ -283,13 +289,13 @@ fun WaTemplatesScreen(vm: AppViewModel) {
     ScreenColumn {
         Text("Pesan WhatsApp", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         if (changedKeys.isNotEmpty()) {
-            Text("Ada ${changedKeys.size} template dengan perubahan belum disimpan.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            Text("Ada ${changedKeys.size} pesan yang belum disimpan.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
         }
         OutlinedButton(
             onClick = {
                 val blankKey = changedKeys.firstOrNull { drafts[it].orEmpty().isBlank() }
                 if (blankKey != null) {
-                    vm.showSnack("Template tidak boleh kosong.")
+                    vm.showSnack("Pesan tidak boleh kosong.")
                 } else {
                     for (key in changedKeys) {
                         val text = drafts[key].orEmpty()
@@ -309,9 +315,9 @@ fun WaTemplatesScreen(vm: AppViewModel) {
             SectionCard(def.judul) {
                 var confirmRestore by remember { mutableStateOf(false) }
                 AppTextField(
-                    "Template", text, { drafts[def.key] = it }, required = true, singleLine = false,
+                    "Pesan", text, { drafts[def.key] = it }, required = true, singleLine = false,
                     supportingText = when {
-                        text.isBlank() -> "Template tidak boleh kosong"
+                        text.isBlank() -> "Pesan tidak boleh kosong"
                         changed -> "Belum disimpan"
                         else -> null
                     }
@@ -319,23 +325,23 @@ fun WaTemplatesScreen(vm: AppViewModel) {
                 Text("Pratinjau:", style = MaterialTheme.typography.labelMedium)
                 Text(WaTemplates.render(text.ifBlank { def.default }, sample), style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(4.dp))
-                Text("Placeholder tersedia:", style = MaterialTheme.typography.labelMedium)
+                Text("Kode yang bisa dipakai:", style = MaterialTheme.typography.labelMedium)
                 for ((ph, desc) in def.placeholder) {
                     Text("$ph — $desc", style = MaterialTheme.typography.bodySmall)
                 }
                 Spacer(Modifier.height(6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Button(onClick = {
-                        if (text.isBlank()) { vm.showSnack("Template tidak boleh kosong."); return@Button }
+                        if (text.isBlank()) { vm.showSnack("Pesan tidak boleh kosong."); return@Button }
                         vm.setTemplate(def.key, text)
                         drafts.remove(def.key)
                     }, enabled = text.isNotBlank() && changed) { Text("Simpan") }
-                    OutlinedButton(onClick = { confirmRestore = true }) { Text("Kembalikan default") }
+                    OutlinedButton(onClick = { confirmRestore = true }) { Text("Kembalikan ke bawaan") }
                 }
                 if (confirmRestore) {
                     ConfirmDialog(
-                        title = "Kembalikan template ke default?",
-                        text = "Suntingan template ini akan diganti dengan template bawaan.",
+                        title = "Kembalikan pesan ke bawaan?",
+                        text = "Perubahan Anda akan diganti dengan pesan bawaan.",
                         confirmLabel = "Kembalikan",
                         onConfirm = { drafts.remove(def.key); vm.restoreTemplate(def.key) },
                         onDismiss = { confirmRestore = false }
@@ -396,24 +402,24 @@ fun ExportImportScreen(vm: AppViewModel) {
     }
 
     ScreenColumn {
-        Text("Export-Import Data", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        SectionCard("Export CSV") {
+        Text("Backup & Pulihkan Data", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        SectionCard("Backup Data") {
             LabelValue("Backup terakhir", if (lastBackup.isBlank()) "Belum pernah" else Formats.tanggalIndonesiaPanjang(lastBackup))
             Spacer(Modifier.height(6.dp))
             InfoNote(
-                "Backup berisi arsip ZIP dengan satu CSV per entitas (termasuk data terarsip), metadata versi skema/aplikasi, waktu, jumlah baris, dan checksum. File backup mengandung data pribadi; simpan di lokasi aman.",
+                "Backup menyimpan semua data aplikasi, termasuk riwayat, ke satu file. File backup berisi data pribadi; simpan di lokasi aman.",
                 tone = InfoTone.Warning
             )
             Spacer(Modifier.height(6.dp))
             TextButton(onClick = { showFormatDetail = !showFormatDetail }, modifier = Modifier.fillMaxWidth()) {
-                Text(if (showFormatDetail) "Sembunyikan detail format" else "Lihat detail format")
+                Text(if (showFormatDetail) "Sembunyikan info file" else "Info file backup")
             }
             if (showFormatDetail) {
-                InfoNote("Sanitasi formula CSV aktif. Format UTF-8, pemisah koma, tanggal ISO 8601, Rupiah integer.", tone = InfoTone.Info)
+                InfoNote("Info teknis: file backup memakai format CSV yang aman dibuka di spreadsheet. Tanggal memakai format standar (ISO 8601) dan nominal rupiah berupa angka bulat.", tone = InfoTone.Info)
                 Spacer(Modifier.height(6.dp))
             }
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Button(onClick = { createLauncher.launch("lespri_backup_${vm.repo.todayIso()}.zip") }, modifier = Modifier.fillMaxWidth()) { Text("Export Backup (ZIP)") }
+                Button(onClick = { createLauncher.launch("lespri_backup_${vm.repo.todayIso()}.zip") }, modifier = Modifier.fillMaxWidth()) { Text("Backup Data") }
                 OutlinedButton(onClick = {
                     vm.shareBackup { uri ->
                         if (uri != null) {
@@ -432,8 +438,8 @@ fun ExportImportScreen(vm: AppViewModel) {
                 }, modifier = Modifier.fillMaxWidth()) { Text("Bagikan Backup") }
             }
         }
-        SectionCard("Import CSV") {
-            InfoNote("Pilih file backup ZIP. Sistem menampilkan pratinjau (jumlah data, versi, potensi masalah) sebelum import. Import berjalan dalam satu transaksi; jika gagal database tidak berubah.", tone = InfoTone.Info)
+        SectionCard("Pulihkan dari Backup") {
+            InfoNote("Pilih file backup (.zip). Aplikasi akan menampilkan isi file sebelum dipulihkan. Jika gagal, data lama tidak berubah.", tone = InfoTone.Info)
             Spacer(Modifier.height(6.dp))
             Button(onClick = { openLauncher.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) }) { Text("Pilih File Backup") }
         }
@@ -443,14 +449,14 @@ fun ExportImportScreen(vm: AppViewModel) {
     preview?.let { p ->
         AlertDialog(
             onDismissRequest = { preview = null; pendingBytes = null },
-            title = { Text("Pratinjau Import") },
+            title = { Text("Pratinjau Pemulihan") },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     SectionLabel("Ringkasan data")
-                    LabelValue("Versi skema", p.schemaVersion.toString())
+                    LabelValue("Versi file", p.schemaVersion.toString())
                     LabelValue("Versi aplikasi", p.appVersion)
-                    LabelValue("Waktu export", Formats.tanggalIndonesiaPanjang(p.exportedAt))
-                    LabelValue("Data terarsip", p.softDeleted.toString())
+                    LabelValue("Waktu backup", Formats.tanggalIndonesiaPanjang(p.exportedAt))
+                    LabelValue("Data di riwayat", p.softDeleted.toString())
                     for ((k, v) in p.counts) Text("$k: $v baris", style = MaterialTheme.typography.bodySmall)
                     if (previewIssues.isNotEmpty()) {
                         SectionLabel("Potensi masalah")
@@ -460,7 +466,7 @@ fun ExportImportScreen(vm: AppViewModel) {
                         )
                     }
                     SectionLabel("Penjelasan mode")
-                    InfoNote("Gabungkan data: tambah/perbarui data dengan ID sama. Ganti semua data: seluruh database diganti setelah konfirmasi dan backup otomatis.", tone = InfoTone.Neutral)
+                    InfoNote("Gabungkan: data baru ditambahkan, data dengan nomor sama diperbarui. Ganti semua: seluruh data diganti dengan isi backup setelah konfirmasi, dan aplikasi membuat backup dulu.", tone = InfoTone.Neutral)
                 }
             },
             confirmButton = {
@@ -469,7 +475,7 @@ fun ExportImportScreen(vm: AppViewModel) {
                         val bytes = pendingBytes
                         preview = null
                         if (bytes != null) vm.runImport(bytes, restore = false) { r -> report = r }
-                    }, enabled = previewIssues.isEmpty(), modifier = Modifier.fillMaxWidth()) { Text("Gabungkan data (tambahkan/perbarui)") }
+                    }, enabled = previewIssues.isEmpty(), modifier = Modifier.fillMaxWidth()) { Text("Gabungkan data") }
                     DangerOutlinedButton(
                         text = "Ganti semua data dengan isi backup",
                         onClick = { showRestoreConfirm = true },
@@ -506,15 +512,16 @@ fun ExportImportScreen(vm: AppViewModel) {
     report?.let { r ->
         AlertDialog(
             onDismissRequest = { report = null },
-            title = { Text(if (r.success) "Import Berhasil" else "Import Gagal") },
+            title = { Text(if (r.success) "Pemulihan Berhasil" else "Pemulihan Gagal") },
             text = {
                 Column {
                     Text(r.message)
                     for ((k, v) in r.counts) Text("$k: $v baris", style = MaterialTheme.typography.bodySmall)
                     if (r.errors.isNotEmpty()) {
                         Spacer(Modifier.height(4.dp))
-                        Text("Laporan error:", fontWeight = FontWeight.Bold)
-                        for (e in r.errors) Text("- $e", style = MaterialTheme.typography.bodySmall)
+                        Text("Rincian masalah:", fontWeight = FontWeight.Bold)
+                        for (e in r.errors.take(3)) Text("- $e", style = MaterialTheme.typography.bodySmall)
+                        if (r.errors.size > 3) Text("…dan ${r.errors.size - 3} masalah lain.", style = MaterialTheme.typography.bodySmall)
                     }
                 }
             },
@@ -646,31 +653,42 @@ private data class ChatMessage(
     val retryQuestion: String? = null
 )
 
-private const val HELP_GREETING =
-    "Halo! Saya Asisten Lespri. Saya bisa membantu mengatasi masalah aplikasi dan menjawab kondisi data di perangkat, seperti murid yang belum punya jadwal atau tagihan belum lunas. Tanyakan kendala atau kondisi data yang ingin dicek, atau buka FAQ."
+private const val HELP_GREETING_ONLINE =
+    "Halo! Saya Asisten Lespri. Tanyakan kendala atau cara penggunaan aplikasi, atau buka FAQ."
+
+private const val HELP_GREETING_OFFLINE =
+    "Halo! Sedang offline. Fitur ini butuh internet. Buka FAQ untuk mencari jawaban di Pusat Bantuan lokal."
 
 @Composable
 fun HelpScreen(vm: AppViewModel, nav: NavHostController) {
     val context = LocalContext.current
+    val softwareKeyboardController = LocalSoftwareKeyboardController.current
     var question by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(false) }
     var askPersonalConfirm by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     var job by remember { mutableStateOf<Job?>(null) }
-    val online = remember { isOnline(context) }
+    var online by remember { mutableStateOf(isOnline(context)) }
     val scrollState = rememberScrollState()
-    val messages = remember { mutableStateListOf(ChatMessage(ChatRole.Bot, HELP_GREETING, showFaqButton = true)) }
+    val messages = remember { mutableStateListOf<ChatMessage>() }
 
-    LaunchedEffect(online) {
-        if (!online) {
-            messages.add(
-                ChatMessage(
-                    ChatRole.Bot,
-                    "Anda sedang offline. Layanan tidak tersedia saat ini; buka FAQ untuk mencari di Pusat Bantuan lokal.",
-                    showFaqButton = true
-                )
-            )
-        }
+    val hasAnswered = messages.any { msg ->
+        msg.role == ChatRole.Bot && !msg.loading && !msg.failed &&
+            msg.text != HELP_GREETING_ONLINE && msg.text != HELP_GREETING_OFFLINE
+    }
+
+    fun resetChat() {
+        val currentOnline = isOnline(context)
+        online = currentOnline
+        messages.clear()
+        question = ""
+        askPersonalConfirm = null
+        val greeting = if (currentOnline) HELP_GREETING_ONLINE else HELP_GREETING_OFFLINE
+        messages.add(ChatMessage(ChatRole.Bot, greeting, showFaqButton = true))
+    }
+
+    LaunchedEffect(Unit) {
+        resetChat()
     }
 
     LaunchedEffect(messages.size, messages.lastOrNull()?.loading) {
@@ -680,6 +698,7 @@ fun HelpScreen(vm: AppViewModel, nav: NavHostController) {
     fun doAsk(q: String) {
         val trimmed = q.trim()
         if (trimmed.isEmpty() || loading) return
+        softwareKeyboardController?.hide()
         messages.add(ChatMessage(ChatRole.User, trimmed))
         val botIndex = messages.size
         messages.add(ChatMessage(ChatRole.Bot, "", loading = true))
@@ -692,18 +711,28 @@ fun HelpScreen(vm: AppViewModel, nav: NavHostController) {
                 ChatMessage(
                     ChatRole.Bot,
                     result.text,
-                    footer = true,
                     usedDataContext = result.usedDataContext,
                     showFaqButton = true
                 )
             } else {
                 val errorText = if (!stillOnline)
-                    "Anda sedang offline. Layanan tidak tersedia saat ini; buka FAQ untuk mencari di Pusat Bantuan lokal."
+                    "Sedang offline. Fitur ini butuh internet. Buka FAQ untuk mencari jawaban di Pusat Bantuan lokal."
                 else
-                    "Layanan bantuan otomatis sedang tidak tersedia. Anda tetap bisa mencari di Pusat Bantuan lokal."
+                    "Layanan bantuan otomatis sedang tidak tersedia. Buka FAQ untuk mencari jawaban."
                 ChatMessage(ChatRole.Bot, errorText, failed = true, retryQuestion = trimmed)
             }
         }
+    }
+
+    fun onSend() {
+        val q = question.trim()
+        if (q.isEmpty() || loading || !online || vm.helpService.isRateLimited()) return
+        question = ""
+        if (FaqLogic.containsPersonalData(q)) {
+            askPersonalConfirm = q
+            return
+        }
+        doAsk(q)
     }
 
     Column(Modifier.fillMaxSize()) {
@@ -722,7 +751,11 @@ fun HelpScreen(vm: AppViewModel, nav: NavHostController) {
                     onRetry = {
                         val q = msg.retryQuestion
                         if (q != null) {
-                            messages.remove(msg)
+                            val idx = messages.indexOf(msg)
+                            if (idx >= 0) messages.removeAt(idx)
+                            if (idx - 1 >= 0 && messages[idx - 1].role == ChatRole.User && messages[idx - 1].text == q) {
+                                messages.removeAt(idx - 1)
+                            }
                             doAsk(q)
                         }
                     }
@@ -740,29 +773,52 @@ fun HelpScreen(vm: AppViewModel, nav: NavHostController) {
             Modifier
                 .fillMaxWidth()
                 .padding(12.dp)
+                .imePadding()
         ) {
-            AppTextField(
-                "Tulis pertanyaan atau kondisi data yang ingin dicek…",
-                question,
-                { if (it.length <= FaqLogic.CHAT_MAX_QUESTION_CHARS) question = it },
-                singleLine = false,
-                supportingText = "${question.length}/${FaqLogic.CHAT_MAX_QUESTION_CHARS}"
-            )
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Button(
-                    enabled = question.isNotBlank() && !loading && online && !vm.helpService.isRateLimited(),
-                    onClick = {
-                        val q = question
-                        question = ""
-                        if (FaqLogic.containsPersonalData(q)) askPersonalConfirm = q
-                        else doAsk(q)
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text("Kirim") }
-                TextButton(onClick = { nav.navigate("faq") }, modifier = Modifier.fillMaxWidth()) { Text("Buka FAQ") }
+            if (!hasAnswered) {
                 if (loading) {
-                    OutlinedButton(onClick = { job?.cancel(); loading = false; messages.removeAll { it.loading } }, modifier = Modifier.fillMaxWidth()) { Text("Batalkan") }
+                    OutlinedButton(
+                        onClick = {
+                            job?.cancel()
+                            loading = false
+                            messages.removeAll { it.loading }
+                            val last = messages.lastOrNull()
+                            if (last?.role == ChatRole.User) {
+                                question = last.text
+                                messages.removeAt(messages.lastIndex)
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("Batalkan") }
+                } else {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        AppTextField(
+                            "Tulis pertanyaan atau kendala…",
+                            question,
+                            { if (it.length <= FaqLogic.CHAT_MAX_QUESTION_CHARS) question = it },
+                            singleLine = false,
+                            maxLines = 4,
+                            enabled = online && !vm.helpService.isRateLimited(),
+                            modifier = Modifier.weight(1f),
+                            supportingText = "${question.length}/${FaqLogic.CHAT_MAX_QUESTION_CHARS}",
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                            keyboardActions = KeyboardActions(onSend = { onSend() })
+                        )
+                        Button(
+                            enabled = question.isNotBlank() && online && !vm.helpService.isRateLimited(),
+                            onClick = { onSend() }
+                        ) { Text("Kirim") }
+                    }
                 }
+            } else {
+                Button(
+                    onClick = { resetChat() },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("Ajukan pertanyaan lain") }
             }
         }
     }
@@ -801,20 +857,15 @@ private fun ChatBubble(msg: ChatMessage, onFaq: () -> Unit, onRetry: () -> Unit)
                     androidx.compose.material3.LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                 } else {
                     Text(parseMarkdownToAnnotatedString(msg.text), style = MaterialTheme.typography.bodyMedium)
-                    if (msg.footer) {
-                        Spacer(Modifier.height(4.dp))
-                        val footerText = if (msg.usedDataContext) FaqLogic.DATA_SOURCE_FOOTER else FaqLogic.SOURCE_FOOTER
-                        Text(footerText, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
-                    }
                     if (msg.failed) {
                         Spacer(Modifier.height(4.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            TextButton(onClick = onRetry) { Text("Coba lagi") }
-                            TextButton(onClick = onFaq) { Text("Buka FAQ") }
+                            FilledTonalButton(onClick = onRetry) { Text("Coba lagi") }
+                            OutlinedButton(onClick = onFaq) { Text("Buka FAQ") }
                         }
                     } else if (msg.showFaqButton) {
                         Spacer(Modifier.height(4.dp))
-                        TextButton(onClick = onFaq) { Text("Buka FAQ") }
+                        OutlinedButton(onClick = onFaq) { Text("Buka FAQ") }
                     }
                 }
             }
@@ -840,19 +891,19 @@ fun SettingsScreen(vm: AppViewModel, nav: NavHostController) {
         Text("Pengaturan", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         SectionCard("Versi aplikasi") {
             LabelValue("Versi aplikasi", BuildConfig.VERSION_NAME)
-            LabelValue("Versi skema database", AppDatabase.VERSION.toString())
+            LabelValue("Versi data", AppDatabase.VERSION.toString())
         }
-        SectionCard("Privacy policy") {
+        SectionCard("Kebijakan Privasi") {
             OutlinedButton(onClick = {
                 try {
                     context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://susantohenri.github.io/privacy-policy")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 } catch (e: Exception) {
                     vm.showSnack("Tidak ada aplikasi browser untuk membuka tautan.")
                 }
-            }) { Text("Buka Privacy Policy") }
+            }) { Text("Buka Kebijakan Privasi") }
         }
         SectionCard("Reset data") {
-            Text("Mengosongkan seluruh data aplikasi ke kondisi awal setelah backup CSV.")
+            Text("Hapus semua data dan mulai dari awal. Buat backup dulu agar data aman.")
             Spacer(Modifier.height(6.dp))
             Button(onClick = { nav.navigate("reset") }) { Text("Reset data") }
         }
@@ -895,11 +946,11 @@ fun ResetScreen(vm: AppViewModel, nav: NavHostController) {
             return@ScreenColumn
         }
         when (step) {
-            1 -> SectionCard("1. Download CSV backup terakhir") {
-                Text("Sistem mengekspor semua data aplikasi ke arsip ZIP CSV lengkap (termasuk data terarsip).")
+            1 -> SectionCard("1. Buat Backup") {
+                Text("Aplikasi menyimpan semua data (termasuk riwayat) ke satu file backup.")
                 Spacer(Modifier.height(6.dp))
                 if (backupBytes == null) {
-                    Button(onClick = { vm.createBackupBytes { bytes -> if (bytes != null) backupBytes = bytes } }) { Text("Buat file backup CSV") }
+                    Button(onClick = { vm.createBackupBytes { bytes -> if (bytes != null) backupBytes = bytes } }) { Text("Buat Backup") }
                 } else {
                     Text("File backup siap (${backupBytes!!.size / 1024} KB).")
                     Button(onClick = { createLauncher.launch("lespri_backup_sebelum_reset_${vm.repo.todayIso()}.zip") }) { Text("Simpan file cadangan") }
@@ -910,8 +961,8 @@ fun ResetScreen(vm: AppViewModel, nav: NavHostController) {
                     }
                 }
             }
-            2 -> SectionCard("2. Konfirmasi ganda") {
-                Text("Semua data akan dihapus permanen dan tidak dapat dikembalikan tanpa file cadangan. Data yang dihapus: murid, tutor, mata pelajaran, jadwal, presensi, tagihan, pembayaran, honor, koreksi, dan pengaturan. ID dan nomor urut direset ke awal.")
+            2 -> SectionCard("2. Konfirmasi") {
+                Text("Semua data akan dihapus permanen dan tidak bisa dikembalikan tanpa file backup. Data yang dihapus: murid, tutor, mata pelajaran, jadwal, presensi, tagihan, pembayaran, honor, koreksi, dan pengaturan. Nomor urut mulai dari awal lagi.")
                 Spacer(Modifier.height(6.dp))
                 Text("Ketik RESET untuk melanjutkan:", fontWeight = FontWeight.Bold)
                 AppTextField("Konfirmasi", confirmText, { confirmText = it })
