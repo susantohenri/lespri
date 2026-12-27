@@ -121,6 +121,15 @@ interface LespriDao {
     @Query("UPDATE murid SET status = :status WHERE id = :id")
     suspend fun setMuridStatus(id: String, status: String)
 
+    @Query("UPDATE murid SET status = 'Cuti', cutiMulai = :mulai, cutiKembali = :kembali WHERE id = :id")
+    suspend fun setMuridCuti(id: String, mulai: String, kembali: String)
+
+    @Query("UPDATE murid SET cutiKembali = :kembali WHERE id = :id")
+    suspend fun setMuridCutiKembali(id: String, kembali: String)
+
+    @Query("UPDATE murid SET cutiMulai = NULL, cutiKembali = NULL WHERE id = :id")
+    suspend fun clearMuridCuti(id: String)
+
     // ---------- Tutor ----------
     @Query("SELECT * FROM tutor WHERE deletedAt IS NULL ORDER BY nama COLLATE NOCASE")
     fun observeTutor(): Flow<List<Tutor>>
@@ -351,6 +360,15 @@ interface LespriDao {
     @Query("UPDATE jadwal SET status = 'Nonaktif' WHERE muridId = :muridId AND deletedAt IS NULL")
     suspend fun deactivateJadwalByMurid(muridId: String)
 
+    @Query("UPDATE jadwal SET status = 'Nonaktif', nonaktifKarenaCuti = 1 WHERE muridId = :muridId AND deletedAt IS NULL AND status = 'Aktif'")
+    suspend fun deactivateJadwalByMuridForCuti(muridId: String)
+
+    @Query("UPDATE jadwal SET status = 'Aktif', nonaktifKarenaCuti = 0 WHERE muridId = :muridId AND deletedAt IS NULL AND status = 'Nonaktif' AND nonaktifKarenaCuti = 1")
+    suspend fun reactivateJadwalFromCuti(muridId: String)
+
+    @Query("UPDATE jadwal SET nonaktifKarenaCuti = 0 WHERE muridId = :muridId")
+    suspend fun clearCutiFlagByMurid(muridId: String)
+
     // ---------- Presensi ----------
     @Query("SELECT * FROM presensi ORDER BY tanggal DESC, createdAt DESC")
     fun observePresensi(): Flow<List<Presensi>>
@@ -411,6 +429,55 @@ interface LespriDao {
 
     @Query("SELECT COUNT(*) FROM detail_pembayaran_honor WHERE presensiId = :presensiId")
     suspend fun countPresensiInHonor(presensiId: String): Int
+
+    // ---------- Ketidakhadiran (GAP-06) ----------
+    @Query("SELECT * FROM ketidakhadiran ORDER BY tanggal DESC, createdAt DESC")
+    fun observeKetidakhadiran(): Flow<List<Ketidakhadiran>>
+
+    @Query("SELECT * FROM ketidakhadiran ORDER BY tanggal DESC, createdAt DESC")
+    suspend fun getKetidakhadiran(): List<Ketidakhadiran>
+
+    @Query("SELECT * FROM ketidakhadiran WHERE id = :id")
+    suspend fun getKetidakhadiranById(id: String): Ketidakhadiran?
+
+    @Query("SELECT * FROM ketidakhadiran WHERE jadwalId = :jadwalId ORDER BY tanggal DESC")
+    suspend fun getKetidakhadiranByJadwal(jadwalId: String): List<Ketidakhadiran>
+
+    @Query("SELECT * FROM ketidakhadiran WHERE jadwalId = :jadwalId ORDER BY tanggal DESC")
+    fun observeKetidakhadiranByJadwal(jadwalId: String): Flow<List<Ketidakhadiran>>
+
+    @Query("SELECT * FROM ketidakhadiran WHERE muridId = :muridId ORDER BY tanggal DESC")
+    suspend fun getKetidakhadiranByMurid(muridId: String): List<Ketidakhadiran>
+
+    @Query("SELECT * FROM ketidakhadiran WHERE muridId = :muridId ORDER BY tanggal DESC")
+    fun observeKetidakhadiranByMurid(muridId: String): Flow<List<Ketidakhadiran>>
+
+    @Query("SELECT * FROM ketidakhadiran WHERE jadwalId = :jadwalId AND tanggal = :tanggal AND sesiKey = :sesiKey LIMIT 1")
+    suspend fun getKetidakhadiranSesi(jadwalId: String, tanggal: String, sesiKey: String): Ketidakhadiran?
+
+    @Query("SELECT COUNT(*) FROM ketidakhadiran WHERE jadwalId = :jadwalId AND tanggal = :tanggal AND sesiKey = :sesiKey")
+    suspend fun countKetidakhadiranByJadwalTanggalSesi(jadwalId: String, tanggal: String, sesiKey: String): Int
+
+    @Query("SELECT COUNT(*) FROM ketidakhadiran WHERE jadwalId = :jadwalId")
+    suspend fun countKetidakhadiranAnyByJadwal(jadwalId: String): Int
+
+    @Query("SELECT COUNT(*) FROM ketidakhadiran WHERE muridId = :muridId")
+    suspend fun countKetidakhadiranByMuridId(muridId: String): Int
+
+    @Insert
+    suspend fun insertKetidakhadiran(item: Ketidakhadiran)
+
+    @Update
+    suspend fun updateKetidakhadiran(item: Ketidakhadiran)
+
+    @Query("DELETE FROM ketidakhadiran WHERE id = :id")
+    suspend fun deleteKetidakhadiran(id: String)
+
+    @Query("DELETE FROM ketidakhadiran")
+    suspend fun deleteAllKetidakhadiran()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertKetidakhadiran(items: List<Ketidakhadiran>)
 
     // ---------- Tagihan ----------
     @Query("SELECT * FROM tagihan ORDER BY createdAt DESC")

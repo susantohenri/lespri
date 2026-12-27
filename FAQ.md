@@ -6,7 +6,7 @@
 >
 > **Pemeliharaan:** setiap perubahan pada aplikasi wajib memperbarui dokumen ini pada commit yang sama (naikkan **Versi dokumen** dan **Terakhir diperbarui**).
 
-**Versi dokumen:** 2.25 · **Terakhir diperbarui:** 26 Desember 2026 · **Berlaku untuk:** aplikasi lespri MVP · **Bahasa:** Indonesia
+**Versi dokumen:** 2.26 · **Terakhir diperbarui:** 27 Desember 2026 · **Berlaku untuk:** aplikasi lespri MVP · **Bahasa:** Indonesia
 
 ---
 
@@ -129,9 +129,11 @@ Setiap halaman tujuan menampilkan baris tujuan di bagian atas dan aksi penyelesa
 
 ### 3.9 Bagaimana tombol presensi di Dashboard bekerja?
 
-Tombol presensi memakai status: **Belum dimulai** (belum jam mulai), **Belum selesai** (sesi berjalan), dan **Isi Presensi** (sesi sudah berakhir dan belum ada presensi hari ini); hanya **Isi Presensi** yang aktif dan membuka form. Bila presensi untuk jadwal dan tanggal hari ini sudah tersimpan, tombol berubah menjadi **Sudah diisi** dan nonaktif sehingga form presensi kedua tidak bisa dibuka dari Dashboard.
+Tombol kehadiran memakai status: **Belum dimulai** (belum jam mulai), **Belum selesai** (sesi berjalan), dan **Catat Kehadiran** (sesi sudah berakhir dan belum ada status kehadiran hari ini); hanya **Catat Kehadiran** yang aktif dan membuka form. Form memilih status **Hadir / Izin / Sakit / Alpa**. Bila kehadiran sudah tersimpan, tombol berubah menjadi **Sudah diisi** (Hadir) atau **Sudah dicatat** (Izin/Sakit/Alpa) dan nonaktif. Badge **Terlewat** dan angka **belum presensi** tidak menghitung kemunculan yang berstatus Izin/Sakit/Alpa.
 
-Untuk **Sesi Pengganti**, kartu juga punya aksi **Isi Presensi** (setelah jam pengganti selesai) serta **Pindah lagi / Batal** untuk mengubah pengganti atau membatalkannya (lihat 7.23).
+Untuk **Sesi Pengganti**, kartu juga punya aksi **Catat Kehadiran** (setelah jam pengganti selesai) serta **Pindah lagi / Batal** untuk mengubah pengganti atau membatalkannya (lihat 7.23).
+
+Kartu **Cuti Berakhir** muncul di Dashboard bila tanggal kembali murid berstatus **Cuti** sudah tiba atau lewat, dengan tombol **Aktifkan Kembali**.
 
 ### 3.5 Kapan peringatan backup muncul?
 
@@ -151,11 +153,11 @@ Periksa: status jadwal harus **Aktif**, pola `hari` harus sama dengan hari ini, 
 
 ### 4.1 Data apa saja yang disimpan untuk murid?
 
-Nama, jenjang (SD/SMP/SMA), kelas (dropdown dari data master kelas), alamat/lokasi belajar, telepon/WhatsApp, catatan, nama wali (opsional), dan status **Aktif/Nonaktif**. Hanya **nama** yang wajib. Telepon boleh disimpan meskipun formatnya tidak valid; data tetap tersimpan, tetapi tombol WhatsApp dinonaktifkan sampai nomor diperbaiki. Pengiriman WA memakai nomor utama murid.
+Nama, jenjang (SD/SMP/SMA), kelas (dropdown dari data master kelas), alamat/lokasi belajar, telepon/WhatsApp, catatan, nama wali (opsional), dan status **Aktif/Cuti/Nonaktif**. Hanya **nama** yang wajib. Telepon boleh disimpan meskipun formatnya tidak valid; data tetap tersimpan, tetapi tombol WhatsApp dinonaktifkan sampai nomor diperbaiki. Pengiriman WA memakai nomor utama murid.
 
 ### 4.2 Mengapa tidak ada input status di form tambah/ubah murid?
 
-Murid baru otomatis **Aktif**. Status hanya diubah lewat aksi eksplisit **Nonaktifkan** atau **Aktifkan** pada detail/daftar murid.
+Murid baru otomatis **Aktif**. Status hanya diubah lewat aksi eksplisit pada detail murid: **Nonaktifkan**/**Aktifkan**, atau **Cuti Sementara** (khusus murid **Aktif**).
 
 ### 4.3 Apa yang terjadi jika murid dinonaktifkan?
 
@@ -165,13 +167,21 @@ Semua jadwal milik murid tersebut ikut menjadi **Nonaktif**. Murid **Nonaktif** 
 
 Tidak. Jadwal tetap **Nonaktif** dan harus diaktifkan manual selama murid berstatus **Aktif**.
 
+### 4.4a Bagaimana cara mencatat cuti sementara murid?
+
+Buka detail murid **Aktif** → **Cuti Sementara** → pilih **Tanggal kembali** (wajib setelah hari ini) → **Mulai Cuti**. Semua jadwal **Aktif** murid dinonaktifkan sementara; jadwal yang sudah **Nonaktif** manual tidak ikut aktif kembali. Selama cuti, murid tidak dapat dibuatkan jadwal baru dan jadwalnya tidak dapat diaktifkan. Tombol **Aktifkan Kembali** (dari detail murid atau kartu **Cuti Berakhir** di Dashboard) mengembalikan murid ke **Aktif** dan hanya mengaktifkan jadwal yang dinonaktifkan karena cuti. Tombol **Ubah Tanggal Kembali** mengubah tanggal kembali selama cuti; **Nonaktifkan** mengakhiri cuti dan menjadikan murid **Nonaktif**. Aplikasi juga menjadwalkan notifikasi lokal **Cuti berakhir** pada pukul 08.00 tanggal kembali bila izin notifikasi aktif. Riwayat presensi, tagihan, dan pembayaran lampau tidak berubah.
+
+### 4.4b Apa beda Cuti dan Nonaktif?
+
+**Cuti** adalah jeda sementara dengan tanggal kembali; jadwal yang dinonaktifkan karena cuti aktif kembali otomatis saat murid diaktifkan kembali. **Nonaktif** adalah status tanpa tanggal kembali; saat murid diaktifkan, jadwal tetap **Nonaktif** dan harus diaktifkan manual.
+
 ### 4.5 Bagaimana cara mencari murid?
 
-Cari berdasarkan nama, telepon, nama wali, atau nama mata pelajaran jadwal murid, lalu filter berdasarkan status, jenjang, kelas (dropdown), dan kepemilikan jadwal (**Semua/Sudah punya/Belum punya jadwal**). Tombol **✕** di kolom cari langsung mengosongkan kata kunci.
+Cari berdasarkan nama, telepon, nama wali, atau nama mata pelajaran jadwal murid, lalu filter berdasarkan status (**Semua/Aktif/Cuti/Nonaktif**), jenjang, kelas (dropdown), dan kepemilikan jadwal (**Semua/Sudah punya/Belum punya jadwal**). Tombol **✕** di kolom cari langsung mengosongkan kata kunci.
 
 ### 4.6 Apa isi halaman detail murid?
 
-Biodata, alamat, telepon, nama wali (bila diisi), daftar jadwal per mata pelajaran (pola mingguan), jadwal mendatang (dihitung dari pola), riwayat pertemuan (Presensi), tagihan, dan riwayat pembayaran. Riwayat pembayaran diakhiri **baris selisih bayar** (`total pembayaran − total tagihan`). Tersedia tombol **Telepon** (membuka pemanggil) dan **Kirim WA** (membuka WhatsApp murid; nonaktif bila nomor tidak valid).
+Biodata, alamat, telepon, nama wali (bila diisi), status cuti (bila ada), daftar jadwal per mata pelajaran (pola mingguan), ringkasan kehadiran (**Hadir/Izin/Sakit/Alpa**), riwayat kehadiran gabungan (Presensi dan Ketidakhadiran), tagihan, dan riwayat pembayaran. Riwayat pembayaran diakhiri **baris selisih bayar** (`total pembayaran − total tagihan`). Tersedia tombol **Telepon** (membuka pemanggil) dan **Kirim WA** (membuka WhatsApp murid; nonaktif bila nomor tidak valid).
 
 ### 4.7 Apa tombol cepat di detail murid?
 
@@ -387,7 +397,7 @@ Setelah kemunculan sesi **berakhir** (setelah jam selesai pada hari jadwal terle
 
 ### 8.2 Apakah presensi diisi untuk semua kemunculan?
 
-Tidak. Hanya untuk sesi yang **terselenggara**. Jika sesi tidak jadi, tandai tanggal itu **Libur** atau **Batal** lalu jangan isi presensi; tidak ada status batal/tidak hadir. Tanggal yang bertanda **Libur/Batal/Pindah** tidak dapat diisi presensi rutinnya. Untuk sesi yang diganti, isi presensi pada **Sesi Pengganti** (lihat 8.12).
+Tidak. Sesi yang **terselenggara** dicatat sebagai **Hadir** (Presensi). Jika sesi tidak jadi, tandai tanggal itu **Libur** atau **Batal** lewat pengecualian. Jika sesi tetap berjalan tetapi murid tidak hadir, catat status **Izin**, **Sakit**, atau **Alpa** di form **Catat Kehadiran**; status ini tidak ditagih dan tidak dihitung honor. Tanggal yang bertanda **Libur/Batal/Pindah** tidak dapat diisi presensi maupun ketidakhadiran rutin. Untuk sesi yang diganti, catat kehadiran pada **Sesi Pengganti** (lihat 8.12).
 
 ### 8.3 Data apa saja yang dicatat di presensi?
 
@@ -403,7 +413,7 @@ Tidak. Satu kemunculan hanya punya satu presensi. Kuncinya `(jadwal_id, tanggal,
 
 ### 8.6 Bagaimana mengoreksi presensi yang salah?
 
-Selama presensi **belum masuk tagihan** dan **belum dibayar honor**, presensi dapat diubah (jam aktual dan catatan) atau dihapus. Hapus Presensi adalah koreksi salah input, bukan pembatalan sesi; kemunculan dapat diisi ulang.
+Selama presensi **belum masuk tagihan** dan **belum dibayar honor**, presensi dapat diubah (jam aktual dan catatan) atau dihapus. Hapus Presensi adalah koreksi salah input, bukan pembatalan sesi; kemunculan dapat diisi ulang. Untuk mengubah **Hadir** menjadi **Izin/Sakit/Alpa** (atau sebaliknya), hapus status lama lebih dulu; satu kemunculan hanya boleh punya satu status. Status **Izin/Sakit/Alpa** dapat diubah status/catatannya atau dihapus kapan saja (bukan transaksi keuangan).
 
 ### 8.7 Mengapa presensi tidak bisa diubah/dihapus?
 
@@ -590,7 +600,7 @@ Template dibaca saat pesan ditampilkan, sehingga perubahan berlaku untuk pesan y
 
 ### 12.1 Bagaimana cara backup data?
 
-**⋮ → Export-Import Data → Export**. Aplikasi menghasilkan arsip berisi satu CSV per entitas (murid, tutor, kompetensi, ketersediaan, mapel, jadwal, presensi, tagihan, detail tagihan, pembayaran tagihan, pembayaran honor, detail pembayaran honor, pengaturan), plus `pengecualian_sesi.csv` (libur/batal/pindah), `metadata.csv` berisi versi skema, versi aplikasi, waktu export, jumlah baris, dan checksum. CSV `presensi.csv` memuat kolom `sesi_key`.
+**⋮ → Export-Import Data → Export**. Aplikasi menghasilkan arsip berisi satu CSV per entitas (murid, tutor, kompetensi, ketersediaan, mapel, jadwal, presensi, tagihan, detail tagihan, pembayaran tagihan, pembayaran honor, detail pembayaran honor, pengaturan), plus `pengecualian_sesi.csv` (libur/batal/pindah), `ketidakhadiran.csv` (izin/sakit/alpa), `metadata.csv` berisi versi skema, versi aplikasi, waktu export, jumlah baris, dan checksum. CSV `presensi.csv` memuat kolom `sesi_key`; `murid.csv` memuat `cuti_mulai`, `cuti_kembali`; `jadwal.csv` memuat `nonaktif_karena_cuti`. Versi skema saat ini 6.
 
 ### 12.2 Apakah data yang sudah dihapus ikut ter-backup?
 
@@ -598,7 +608,7 @@ Data terarsip (record **soft-deleted**) tetap diekspor karena masih dirujuk reco
 
 ### 12.3 Bagaimana cara restore?
 
-**Export-Import Data → Import**, pilih file backup, tinjau pratinjau, lalu pilih mode: **Gabungkan data (tambahkan/perbarui)** menambah data baru serta melewati/memperbarui data dengan ID sama, atau **Ganti semua data dengan isi backup** mengganti seluruh database setelah konfirmasi dan backup otomatis. Nilai `deleted_at` yang kosong pada file backup dianggap record aktif dan disimpan sebagai `NULL`; nilai berisi harus tanggal valid. Backup dengan skema lama (di bawah 5) ditolak dengan pesan yang jelas karena skema berubah; buat backup baru setelah versi ini terpasang.
+**Export-Import Data → Import**, pilih file backup, tinjau pratinjau, lalu pilih mode: **Gabungkan data (tambahkan/perbarui)** menambah data baru serta melewati/memperbarui data dengan ID sama, atau **Ganti semua data dengan isi backup** mengganti seluruh database setelah konfirmasi dan backup otomatis. Nilai `deleted_at` yang kosong pada file backup dianggap record aktif dan disimpan sebagai `NULL`; nilai berisi harus tanggal valid. Backup dengan skema di bawah 5 ditolak dengan pesan yang jelas. Backup skema 5 tetap dapat diimpor: file `ketidakhadiran.csv` boleh tidak ada dan kolom cuti/penanda cuti dianggap kosong. Status murid **Cuti** wajib punya tanggal mulai dan tanggal kembali yang valid (`cuti_kembali` setelah `cuti_mulai`).
 
 ### 12.4 Apakah import aman jika gagal di tengah?
 
@@ -610,7 +620,7 @@ File backup berisi data pribadi. Simpan di lokasi aman, jangan bagikan tanpa per
 
 ### 12.6 Apakah update aplikasi bisa menghilangkan data?
 
-Pada skema database 5 (pengecualian sesi), database lokal lama dibuat ulang otomatis. Artinya data lokal lama di perangkat **tidak terbawa** ke skema baru, dan backup CSV skema lama (di bawah 5) ditolak saat import. **Export backup dulu** sebelum memasang update ini, lalu masukkan ulang data lewat import format baru atau input manual. Update aplikasi di masa berikutnya yang masih memakai skema 5 tidak mengubah database; untuk migrasi skema berikutnya, panduan update akan menjelaskan langkah backup otomatisnya.
+Pada skema database 5 (pengecualian sesi), database lokal lama dibuat ulang otomatis. Artinya data lokal lama di perangkat **tidak terbawa** ke skema baru, dan backup CSV skema lama (di bawah 5) ditolak saat import. **Export backup dulu** sebelum memasang update ke skema 5. Update skema 6 (ketidakhadiran dan cuti murid) memakai migrasi `5 → 6` yang menjaga data lama; backup CSV skema 5 tetap dapat diimpor. Semua update tetap membuat backup otomatis sebelum migrasi dan me-restore-nya bila migrasi gagal.
 
 ---
 
@@ -626,7 +636,7 @@ Buka **Pengaturan → Reset Data**. Alurnya: unduh backup CSV lengkap → simpan
 
 ### 13.3 Apa saja yang dihapus saat reset?
 
-Semua murid, tutor, mapel, jadwal, presensi, tagihan, pembayaran, pembayaran honor, koreksi pembayaran honor, dan pengaturan. Termasuk record soft-deleted. ID dan nomor urut direset; jenjang SD/SMP/SMA dan kelas 1–12 diisi ulang oleh seeder; template kembali default.
+Semua murid, tutor, mapel, jadwal, presensi, ketidakhadiran, pengecualian sesi, tagihan, pembayaran, pembayaran honor, koreksi pembayaran honor, dan pengaturan. Termasuk record soft-deleted. ID dan nomor urut direset; jenjang SD/SMP/SMA dan kelas 1–12 diisi ulang oleh seeder; template kembali default.
 
 ### 13.4 Apakah reset bisa dibatalkan?
 
@@ -777,10 +787,14 @@ Asisten akan menampilkan daftar kandidat (nama, status, dan jenjang/kelas bila t
 | Tidak bisa mengirim data ke layanan bantuan otomatis (data pribadi) | Data pribadi tidak boleh dikirim | Batalkan pengiriman; gunakan Import CSV lokal atau input manual; simpan backup di lokasi aman dan jangan bagikan tanpa perlindungan |
 | "Belum ada data?" tidak muncul | Database tidak benar-benar kosong | Ini perilaku benar; empty state hanya untuk database kosong |
 | Jadwal tidak tampil di daftar jadwal | Filter Status/Hari/Tutor/Murid/Mapel masih aktif | Hapus filter di halaman Jadwal atau pilih **Semua**; cek status jadwal |
-| Tidak bisa mengaktifkan jadwal | Murid berstatus Nonaktif | Aktifkan murid lebih dulu; setelah itu aktifkan jadwal secara manual (tidak auto-aktif) |
+| Tidak bisa mengaktifkan jadwal | Murid berstatus Nonaktif atau Cuti | Bila Nonaktif: aktifkan murid lebih dulu lalu aktifkan jadwal manual. Bila Cuti: akhiri cuti lewat **Aktifkan Kembali**; jadwal berpenanda cuti aktif otomatis |
+| Jadwal tidak bisa dibuat saat murid Cuti | Selama cuti murid tidak dapat dibuatkan jadwal baru | Akhiri cuti lebih dulu atau pilih murid berstatus Aktif |
+| Kehadiran Izin/Sakit/Alpa tidak bisa disimpan | Kemunculan sudah punya Presensi, tanggal dikecualikan, atau sesi belum berakhir | Hapus Presensi lebih dulu untuk mengganti status, isi setelah sesi berakhir, atau hapus pengecualian tanggal tersebut |
+| Status kehadiran tidak ditemukan di Dashboard | Kemunculan sudah berstatus Izin/Sakit/Alpa | Badge **Terlewat** tidak muncul dan tombol menjadi **Sudah dicatat**; buka riwayat kehadiran di detail jadwal/murid untuk mengubah atau menghapus |
+| Notifikasi **Cuti berakhir** tidak muncul | Izin notifikasi ditolak atau tanggal kembali masih di masa depan | Kartu **Cuti Berakhir** di Dashboard tetap muncul saat tanggal kembali tiba; buka Dashboard untuk mengaktifkan kembali |
 | Murid nonaktif tidak muncul di pembuatan jadwal | Hanya murid Aktif yang tampil di dropdown | Aktifkan murid lebih dulu; murid nonaktif tidak dapat dibuatkan jadwal baru |
 | Tutor nonaktif membuat jadwal jadi tanpa tutor | Menonaktifkan tutor melepas semua jadwalnya | Jadwal tampil **Belum ada tutor** dan masuk Dashboard **Jadwal Aktif tanpa tutor**; aktifkan tutor atau assign tutor pengganti |
-| Tombol isi presensi tidak muncul atau nonaktif | Jadwal Nonaktif, sesi hari ini belum berakhir, presensi sudah diisi, atau jadwal dibuat setelah sesi berakhir | Buka detail jadwal: aktifkan jadwal bila Nonaktif, tunggu jam selesai sesi, atau cek riwayat presensi. Penjelasan lengkap di FAQ 8.11; jadwal dan Presensi lampau tetap tampil di riwayat murid dan tutor |
+| Tombol kehadiran tidak muncul atau nonaktif | Jadwal Nonaktif, sesi hari ini belum berakhir, kehadiran sudah dicatat (Hadir/Izin/Sakit/Alpa), atau jadwal dibuat setelah sesi berakhir | Buka detail jadwal: aktifkan jadwal bila Nonaktif, tunggu jam selesai sesi, atau cek riwayat presensi. Penjelasan lengkap di FAQ 8.11; jadwal dan Presensi lampau tetap tampil di riwayat murid dan tutor |
 | Data hilang setelah update ke skema 5 | Database lama dibuat ulang karena skema berubah (tanpa migrasi data lama) | Data lokal lama tidak terbawa; restore backup format baru bila ada, atau input ulang. Export backup selalu sebelum update besar |
 | Sesi honor 0 tidak bisa dibayar | Honor sesi 0 tetap dapat ditandai sudah dibayar | Pilih sesi lalu bayar dengan nominal Rp0; detail pembayaran honor bernilai 0 tersimpan dan sesi hilang dari daftar belum dibayar |
 | Data hilang setelah update aplikasi | Migrasi gagal atau terhenti | Aplikasi otomatis me-restore backup sebelum migrasi; pastikan ruang cukup lalu update ulang; jika perlu restore backup CSV terakhir |
@@ -803,7 +817,7 @@ Hal berikut **sengaja tidak ada** di MVP:
 - Laporan laba-rugi, grafik, dan analitik keuangan.
 - Paket les prabayar.
 - Frekuensi selain mingguan, jadwal berulang lebih dari sekali, dan jadwal ad-hoc tanpa jadwal rutin.
-- Status izin/sakit/alpa per pertemuan (ketidakhadiran); sesi tidak terselenggara cukup ditandai Libur atau Batal lewat pengecualian.
+- Laporan rekap bulanan atau persentase kehadiran per periode (ringkasan kehadiran hanya jumlah seluruh riwayat murid).
 - Penghapusan pembayaran yang sudah tercatat.
 - Pengembalian/koreksi kelebihan bayar di dalam aplikasi.
 - Database nilai/rapor, bank soal, dan inventaris.
@@ -830,7 +844,8 @@ Jika kebutuhan Anda di luar daftar ini, catat sebagai umpan balik produk; jangan
 | Sesi pengganti | Pindah menghasilkan sesi pengganti dengan jam (dan opsional tutor/tarif/honor/lokasi) pengganti; presensi terpisah lewat `sesi_key`; rapel di hari pola sama diperbolehkan bila jam tidak beririsan |
 | Ketersediaan tutor | Wajib cocok jika tutor dipilih; tidak dapat di-override |
 | Konflik jadwal | Tidak dapat di-override; ubah waktu/tutor atau nonaktifkan salah satu jadwal |
-| Status | Murid/tutor/jadwal hanya Aktif/Nonaktif; nonaktif murid → semua jadwal nonaktif dan murid tidak dapat dijadwalkan; nonaktif tutor → semua jadwal dilepas (tutor kosong); jadwal nonaktif → tombol presensi disabled, tetap di riwayat |
+| Status | Murid Aktif/Cuti/Nonaktif; tutor dan jadwal Aktif/Nonaktif. Nonaktif murid → semua jadwal nonaktif; Cuti murid → jadwal Aktif nonaktif sementara dan hanya jadwal berpenanda cuti yang aktif kembali saat Aktifkan Kembali. Nonaktif tutor → semua jadwal dilepas; jadwal nonaktif → tombol kehadiran disabled, tetap di riwayat |
+| Kehadiran | Hadir dicatat di Presensi dan ditagih/dihitung honor; Izin/Sakit/Alpa dicatat di Ketidakhadiran, tidak ditagih, tidak dihitung honor; satu kemunculan hanya satu status |
 | ID siswa | Prefix `SIS` (mis. `SIS-0001`), bukan `MUR` |
 | Hapus | Tanpa relasi hard delete; berelasi soft delete; mapel dirujuk tidak bisa dihapus |
 | Presensi terkunci | Setelah masuk tagihan atau pembayaran honor |

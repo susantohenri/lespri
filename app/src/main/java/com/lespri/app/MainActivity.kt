@@ -144,7 +144,7 @@ fun AppRoot(vm: AppViewModel) {
         "jadwal_detail" -> "Detail Jadwal"
         "jenjang" -> "Jenjang"
         "kelas" -> "Kelas"
-        "presensi_form" -> "Presensi"
+        "presensi_form" -> "Kehadiran"
         "pengecualian_form" -> "Pengecualian Sesi"
         "libur_rentang" -> "Libur Rentang Tanggal"
         "keuangan" -> "Keuangan"
@@ -293,12 +293,13 @@ fun AppRoot(vm: AppViewModel) {
             composable("jenjang") { JenjangScreen(vm, nav) }
             composable("kelas") { KelasScreen(vm, nav) }
             composable(
-                "presensi_form?jadwalId={jadwalId}&presensiId={presensiId}&tanggal={tanggal}&sesiKey={sesiKey}",
+                "presensi_form?jadwalId={jadwalId}&presensiId={presensiId}&tanggal={tanggal}&sesiKey={sesiKey}&ketidakhadiranId={ketidakhadiranId}",
                 arguments = listOf(
                     navArgument("jadwalId") { type = NavType.StringType; defaultValue = "" },
                     navArgument("presensiId") { type = NavType.StringType; nullable = true; defaultValue = null },
                     navArgument("tanggal") { type = NavType.StringType; nullable = true; defaultValue = null },
-                    navArgument("sesiKey") { type = NavType.StringType; nullable = true; defaultValue = null }
+                    navArgument("sesiKey") { type = NavType.StringType; nullable = true; defaultValue = null },
+                    navArgument("ketidakhadiranId") { type = NavType.StringType; nullable = true; defaultValue = null }
                 )
             ) { entry ->
                 PresensiFormScreen(
@@ -306,7 +307,8 @@ fun AppRoot(vm: AppViewModel) {
                     entry.arguments?.getString("jadwalId") ?: "",
                     entry.arguments?.getString("presensiId"),
                     entry.arguments?.getString("tanggal"),
-                    entry.arguments?.getString("sesiKey")
+                    entry.arguments?.getString("sesiKey"),
+                    entry.arguments?.getString("ketidakhadiranId")
                 )
             }
             composable(

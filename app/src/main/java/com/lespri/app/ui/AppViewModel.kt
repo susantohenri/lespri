@@ -9,6 +9,7 @@ import com.lespri.app.data.CsvBackup
 import com.lespri.app.data.ImportPreview
 import com.lespri.app.data.ImportReport
 import com.lespri.app.data.Jadwal
+import com.lespri.app.data.Ketidakhadiran
 import com.lespri.app.data.KetersediaanTutor
 import com.lespri.app.data.KompetensiTutor
 import com.lespri.app.data.LespriRepository
@@ -19,6 +20,7 @@ import com.lespri.app.data.PengecualianSesi
 import com.lespri.app.data.Presensi
 import com.lespri.app.data.Tagihan
 import com.lespri.app.data.Tutor
+import com.lespri.app.domain.AttendanceLogic
 import com.lespri.app.domain.Billing
 import com.lespri.app.domain.Formats
 import com.lespri.app.domain.JadwalBatchSaveOutcome
@@ -109,6 +111,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val jadwal: StateFlow<List<Jadwal>> = dao.observeJadwal().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val jadwalAny: StateFlow<List<Jadwal>> = dao.observeJadwalAny().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val presensi: StateFlow<List<Presensi>> = dao.observePresensi().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val ketidakhadiran: StateFlow<List<Ketidakhadiran>> = dao.observeKetidakhadiran().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val pengecualian: StateFlow<List<PengecualianSesi>> = dao.observePengecualian().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val presensiBelumDitagih: StateFlow<List<Presensi>> = dao.observePresensiBelumDitagih().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val presensiBelumDibayarHonor: StateFlow<List<Presensi>> = dao.observePresensiBelumDibayarHonor().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -139,6 +142,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private suspend fun reconcileReminders() {
         try {
             app.reminderGateway.reconcileAll(dao.getJadwal(), dao.getPengecualian())
+            app.reminderGateway.reconcileCuti(dao.getAllMuridAny())
         } catch (e: Exception) { /* abaikan */ }
     }
 
@@ -152,6 +156,17 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun tutorById(id: String): Tutor? = tutor.value.find { it.id == id }
     fun tagihanById(id: String): Tagihan? = tagihan.value.find { it.id == id }
     fun presensiById(id: String): Presensi? = presensi.value.find { it.id == id }
+    fun ketidakhadiranById(id: String?): Ketidakhadiran? = if (id == null) null else ketidakhadiran.value.find { it.id == id }
+
+    fun ketidakhadiranFor(
+        jadwalId: String, tanggal: String,
+        sesiKey: String = com.lespri.app.domain.PengecualianLogic.KEY_REGULER
+    ): Ketidakhadiran? = AttendanceLogic.ketidakhadiranFor(ketidakhadiran.value, jadwalId, tanggal, sesiKey)
+
+    fun kehadiranSudahDicatat(
+        jadwalId: String, tanggal: String,
+        sesiKey: String = com.lespri.app.domain.PengecualianLogic.KEY_REGULER
+    ): Boolean = AttendanceLogic.sudahDicatat(presensi.value, ketidakhadiran.value, jadwalId, tanggal, sesiKey)
 
     // ---------- Pengecualian (GAP-05) ----------
     fun pengecualianFor(jadwalId: String, tanggal: String): PengecualianSesi? =
@@ -301,6 +316,47 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setMuridStatus(id: String, status: String) {
         launchAction { handle(repo.setMuridStatus(id, status)) }
+    }
+
+    fun mulaiCutiMurid(id: String, tanggalKembali: String, onDone: () -> Unit = {}) {
+        launchAction(onError = { showSnack(it); onDone() }) {
+            val res = repo.mulaiCutiMurid(id, tanggalKembali)
+            if (res is RepoResult.Ok) {
+                val n = res.data
+                showSnack(if (n == 0) "Cuti dimulai." else "Cuti dimulai. $n jadwal dinonaktifkan sementara.")
+                onDone()
+            } else {
+                handle(res)
+                onDone()
+            }
+        }
+    }
+
+    fun ubahTanggalKembaliCuti(id: String, tanggalBaru: String, onDone: () -> Unit = {}) {
+        launchAction(onError = { showSnack(it); onDone() }) {
+            val res = repo.ubahTanggalKembaliCuti(id, tanggalBaru)
+            if (res is RepoResult.Ok) {
+                showSnack("Tanggal kembali cuti diperbarui.")
+                onDone()
+            } else {
+                handle(res)
+                onDone()
+            }
+        }
+    }
+
+    fun aktifkanKembaliMurid(id: String, onDone: () -> Unit = {}) {
+        launchAction(onError = { showSnack(it); onDone() }) {
+            val res = repo.aktifkanKembaliMurid(id)
+            if (res is RepoResult.Ok) {
+                val n = res.data
+                showSnack(if (n == 0) "Murid kembali Aktif." else "Murid kembali Aktif. $n jadwal diaktifkan kembali.")
+                onDone()
+            } else {
+                handle(res)
+                onDone()
+            }
+        }
     }
 
     fun deleteMurid(id: String, onDone: () -> Unit) {
@@ -464,6 +520,24 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         launchAction {
             val res = repo.deletePresensi(id)
             if (res is RepoResult.Ok) { showSnack("Presensi dihapus."); onDone() } else handle(res)
+        }
+    }
+
+    fun saveKetidakhadiran(
+        id: String?, jadwalId: String, tanggal: String, status: String, catatan: String,
+        sesiKey: String = com.lespri.app.domain.PengecualianLogic.KEY_REGULER,
+        onDone: () -> Unit
+    ) {
+        launchAction {
+            val res = repo.saveKetidakhadiran(id, jadwalId, tanggal, status, catatan, sesiKey)
+            if (res is RepoResult.Ok) { showSnack("Status kehadiran disimpan."); onDone() } else handle(res)
+        }
+    }
+
+    fun deleteKetidakhadiran(id: String, onDone: () -> Unit) {
+        launchAction {
+            val res = repo.deleteKetidakhadiran(id)
+            if (res is RepoResult.Ok) { showSnack("Ketidakhadiran dihapus."); onDone() } else handle(res)
         }
     }
 

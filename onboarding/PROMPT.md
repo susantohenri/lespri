@@ -130,20 +130,20 @@ Jika tidak ada pertanyaan kritis, lanjutkan dan tulis semua asumsi di laporan. J
 
 ## 5. Format ZIP dan skema CSV (wajib persis)
 
-ZIP berisi **18 file** di root ZIP (tanpa folder): 17 CSV entitas + `metadata.csv`. Semua 17 CSV entitas wajib ada; file tanpa data tetap berisi baris header + newline. Encoding UTF-8 (tanpa BOM), newline `\n`, separator koma, kutip ganda RFC 4180 untuk field yang mengandung koma/kutip/newline. Setiap entry ZIP maksimal 50 MB.
+ZIP berisi **19 file** di root ZIP (tanpa folder): 18 CSV entitas + `metadata.csv`. Semua 18 CSV entitas wajib ada; file tanpa data tetap berisi baris header + newline. Encoding UTF-8 (tanpa BOM), newline `\n`, separator koma, kutip ganda RFC 4180 untuk field yang mengandung koma/kutip/newline. Setiap entry ZIP maksimal 50 MB.
 
 Urutan header persis seperti tabel berikut (urutan ini juga dipakai untuk checksum):
 
 | File | Header wajib |
 |---|---|
-| `murid.csv` | `id,nama,jenjang_id,kelas,alamat,telepon,catatan,status,created_at,deleted_at` |
+| `murid.csv` | `id,nama,jenjang_id,kelas,alamat,telepon,catatan,status,created_at,deleted_at,nama_wali,cuti_mulai,cuti_kembali` |
 | `tutor.csv` | `id,nama,telepon,catatan,domisili,rekening,status,created_at,deleted_at` |
 | `jenjang.csv` | `id,nama` |
 | `kelas.csv` | `id,nama` |
 | `kompetensi_tutor.csv` | `id,tutor_id,mapel_id,jenjang_id,deleted_at` |
 | `ketersediaan_tutor.csv` | `id,tutor_id,hari,jam_mulai,jam_selesai,deleted_at` |
 | `mata_pelajaran.csv` | `id,nama` |
-| `jadwal.csv` | `id,tutor_id,murid_id,mapel_id,hari,jam_mulai,jam_selesai,tarif_murid,honor_tutor,lokasi,status,catatan,created_at,deleted_at` |
+| `jadwal.csv` | `id,tutor_id,murid_id,mapel_id,hari,jam_mulai,jam_selesai,tarif_murid,honor_tutor,lokasi,status,catatan,created_at,deleted_at,nonaktif_karena_cuti` |
 | `presensi.csv` | `id,jadwal_id,tanggal,murid_id,mapel_id,tutor_id,tarif_murid,honor_tutor,jam_mulai_aktual,jam_selesai_aktual,catatan,created_at,sesi_key` |
 | `tagihan.csv` | `id,nomor,murid_id,periode_mulai,periode_akhir,subtotal,total,catatan,created_at` |
 | `detail_tagihan.csv` | `id,tagihan_id,presensi_id,nilai_pertemuan,subtotal` |
@@ -153,15 +153,17 @@ Urutan header persis seperti tabel berikut (urutan ini juga dipakai untuk checks
 | `pembayaran_honor_koreksi.csv` | `id,pembayaran_honor_id,tanggal,nominal,catatan,created_at` |
 | `pengaturan.csv` | `key,value` |
 | `pengecualian_sesi.csv` | `id,jadwal_id,tanggal,jenis,pengganti_tanggal,pengganti_jam_mulai,pengganti_jam_selesai,pengganti_tutor_id,pengganti_tarif,pengganti_honor,pengganti_lokasi,catatan,riwayat_perubahan,created_at` |
+| `ketidakhadiran.csv` | `id,jadwal_id,tanggal,murid_id,status,catatan,created_at,sesi_key` |
 | `metadata.csv` | `key,value` |
 
-**Urutan `TABLES` di `CsvBackup.kt` (untuk checksum):** `murid.csv`, `tutor.csv`, `jenjang.csv`, `kelas.csv`, `kompetensi_tutor.csv`, `ketersediaan_tutor.csv`, `mata_pelajaran.csv`, `jadwal.csv`, `presensi.csv`, `tagihan.csv`, `detail_tagihan.csv`, `pembayaran_tagihan.csv`, `pembayaran_honor.csv`, `detail_pembayaran_honor.csv`, `pembayaran_honor_koreksi.csv`, `pengaturan.csv`, `pengecualian_sesi.csv`.
+**Urutan `TABLES` di `CsvBackup.kt` (untuk checksum):** `murid.csv`, `tutor.csv`, `jenjang.csv`, `kelas.csv`, `kompetensi_tutor.csv`, `ketersediaan_tutor.csv`, `mata_pelajaran.csv`, `jadwal.csv`, `presensi.csv`, `tagihan.csv`, `detail_tagihan.csv`, `pembayaran_tagihan.csv`, `pembayaran_honor.csv`, `detail_pembayaran_honor.csv`, `pembayaran_honor_koreksi.csv`, `pengaturan.csv`, `pengecualian_sesi.csv`, `ketidakhadiran.csv`.
 
 ### Aturan validasi import yang wajib dipenuhi
 
 - Header wajib ada semua; nilai sel dibersihkan dari prefix apostrof formula oleh importer.
 - `id` dan `nama` wajib non-kosong; `id` unik per tabel; `nomor` tagihan unik.
-- `status` hanya `Aktif` atau `Nonaktif` (berlaku untuk murid, tutor, jadwal).
+- `status`: murid `Aktif`/`Cuti`/`Nonaktif`; tutor dan jadwal hanya `Aktif`/`Nonaktif`. Status murid `Cuti` wajib mengisi `cuti_mulai` dan `cuti_kembali` valid dengan `cuti_kembali > cuti_mulai`; status selain Cuti wajib mengosongkan kedua kolom. `nonaktif_karena_cuti` bernilai `1`/`0`/kosong (kosong = `0`); nilai `1` mensyaratkan jadwal berstatus `Nonaktif` dan murid berstatus `Cuti`.
+- `ketidakhadiran`: `id` unik; `status` hanya `Izin`/`Sakit`/`Alpa`; `jadwal_id` valid; `murid_id` valid dan sama dengan murid jadwal; `tanggal`/`created_at` valid; `(jadwal_id, tanggal, sesi_key)` unik dan tidak bertabrakan dengan Presensi; `sesi_key` selain `reguler` harus cocok dengan pengecualian `Pindah`; `reguler` pada tanggal asal pengecualian ditolak.
 - `hari` integer 1..7; tanggal prefix 10 karakter harus `YYYY-MM-DD` valid (nilai kosong hanya boleh pada `deleted_at`, dan setelah fix harus menjadi `NULL`); jam ketersediaan harus bisa di-parse `HH:mm` dari 5 karakter pertama.
 - Referensi wajib valid:
   - `murid.jenjang_id` (jika ada) ada di `jenjang.csv`.
@@ -229,7 +231,7 @@ Baris `key,value`:
 
 | Key | Nilai |
 |---|---|
-| `schema_version` | `AppDatabase.VERSION` saat ini (saat dokumen ini ditulis `5`) |
+| `schema_version` | `AppDatabase.VERSION` saat ini (saat dokumen ini ditulis `6`) |
 | `app_version` | `versionName` dari `app/build.gradle.kts` (saat ini `1.0.0`) |
 | `exported_at` | timestamp ISO lokal, mis. `2026-12-23T10:00:00` |
 | `checksum_sha256` | SHA-256 hex lowercase dari byte mentah file-file di `TABLES` sesuai urutan `TABLES`, digabung dengan satu byte `\n` di antara file, **tanpa** newline di akhir. `metadata.csv` tidak ikut dihitung. |

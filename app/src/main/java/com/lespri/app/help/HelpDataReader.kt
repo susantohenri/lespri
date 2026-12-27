@@ -180,11 +180,14 @@ class HelpDataReader(
         val murid = dao.muridWithDetails()
         val jadwalIds = dao.activeJadwalMuridIds().toSet()
         val activeNoJadwal = murid.filter { it.status == "Aktif" && it.id !in jadwalIds }
-        val inactive = murid.filter { it.status != "Aktif" }
+        val nonaktif = murid.filter { it.status == "Nonaktif" }
+        val cuti = murid.filter { it.status == "Cuti" }
         val active = if (mentionedMurid.isEmpty()) activeNoJadwal else activeNoJadwal.filter { it.id in mentionedMurid }
-        val inactiveRows = if (mentionedMurid.isEmpty()) inactive else inactive.filter { it.id in mentionedMurid }
+        val inactiveRows = if (mentionedMurid.isEmpty()) nonaktif else nonaktif.filter { it.id in mentionedMurid }
+        val cutiRows = if (mentionedMurid.isEmpty()) cuti else cuti.filter { it.id in mentionedMurid }
         val all = buildList {
             addAll(active)
+            addAll(cutiRows)
             addAll(inactiveRows)
         }
         val shown = all.take(MAX_ROWS_PER_TOPIC)
@@ -194,6 +197,7 @@ class HelpDataReader(
         }
         val facts = listOf(
             HelpFact("Murid aktif tanpa jadwal", active.size.toString()),
+            HelpFact("Murid cuti", cutiRows.size.toString()),
             HelpFact("Murid nonaktif", inactiveRows.size.toString()),
             HelpFact("Periode", periodLabel)
         )

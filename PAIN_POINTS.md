@@ -6,7 +6,9 @@
 >
 > **Pemeliharaan:** setiap perubahan pada aplikasi (fitur, menu, alur, aturan, teks tombol, atau batasan) wajib meninjau ulang dokumen ini dan bukti visual di [screenshots/](screenshots/) pada commit yang sama. Setiap perubahan pada daftar ini—termasuk tambah, ubah, atau hapus pain point—wajib mencocokkan layar/state yang disyaratkan dengan README folder dan screenshot terkait; perbarui atau ambil ulang screenshot bila bukti visual berubah atau tidak lagi sesuai. Untuk setiap pain point baru, buat folder `screenshots/PP-nn/` baru dengan README dan screenshot PNG aktual untuk layar/state yang disyaratkan, lalu perbarui indeks serta inventaris di [DOKUMENTASI_SCREENSHOT.md](DOKUMENTASI_SCREENSHOT.md) dan [screenshots/README.md](screenshots/README.md). Penambahan belum lengkap sebelum bukti screenshot tersebut tersedia.
 >
-> **Versi dokumen:** 1.4 · **Terakhir diperbarui:** 26 Desember 2026 · **Berlaku untuk:** aplikasi lespri MVP
+> **Versi dokumen:** 1.5 · **Terakhir diperbarui:** 27 Desember 2026 · **Berlaku untuk:** aplikasi lespri MVP
+>
+> **Catatan tinjauan 27 Desember 2026:** GAP-06 (kehadiran Izin/Sakit/Alpa dan ringkasan kehadiran murid) serta GAP-10 (cuti sementara murid dengan tanggal kembali, pengingat Dashboard, dan pengaktifan ulang jadwal) sudah tersedia di aplikasi. Klaim pain point terkait sudah didukung fitur; workaround manual tidak dicatat sebagai fitur.
 
 ---
 

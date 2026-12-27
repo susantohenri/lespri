@@ -36,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
+import com.lespri.app.domain.CutiLogic
 import com.lespri.app.domain.Formats
 import com.lespri.app.domain.PengecualianLogic
 import com.lespri.app.domain.ScheduleLogic
@@ -60,6 +61,7 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
     val murid by vm.murid.collectAsStateWithLifecycle()
     val tutor by vm.tutor.collectAsStateWithLifecycle()
     val presensi by vm.presensi.collectAsStateWithLifecycle()
+    val ketidakhadiran by vm.ketidakhadiran.collectAsStateWithLifecycle()
     val pengecualian by vm.pengecualian.collectAsStateWithLifecycle()
     val mapel by vm.mapel.collectAsStateWithLifecycle()
     val tagihan by vm.tagihan.collectAsStateWithLifecycle()
@@ -69,6 +71,7 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var nonaktifTarget by remember { mutableStateOf<String?>(null) }
+    var cutiTarget by remember { mutableStateOf<String?>(null) }
     var openSection by rememberSaveable { mutableStateOf(0) }
 
     fun toggleSection(index: Int) {
@@ -160,7 +163,8 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
             val ended: Boolean,
             val ongoing: Boolean,
             val started: Boolean,
-            val hasPresensi: Boolean
+            val hasPresensi: Boolean,
+            val absenStatus: String?
         )
         val todayItems = todayList.mapNotNull { occ ->
             val j = jadwal.find { it.id == occ.jadwalId } ?: return@mapNotNull null
@@ -175,9 +179,10 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
             val ongoing = startDt != null && endDt != null && !now.isBefore(startDt) && now.isBefore(endDt)
             val started = startDt != null && !now.isBefore(startDt)
             val hasPresensi = presensi.any { it.jadwalId == j.id && it.tanggal == todayKey && it.sesiKey == sesiKey }
-            TodayItem(occ, j, sesiKey, eligible, ended, ongoing, started, hasPresensi)
+            val absenStatus = ketidakhadiran.find { it.jadwalId == j.id && it.tanggal == todayKey && it.sesiKey == sesiKey }?.status
+            TodayItem(occ, j, sesiKey, eligible, ended, ongoing, started, hasPresensi, absenStatus)
         }
-        val belumPresensiCount = todayItems.count { it.eligible && it.ended && !it.hasPresensi }
+        val belumPresensiCount = todayItems.count { it.eligible && it.ended && !it.hasPresensi && it.absenStatus == null }
         AccordionCard(
             title = "Jadwal Hari Ini (${Formats.namaHari(today.dayOfWeek.value)})",
             summary = "${todayItems.size} sesi · $belumPresensiCount belum presensi",
@@ -192,6 +197,7 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
                 val tutorEfektif = if (occ.pengganti && ex != null) PengecualianLogic.effectivePenggantiTutor(j, ex) else j.tutorId
                 val badge = when {
                     item.ongoing && item.eligible -> "Sedang berlangsung"
+                    item.absenStatus != null -> item.absenStatus
                     item.eligible && item.ended && !item.hasPresensi -> "Terlewat"
                     else -> null
                 }
@@ -217,8 +223,8 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
                                     onClick = {
                                         nav.navigate("presensi_form?jadwalId=${j.id}&tanggal=$todayKey$sesiKeyParam")
                                     },
-                                    enabled = j.status == "Aktif" && item.ended && !item.hasPresensi
-                                ) { Text(if (item.hasPresensi) "Sudah diisi" else if (item.ended) "Isi Presensi" else if (item.started) "Belum selesai" else "Belum dimulai", maxLines = 1) }
+                                    enabled = j.status == "Aktif" && item.ended && !item.hasPresensi && item.absenStatus == null
+                                ) { Text(if (item.hasPresensi) "Sudah diisi" else if (item.absenStatus != null) "Sudah dicatat" else if (item.ended) "Catat Kehadiran" else if (item.started) "Belum selesai" else "Belum dimulai", maxLines = 1) }
                             }
                         }
                     }
@@ -318,6 +324,24 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
             }
         }
 
+        // 3b. Cuti berakhir: pengingat aktifkan kembali murid
+        val cutiBerakhir = murid.filter {
+            it.status == CutiLogic.CUTI && CutiLogic.cutiSudahBerakhir(it.cutiKembali, today)
+        }
+        if (cutiBerakhir.isNotEmpty()) {
+            SectionCard("Cuti Berakhir") {
+                for (k in cutiBerakhir) {
+                    RowItem(
+                        title = k.nama,
+                        subtitle = "Tanggal kembali ${Formats.tanggalIndonesia(k.cutiKembali.orEmpty())}",
+                        trailing = {
+                            Button(onClick = { cutiTarget = k.id }) { Text("Aktifkan Kembali", maxLines = 1) }
+                        }
+                    )
+                }
+            }
+        }
+
         // 4. Peringatan dasar dengan CTA
         if (stats.backupWarning) {
             AccordionCard(
@@ -345,6 +369,15 @@ fun DashboardScreen(vm: AppViewModel, nav: NavHostController) {
             confirmLabel = "Nonaktifkan",
             onConfirm = { vm.setJadwalStatus(jId, "Nonaktif") },
             onDismiss = { nonaktifTarget = null }
+        )
+    }
+    cutiTarget?.let { mId ->
+        ConfirmDialog(
+            title = "Aktifkan kembali murid?",
+            text = "Murid kembali Aktif. Jadwal yang dinonaktifkan karena cuti akan aktif kembali; jadwal Nonaktif manual tetap Nonaktif.",
+            confirmLabel = "Aktifkan Kembali",
+            onConfirm = { vm.aktifkanKembaliMurid(mId) { cutiTarget = null } },
+            onDismiss = { cutiTarget = null }
         )
     }
 }

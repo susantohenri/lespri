@@ -156,7 +156,7 @@ Setiap bagian utama Dashboard berupa kartu **accordion** yang dapat dibuka dan d
    | **Export Backup** | Ada minimal satu data operasional atau master (murid, tutor, mapel, jadwal, presensi, tagihan, pembayaran tagihan, atau pembayaran honor). | Database benar-benar kosong. |
 
    Pada database kosong, **Aksi Cepat** hanya berisi **Tambah Murid** dan **Tambah Tutor**. Visibilitas tombol dihitung ulang otomatis setelah data berubah (tambah/aktifkan murid, terbitkan tagihan, catat pembayaran, isi presensi, bayar honor, import, reset) tanpa restart. Tombol **Catat Pembayaran** membuka **Keuangan → Tagihan Murid** dengan filter **Status bayar: Belum Lunas**, **Murid: Semua murid**, **Cari kosong**.
-2. **Jadwal hari ini:** daftar jadwal **Aktif** yang hari polanya sama dengan hari ini (jam, murid, **nama tutor**, mapel, status) dengan ringkasan jumlah sesi dan jumlah belum presensi (mis. "12 sesi · 3 belum presensi") di atas daftar. Daftar mengikuti **pengecualian** yang berlaku hari ini: kemunculan yang ditandai **Libur** atau **Batal** tidak tampil dan tidak dihitung "belum presensi"; **Pindah** menampilkan sesi **Sesi Pengganti** pada tanggal pengganti dengan penanda **[Sesi Pengganti]**, tanggal asal, jam pengganti, dan tutor pengganti (bila diisi). Kartu sesi pengganti punya aksi **Isi Presensi** (setelah jam pengganti selesai), **Kirim pengingat WA** ke tutor pengganti, dan **Pindah lagi / Batal** yang membuka form pengecualian asal. Baris sesi menampilkan badge **Sedang berlangsung** (jam mulai ≤ sekarang < jam selesai) dan **Terlewat** (sesi sudah berakhir tanpa presensi hari ini). Aksi presensi langsung tersedia setelah sesi berakhir; bila presensi untuk kemunculan hari ini sudah ada, tombol diganti **Sudah diisi** dan nonaktif. Tersedia juga tombol **Kirim pengingat WA**, dan aksi **Nonaktifkan** yang dipisah di baris bawah kartu serta meminta konfirmasi lebih dulu. Jadwal hari ini dihitung dari pola `hari` + jam, bukan dari kolom tanggal. Nama tutor wajib tampil pada setiap baris (misalnya **Belum ada tutor** bila kosong). Tombol ini membuka WhatsApp tutor dengan pesan pengingat siap kirim bila notifikasi otomatis terlewat atau tertutup.
+2. **Jadwal hari ini:** daftar jadwal **Aktif** yang hari polanya sama dengan hari ini (jam, murid, **nama tutor**, mapel, status) dengan ringkasan jumlah sesi dan jumlah belum presensi (mis. "12 sesi · 3 belum presensi") di atas daftar. Daftar mengikuti **pengecualian** yang berlaku hari ini: kemunculan yang ditandai **Libur** atau **Batal** tidak tampil dan tidak dihitung "belum presensi"; **Pindah** menampilkan sesi **Sesi Pengganti** pada tanggal pengganti dengan penanda **[Sesi Pengganti]**, tanggal asal, jam pengganti, dan tutor pengganti (bila diisi). Kartu sesi pengganti punya aksi **Isi Presensi** (setelah jam pengganti selesai), **Kirim pengingat WA** ke tutor pengganti, dan **Pindah lagi / Batal** yang membuka form pengecualian asal. Baris sesi menampilkan badge **Sedang berlangsung** (jam mulai ≤ sekarang < jam selesai) dan **Terlewat** (sesi sudah berakhir tanpa presensi hari ini). Aksi presensi langsung tersedia setelah sesi berakhir; bila presensi untuk kemunculan hari ini sudah ada, tombol diganti **Sudah diisi** dan nonaktif. Tersedia juga tombol **Kirim pengingat WA**, dan aksi **Nonaktifkan** yang dipisah di baris bawah kartu serta meminta konfirmasi lebih dulu. Jadwal hari ini dihitung dari pola `hari` + jam, bukan dari kolom tanggal. Nama tutor wajib tampil pada setiap baris (misalnya **Belum ada tutor** bila kosong). Tombol ini membuka WhatsApp tutor dengan pesan pengingat siap kirim bila notifikasi otomatis terlewat atau tertutup. Tombol kehadiran berlabel **Catat Kehadiran**; setelah tercatat tombol menjadi **Sudah diisi** (Hadir) atau **Sudah dicatat** (Izin/Sakit/Alpa) dan nonaktif. Badge **Terlewat** tidak muncul untuk kemunculan yang sudah berstatus Izin/Sakit/Alpa, dan ringkasan **belum presensi** tidak menghitungnya.
 3. **Perlu ditindaklanjuti:** lima angka ringkas yang masing-masing menaut ke halaman kerja dengan **tujuan halaman dan filter yang jelas**. Halaman tujuan menampilkan baris tujuan di bagian atas, chip filter aktif, dan aksi yang dapat mengubah filter tersebut. Membuka tautan dari Dashboard menerapkan filter awal berikut (hanya state tampilan, tidak mengubah data dan tidak disimpan permanen); jumlah baris hasil filter saat tautan dibuka harus sama dengan angka di Dashboard. Aksi apa pun yang menyelesaikan item (terbitkan tagihan, catat pembayaran, bayar honor, atur tutor, buat jadwal) langsung menghitung ulang angka dan daftar.
 
    | Angka di Dashboard | Dihitung dari | Halaman tujuan dan tujuannya | Filter saat dibuka dari Dashboard | Aksi utama |
@@ -168,6 +168,7 @@ Setiap bagian utama Dashboard berupa kartu **accordion** yang dapat dibuka dan d
    | **Murid Aktif tanpa jadwal** | Jumlah `Murid` berstatus **Aktif** yang belum memiliki record `Jadwal` (status apa pun) yang tidak di-soft-delete | **Murid** (Daftar) — mengelola data murid dan memastikan murid aktif memiliki jadwal | **Status: Aktif**, **Jadwal: Belum punya jadwal**, **Cari: kosong**, **Jenjang/Kelas: Semua** | **Buat Jadwal** pada baris murid (form jadwal terisi murid tersebut) |
 
    Filter awal dari Dashboard dapat diubah atau dihapus pengguna; menghapus filter menampilkan seluruh data halaman (sesuai default halaman tersebut) tanpa mengubah angka di Dashboard sampai pengguna kembali. Tombol kembali mengembalikan Dashboard dengan angka terbaru.
+   Kartu **Cuti Berakhir** tampil di antara **Perlu Ditindaklanjuti** dan **Peringatan** bila ada murid berstatus **Cuti** dengan tanggal kembali hari ini atau sudah lewat. Setiap baris menampilkan nama, tanggal kembali, dan tombol **Aktifkan Kembali** dengan konfirmasi.
 4. **Peringatan dasar:** setiap peringatan memiliki CTA yang dapat diklik:
    - Backup terakhir lebih dari 7 hari → CTA **Export backup** membuka layar Export-Import Data.
 5. **Kondisi kosong (deteksi otomatis):** teks **Belum ada data?** hanya tampil bila sistem mendeteksi database benar-benar kosong (belum ada data aktif yang tersimpan), bukan sekadar satu daftar kosong. Saat itu Dashboard menampilkan ajakan menambah data pertama (misalnya **Tambah Murid**) di samping pilihan **Import CSV** untuk restore backup.
@@ -184,19 +185,27 @@ Setiap bagian utama Dashboard berupa kartu **accordion** yang dapat dibuka dan d
 - Alamat dan lokasi belajar.
 - Telepon/WhatsApp dan catatan (kebutuhan belajar, preferensi jadwal/tutor, dll). Telepon boleh disimpan dalam format apa pun, termasuk nomor tidak valid; data tetap tersimpan, tetapi aksi WhatsApp dinonaktifkan dengan alasan nomor tidak valid sampai nomor diperbaiki.
 - Nama wali (opsional). Pengiriman WA tetap memakai nomor utama murid.
-- Status: **Aktif, Nonaktif**.
-
+- Status: **Aktif, Cuti, Nonaktif**.
+- Tanggal cuti: `cuti_mulai` (tanggal tombol **Cuti Sementara** ditekan) dan `cuti_kembali` (tanggal kembali, wajib setelah hari ini dan dapat diubah selama cuti).
 
 Menonaktifkan murid otomatis menonaktifkan semua jadwal miliknya. Menonaktifkan jadwal tidak mengubah status murid.
 
-Murid **Nonaktif** tidak muncul di dropdown/pemilih murid pada pembuatan atau perubahan jadwal, dan jadwal baru tidak dapat dibuat untuk murid Nonaktif. Murid harus diaktifkan kembali lebih dulu.
+**Cuti sementara murid:**
+
+- Dari detail murid **Aktif**, tombol **Cuti Sementara** membuka dialog **Tanggal kembali** dan menampilkan jumlah jadwal **Aktif** yang akan dinonaktifkan sementara. Jadwal yang sudah **Nonaktif** manual tidak ikut aktif kembali.
+- Saat cuti dimulai, semua jadwal **Aktif** milik murid diubah menjadi **Nonaktif** dengan penanda `nonaktifKarenaCuti`; pengingat jadwal dibatalkan dan notifikasi lokal **Cuti berakhir** dijadwalkan pukul 08.00 pada tanggal kembali (bila izin notifikasi aktif).
+- Selama cuti, murid tidak muncul di dropdown jadwal, jadwal baru ditolak dengan pesan **Murid Cuti tidak dapat dibuatkan jadwal. Akhiri cuti lebih dulu.**, dan jadwal murid tidak dapat diaktifkan dengan pesan **Jadwal tidak dapat diaktifkan karena murid sedang Cuti. Akhiri cuti lebih dulu.**
+- Detail murid saat cuti menampilkan tombol **Aktifkan Kembali** (dengan konfirmasi), **Ubah Tanggal Kembali**, **Nonaktifkan**, dan **Hapus**. **Aktifkan Kembali** mengembalikan murid ke **Aktif** dan mengaktifkan kembali hanya jadwal berpenanda cuti; jadwal **Nonaktif** manual tetap Nonaktif. **Nonaktifkan** mengakhiri cuti, membersihkan data cuti, dan membatalkan notifikasi cuti.
+- Riwayat presensi, tagihan, pembayaran, dan honor lampau tidak berubah. Selama cuti tidak ada sesi, tagihan, atau honor baru karena jadwal berstatus **Nonaktif**.
+
+Murid **Nonaktif** tidak muncul di dropdown/pemilih murid pada pembuatan atau perubahan jadwal, dan jadwal baru tidak dapat dibuat untuk murid Nonaktif. Murid harus diaktifkan kembali lebih dulu. Murid **Cuti** juga tidak muncul di dropdown dan tidak dapat dibuatkan jadwal baru sampai cuti diakhiri.
 
 Form **Tambah Murid** dan **Ubah Murid** tidak menampilkan input status. Murid baru otomatis berstatus **Aktif**; status hanya diubah lewat aksi eksplisit **Nonaktifkan** atau **Aktifkan** pada detail/daftar murid.
 
 **Fitur:**
 
 - Pencarian berdasarkan nama murid, telepon, nama wali, dan nama mata pelajaran jadwal murid. Daftar panjang (murid/tutor pada filter dan form) memakai pemilih yang bisa dicari.
-- Filter berdasarkan status (**Aktif/Nonaktif**), jenjang, kelas (dropdown dari data master), dan kepemilikan jadwal (**Semua/Sudah punya/Belum punya jadwal**; "belum punya jadwal" berarti belum memiliki record Jadwal yang tidak di-soft-delete, status jadwal apa pun).
+- Filter berdasarkan status (**Aktif/Cuti/Nonaktif**), jenjang, kelas (dropdown dari data master), dan kepemilikan jadwal (**Semua/Sudah punya/Belum punya jadwal**; "belum punya jadwal" berarti belum memiliki record Jadwal yang tidak di-soft-delete, status jadwal apa pun).
 - Saat dibuka dari Dashboard angka **Murid Aktif tanpa jadwal**, filter awal adalah **Status: Aktif** dan **Jadwal: Belum punya jadwal**; setiap baris memiliki aksi **Buat Jadwal** yang membuka form jadwal dengan murid sudah terpilih.
 - Tambah, ubah, lihat detail, dan hapus murid. Tombol tambah murid berupa tombol bulat **+** di kanan bawah daftar Murid.
 - Hapus murid: jika belum memiliki relasi, data di-hard delete permanen; jika sudah memiliki relasi/transaksi, data di-soft-delete (`deleted_at`) dan disimpan sebagai arsip.
@@ -206,7 +215,7 @@ Form **Tambah Murid** dan **Ubah Murid** tidak menampilkan input status. Murid b
 - Biodata, alamat, telepon, serta nama wali (bila diisi).
 - Tombol **Telepon** (membuka pemanggil dengan nomor murid) dan **Kirim WA** (membuka WhatsApp murid; nonaktif bila nomor tidak valid).
 - Daftar jadwal per mata pelajaran berupa pola rutin mingguan (hari, jam, tutor, tarif, dan honor per pertemuan), termasuk jadwal **Nonaktif** sebagai riwayat.
-- Jadwal mendatang (dihitung dari pola jadwal) dan riwayat pertemuan (dari record Presensi); jadwal **Nonaktif** tetap tampil di riwayat.
+- Ringkasan kehadiran (**Hadir**, **Izin**, **Sakit**, **Alpa**) dan riwayat kehadiran gabungan dari Presensi dan Ketidakhadiran, diurutkan dari tanggal terbaru; item ketidakhadiran dapat dibuka untuk diubah atau dihapus. Jadwal **Nonaktif** tetap tampil di riwayat.
 - Tagihan dan riwayat pembayaran; riwayat diurutkan kronologis dan diakhiri **baris selisih bayar** (`total pembayaran − total tagihan`) sehingga kurang atau lebih bayar terlihat langsung.
 - Tombol cepat: **Buat Jadwal** dan **Buat Tagihan** (hanya tampil bila ada Presensi murid yang belum ditagih).
 
@@ -334,6 +343,7 @@ Kelas adalah data master yang diisi oleh seeder `1`–`12` saat pertama kali apl
 - Lokasi belajar berupa teks bebas; default alamat rumah murid.
 - Status jadwal: **Aktif, Nonaktif**.
 - Status jadwal mengikuti status murid saat murid dinonaktifkan; perubahan status jadwal tidak mengubah status murid.
+- Saat murid **Cuti**, jadwal **Aktif** dinonaktifkan sementara dengan penanda internal `nonaktifKarenaCuti`. Detail jadwal menampilkan info cuti dan tombol **Aktifkan** nonaktif sampai murid diaktifkan kembali. Saat jadwal dinonaktifkan manual, penanda cuti dibersihkan.
 - Catatan jadwal dan alasan perubahan.
 - `created_at` diisi otomatis saat jadwal dibuat (bukan field yang diinput dan bukan batas mulai pola).
 
@@ -344,7 +354,7 @@ Kelas adalah data master yang diisi oleh seeder `1`–`12` saat pertama kali apl
 - Validasi batch bersifat **all-or-nothing**: bila satu hari gagal (murid/mapel/jam/tarif/honor, tutor tidak aktif/berkompetensi/tersedia, atau bentrok), tidak ada record yang disimpan. Pesan error menyebut nama hari, mis. **Rabu: Jadwal bentrok dengan jadwal lain...**.
 - Hasil simpan: satu hari → snackbar **Jadwal disimpan.** dan detail jadwal; lebih dari satu hari → snackbar mis. **3 jadwal disimpan (Senin, Rabu, Jumat).** dan daftar **Jadwal**.
 - Tombol **Simpan** dinonaktifkan selama proses simpan agar tap ganda tidak membuat batch ganda.
-- Field **Murid \*** hanya menampilkan murid **Aktif** yang belum di-soft-delete. Murid **Nonaktif** tidak muncul di dropdown dan jadwal baru untuk murid Nonaktif ditolak; aktifkan murid lebih dulu.
+- Field **Murid \*** hanya menampilkan murid **Aktif** yang belum di-soft-delete. Murid **Nonaktif** atau **Cuti** tidak muncul di dropdown dan jadwal baru ditolak; aktifkan murid atau akhiri cuti lebih dulu.
 - Field **Lokasi Belajar** berupa **teks bebas** (bukan pilihan preset) dengan default **alamat rumah murid**; pengelola dapat mengubahnya bila lokasi berbeda.
 - Pilih tutor untuk jadwal tersebut (opsional, boleh dikosongkan dan diisi nanti).
 - Saat memilih tutor, semua tutor tetap tampil. Tutor yang cocok tampil paling atas. Tutor yang tidak cocok menampilkan satu alasan ketidakcocokan pertama sesuai urutan: **status** (Tutor nonaktif), **kompetensi** (tidak berkompetensi pada mapel/jenjang ini), **ketersediaan**, lalu **jadwal**. Pada form Tambah dengan beberapa hari, tutor harus memenuhi **semua** hari terpilih dan alasan menyebut hari pertama yang gagal, mis. **Tidak tersedia pada Jumat** atau **Bentrok jadwal lain pada Rabu**; untuk satu hari teks lama tetap dipakai.
@@ -419,6 +429,15 @@ Karena tutor tidak memiliki akun, pengelola mengisi presensi dan Catatan pertemu
 - Presensi hanya dapat diisi untuk jadwal **Aktif**. Jika jadwal **Nonaktif**, tombol isi presensi **disabled**; jadwal tersebut tetap tampil di riwayat murid dan tutor beserta Presensi yang sudah tercatat.
 - Presensi hanya diisi untuk sesi yang terselenggara. Jika sesi tidak terselenggara, tandai tanggal itu **Libur** atau **Batal** lewat **Atur Pengecualian**; jadwal tetap **Aktif** dan kemunculan minggu berikutnya tetap berjalan. Presensi rutin untuk tanggal yang dikecualikan (**Libur/Batal/Pindah**) ditolak dengan pesan. Untuk menghentikan pola seterusnya, nonaktifkan jadwal atau ubah jadwal.
 
+**Status kehadiran (Hadir/Izin/Sakit/Alpa):**
+
+- Form kehadiran (**Catat Kehadiran** dari Dashboard, daftar Jadwal, atau Detail Jadwal) memilih status **Hadir / Izin / Sakit / Alpa** (default **Hadir**). Status **Hadir** disimpan di tabel `presensi`; **Izin**, **Sakit**, dan **Alpa** disimpan di tabel `ketidakhadiran` dengan prefix ID `KHD` dan catatan opsional.
+- Satu kemunculan `(jadwalId, tanggal, sesiKey)` hanya boleh memiliki satu status: Presensi **atau** Ketidakhadiran. Bila Presensi sudah ada, penyimpanan ketidakhadiran ditolak dengan pesan **Kemunculan ini sudah memiliki Presensi. Hapus Presensi lebih dulu bila ingin mengubah status kehadiran.** Bila ketidakhadiran sudah ada, Presensi ditolak dengan pesan **Kemunculan ini sudah ditandai tidak hadir (status). Hapus status ketidakhadiran untuk mengisi presensi.**
+- Tanggal yang ditandai **Libur/Batal/Pindah** tidak boleh punya Presensi maupun Ketidakhadiran pada tanggal asal; form menampilkan **Tanggal ini ditandai (jenis). Hapus pengecualian untuk mengisi kehadiran.** Sesi pengganti boleh memiliki status kehadiran sendiri di tanggal pengganti.
+- Ketidakhadiran hanya dapat dicatat setelah sesi berakhir dan tidak sebelum jadwal dibuat, mengikuti aturan waktu Presensi. Ketidakhadiran tidak ditagih dan tidak dihitung honor.
+- Ketidakhadiran dapat diubah status/catatannya atau dihapus kapan saja (bukan transaksi keuangan). Setelah dihapus, kemunculan kembali dianggap belum diisi. Untuk mengubah Hadir menjadi Izin/Sakit/Alpa (atau sebaliknya), hapus status lama lebih dulu.
+- Dashboard, daftar Jadwal, dan Detail Jadwal menampilkan status **Izin/Sakit/Alpa**, tombol nonaktif **Sudah dicatat**, serta riwayat kehadiran gabungan. Ringkasan **belum presensi** tidak menghitung ketidakhadiran.
+
 **Data presensi:**
 
 - **Tanggal sesi** — tanggal kemunculan sesi yang tercatat di Presensi (bukan disimpan di Jadwal). Kunci unik `(jadwal_id, tanggal, sesi_key)`: sesi rutin memakai `sesi_key = reguler`, sesi pengganti memakai ID pengecualian. Satu kemunculan hanya memiliki satu presensi; kemunculan minggu berbeda dan sesi pengganti memiliki presensi terpisah.
@@ -436,14 +455,14 @@ Karena tutor tidak memiliki akun, pengelola mengisi presensi dan Catatan pertemu
 **Koreksi salah input presensi:**
 
 - Presensi yang **belum masuk tagihan** dan **belum dibayar honor** dapat **diubah** (jam mulai/selesai aktual dan Catatan) atau **dihapus**.
-- **Hapus Presensi** adalah koreksi salah input, bukan pembatalan sesi: record Presensi dihapus, kemunculan kembali dianggap belum diisi, lalu pengelola mengisi ulang dari kemunculan yang benar. Pembatalan satu pertemuan memakai **Pengecualian** (Libur/Batal), bukan penghapusan Presensi. Tidak ada status izin/sakit/alpa per pertemuan.
+- **Hapus Presensi** adalah koreksi salah input, bukan pembatalan sesi: record Presensi dihapus, kemunculan kembali dianggap belum diisi, lalu pengelola mengisi ulang dari kemunculan yang benar. Pembatalan satu pertemuan memakai **Pengecualian** (Libur/Batal), bukan penghapusan Presensi. Murid yang tidak hadir tetapi sesi tetap berjalan dicatat sebagai **Izin/Sakit/Alpa** (bukan Presensi dan bukan Pengecualian).
 - Snapshot murid, mapel, tutor, `tarif_murid`, dan `honor_tutor` tidak diubah lewat form koreksi. Jika snapshot salah karena Jadwal salah, hapus Presensi (selama belum dirujuk), perbaiki Jadwal, lalu isi ulang.
 - Setelah Presensi masuk tagihan atau dibayar honor, Presensi **terkunci**: tidak dapat diubah atau dihapus karena sudah menjadi dasar transaksi. Wayout: koreksi sisi tagihan lewat **pembayaran koreksi**, koreksi sisi honor lewat **pembayaran koreksi honor**, dan catat penjelasan di luar aplikasi; jangan menghapus transaksi.
 - Hapus Presensi hanya tersedia jika tidak ada `DetailTagihan` dan `DetailPembayaranHonor` yang merujuk record tersebut.
 
 **Penanganan sesi tidak terselenggara:**
 
-- Sesi yang tidak terselenggara tidak memiliki presensi; tanggalnya ditandai **Libur** atau **Batal** (atau **Pindah** bila ada sesi pengganti). Tidak ada status izin/sakit/alpa. Pengingat pada tanggal Libur/Batal dibatalkan dan pengelola tidak mengisi presensi.
+- Sesi yang tidak terselenggara tidak memiliki presensi; tanggalnya ditandai **Libur** atau **Batal** (atau **Pindah** bila ada sesi pengganti). Kemunculan yang tetap berjalan tetapi murid tidak hadir dicatat sebagai **Izin**, **Sakit**, atau **Alpa**. Pengingat pada tanggal Libur/Batal dibatalkan dan pengelola tidak mengisi kehadiran.
 - Secara default, sesi tanpa presensi tidak menghasilkan honor dan tidak masuk tagihan.
 - Tutor pengganti untuk satu pertemuan diisi lewat **Pindah → Tutor pengganti**; snapshot tutor (dan tarif/honor/lokasi pengganti bila diisi) dicatat pada Presensi sesi pengganti. Honor mengikuti tutor yang benar-benar mengajar.
 
@@ -630,14 +649,15 @@ Saat dibuka dari Dashboard angka **Tagihan belum lunas**, halaman memakai filter
   - jenjang, kelas, mata_pelajaran, jadwal, presensi.
   - tagihan, detail_tagihan, pembayaran_tagihan, pembayaran_honor, pembayaran_honor_koreksi, detail_pembayaran_honor.
   - pengaturan.
-  - `pengecualian_sesi.csv` untuk pengecualian Libur/Batal/Pindah.
+  - `pengecualian_sesi.csv` untuk pengecualian Libur/Batal/Pindah dan `ketidakhadiran.csv` untuk status Izin/Sakit/Alpa.
 - Setiap CSV entitas yang dapat dihapus (murid, tutor, kompetensi_tutor, ketersediaan_tutor, jadwal) menyertakan kolom `deleted_at` agar status soft delete dapat dipulihkan. Mata pelajaran tidak memiliki `deleted_at`.
 - CSV **Jadwal** memuat `hari` (bukan `tanggal`) beserta jam, tarif, honor, lokasi, status, `created_at`, dan `deleted_at`. CSV **Presensi** memuat `tanggal`, snapshot (`murid_id`, `mapel_id`, `tutor_id`, `tarif_murid`, `honor_tutor`), jam aktual, catatan, dan `sesi_key`; kombinasi `jadwal_id` + `tanggal` + `sesi_key` unik. CSV **Pengecualian Sesi** memuat `id`, `jadwal_id`, `tanggal`, `jenis` (`Libur`/`Batal`/`Pindah`), `pengganti_tanggal`, `pengganti_jam_mulai`, `pengganti_jam_selesai`, `pengganti_tutor_id`, `pengganti_tarif`, `pengganti_honor`, `pengganti_lokasi`, `catatan`, `riwayat_perubahan`, dan `created_at`.
 - Data `jenjang` (SD, SMP, SMA) dan `kelas` (`1`–`12`) berasal dari seeder. Keduanya diekspor ke `jenjang.csv` dan `kelas.csv`.
 - Backup legacy tanpa `jenjang.csv` atau `kelas.csv` tetap dapat diimpor; master diisi dari data yang ada ditambah nilai lama pada `murid.csv`.
 - Record soft-deleted selalu masih memiliki relasi sehingga tetap disertakan dalam export untuk menjaga keutuhan relasi. Record tanpa relasi sudah di-hard delete dan tidak ada di database.
 - CSV **Murid** memuat kolom `nama_wali` (opsional); backup lama tanpa kolom itu tetap dapat diimpor dan kolom diisi kosong. Kolom `telepon_wali` pada backup lama diabaikan.
-- `metadata.csv` mencatat jumlah record soft-deleted (data terarsip) yang ikut diekspor. Versi skema database saat ini 5.
+- CSV **Murid** menyertakan kolom `cuti_mulai` dan `cuti_kembali` di akhir header; CSV **Jadwal** menyertakan `nonaktif_karena_cuti` (`1`/`0`) di akhir header. CSV **Ketidakhadiran** memuat `id`, `jadwal_id`, `tanggal`, `murid_id`, `status`, `catatan`, `created_at`, dan `sesi_key`.
+- `metadata.csv` mencatat jumlah record soft-deleted (data terarsip) yang ikut diekspor. Versi skema database saat ini 6.
 - Menyertakan `metadata.csv` berisi versi skema, versi aplikasi, waktu export, jumlah baris, dan checksum.
 - File dibungkus dalam satu ZIP atau folder backup agar relasi antar entitas tetap utuh.
 - Format CSV: UTF-8, pemisah koma, tanggal ISO 8601, angka Rupiah tanpa desimal, teks di-escape dengan benar.
@@ -655,7 +675,9 @@ Saat dibuka dari Dashboard angka **Tagihan belum lunas**, halaman memakai filter
   - Nilai status yang tidak dikenal.
   - Nilai `deleted_at` yang valid dan konsisten dengan relasi antar record. Nilai kosong berarti record aktif dan disimpan sebagai `NULL`; nilai berisi harus tanggal valid.
   - Keunikan `(jadwal_id, tanggal, sesi_key)` pada Presensi, keunikan `(jadwal_id, tanggal)` pada Pengecualian Sesi, serta keunikan relasi Presensi pada detail tagihan dan detail pembayaran honor.
-  - Backup dengan skema lama (di bawah 5) ditolak dengan pesan jelas; backup dengan skema lebih baru dari aplikasi juga ditolak.
+  - Backup dengan skema lama (di bawah 5) ditolak dengan pesan jelas; backup dengan skema lebih baru dari aplikasi juga ditolak. Backup skema 5 tetap diterima: file `ketidakhadiran.csv` boleh tidak ada dan kolom cuti/penanda cuti dianggap kosong/`0`.
+  - Status murid `Cuti` wajib memiliki `cuti_mulai` dan `cuti_kembali` valid dengan `cuti_kembali > cuti_mulai`; status selain Cuti wajib mengosongkan kedua kolom. `nonaktif_karena_cuti=1` mensyaratkan jadwal berstatus `Nonaktif` dan murid berstatus `Cuti`.
+  - Status ketidakhadiran harus `Izin`/`Sakit`/`Alpa`; unik pada `(jadwal_id, tanggal, sesi_key)`; tidak boleh bertabrakan dengan Presensi atau pengecualian pada tanggal asal.
   - Integritas pengecualian: `jenis` harus valid; **Pindah** wajib lengkap dan `pengganti_tanggal` unik per `jadwal_id`; Presensi dengan `sesi_key` selain `reguler` harus cocok dengan Pengecualian **Pindah**; Presensi reguler pada tanggal asal pengecualian ditolak.
 - Mode import:
   - **Gabungkan data (tambahkan/perbarui)** — tambah data baru, lewati atau perbarui data dengan ID yang sama.
@@ -1226,12 +1248,12 @@ Catatan: honor dihitung dari snapshot `Presensi.honor_tutor`, bukan dari nilai j
 3. **Satu Presensi, satu pembayaran honor** — satu record Presensi hanya boleh masuk ke satu `DetailPembayaranHonor` untuk mencegah pembayaran ganda. Kemunculan berbeda pada jadwal yang sama dibayar terpisah.
 4. **Satu Presensi, satu tagihan** — record Presensi yang sudah masuk tagihan tidak dapat dimasukkan ke tagihan lain. Tagihan tidak memiliki field status; status bayar diturunkan dari record pembayaran.
 5. **Pembayaran honor tidak dapat dihapus + koreksi** — pembayaran honor yang sudah disimpan tidak dapat dihapus; sesi yang sudah dibayar tidak muncul lagi di daftar belum dibayar. Salah input nominal dikoreksi lewat record `PembayaranHonorKoreksi` baru (tidak menambah/menghapus `DetailPembayaranHonor`); total pembayaran honor dan selisih bayar honor dihitung ulang dari seluruh record pembayaran beserta koreksinya.
-6. **Sesi tidak terselenggara** - kemunculan tanpa Presensi tidak menghasilkan honor dan tidak ditagihkan. Satu pertemuan dapat dikecualikan lewat **Pengecualian** **Libur**, **Batal**, atau **Pindah** (pindah menghasilkan sesi pengganti pada tanggal/jam lain) tanpa mengubah pola mingguan. Tidak ada status izin/sakit/alpa per pertemuan. Untuk menghentikan pola, nonaktifkan atau ubah jadwal.
+6. **Sesi tidak terselenggara** - kemunculan tanpa Presensi tidak menghasilkan honor dan tidak ditagihkan. Satu pertemuan dapat dikecualikan lewat **Pengecualian** **Libur**, **Batal**, atau **Pindah** (pindah menghasilkan sesi pengganti pada tanggal/jam lain) tanpa mengubah pola mingguan. Kemunculan yang tetap berjalan tetapi murid tidak hadir dicatat sebagai **Izin/Sakit/Alpa** (tidak ditagih dan tidak dihitung honor). Untuk menghentikan pola, nonaktifkan atau ubah jadwal.
 7. **Tutor pengganti** — honor mengikuti tutor yang tercatat pada snapshot Presensi (tutor yang benar-benar mengajar), bukan tutor yang tercantum sebelumnya.
 8. **Konflik jadwal** — sistem memblokir atau memberi peringatan keras saat tutor/murid memiliki jadwal tumpang tindih pada hari dan jam yang sama.
 9. **Tagihan tanpa diskon** — tidak ada diskon, penyesuaian, atau alokasi diskon; total tagihan sama dengan subtotal.
 10. **Hapus data** - record tanpa relasi di-hard delete permanen; record yang masih memiliki relasi di-soft-delete dengan mengisi `deleted_at` dan tetap tersedia untuk relasi historis. Soft-deleted selalu berelasi sehingga ikut diekspor. Pengecualian: MataPelajaran tanpa relasi di-hard delete, sedangkan mapel yang masih dirujuk jadwal atau kompetensi tidak dapat dihapus (hard maupun soft delete).
-11. **Status murid dan jadwal** — keduanya hanya **Aktif/Nonaktif**. Menonaktifkan murid membuat semua jadwalnya ikut **Nonaktif**; menonaktifkan jadwal tidak mengubah status murid. Saat murid diaktifkan kembali, jadwal tidak otomatis aktif dan dapat diaktifkan manual selama murid **Aktif**. Murid **Nonaktif** tidak muncul di dropdown pembuatan jadwal dan tidak dapat dibuatkan jadwal baru.
+11. **Status murid dan jadwal** — murid memiliki status **Aktif/Cuti/Nonaktif**; jadwal hanya **Aktif/Nonaktif**. Menonaktifkan murid membuat semua jadwalnya ikut **Nonaktif**; menonaktifkan jadwal tidak mengubah status murid. Saat murid Nonaktif diaktifkan kembali, jadwal tidak otomatis aktif dan dapat diaktifkan manual selama murid **Aktif**. Murid **Cuti** dimulai lewat **Cuti Sementara** (hanya dari **Aktif**) dengan tanggal kembali setelah hari ini; jadwal **Aktif** dinonaktifkan sementara berpenanda `nonaktifKarenaCuti`, pengingatnya dibatalkan, dan **Aktifkan Kembali** hanya mengaktifkan jadwal berpenanda tersebut. Selama cuti murid tidak dapat dibuatkan jadwal baru dan jadwalnya tidak dapat diaktifkan. Murid **Nonaktif** atau **Cuti** tidak muncul di dropdown pembuatan jadwal.
 12. **Uang dalam Rupiah** — nominal disimpan sebagai bilangan bulat tanpa desimal untuk menghindari pembulatan floating point.
 13. **Zona waktu** — tanggal dan waktu mengikuti zona waktu perangkat; tanggal transaksi dan tanggal sesi Presensi disimpan dalam format ISO 8601.
 14. **Input minimum** - master data cukup nama; transaksi cukup pilihan inti dan nominal. Field lain opsional, memakai default, atau dihitung otomatis (lihat 6.15).
@@ -1249,12 +1271,12 @@ Catatan: honor dihitung dari snapshot `Presensi.honor_tutor`, bukan dari nilai j
 
 | Entitas | Status |
 |---|---|
-| Murid | Aktif, Nonaktif |
+| Murid | Aktif, Cuti, Nonaktif |
 | Tutor | Aktif, Nonaktif |
 | Jadwal | Aktif, Nonaktif |
 | PengecualianSesi | Libur, Batal, Pindah (jenis pengecualian, bukan status siklus hidup) |
 
-Catatan: status **Jadwal** mengikuti status **Murid** saat murid dinonaktifkan (semua jadwal murid ikut **Nonaktif**); menonaktifkan jadwal tidak mengubah status murid. Saat murid diaktifkan kembali, jadwal tetap **Nonaktif** dan dapat diaktifkan manual selama murid **Aktif**. Murid **Nonaktif** tidak muncul di dropdown jadwal dan tidak dapat dibuatkan jadwal baru. Menonaktifkan **Tutor** mengosongkan tutor pada semua jadwal miliknya (deassign) tanpa mengubah status jadwal. Status jadwal hanya untuk siklus hidup/agenda aktif; sesi yang terselenggara dicatat lewat **Presensi**, bukan lewat status jadwal. Jadwal **Nonaktif** tidak dapat diisi presensi baru (tombol absen disabled), tetapi jadwal dan Presensi lampau tetap tampil di riwayat murid dan tutor. Pembayaran honor tidak memakai field status; sesi dianggap belum dibayar bila belum memiliki `DetailPembayaranHonor` dan sudah dibayar bila sudah memiliki. Koreksi honor (`PembayaranHonorKoreksi`) tidak menambah atau menghapus `DetailPembayaranHonor`, sehingga tidak mengubah status sesi sudah/belum dibayar. **MataPelajaran** tidak memiliki field status maupun aksi soft delete; mapel tanpa relasi di-hard delete, sedangkan mapel yang masih dirujuk jadwal atau kompetensi tidak dapat dihapus. Tagihan tidak memiliki field status; status bayar diturunkan dari record `PembayaranTagihan` (Belum Bayar bila belum ada pembayaran, Sebagian bila total pembayaran < total tagihan, Lunas bila total pembayaran ≥ total tagihan).
+Catatan: status **Jadwal** mengikuti status **Murid** saat murid dinonaktifkan (semua jadwal murid ikut **Nonaktif**); menonaktifkan jadwal tidak mengubah status murid. Saat murid **Cuti**, jadwal **Aktif** menjadi **Nonaktif** dengan penanda `nonaktifKarenaCuti` dan hanya jadwal berpenanda itu yang aktif kembali saat **Aktifkan Kembali**. Saat murid **Nonaktif** diaktifkan kembali, jadwal tetap **Nonaktif** dan dapat diaktifkan manual selama murid **Aktif**. Data cuti (`cutiMulai`, `cutiKembali`) diisi saat status **Cuti** dan dikosongkan saat murid aktif kembali atau dinonaktifkan. Murid **Nonaktif** tidak muncul di dropdown jadwal dan tidak dapat dibuatkan jadwal baru. Menonaktifkan **Tutor** mengosongkan tutor pada semua jadwal miliknya (deassign) tanpa mengubah status jadwal. Status jadwal hanya untuk siklus hidup/agenda aktif; sesi yang terselenggara dicatat lewat **Presensi**, bukan lewat status jadwal. Jadwal **Nonaktif** tidak dapat diisi presensi baru (tombol absen disabled), tetapi jadwal dan Presensi lampau tetap tampil di riwayat murid dan tutor. Pembayaran honor tidak memakai field status; sesi dianggap belum dibayar bila belum memiliki `DetailPembayaranHonor` dan sudah dibayar bila sudah memiliki. Koreksi honor (`PembayaranHonorKoreksi`) tidak menambah atau menghapus `DetailPembayaranHonor`, sehingga tidak mengubah status sesi sudah/belum dibayar. **MataPelajaran** tidak memiliki field status maupun aksi soft delete; mapel tanpa relasi di-hard delete, sedangkan mapel yang masih dirujuk jadwal atau kompetensi tidak dapat dihapus. Tagihan tidak memiliki field status; status bayar diturunkan dari record `PembayaranTagihan` (Belum Bayar bila belum ada pembayaran, Sebagian bila total pembayaran < total tagihan, Lunas bila total pembayaran ≥ total tagihan).
 
 ### 8.4 Hapus Data (Hard Delete dan Soft Delete)
 
@@ -1276,13 +1298,14 @@ Catatan: status **Jadwal** mengikuti status **Murid** saat murid dinonaktifkan (
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
 | **Jenjang**           | id, nama                                                                                    | Data master hasil seeder (SD, SMP, SMA); dapat dikelola lewat ⋮ → Jenjang |
 | **Kelas**             | id, nama                                                                                    | Data master hasil seeder (`1`–`12`); dapat dikelola lewat ⋮ → Kelas; `murid.kelas` menyimpan nama kelas |
-| **Murid**             | id, nama, jenjang_id, kelas, alamat, telepon, catatan, status, created_at, deleted_at, nama_wali                 | Nama wali opsional disimpan di murid (bukan entitas terpisah); merujuk satu jenjang |
+| **Murid**             | id, nama, jenjang_id, kelas, alamat, telepon, catatan, status, created_at, deleted_at, nama_wali, cuti_mulai, cuti_kembali                 | Nama wali opsional disimpan di murid (bukan entitas terpisah); merujuk satu jenjang |
 | **Tutor**             | id, nama, telepon, catatan, domisili, rekening, status, created_at, deleted_at                          | Memiliki banyak kompetensi, ketersediaan, dan jadwal                    |
 | **KompetensiTutor**   | id, tutor_id, mapel_id, jenjang_id, deleted_at                                                                           | Milik satu tutor; merujuk satu jenjang                                                     |
 | **KetersediaanTutor** | id, tutor_id, hari, jam_mulai, jam_selesai, deleted_at                                                                                     | Milik satu tutor                                                     |
 | **MataPelajaran**     | id, nama                                                                       | Direferensikan jadwal                                                  |
-| **Jadwal**              | id, tutor_id, murid_id, mapel_id, hari, jam_mulai, jam_selesai, tarif_murid, honor_tutor, lokasi, status, catatan, created_at, deleted_at                                             | Milik murid, tutor, dan mapel; pola rutin mingguan tanpa tanggal |
+| **Jadwal**              | id, tutor_id, murid_id, mapel_id, hari, jam_mulai, jam_selesai, tarif_murid, honor_tutor, lokasi, status, catatan, created_at, deleted_at, nonaktif_karena_cuti                                             | Milik murid, tutor, dan mapel; pola rutin mingguan tanpa tanggal |
 | **Presensi**          | id, jadwal_id, tanggal, murid_id, mapel_id, tutor_id, tarif_murid, honor_tutor, jam_mulai_aktual, jam_selesai_aktual, catatan, created_at, sesi_key | Milik satu jadwal; unik `(jadwal_id, tanggal, sesi_key)`; snapshot data sesi saat presensi disimpan (hanya untuk sesi terselenggara); `sesi_key = reguler` untuk sesi rutin atau ID pengecualian untuk sesi pengganti |
+| **Ketidakhadiran**    | id, jadwal_id, tanggal, murid_id, status, catatan, created_at, sesi_key | Milik satu jadwal dan satu murid; unik `(jadwal_id, tanggal, sesi_key)`; `status` Izin/Sakit/Alpa; prefix ID `KHD`; tidak pernah masuk tagihan atau honor |
 | **PengecualianSesi**  | id, jadwal_id, tanggal, jenis, pengganti_tanggal, pengganti_jam_mulai, pengganti_jam_selesai, pengganti_tutor_id, pengganti_tarif, pengganti_honor, pengganti_lokasi, catatan, riwayat_perubahan, created_at | Milik satu jadwal; unik `(jadwal_id, tanggal)`; `jenis` Libur/Batal/Pindah; tanggal pengganti unik per jadwal untuk Pindah |
 | **Tagihan**           | id, nomor, murid_id, periode_mulai, periode_akhir, subtotal, total, catatan, created_at                 | Milik satu murid                                                     |
 | **DetailTagihan**     | id, tagihan_id, presensi_id, nilai_pertemuan, subtotal                                                                          | Satu Presensi (satu sesi) hanya boleh masuk ke satu tagihan                    |
@@ -1301,7 +1324,8 @@ Catatan: status **Jadwal** mengikuti status **Murid** saat murid dinonaktifkan (
 - `Jenjang` adalah data master hasil seeder berisi SD, SMP, dan SMA, dapat dikelola lewat **⋮ → Jenjang**, dan diisi ulang oleh seeder saat Reset Data.
 - `Kelas` adalah data master hasil seeder berisi `1`–`12`, dapat dikelola lewat **⋮ → Kelas**, dan diisi ulang oleh seeder saat Reset Data. `murid.kelas` menyimpan nama kelas, bukan ID, agar backup lama tetap kompatibel.
 - Satu jadwal merujuk ke satu murid, satu mapel, dan satu tutor (bila sudah diisi), serta menyimpan pola rutin mingguan `hari` + `jam_mulai`–`jam_selesai` tanpa tanggal. Menonaktifkan tutor mengosongkan `tutor_id` pada semua jadwal miliknya tanpa mengubah status jadwal.
-- Kemunculan sesi dihitung dari pola jadwal lalu disesuaikan dengan `PengecualianSesi`; setiap kemunculan yang terselenggara dicatat sebagai satu record `Presensi` dengan `tanggal` dan snapshot murid, mapel, tutor, `tarif_murid`, serta `honor_tutor`. Kombinasi `(jadwal_id, tanggal, sesi_key)` unik sehingga sesi rutin dan sesi pengganti pada tanggal sama punya Presensi terpisah.
+- Kemunculan sesi dihitung dari pola jadwal lalu disesuaikan dengan `PengecualianSesi`; setiap kemunculan yang terselenggara dicatat sebagai satu record `Presensi` dengan `tanggal` dan snapshot murid, mapel, tutor, `tarif_murid`, serta `honor_tutor`. Kombinasi `(jadwal_id, tanggal, sesi_key)` unik sehingga sesi rutin dan sesi pengganti pada tanggal sama punya Presensi terpisah. Kemunculan yang tidak dihadiri murid dicatat di `Ketidakhadiran` dengan kunci unik `(jadwal_id, tanggal, sesi_key)` yang sama; Presensi dan Ketidakhadiran tidak boleh ada bersamaan untuk kunci yang sama.
+- `Murid.cutiMulai`/`cutiKembali` terisi hanya saat status **Cuti**; `Jadwal.nonaktifKarenaCuti` menandai jadwal yang dinonaktifkan sementara karena cuti dan aktif kembali otomatis hanya jika bertanda.
 - Tutor pada jadwal dapat diganti untuk kemunculan berikutnya; Presensi yang sudah tersimpan tetap memakai snapshot tutor saat sesi dicatat, dan honor mengikuti snapshot tersebut.
 - Satu tagihan memiliki banyak detail sesi (merujuk `presensi_id`); satu record Presensi hanya boleh masuk ke satu tagihan. Status bayar tagihan (Belum Bayar/Sebagian/Lunas) diturunkan dari record `PembayaranTagihan`, bukan field tersimpan.
 - Satu tagihan dapat memiliki banyak pembayaran, baik cicilan maupun koreksi bernominal negatif.
@@ -1435,7 +1459,7 @@ Fokus: menggantikan pencatatan manual untuk operasional harian.
 
 **Migrasi database:**
 
-- Setiap update aplikasi yang mengubah skema database wajib menjaga data pengguna tetap aman. **Pengecualian:** skema 5 (GAP-05, `PengecualianSesi` + `Presensi.sesi_key`) adalah skema baru tanpa migrasi data lama; database lokal versi sebelumnya dibuat ulang otomatis (`fallbackToDestructiveMigration`) dan backup CSV skema di bawah 5 ditolak saat import. Export backup dulu sebelum update ke skema 5.
+- Setiap update aplikasi yang mengubah skema database wajib menjaga data pengguna tetap aman. **Pengecualian:** skema 5 (GAP-05, `PengecualianSesi` + `Presensi.sesi_key`) adalah skema baru tanpa migrasi data lama; database lokal versi sebelumnya dibuat ulang otomatis (`fallbackToDestructiveMigration`) dan backup CSV skema di bawah 5 ditolak saat import. Export backup dulu sebelum update ke skema 5. Skema 6 (GAP-06 `ketidakhadiran`, GAP-10 cuti murid) memakai migrasi `5 → 6` yang menjaga data lama; backup CSV skema 5 tetap dapat diimpor.
 - Sebelum migrasi dijalankan, aplikasi membuat **backup database lokal secara programatis** (salinan file database/backup internal) dan mencatat versi skema.
 - Migrasi berjalan dalam transaksi dan hanya sekali (versi skema dinaikkan setelah berhasil).
 - Jika migrasi berhasil, data dan relasi harus utuh; tidak ada kolom/tabel hilang.
@@ -1507,8 +1531,6 @@ util/        format tanggal, format rupiah, validasi, id generator
 - [PAIN_POINTS.md](PAIN_POINTS.md) — daftar pain point target user yang diselesaikan lespri, bahan konten promosi; setiap pain point memuat langkah di aplikasi dan halaman/layar yang perlu di-screenshot; setiap perubahan aplikasi wajib meninjau ulang dokumen ini.
 - [PANDUAN_PITCHING_CALON_KLIEN.md](PANDUAN_PITCHING_CALON_KLIEN.md) — panduan praktis pitching ke calon klien: sapaan awal, jalur obrolan per target pasar, pertanyaan discovery, skenario demo, penanganan objection, dan batasan klaim fitur.
 - [GAP_OPERASIONAL.md](GAP_OPERASIONAL.md) — daftar kasus operasional harian bimbel rumahan yang belum tercover aplikasi, lengkap dengan status rencana, workaround sementara, dan peluang solusi.
-- [PLAN_EKSEKUSI_GAP06.md](PLAN_EKSEKUSI_GAP06.md) — rencana eksekusi GAP-06 (status kehadiran izin/sakit/alpa): tabel ketidakhadiran, eksklusivitas dengan presensi, dampak tagihan/honor, migrasi database, dan backup CSV; belum dieksekusi dan menunggu keputusan produk.
-- [PLAN_EKSEKUSI_GAP10.md](PLAN_EKSEKUSI_GAP10.md) — rencana eksekusi GAP-10 (cuti/pause sementara murid): status Cuti, tanggal kembali, penanganan jadwal, pengingat, migrasi database, dan backup CSV; belum dieksekusi.
 - [TEST_CASES.md](TEST_CASES.md) — test case, risiko, dan wayout.
 - [EXECUTION_PLAN.md](EXECUTION_PLAN.md) — rencana eksekusi, ketergantungan task, penanda model AI `[HIGH]`, dan grup paralelisasi.
 - [UIUX_REVIEW.md](UIUX_REVIEW.md) — gabungan review UX per layar dan rencana eksekusi perbaikan UX: temuan, gelombang, tugas, file target, kriteria selesai, papan status, dan ringkasan tugas yang sudah/belum dikerjakan.

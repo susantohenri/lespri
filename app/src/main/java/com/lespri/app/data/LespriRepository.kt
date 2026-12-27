@@ -2,8 +2,10 @@ package com.lespri.app.data
 
 import android.content.Context
 import androidx.room.withTransaction
+import com.lespri.app.domain.AttendanceLogic
 import com.lespri.app.domain.BatchLiburResult
 import com.lespri.app.domain.Billing
+import com.lespri.app.domain.CutiLogic
 import com.lespri.app.domain.Formats
 import com.lespri.app.domain.PengecualianLogic
 import com.lespri.app.domain.JadwalBatchResult
@@ -260,16 +262,29 @@ class LespriRepository(
     }
 
     suspend fun setMuridStatus(id: String, status: String): RepoResult<Unit> {
+        if (status == CutiLogic.CUTI) {
+            return RepoResult.Err("Gunakan Cuti Sementara untuk mengubah status murid menjadi Cuti.")
+        }
+        if (status != CutiLogic.AKTIF && status != CutiLogic.NONAKTIF) {
+            return RepoResult.Err("Status murid tidak dikenal.")
+        }
         return try {
             db.withTransaction {
                 val murid = dao.getMurid(id) ?: return@withTransaction RepoResult.Err("Murid tidak ditemukan.")
+                if (status == CutiLogic.AKTIF && murid.status == CutiLogic.CUTI) {
+                    return@withTransaction RepoResult.Err("Gunakan Aktifkan Kembali untuk mengakhiri cuti murid.")
+                }
+                val jadwalList = dao.getJadwal().filter { it.muridId == id }
                 dao.setMuridStatus(id, status)
-                if (status == "Nonaktif") {
-                    val jadwalList = dao.getJadwal().filter { it.muridId == id }
+                if (status == CutiLogic.NONAKTIF) {
                     dao.deactivateJadwalByMurid(id)
+                    dao.clearMuridCuti(id)
+                    dao.clearCutiFlagByMurid(id)
                     jadwalList.forEach { reminderGateway?.cancelForJadwal(it.id) }
                 }
                 RepoResult.Ok(Unit)
+            }.also {
+                reminderGateway?.cancelCutiReturn(id)
             }
         } catch (e: Exception) {
             RepoResult.Err("Gagal mengubah status murid: ${e.message ?: "kesalahan database"}")
@@ -278,7 +293,7 @@ class LespriRepository(
 
     suspend fun deleteMurid(id: String): RepoResult<String> {
         val hasRelation = dao.countJadwalAnyByMurid(id) > 0 || dao.countPresensiByMuridId(id) > 0 ||
-            dao.countTagihanAnyByMurid(id) > 0
+            dao.countTagihanAnyByMurid(id) > 0 || dao.countKetidakhadiranByMuridId(id) > 0
         return try {
             db.withTransaction {
                 if (hasRelation) {
@@ -290,9 +305,70 @@ class LespriRepository(
                     dao.hardDeleteMurid(id)
                     RepoResult.Ok("Murid dihapus permanen.")
                 }
-            }
+            }.also { reminderGateway?.cancelCutiReturn(id) }
         } catch (e: Exception) {
             RepoResult.Err("Gagal menghapus murid: ${e.message ?: "kesalahan database"}")
+        }
+    }
+
+    // ---------- Cuti Sementara Murid (GAP-10) ----------
+    suspend fun mulaiCutiMurid(id: String, tanggalKembali: String): RepoResult<Int> {
+        val murid = dao.getMurid(id) ?: return RepoResult.Err("Murid tidak ditemukan.")
+        if (murid.status != CutiLogic.AKTIF) {
+            return RepoResult.Err("Cuti Sementara hanya dapat dimulai untuk murid berstatus Aktif.")
+        }
+        CutiLogic.validasiMulaiCuti(tanggalKembali, LocalDate.now())?.let { return RepoResult.Err(it) }
+        val kembali = tanggalKembali.trim()
+        return try {
+            val affected = mutableListOf<Jadwal>()
+            db.withTransaction {
+                dao.setMuridCuti(id, todayIso(), kembali)
+                affected.addAll(dao.getJadwal().filter { it.muridId == id && it.status == "Aktif" })
+                dao.deactivateJadwalByMuridForCuti(id)
+            }
+            affected.forEach { reminderGateway?.cancelForJadwal(it.id) }
+            reminderGateway?.scheduleCutiReturn(id, kembali, murid.nama)
+            RepoResult.Ok(affected.size)
+        } catch (e: Exception) {
+            RepoResult.Err("Gagal memulai cuti: ${e.message ?: "kesalahan database"}")
+        }
+    }
+
+    suspend fun ubahTanggalKembaliCuti(id: String, tanggalBaru: String): RepoResult<Unit> {
+        val murid = dao.getMurid(id) ?: return RepoResult.Err("Murid tidak ditemukan.")
+        if (murid.status != CutiLogic.CUTI) return RepoResult.Err("Murid tidak sedang Cuti.")
+        CutiLogic.validasiUbahTanggalKembali(tanggalBaru, murid.cutiMulai, LocalDate.now())?.let { return RepoResult.Err(it) }
+        val kembali = tanggalBaru.trim()
+        return try {
+            dao.setMuridCutiKembali(id, kembali)
+            if (CutiLogic.cutiSudahBerakhir(kembali, LocalDate.now())) {
+                reminderGateway?.cancelCutiReturn(id)
+            } else {
+                reminderGateway?.scheduleCutiReturn(id, kembali, murid.nama)
+            }
+            RepoResult.Ok(Unit)
+        } catch (e: Exception) {
+            RepoResult.Err("Gagal mengubah tanggal kembali: ${e.message ?: "kesalahan database"}")
+        }
+    }
+
+    suspend fun aktifkanKembaliMurid(id: String): RepoResult<Int> {
+        val murid = dao.getMurid(id) ?: return RepoResult.Err("Murid tidak ditemukan.")
+        if (murid.status != CutiLogic.CUTI) return RepoResult.Err("Murid tidak sedang Cuti.")
+        return try {
+            val reactivated = mutableListOf<Jadwal>()
+            db.withTransaction {
+                reactivated.addAll(
+                    dao.getJadwal().filter { it.muridId == id && it.status == "Nonaktif" && it.nonaktifKarenaCuti }
+                )
+                dao.updateMurid(murid.copy(status = CutiLogic.AKTIF, cutiMulai = null, cutiKembali = null))
+                dao.reactivateJadwalFromCuti(id)
+            }
+            reminderGateway?.cancelCutiReturn(id)
+            reactivated.forEach { reconcileJadwal(it.id) }
+            RepoResult.Ok(reactivated.size)
+        } catch (e: Exception) {
+            RepoResult.Err("Gagal mengaktifkan kembali murid: ${e.message ?: "kesalahan database"}")
         }
     }
 
@@ -430,7 +506,11 @@ class LespriRepository(
         val murid = dao.getMurid(input.muridId)
         if (murid == null) errors.add("Murid tidak ditemukan.")
         if (input.id == null && murid != null && murid.status != "Aktif") {
-            errors.add("Murid Nonaktif tidak dapat dibuatkan jadwal. Aktifkan murid lebih dulu.")
+            if (murid.status == CutiLogic.CUTI) {
+                errors.add("Murid Cuti tidak dapat dibuatkan jadwal. Akhiri cuti lebih dulu.")
+            } else {
+                errors.add("Murid Nonaktif tidak dapat dibuatkan jadwal. Aktifkan murid lebih dulu.")
+            }
         }
         val mapel = dao.getMapelById(input.mapelId)
         if (mapel == null) errors.add("Mata pelajaran tidak ditemukan.")
@@ -698,11 +778,16 @@ class LespriRepository(
                 if (status == "Aktif") {
                     val murid = dao.getMurid(jadwal.muridId)
                     if (murid == null || murid.status != "Aktif") {
-                        return@withTransaction RepoResult.Err("Jadwal tidak dapat diaktifkan karena murid Nonaktif. Aktifkan murid lebih dulu.")
+                        val msg = if (murid?.status == CutiLogic.CUTI) {
+                            "Jadwal tidak dapat diaktifkan karena murid sedang Cuti. Akhiri cuti lebih dulu."
+                        } else {
+                            "Jadwal tidak dapat diaktifkan karena murid Nonaktif. Aktifkan murid lebih dulu."
+                        }
+                        return@withTransaction RepoResult.Err(msg)
                     }
-                    dao.updateJadwal(jadwal.copy(status = "Aktif"))
+                    dao.updateJadwal(jadwal.copy(status = "Aktif", nonaktifKarenaCuti = false))
                 } else {
-                    dao.updateJadwal(jadwal.copy(status = "Nonaktif"))
+                    dao.updateJadwal(jadwal.copy(status = "Nonaktif", nonaktifKarenaCuti = false))
                 }
                 RepoResult.Ok(Unit)
             }.also {
@@ -716,11 +801,12 @@ class LespriRepository(
     suspend fun deleteJadwal(jadwalId: String): RepoResult<String> {
         val hasPresensi = dao.countPresensiAnyByJadwal(jadwalId) > 0
         val hasPengecualian = dao.countPengecualianAnyByJadwal(jadwalId) > 0
+        val hasKetidakhadiran = dao.countKetidakhadiranAnyByJadwal(jadwalId) > 0
         return try {
             db.withTransaction {
-                if (hasPresensi || hasPengecualian) {
+                if (hasPresensi || hasPengecualian || hasKetidakhadiran) {
                     dao.softDeleteJadwal(jadwalId, nowIso())
-                    RepoResult.Ok("Jadwal diarsipkan karena memiliki presensi atau pengecualian.")
+                    RepoResult.Ok("Jadwal diarsipkan karena memiliki riwayat kehadiran atau pengecualian.")
                 } else {
                     dao.hardDeleteJadwal(jadwalId)
                     RepoResult.Ok("Jadwal dihapus permanen.")
@@ -748,8 +834,13 @@ class LespriRepository(
     /** Kunci edit/hapus pengecualian karena sudah ada Presensi. Null = tidak terkunci. */
     private suspend fun pengecualianLockMessage(jadwalId: String, pengecualianId: String, tanggalAsal: String): String? {
         val originPresensi = dao.countPresensiByJadwalTanggal(jadwalId, tanggalAsal) > 0
+        val originAbsen = dao.countKetidakhadiranByJadwalTanggalSesi(jadwalId, tanggalAsal, PengecualianLogic.KEY_REGULER) > 0
         val penggantiPresensi = dao.getPresensiByPengecualian(pengecualianId)
-        if (!originPresensi && penggantiPresensi == null) return null
+        val penggantiAbsen = dao.getKetidakhadiranSesi(jadwalId, dao.getPengecualianById(pengecualianId)?.penggantiTanggal.orEmpty(), pengecualianId)
+        if (!originPresensi && !originAbsen && penggantiPresensi == null && penggantiAbsen == null) return null
+        if (originAbsen || penggantiAbsen != null) {
+            return "Pengecualian tidak dapat diubah/dihapus karena sudah ada status kehadiran. Hapus status kehadiran lebih dulu."
+        }
         val locked = penggantiPresensi != null &&
             (dao.countPresensiInTagihan(penggantiPresensi.id) > 0 || dao.countPresensiInHonor(penggantiPresensi.id) > 0)
         return if (locked) {
@@ -792,6 +883,9 @@ class LespriRepository(
         }
         if (dao.countPresensiByJadwalTanggal(jadwal.id, tanggal) > 0) {
             errors.add("Tanggal kemunculan sudah memiliki Presensi sehingga tidak dapat dikecualikan.")
+        }
+        if (dao.countKetidakhadiranByJadwalTanggalSesi(jadwal.id, tanggal, PengecualianLogic.KEY_REGULER) > 0) {
+            errors.add("Tanggal kemunculan sudah memiliki status kehadiran sehingga tidak dapat dikecualikan.")
         }
         val duplicate = dao.getPengecualianByJadwalTanggal(jadwal.id, tanggal)
         if (duplicate != null && duplicate.id != id) {
@@ -968,8 +1062,9 @@ class LespriRepository(
                     for (d in PengecualianLogic.occurrenceDatesInRange(j, mulai, selesai)) {
                         val iso = d.toString()
                         val hasPresensi = dao.countPresensiByJadwalTanggal(jid, iso) > 0
+                        val hasAbsen = dao.countKetidakhadiranByJadwalTanggalSesi(jid, iso, PengecualianLogic.KEY_REGULER) > 0
                         val hasException = dao.countPengecualianByJadwalTanggal(jid, iso) > 0
-                        if (hasPresensi || hasException) {
+                        if (hasPresensi || hasAbsen || hasException) {
                             dilewati++
                             continue
                         }
@@ -1044,7 +1139,7 @@ class LespriRepository(
                         e
                     } else null
                     if (pengganti == null && exceptionAt != null) {
-                        return@withTransaction RepoResult.Err("Tanggal ini ditandai ${exceptionAt.jenis}. Hapus pengecualian untuk mengisi presensi.")
+                        return@withTransaction RepoResult.Err("Tanggal ini ditandai ${exceptionAt.jenis}. Hapus pengecualian untuk mengisi kehadiran.")
                     }
                     val end: LocalTime
                     val tutorId: String?
@@ -1076,6 +1171,10 @@ class LespriRepository(
                     }
                     if (dao.countPresensiByJadwalTanggalSesi(jadwalId, tanggal, sesiKey) > 0) {
                         return@withTransaction RepoResult.Err("Presensi untuk jadwal dan tanggal tersebut sudah ada.")
+                    }
+                    val absenSesi = dao.getKetidakhadiranSesi(jadwalId, tanggal, sesiKey)
+                    if (absenSesi != null) {
+                        return@withTransaction RepoResult.Err("Kemunculan ini sudah ditandai tidak hadir (${absenSesi.status}). Hapus status ketidakhadiran untuk mengisi presensi.")
                     }
                     val id = nextId("PRE")
                     dao.insertPresensi(
@@ -1125,6 +1224,93 @@ class LespriRepository(
 
     suspend fun isPresensiLocked(presensiId: String): Boolean =
         dao.countPresensiInTagihan(presensiId) > 0 || dao.countPresensiInHonor(presensiId) > 0
+
+    // ---------- Ketidakhadiran (GAP-06) ----------
+    suspend fun saveKetidakhadiran(
+        id: String?, jadwalId: String, tanggal: String, status: String, catatan: String,
+        sesiKey: String = PengecualianLogic.KEY_REGULER
+    ): RepoResult<String> {
+        if (!AttendanceLogic.validStatus(status)) return RepoResult.Err("Status ketidakhadiran tidak valid.")
+        return try {
+            db.withTransaction {
+                val jadwal = dao.getJadwalById(jadwalId)
+                    ?: return@withTransaction RepoResult.Err("Jadwal tidak ditemukan.")
+                if (jadwal.deletedAt != null) return@withTransaction RepoResult.Err("Jadwal sudah dihapus.")
+                if (id != null) {
+                    val existing = dao.getKetidakhadiranById(id)
+                        ?: return@withTransaction RepoResult.Err("Ketidakhadiran tidak ditemukan.")
+                    if (existing.jadwalId != jadwalId) return@withTransaction RepoResult.Err("Ketidakhadiran bukan milik jadwal ini.")
+                    dao.updateKetidakhadiran(existing.copy(status = status, catatan = catatan.trim()))
+                    return@withTransaction RepoResult.Ok(existing.id)
+                }
+                if (jadwal.status != "Aktif") {
+                    return@withTransaction RepoResult.Err("Jadwal Nonaktif tidak dapat diisi presensi baru.")
+                }
+                val date = PengecualianLogic.parseDate(tanggal)
+                    ?: return@withTransaction RepoResult.Err("Tanggal sesi tidak valid.")
+                val exceptionAt = dao.getPengecualianByJadwalTanggal(jadwalId, tanggal)
+                val pengganti: PengecualianSesi? = if (sesiKey != PengecualianLogic.KEY_REGULER) {
+                    val e = dao.getPengecualianById(sesiKey)
+                    if (e == null || e.jadwalId != jadwalId || e.jenis != PengecualianLogic.PINDAH || e.penggantiTanggal != tanggal) {
+                        return@withTransaction RepoResult.Err("Sesi pengganti tidak ditemukan untuk tanggal tersebut.")
+                    }
+                    e
+                } else null
+                if (pengganti == null && exceptionAt != null) {
+                    return@withTransaction RepoResult.Err("Tanggal ini ditandai ${exceptionAt.jenis}. Hapus pengecualian untuk mengisi kehadiran.")
+                }
+                val endTime: LocalTime
+                if (pengganti != null) {
+                    endTime = Formats.parseTime(PengecualianLogic.penggantiJamSelesai(jadwal, pengganti))
+                        ?: return@withTransaction RepoResult.Err("Jam selesai pengganti tidak valid.")
+                } else {
+                    if (date.dayOfWeek.value != jadwal.hari) {
+                        return@withTransaction RepoResult.Err("Tanggal sesi harus jatuh pada hari jadwal.")
+                    }
+                    endTime = Formats.parseTime(jadwal.jamSelesai)
+                        ?: return@withTransaction RepoResult.Err("Jam selesai jadwal tidak valid.")
+                }
+                val endDateTime = LocalDateTime.of(date, endTime)
+                if (endDateTime.isAfter(now)) {
+                    return@withTransaction RepoResult.Err("Kehadiran hanya dapat diisi setelah sesi berakhir.")
+                }
+                val createdAt = Formats.parseIsoDateTime(jadwal.createdAt)
+                if (createdAt != null && endDateTime.isBefore(createdAt)) {
+                    return@withTransaction RepoResult.Err("Kehadiran tidak dapat diisi untuk sesi sebelum jadwal dibuat.")
+                }
+                if (dao.countPresensiByJadwalTanggalSesi(jadwalId, tanggal, sesiKey) > 0) {
+                    return@withTransaction RepoResult.Err("Kemunculan ini sudah memiliki Presensi. Hapus Presensi lebih dulu bila ingin mengubah status kehadiran.")
+                }
+                val duplicate = dao.getKetidakhadiranSesi(jadwalId, tanggal, sesiKey)
+                if (duplicate != null) {
+                    return@withTransaction RepoResult.Err("Kemunculan ini sudah ditandai tidak hadir (${duplicate.status}).")
+                }
+                val newId = nextId("KHD")
+                dao.insertKetidakhadiran(
+                    Ketidakhadiran(
+                        id = newId, jadwalId = jadwalId, tanggal = tanggal, muridId = jadwal.muridId,
+                        status = status, catatan = catatan.trim(), createdAt = nowIso(), sesiKey = sesiKey
+                    )
+                )
+                RepoResult.Ok(newId)
+            }
+        } catch (e: Exception) {
+            RepoResult.Err("Gagal menyimpan status kehadiran: ${e.message ?: "kesalahan database"}")
+        }
+    }
+
+    suspend fun deleteKetidakhadiran(id: String): RepoResult<Unit> {
+        return try {
+            db.withTransaction {
+                dao.getKetidakhadiranById(id)
+                    ?: return@withTransaction RepoResult.Err("Ketidakhadiran tidak ditemukan.")
+                dao.deleteKetidakhadiran(id)
+                RepoResult.Ok(Unit)
+            }
+        } catch (e: Exception) {
+            RepoResult.Err("Gagal menghapus status kehadiran: ${e.message ?: "kesalahan database"}")
+        }
+    }
 
     // ---------- Tagihan ----------
     suspend fun createTagihan(muridId: String, presensiIds: List<String>, catatan: String): RepoResult<Tagihan> {
@@ -1265,6 +1451,7 @@ class LespriRepository(
             dao.deleteAllPembayaranHonor()
             dao.deleteAllTagihan()
             dao.deleteAllPresensi()
+            dao.deleteAllKetidakhadiran()
             dao.deleteAllPengecualian()
             dao.deleteAllJadwal()
             dao.deleteAllKompetensi()

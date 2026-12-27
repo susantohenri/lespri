@@ -32,7 +32,9 @@ data class Murid(
     val status: String = "Aktif",
     val createdAt: String,
     val deletedAt: String? = null,
-    val namaWali: String = ""
+    val namaWali: String = "",
+    val cutiMulai: String? = null,
+    val cutiKembali: String? = null
 )
 
 @Entity(tableName = "tutor", indices = [Index("nama")])
@@ -107,7 +109,31 @@ data class Jadwal(
     val status: String = "Aktif",
     val catatan: String = "",
     val createdAt: String,
-    val deletedAt: String? = null
+    val deletedAt: String? = null,
+    val nonaktifKarenaCuti: Boolean = false
+)
+
+@Entity(
+    tableName = "ketidakhadiran",
+    foreignKeys = [
+        ForeignKey(entity = Jadwal::class, parentColumns = ["id"], childColumns = ["jadwalId"], onDelete = ForeignKey.RESTRICT),
+        ForeignKey(entity = Murid::class, parentColumns = ["id"], childColumns = ["muridId"], onDelete = ForeignKey.RESTRICT)
+    ],
+    indices = [
+        Index(value = ["jadwalId", "tanggal", "sesiKey"], unique = true),
+        Index("muridId"),
+        Index("tanggal")
+    ]
+)
+data class Ketidakhadiran(
+    @PrimaryKey val id: String,
+    val jadwalId: String,
+    val tanggal: String,
+    val muridId: String,
+    val status: String, // Izin | Sakit | Alpa
+    val catatan: String = "",
+    val createdAt: String,
+    val sesiKey: String = "reguler"
 )
 
 @Entity(

@@ -413,6 +413,26 @@ Kasus lapangan (seluruh kasus GAP-05 bagian 5.6):
 
 Kasus #10 rencana GAP-05 (aksi cepat pengecualian dari Dashboard) tidak dicakup.
 
+### Kasus 10 — Mencatat murid izin/sakit/alpa
+
+- **Situasi:** Andi tidak hadir karena demam, tetapi jadwal tetap berjalan dan tutor sudah datang.
+- **Langkah:** Buka **Catat Kehadiran** dari Dashboard/Detail Jadwal → pilih **Sakit** → isi catatan `demam` → **Simpan Ketidakhadiran**.
+- **Hasil:** Status **Sakit** tersimpan; Dashboard/daftar Jadwal menampilkan status dan tombol **Sudah dicatat**; badge **Terlewat** hilang; sesi tidak masuk **Buat Tagihan** dan tidak dihitung honor. Untuk mengganti menjadi Hadir, hapus status di riwayat lalu isi Presensi.
+- **Batasan:** Satu kemunculan hanya satu status; ketidakhadiran hanya dapat diisi setelah sesi berakhir; tanggal yang dikecualikan tidak bisa diberi status kehadiran.
+
+### Kasus 11 — Melihat ringkasan kehadiran murid
+
+- **Situasi:** Bu Rina ingin tahu berapa kali Andi hadir, izin, sakit, dan alpa.
+- **Langkah:** Buka daftar **Murid** → pilih Andi → lihat **Ringkasan Kehadiran** dan **Riwayat Kehadiran**.
+- **Hasil:** Jumlah **Hadir/Izin/Sakit/Alpa** dihitung dari seluruh riwayat; item riwayat dapat dibuka untuk mengubah atau menghapus ketidakhadiran. Presensi yang sudah masuk tagihan/honor tetap terkunci.
+
+### Kasus 12 — Murid cuti sementara lalu kembali
+
+- **Situasi:** Dina cuti dua minggu karena ujian sekolah; dua jadwalnya harus berhenti sementara, satu jadwal lain memang sudah Nonaktif.
+- **Langkah:** Detail Murid **Aktif** → **Cuti Sementara** → pilih tanggal kembali H+14 → **Mulai Cuti**. Saat tanggal kembali tiba, buka Dashboard → kartu **Cuti Berakhir** → **Aktifkan Kembali** → konfirmasi.
+- **Hasil:** Status Dina **Cuti**; dua jadwal Aktif menjadi Nonaktif berpenanda cuti; jadwal Nonaktif manual tetap Nonaktif; pengingat jadwal dibatalkan. Setelah **Aktifkan Kembali**, hanya dua jadwal berpenanda cuti yang aktif kembali; riwayat dan transaksi lampau tidak berubah.
+- **Batasan:** Tanggal kembali harus setelah hari ini saat mulai cuti; selama cuti jadwal baru tidak dapat dibuat dan jadwal tidak dapat diaktifkan; notifikasi **Cuti berakhir** muncul pada pukul 08.00 bila izin notifikasi aktif.
+
 ---
 
 ## 8. Catatan

@@ -459,6 +459,12 @@ class HelpLogicTest {
         override suspend fun build(question: String): String? = context
     }
 
+    @Test fun topikPerhatianMuridMengenaliKataCuti() {
+        val planner = HelpQueryPlanner()
+        val intent = planner.plan("murid cuti", listOf(HelpNameRow("C1", "Dina", "Cuti", "murid")))
+        assertEquals(HelpTopic.MuridAttention, intent.topic)
+    }
+
     private class FakeDao : HelpReadOnlyDao {
         var names: List<HelpNameRow> = emptyList()
         var murid: List<HelpMuridRow> = emptyList()
