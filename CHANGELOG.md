@@ -4,6 +4,12 @@ File ini mencatat semua perubahan aplikasi dan dokumentasi. AI agent wajib mempe
 
 ## 28 Desember 2026
 
+### Pembaruan Riset Pasar & Model Bisnis, Konsolidasi Rencana, dan Rencana P2 Sprint Berikutnya
+- **Riset & keputusan:** perbarui `RISET_PASAR_MODEL_BISNIS.md` sesuai kondisi kode per 28 Desember 2026 (database v6; Pengecualian per tanggal, Ketidakhadiran Izin/Sakit/Alpa, dan cuti murid sudah ada) serta jawaban pemilik: K-01 keduanya (privat & klasikal), K-02 MIG-B (`Sesi` + `KehadiranMurid` + `KehadiranTutor`), K-03 preset saja, K-04 R4 setelah R2, K-05 paket prabayar setelah fondasi Sesi, K-06 honor per sesi flat saja, K-07 cuti mengikuti perilaku kode saat ini.
+- **Keputusan produk baru yang dicatat:** batas pemberitahuan Izin configurable default 0 (tanpa batas); Alpa tidak dapat diganti cukup lewat info UI tanpa config; kasus honor khusus hanya tutor hadir + 0 murid = dibayar penuh, sisanya koreksi +/- + catatan; P3 dihapus; perluasan pengingat WhatsApp (event lebih banyak & bahasa lebih sopan) masuk usulan P2; daftar keputusan terbuka sebelum execution plan ditambahkan.
+- **Konsolidasi dokumen:** hapus `PLANNING_LOGIN_TUTOR_SISWA.md`, `PLANNING_PREPAID.md`, dan `PLAN_LES_KLASIKAL1.md`; info penting ketiganya diringkas ke `RISET_PASAR_MODEL_BISNIS.md`; tambah `PLAN_P2_NEXT_SPRINT.md` untuk prioritas P2 sprint berikutnya.
+- **Dokumentasi:** `README.md` bagian 15 menambah tautan `RISET_PASAR_MODEL_BISNIS.md` dan `PLAN_P2_NEXT_SPRINT.md`. Tidak ada perubahan kode aplikasi.
+
 ### Eksekusi Rencana Simpan Isian Form Saat Pindah Menu (`PLAN_SIMPAN_ISIAN_FORM.md` selesai)
 - **Draft form di memori (`FormDraft.kt`, `AppViewModel.formDrafts`):** `FormDraftStore` + `rememberFormDraft`; nilai form baru disalin ke draft saat pengguna berpindah lewat **menu bawah** atau **menu titik tiga** (`MainActivity.kt` memanggil `commit()`), dan dihapus setelah simpan/hapus berhasil atau Batal yang berlaku. Tidak ada dialog/banner baru; Import/Export tidak disentuh.
 - **Form tercakup:** `MuridFormScreen`, `TutorFormScreen`, `JadwalFormScreen`, `PresensiFormScreen` (per jadwal/tanggal/sesi), `PengecualianFormScreen`, `LiburRentangScreen`, `WaTemplatesScreen`, tab **Buat Tagihan**, **Honor Tutor** (termasuk dialog bayar), dialog **Catat Pembayaran** di `TagihanDetailScreen`, serta dialog di `MuridDetailScreen` dan `TutorDetailScreen` (cuti, kompetensi, ketersediaan, koreksi honor).
